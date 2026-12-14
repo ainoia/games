@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>꺾은선 러너</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'Jua','Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:linear-gradient(#bfe3ff,#eaf6ff);color:#24324a;overflow-x:hidden;-webkit-user-select:none;user-select:none}
+button,input,select{font-family:inherit}
+button{cursor:pointer;border:none}
+#app{max-width:1000px;margin:0 auto;padding:8px 10px 16px}
+header{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+header .iconBtn{background:#fff;border-radius:12px;width:42px;height:42px;font-size:20px;box-shadow:0 2px 0 #9cc4e6}
+#title{flex:1;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud{font-size:17px;background:#fff;padding:6px 10px;border-radius:12px;box-shadow:0 2px 0 #9cc4e6;white-space:nowrap}
+.panel{background:#fff;border-radius:16px;padding:14px;box-shadow:0 4px 0 #8bb7dd;margin-bottom:12px}
+.panel h3{font-size:20px;color:#1f5fa8;margin-bottom:8px}
+/* menu */
+#menu .hero{text-align:center;padding:12px 8px 4px}
+#menu h1{font-size:40px;color:#1f5fa8;text-shadow:0 3px 0 #fff}
+#menu .sub{font-size:17px;margin-top:4px}
+.howto{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.howto div{flex:1 1 140px;background:#fff;border-radius:14px;padding:10px;font-size:15px;line-height:1.4;box-shadow:0 3px 0 #9cc4e6}
+.howto b{display:block;font-size:17px;color:#1f5fa8;margin-bottom:2px}
+.raceBox{display:flex;gap:10px;flex-wrap:wrap}
+.bigBtn{flex:1 1 200px;font-size:21px;padding:14px;border-radius:16px;color:#fff;background:#ff8a3d;box-shadow:0 4px 0 #c9621f}
+.bigBtn.blue{background:#4c8fe0;box-shadow:0 4px 0 #2f66a8}
+.bigBtn:active{transform:translateY(3px);box-shadow:none}
+.bigBtn:disabled{background:#c9ced6;box-shadow:0 4px 0 #a5acb7}
+.toggle{display:flex;align-items:center;gap:8px;font-size:17px;margin:4px 0 10px}
+.toggle input{width:24px;height:24px}
+.stages{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{background:#fff;border-radius:16px;padding:12px 10px;text-align:center;box-shadow:0 4px 0 #8bb7dd;font-size:16px;color:#24324a;border:2px solid #e3eefa}
+.card .no{font-size:13px;color:#6a7d99}
+.card .nm{font-size:18px;margin:4px 0}
+.card .st{font-size:18px;letter-spacing:1px}
+.card.rand{background:#fff4d6;box-shadow:0 4px 0 #e0b84f}
+.card:active{transform:translateY(3px);box-shadow:0 1px 0 #8bb7dd}
+/* join / host */
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-size:16px}
+.field input,.field select{font-size:22px;padding:10px;border-radius:12px;border:2px solid #c7d7ea;background:#f7fbff}
+#jCode{letter-spacing:10px;text-align:center;font-size:30px}
+.status{font-size:16px;color:#4b5f7d;margin-top:8px;min-height:22px}
+.codeBig{font-size:56px;letter-spacing:12px;color:#ff6b2c;text-align:center;margin:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{background:#e7f1ff;border-radius:20px;padding:6px 12px;font-size:16px;color:#1f5fa8}
+.chip.off{opacity:.45}
+.chip.warn{background:#ffe1e1;color:#e0453a}
+.hostRow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:17px;margin-bottom:8px}
+.hostRow select{font-size:18px;padding:6px 10px;border-radius:10px;border:2px solid #c7d7ea}
+table.board{width:100%;border-collapse:collapse;font-size:17px}
+table.board th,table.board td{padding:7px 6px;border-bottom:1px solid #e3eefa;text-align:center}
+table.board th{color:#6a7d99;font-weight:normal;font-size:14px}
+table.board tr.me td{background:#fff4d6}
+.bar{height:10px;background:#e3eefa;border-radius:6px;overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#4dabf7,#69db7c)}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:10px 0}
+.podium div{background:#e7f1ff;border-radius:12px 12px 0 0;width:110px;text-align:center;padding:8px 4px;font-size:17px}
+.podium .p1{height:150px;background:#ffe58f}.podium .p2{height:120px}.podium .p3{height:100px;background:#ffd8b5}
+/* game */
+#story{font-size:16px;margin:2px 0 6px}
+#tableWrap{overflow-x:auto;margin-bottom:6px}
+#dataTable{border-collapse:collapse;background:#fff;font-size:15px;min-width:100%;border-radius:10px;overflow:hidden}
+#dataTable th,#dataTable td{border:1px solid #c7d7ea;padding:5px 6px;text-align:center;white-space:nowrap}
+#dataTable th{background:#e7f1ff;font-weight:normal}
+#dataTable td.hl{background:#ffe1e1}
+#canvasWrap{position:relative;border-radius:16px;overflow:hidden;box-shadow:0 4px 0 #8bb7dd}
+canvas{display:block;width:100%;touch-action:none}
+#guide{background:#fff;border-radius:12px;padding:8px 12px;margin-top:8px;font-size:16px;line-height:1.45;min-height:44px}
+#controls{display:flex;gap:8px;margin-top:8px}
+#controls button{flex:1;font-size:20px;padding:12px;border-radius:14px;color:#fff}
+#clearBtn{background:#8fa3bf;box-shadow:0 4px 0 #66789a;flex:0 0 32%!important}
+#actionBtn{background:#ff8a3d;box-shadow:0 4px 0 #c9621f}
+#actionBtn:disabled{background:#c9ced6;box-shadow:0 4px 0 #a5acb7}
+#controls button:active:not(:disabled){transform:translateY(3px);box-shadow:none}
+/* design */
+#designPanel{background:#fff;border-radius:16px;padding:12px;box-shadow:0 4px 0 #8bb7dd}
+.dHead{font-size:18px;color:#1f5fa8;margin-bottom:8px}
+.dBoard{display:grid;grid-template-columns:110px 1fr;grid-template-rows:190px 64px;gap:6px}
+.sk{position:relative;border-left:3px solid #3b4f6b;border-bottom:3px solid #3b4f6b;background:repeating-linear-gradient(to top,#fff 0,#fff 18px,#e3eefa 18px,#e3eefa 19px)}
+.sk svg{position:absolute;inset:0;width:100%;height:100%}
+.sk .qs{position:absolute;left:-6px;top:4px;transform:translateX(-100%);font-size:14px;color:#6a7d99}
+.slot{border:3px dashed #9cc4e6;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#f4f9ff;min-height:56px;padding:4px;position:relative;transition:background .15s}
+.slot .ph{color:#9aaccc;font-size:15px;text-align:center;pointer-events:none}
+.slot.good{border-color:#2fb36a;border-style:solid;background:#eafaf0}
+.slot.bad{border-color:#e0453a;border-style:solid;background:#fff0ef;animation:shake .35s}
+.slot.hot{background:#fff6cc}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.dRow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;font-size:17px}
+.dRow .slot{min-width:120px}
+.dRow .grp{display:flex;align-items:center;gap:6px;background:#f7fbff;border-radius:14px;padding:6px 8px}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding:10px;background:#f2f5fa;border-radius:14px;min-height:64px}
+.pool::before{content:'카드 상자';display:block;width:100%;font-size:13px;color:#8a99b3}
+.dcard{padding:10px 14px;border-radius:12px;font-size:18px;color:#24324a;box-shadow:0 3px 0 rgba(0,0,0,.15);touch-action:none;cursor:grab;background:#cfe5ff}
+.dcard.num{background:#ffe8a3}
+.dcard.wave{background:#c9f2d6}
+.dcard.sel{outline:3px solid #ff8a3d}
+.dcard.dragging{opacity:.3}
+.dcard.ghost{position:fixed;pointer-events:none;z-index:50;transform:scale(1.08) rotate(-3deg);opacity:.95}
+/* modal & toast */
+#modal{position:fixed;inset:0;background:rgba(20,40,70,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+#modal[hidden]{display:none}
+#modal .box{background:#fff;border-radius:20px;padding:20px;max-width:480px;width:100%;max-height:92vh;overflow:auto;text-align:center;box-shadow:0 6px 0 #8bb7dd;animation:pop .25s}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+#modal h2{font-size:26px;color:#1f5fa8;margin-bottom:8px}
+#modal p{font-size:17px;line-height:1.5;margin:6px 0}
+#modal .big{font-size:40px;margin:6px 0}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.choices.one{grid-template-columns:1fr}
+.choices button,.mbtns button{font-size:19px;padding:12px;border-radius:14px;background:#e7f1ff;color:#1f5fa8;box-shadow:0 3px 0 #9cc4e6}
+.mbtns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.mbtns button{flex:1}
+.mbtns button.main{background:#ff8a3d;color:#fff;box-shadow:0 3px 0 #c9621f}
+.ok{color:#1f9d55}.no{color:#e0453a}
+.scoreList{text-align:left;margin:8px auto;max-width:300px;font-size:17px}
+.scoreList div{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed #e3eefa}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#24324a;color:#fff;padding:10px 18px;border-radius:20px;font-size:16px;opacity:0;transition:opacity .2s;z-index:60;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="iconBtn" id="homeBtn" title="처음으로">🏠</button>
+    <div id="title">꺾은선 러너</div>
+    <div id="hud" hidden></div>
+    <button class="iconBtn" id="soundBtn" title="소리">🔊</button>
+  </header>
+
+  <!-- 처음 화면 -->
+  <section id="menu">
+    <div class="hero">
+      <h1>📈 꺾은선 러너</h1>
+      <div class="sub">내가 설계하고 그린 꺾은선그래프가 길이 된다!</div>
+    </div>
+    <div class="howto">
+      <div><b>① 그래프 설계</b>카드를 끌어 가로·세로, 눈금 한 칸, 물결선을 정해요.</div>
+      <div><b>② 길 만들기</b>표를 보고 점을 찍으면 점이 이어져 길이 돼요.</div>
+      <div><b>③ 부스터와 달리기</b>미션 구간에 ⚡을 놓고 달려요. 틀린 점에서는 길이 무너져요!</div>
+      <div><b>④ 예측 관문</b>중간값이나 다음 변화를 예측해 다리를 놓아요.</div>
+    </div>
+    <div class="panel">
+      <h3>🏁 다 함께 레이스</h3>
+      <p style="font-size:16px;margin-bottom:10px">모두 같은 그래프 문제를 풀며 점수를 겨뤄요. 선생님이 레이스를 열면 참가 코드 4자리가 나와요.</p>
+      <div class="raceBox">
+        <button class="bigBtn" id="goJoin">🙋 레이스 참가하기</button>
+        <button class="bigBtn blue" id="goHost">🖥️ 레이스 열기 (선생님)</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>🏃 혼자 연습하기</h3>
+      <label class="toggle"><input type="checkbox" id="soloDesign" checked> 📐 그래프 설계 단계 넣기</label>
+      <div class="stages" id="stageList"></div>
+    </div>
+  </section>
+
+  <!-- 학생 참가 -->
+  <section id="join" hidden>
+    <div class="panel">
+      <h3>🙋 레이스 참가하기</h3>
+      <div class="field">이름<input id="jName" maxlength="6" placeholder="이름 (6글자까지)"></div>
+      <div class="field">모둠<select id="jTeam"><option value="0">개인</option><option value="1">1모둠</option><option value="2">2모둠</option><option value="3">3모둠</option><option value="4">4모둠</option><option value="5">5모둠</option><option value="6">6모둠</option></select></div>
+      <div class="field">참가 코드<input id="jCode" inputmode="numeric" maxlength="4" placeholder="0000"></div>
+      <button class="bigBtn" id="jGo" style="width:100%">참가하기</button>
+      <div class="status" id="jStatus"></div>
+    </div>
+  </section>
+
+  <!-- 선생님 진행 -->
+  <section id="host" hidden>
+    <div class="panel">
+      <h3>🖥️ 레이스 진행 화면</h3>
+      <div style="text-align:center;font-size:17px">참가 코드</div>
+      <div class="codeBig" id="hCode">····</div>
+      <div class="status" id="hStatus" style="text-align:center"></div>
+    </div>
+    <div class="panel" id="hLobby">
+      <div class="hostRow">
+        라운드 수 <select id="hRounds"><option selected>3</option><option>5</option><option>8</option></select>
+        <label class="toggle" style="margin:0"><input type="checkbox" id="hDesign" checked> 📐 그래프 설계 단계</label>
+      </div>
+      <div style="font-size:16px">참가한 친구 <b id="hCount">0</b>명 <span style="color:#8a99b3">(이름을 두 번 누르면 내보내기)</span></div>
+      <div class="chips" id="hChips"></div>
+      <button class="bigBtn" id="hStart" style="width:100%" disabled>레이스 시작!</button>
+    </div>
+    <div class="panel" id="hRace" hidden>
+      <div class="hostRow" style="justify-content:space-between"><b id="hRaceInfo"></b><button class="bigBtn blue" id="hEnd" style="flex:0 0 auto;font-size:17px;padding:8px 14px">레이스 끝내기</button></div>
+      <div id="hTeams" style="font-size:16px;margin-bottom:8px"></div>
+      <table class="board"><thead><tr><th>순위</th><th>이름</th><th>모둠</th><th>진행</th><th>점수</th></tr></thead><tbody id="hBoard"></tbody></table>
+    </div>
+  </section>
+
+  <!-- 게임 -->
+  <section id="game" hidden>
+    <div id="story"></div>
+    <div id="tableWrap"><table id="dataTable"></table></div>
+    <div id="designPanel" hidden></div>
+    <div id="canvasWrap"><canvas id="cv"></canvas></div>
+    <div id="guide"></div>
+    <div id="controls">
+      <button id="clearBtn">다시 찍기</button>
+      <button id="actionBtn">길 완성!</button>
+    </div>
+  </section>
+</div>
+<div id="modal" hidden><div class="box" id="mbox"></div></div>
+<div id="toast"></div>
+
+<script>
+/* ================= 스테이지 자료 ================= */
+const STAGES = [
+ {title:'겨울 아침 기온', story:'❄️ 눈이 온 날, 운동장의 기온을 한 시간마다 재 보았어요.', xTitle:'시각', xUnit:'시', yTitle:'기온', subj:'기온', unit:'도',
+  x:['9시','10시','11시','12시','13시','14시'], v:[3,5,8,9,10,8], step:1, booster:'up',
+  predict:{type:'next', label:'15시', q:'이 흐름이 이어진다면 15시의 기온은 어떻게 될까요?'}},
+ {title:'강낭콩 키', story:'🌱 교실에서 기르는 강낭콩의 키를 이틀마다 재 보았어요.', xTitle:'날짜', xUnit:'일', yTitle:'키', subj:'키', unit:'cm',
+  x:['1일','3일','5일','7일','9일','11일'], v:[2,4,8,12,14,14], step:2, booster:'flat',
+  predict:{type:'mid', i:2, label:'6일', q:'6일의 강낭콩 키는 약 몇 cm였을까요?'}},
+ {title:'운동장 학생 수', story:'⚽ 점심시간에 운동장에서 노는 학생 수를 10분마다 세어 보았어요.', xTitle:'점심시간', xUnit:'분', yTitle:'학생 수', subj:'학생 수', unit:'명',
+  x:['10분','20분','30분','40분','50분','60분'], v:[10,25,40,45,35,10], step:5, booster:'down',
+  predict:{type:'mid', i:3, label:'45분', q:'점심시간 45분에 운동장의 학생 수는 약 몇 명이었을까요?'}},
+ {title:'교실 온도', story:'🌡️ 난로를 켠 교실의 온도를 한 시간마다 재 보았어요.', xTitle:'시각', xUnit:'시', yTitle:'온도', subj:'온도', unit:'도',
+  x:['9시','10시','11시','12시','13시','14시'], v:[18,19,22,23,24,22], step:1, booster:'up',
+  predict:{type:'mid', i:4, label:'13시 30분', q:'13시 30분의 교실 온도는 약 몇 도였을까요?'}},
+ {title:'강아지 몸무게', story:'🐶 우리 집 강아지의 몸무게를 달마다 재 보았어요.', xTitle:'월', xUnit:'월', yTitle:'몸무게', subj:'몸무게', unit:'kg',
+  x:['1월','2월','3월','4월','5월','6월'], v:[4,4.5,5,6.5,7,7.5], step:0.5, booster:'up',
+  predict:{type:'next', label:'7월', q:'이 흐름이 이어진다면 7월의 강아지 몸무게는 어떻게 될까요?'}},
+ {title:'녹는 눈사람', story:'☃️ 햇볕에 녹고 있는 눈사람의 키를 한 시간마다 재 보았어요.', xTitle:'시각', xUnit:'시', yTitle:'키', subj:'키', unit:'cm',
+  x:['9시','10시','11시','12시','13시','14시'], v:[100,100,98,94,88,86], step:2, booster:'down',
+  predict:{type:'mid', i:2, label:'11시 30분', q:'11시 30분의 눈사람 키는 약 몇 cm였을까요?'}},
+ {title:'도서관 이용 학생', story:'📚 점이 8개! 시각별로 도서관을 이용한 학생 수예요.', xTitle:'시각', xUnit:'시', yTitle:'학생 수', subj:'학생 수', unit:'명',
+  x:['8시','9시','10시','11시','12시','13시','14시','15시'], v:[20,60,40,30,80,70,50,40], step:10, booster:'maxchange',
+  predict:{type:'next', label:'16시', q:'이 흐름이 이어진다면 16시의 도서관 이용 학생 수는 어떻게 될까요?'}},
+ {title:'줄넘기 기록', story:'🏆 마지막 관문! 우리 반 친구의 줄넘기 기록이에요.', xTitle:'주', xUnit:'주', yTitle:'기록', subj:'기록', unit:'회',
+  x:['1주','2주','3주','4주','5주','6주','7주'], v:[55,60,70,70,80,90,95], step:5, booster:'flat',
+  predict:{type:'mid', i:3, label:'4주와 5주의 가운데쯤', q:'4주와 5주의 가운데쯤 줄넘기 기록은 약 몇 회였을까요?'}},
+];
+
+const THEMES = [
+ {title:'하루 기온', xTitle:'시각', xUnit:'시', yTitle:'기온', subj:'기온', unit:'도', x:['9시','10시','11시','12시','13시','14시'], next:'15시',
+  scales:[{lo:0,hi:12,step:1},{lo:10,hi:20,step:1}], story:'🌤️ 하루 동안 기온을 한 시간마다 재 보았어요.'},
+ {title:'토마토 키', xTitle:'날짜', xUnit:'일', yTitle:'키', subj:'토마토 키', unit:'cm', x:['1일','3일','5일','7일','9일','11일'], next:'13일',
+  scales:[{lo:0,hi:20,step:2},{lo:20,hi:40,step:2}], story:'🍅 토마토의 키를 이틀마다 재 보았어요.'},
+ {title:'줄넘기 기록', xTitle:'주', xUnit:'주', yTitle:'기록', subj:'줄넘기 기록', unit:'회', x:['1주','2주','3주','4주','5주','6주','7주'], next:'8주',
+  scales:[{lo:0,hi:50,step:5},{lo:50,hi:100,step:5}], story:'🪢 친구의 줄넘기 기록을 주마다 적었어요.'},
+ {title:'고양이 몸무게', xTitle:'월', xUnit:'월', yTitle:'몸무게', subj:'고양이 몸무게', unit:'kg', x:['1월','2월','3월','4월','5월','6월'], next:'7월',
+  scales:[{lo:2,hi:7,step:0.5}], story:'🐱 고양이의 몸무게를 달마다 재 보았어요.'},
+ {title:'급식실 학생 수', xTitle:'시각', xUnit:'분', yTitle:'학생 수', subj:'학생 수', unit:'명', x:['0분','10분','20분','30분','40분','50분'], next:'60분',
+  scales:[{lo:0,hi:100,step:10}], story:'🍚 점심시간에 급식실에 있는 학생 수를 10분마다 세었어요.'},
+ {title:'연못 물 높이', xTitle:'날짜', xUnit:'일', yTitle:'물 높이', subj:'물 높이', unit:'cm', x:['1일','2일','3일','4일','5일','6일'], next:'7일',
+  scales:[{lo:60,hi:80,step:2},{lo:0,hi:60,step:5}], story:'🐸 학교 연못의 물 높이를 날마다 재 보았어요.'},
+];
+const DISTRACT = ['날씨','장소','이름','색깔','요일','기분'];
+const STEP_CANDS = [0.5,1,2,5,10,20];
+
+const BOOST_Q = {
+  up:'선이 <b>가장 많이 올라간 구간</b>(가장 가파르게 오르는 곳)을 눌러 ⚡부스터를 놓으세요!',
+  down:'선이 <b>가장 많이 내려간 구간</b>(가장 가파르게 내려가는 곳)을 눌러 ⚡부스터를 놓으세요!',
+  flat:'<b>변화가 없는 구간</b>(선이 평평한 곳)을 눌러 ⚡부스터를 놓으세요!',
+  maxchange:'오르든 내리든 <b>변화가 가장 큰 구간</b>을 눌러 ⚡부스터를 놓으세요!'
+};
+const PHASE_NAME = {design:'설계', draw:'점찍기', booster:'부스터', ready:'출발 준비', run:'달리기', fall:'달리기', predict:'예측', done:'완료'};
+
+/* ================= 도우미 ================= */
+const $ = id => document.getElementById(id);
+const fmt = v => Number.isInteger(v) ? String(v) : (Math.round(v*10)/10).toFixed(1);
+const r2 = v => Math.round(v*100)/100;
+const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function josa(word, noJong, jong){
+  const c = word.charCodeAt(word.length-1);
+  if(c>=0xAC00 && c<=0xD7A3) return ((c-0xAC00)%28) ? jong : noJong;
+  return noJong;
+}
+const rint = (a,b,R=Math.random) => a + Math.floor(R()*(b-a+1));
+const shuffle = (a,R=Math.random) => { for(let i=a.length-1;i>0;i--){const j=rint(0,i,R);[a[i],a[j]]=[a[j],a[i]];} return a; };
+function mulberry(seed){ let a=seed>>>0; return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function toast(t){ const el=$('toast'); el.textContent=t; el.style.opacity=1; clearTimeout(toast.h); toast.h=setTimeout(()=>el.style.opacity=0,1800); }
+
+let save = {stars:{}};
+try{ save = JSON.parse(localStorage.getItem('lineRunnerSave')) || save; }catch(e){}
+function storeSave(){ try{ localStorage.setItem('lineRunnerSave', JSON.stringify(save)); }catch(e){} }
+
+/* 소리 */
+let AC=null, soundOn=true;
+function beep(f=600,d=0.08,type='sine',v=0.07){
+  if(!soundOn) return;
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(), g=AC.createGain(), t=AC.currentTime;
+    o.type=type; o.frequency.setValueAtTime(f,t);
+    g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(0.001,t+d);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+d);
+  }catch(e){}
+}
+const sfx = {
+  place:()=>beep(700,0.07,'triangle'),
+  good:()=>{beep(660,0.1,'triangle');setTimeout(()=>beep(880,0.15,'triangle'),100);},
+  bad:()=>{beep(220,0.2,'sawtooth',0.05);},
+  boost:()=>{beep(400,0.1,'square',0.04);setTimeout(()=>beep(800,0.12,'square',0.04),80);},
+  fall:()=>{for(let i=0;i<5;i++)setTimeout(()=>beep(500-i*70,0.08,'square',0.04),i*70);},
+  clear:()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,0.15,'triangle'),i*120));}
+};
+
+/* ================= 그래프 설계 규칙 =================
+   - 모든 값이 눈금 위에 와야 한다
+   - 0부터 그려서 12칸이 넘으면 물결선이 필요하다
+   - 그래프는 4칸~12칸 사이가 알맞다 */
+const MAXL=12, MINL=4;
+function isMult(v,step){ const q=v/step; return Math.abs(q-Math.round(q))<1e-6; }
+function computeDesign(v, step){
+  const bad = v.find(x=>!isMult(x,step));
+  if(bad!==undefined) return {ok:false, why:'div', bad};
+  const mx=Math.max(...v), mn=Math.min(...v);
+  const top = r2(Math.ceil(mx/step-1e-9)*step);
+  const noWave = Math.round(top/step);
+  if(noWave<=MAXL){
+    if(noWave<MINL) return {ok:false, why:'few', lines:noWave, noWave};
+    return {ok:true, wave:false, yMin:0, yMax:r2(top+(noWave<MAXL?step:0)), lines:noWave, noWave};
+  }
+  const start = Math.max(step, r2(Math.floor(mn/step+1e-9)*step - step));
+  const lines = Math.round((top-start)/step);
+  if(lines>MAXL) return {ok:false, why:'many', lines, noWave};
+  return {ok:true, wave:true, yMin:start, yMax:r2(top+(lines<MAXL?step:0)), lines, noWave};
+}
+function stepOptions(v, step, R=Math.random){
+  const others = STEP_CANDS.filter(c=>c!==step).sort((a,b)=>Math.abs(Math.log(a/step))-Math.abs(Math.log(b/step)));
+  const pick = [step, ...others.slice(0,3)];
+  return pick.sort((a,b)=>a-b);
+}
+
+/* ================= 랜덤 스테이지 ================= */
+function analyze(v){ const d=[]; for(let i=0;i<v.length-1;i++) d.push(r2(v[i+1]-v[i])); return d; }
+function boosterAnswer(type, d){
+  if(type==='flat'){ const c=d.map((x,i)=>x===0?i:-1).filter(i=>i>=0); return c.length===1?c[0]:-1; }
+  const score = type==='up' ? d.map(x=>x) : type==='down' ? d.map(x=>-x) : d.map(x=>Math.abs(x));
+  const mx = Math.max(...score); if(mx<=0) return -1;
+  const c = score.map((s,i)=>s===mx?i:-1).filter(i=>i>=0);
+  return c.length===1?c[0]:-1;
+}
+function genRandom(R=Math.random){
+  for(let tries=0;tries<3000;tries++){
+    const th = THEMES[rint(0,THEMES.length-1,R)];
+    const sc = th.scales[rint(0,th.scales.length-1,R)];
+    const m = Math.round((sc.hi-sc.lo)/sc.step), n=th.x.length;
+    let k=rint(1,m-1,R); const ks=[k];
+    for(let i=1;i<n;i++){ k=Math.max(0,Math.min(m,k+rint(-3,3,R))); ks.push(k); }
+    const v = ks.map(k=>r2(sc.lo+k*sc.step));
+    if(!computeDesign(v, sc.step).ok) continue;
+    const d = analyze(v);
+    const bt = ['up','down','maxchange','flat'][rint(0,3,R)];
+    if(boosterAnswer(bt,d)<0) continue;
+    let predict=null;
+    const mids=[]; for(let i=0;i<n-1;i++){ const dk=ks[i+1]-ks[i]; if(dk!==0 && dk%2===0) mids.push(i); }
+    if(R()<0.5 && mids.length){
+      const i = mids[rint(0,mids.length-1,R)];
+      const label = `${th.x[i]}${josa(th.x[i],'와','과')} ${th.x[i+1]}의 가운데쯤`;
+      predict={type:'mid', i, label, q:`${label} ${th.subj}${josa(th.subj,'는','은')} 약 몇 ${th.unit}였을까요?`};
+    } else {
+      if(d[n-2]===0) continue;
+      predict={type:'next', label:th.next, q:`이 흐름이 이어진다면 ${th.next}의 ${th.subj}${josa(th.subj,'는','은')} 어떻게 될까요?`};
+    }
+    return {title:th.title, story:th.story, xTitle:th.xTitle, xUnit:th.xUnit, yTitle:th.yTitle, subj:th.subj, unit:th.unit,
+            x:th.x, v, step:sc.step, booster:bt, predict};
+  }
+  return STAGES[0];
+}
+
+/* ================= 화면 전환 ================= */
+function show(id){ ['menu','join','host','game'].forEach(s=>$(s).hidden = s!==id); $('hud').hidden = id!=='game'; }
+function renderMenu(){
+  show('menu'); $('title').textContent='꺾은선 러너';
+  const list=$('stageList'); list.innerHTML='';
+  STAGES.forEach((s,i)=>{
+    const st = save.stars[i+1]||0;
+    const b=document.createElement('button'); b.className='card';
+    b.innerHTML=`<div class="no">스테이지 ${i+1}</div><div class="nm">${s.title}</div><div class="st">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div>`;
+    b.onclick=()=>startRound(s,{kind:'solo', id:i+1, design:$('soloDesign').checked});
+    list.appendChild(b);
+  });
+  const rb=document.createElement('button'); rb.className='card rand';
+  rb.innerHTML=`<div class="no">무한 도전</div><div class="nm">🎲 랜덤 그래프</div><div class="st">매번 새 자료!</div>`;
+  rb.onclick=()=>startRound(genRandom(),{kind:'solo', id:'R', design:$('soloDesign').checked});
+  list.appendChild(rb);
+}
+
+/* ================= 게임 상태 ================= */
+let G=null;
+const cv=$('cv'), ctx=cv.getContext('2d');
+let L={};
+
+function startRound(base, rctx){
+  const s = {...base, v:[...base.v]};
+  Object.assign(s, computeDesign(s.v, s.step));
+  G = {stage:s, ctx:rctx, n:s.x.length, pts:Array(s.x.length).fill(null), hearts:3, falls:0,
+       mode: rctx.design?'design':'draw', designTries:0, booster:null, boosterOk:null, predictOk:null, wrong:-1, ghost:false,
+       run:{seg:0,t:0,x:0,y:0,vy:0,rot:0,timer:0,phase:0}, particles:[], pops:[], t0:performance.now()};
+  closeModal(); show('game');
+  $('title').textContent = rctx.kind==='race' ? `라운드 ${RACE.round}/${RACE.rounds} · ${s.title}` : (rctx.id==='R'?'🎲 ':`${rctx.id}. `)+s.title;
+  $('story').textContent = s.story;
+  renderTable();
+  if(G.mode==='design') setupDesign(); else enterDraw();
+  updateUI();
+}
+function enterDraw(){
+  G.mode='draw';
+  $('designPanel').hidden=true; $('canvasWrap').hidden=false;
+  resize(); updateUI(); notePhase();
+}
+
+function renderTable(){
+  const s=G.stage;
+  let h=`<tr><th>${s.xTitle}(${s.xUnit})</th>${s.x.map((x,i)=>`<th data-c="${i}">${x}</th>`).join('')}</tr>`;
+  h+=`<tr><th>${s.yTitle}(${s.unit})</th>${s.v.map((v,i)=>`<td data-c="${i}">${fmt(v)}</td>`).join('')}</tr>`;
+  $('dataTable').innerHTML=h;
+}
+function highlightCol(c){ document.querySelectorAll('#dataTable td').forEach(td=>td.classList.toggle('hl', +td.dataset.c===c)); }
+
+function updateUI(){
+  if(!G) return;
+  const s=G.stage;
+  let hud = '❤️'.repeat(G.hearts)+'🤍'.repeat(3-G.hearts);
+  if(G.ctx.kind==='race') hud += ` · ${RACE.score}점${RACE.rank?` · ${RACE.rank}등`:''}`;
+  $('hud').textContent = hud;
+  const ab=$('actionBtn'), cb=$('clearBtn'), gd=$('guide');
+  cb.style.visibility = (G.mode==='draw'||G.mode==='design') ? 'visible':'hidden';
+  cb.textContent = G.mode==='design' ? '카드 되돌리기' : '다시 찍기';
+  if(G.mode==='design'){
+    const z=G.dz.slots, full = z.x&&z.y&&z.step&&z.wave;
+    ab.disabled=!full; ab.textContent = full?'설계 완료! ✔':'카드를 모두 놓아요';
+    if(!G.dz.msg) gd.innerHTML='📐 카드를 <b>끌어서</b> 알맞은 칸에 놓으세요. (카드를 누르고 칸을 눌러도 돼요) 가로에는 <b>변하는 때</b>, 세로에는 <b>조사한 양</b>을 넣어요.';
+    else gd.innerHTML=G.dz.msg;
+  } else if(G.mode==='draw'){
+    const left = G.pts.filter(p=>p===null).length;
+    ab.disabled = left>0;
+    ab.textContent = left>0 ? `점 ${left}개 더 찍기` : (G.booster===null?'길 완성! ▶':'출발! 🏃');
+    gd.innerHTML = G.ghost
+      ? '💚 초록 점선 동그라미가 바른 위치예요. 그곳으로 점을 옮겨 보세요.'
+      : G.wrong>=0
+        ? `🔍 빨간 <b>?</b> 점을 고쳐 보세요. 표에서 <b>${s.x[G.wrong]}</b>의 ${s.yTitle}${josa(s.yTitle,'를','을')} 다시 확인!`
+        : `표를 보고 각 ${s.xTitle}에 맞게 그래프를 눌러 점을 찍으세요. 눈금 한 칸은 <b>${fmt(s.step)} ${s.unit}</b>예요.${s.wave?' 🌊물결선 아래는 줄여 놓은 부분이에요.':''}`;
+  } else if(G.mode==='booster'){
+    ab.disabled=true; ab.textContent='구간을 눌러요';
+    gd.innerHTML = '⚡ 부스터 미션: '+BOOST_Q[s.booster];
+  } else if(G.mode==='ready'){
+    ab.disabled=false; ab.textContent='출발! 🏃';
+    gd.innerHTML = '준비 완료! 출발 버튼을 누르면 러너가 내 그래프 길을 달려요.';
+  } else {
+    ab.disabled=true; ab.textContent = G.mode==='run'?'달리는 중…':'…';
+    if(G.mode==='run') gd.innerHTML='🏃 달리는 중! 길이 무너지지 않기를…';
+  }
+}
+
+/* ================= 그래프 설계 (드래그) ================= */
+function setupDesign(){
+  const s=G.stage, R=Math.random;
+  const dis = DISTRACT.filter(d=>d!==s.xTitle && d!==s.yTitle)[rint(0,DISTRACT.length-3,R)];
+  const cards = [
+    {id:'cx', cat:'data', label:`${s.xTitle}(${s.xUnit})`, val:'x'},
+    {id:'cy', cat:'data', label:`${s.yTitle}(${s.unit})`, val:'y'},
+    {id:'cz', cat:'data', label:dis, val:'z'},
+    ...stepOptions(s.v, s.step).map((st,i)=>({id:'n'+i, cat:'num', label:`${fmt(st)} ${s.unit}`, val:st})),
+    {id:'w1', cat:'wave', label:'〰️ 물결선 넣기', val:true},
+    {id:'w0', cat:'wave', label:'물결선 없이', val:false},
+  ];
+  const order = shuffle(cards.filter(c=>c.cat==='data')).concat(cards.filter(c=>c.cat!=='data'));
+  G.dz = {cards:Object.fromEntries(cards.map(c=>[c.id,c])), order:order.map(c=>c.id), slots:{x:null,y:null,step:null,wave:null}, marks:{}, sel:null, msg:''};
+  $('canvasWrap').hidden=true;
+  const p=$('designPanel'); p.hidden=false;
+  p.innerHTML = `
+    <div class="dHead">📐 표를 보고 그래프를 설계해요</div>
+    <div class="dBoard">
+      <div class="slot" data-slot="y"><span class="ph">세로축<br>(조사한 양)</span></div>
+      <div class="sk"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="8,80 26,62 44,40 62,46 80,24 96,30" fill="none" stroke="#c7d7ea" stroke-width="2" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/></svg></div>
+      <div></div>
+      <div class="slot" data-slot="x"><span class="ph">가로축 (변하는 때)</span></div>
+    </div>
+    <div class="dRow">
+      <div class="grp">세로 눈금 한 칸 = <div class="slot" data-slot="step"><span class="ph">눈금</span></div></div>
+      <div class="grp">물결선 <div class="slot" data-slot="wave"><span class="ph">?</span></div></div>
+    </div>
+    <div class="pool" id="pool"></div>`;
+  p.querySelectorAll('.slot').forEach(sl=>sl.addEventListener('click',()=>{ if(G.dz.sel) placeCard(G.dz.sel, sl.dataset.slot); }));
+  $('pool').addEventListener('click', e=>{ if(e.target.id==='pool' && G.dz.sel){ returnCard(G.dz.sel); } });
+  renderDesign(); notePhase();
+}
+function cardEl(c){
+  const b=document.createElement('div'); b.className='dcard '+c.cat+(G.dz.sel===c.id?' sel':''); b.textContent=c.label; b.dataset.id=c.id;
+  b.addEventListener('pointerdown', cardDown); return b;
+}
+function renderDesign(){
+  const z=G.dz, placed=new Set(Object.values(z.slots).filter(Boolean));
+  document.querySelectorAll('#designPanel .slot').forEach(sl=>{
+    const name=sl.dataset.slot, id=z.slots[name];
+    sl.querySelectorAll('.dcard').forEach(e=>e.remove());
+    sl.querySelector('.ph').style.display = id?'none':'';
+    sl.classList.remove('good','bad');
+    if(z.marks[name]) sl.classList.add(z.marks[name]);
+    if(id) sl.appendChild(cardEl(z.cards[id]));
+  });
+  const pool=$('pool'); pool.querySelectorAll('.dcard').forEach(e=>e.remove());
+  z.order.filter(id=>!placed.has(id)).forEach(id=>pool.appendChild(cardEl(z.cards[id])));
+  updateUI();
+}
+const ACCEPT = {x:'data', y:'data', step:'num', wave:'wave'};
+const CAT_NAME = {data:'자료 이름(파란색)', num:'눈금(노란색)', wave:'물결선(초록색)'};
+function placeCard(id, slot){
+  const z=G.dz, c=z.cards[id];
+  z.sel=null;
+  if(ACCEPT[slot]!==c.cat){ toast(`이 칸에는 ${CAT_NAME[ACCEPT[slot]]} 카드를 놓아요`); sfx.bad(); renderDesign(); return; }
+  for(const k in z.slots) if(z.slots[k]===id) z.slots[k]=null;
+  z.slots[slot]=id; delete z.marks[slot]; z.msg='';
+  sfx.place(); renderDesign();
+}
+function returnCard(id){
+  const z=G.dz; z.sel=null;
+  for(const k in z.slots) if(z.slots[k]===id){ z.slots[k]=null; delete z.marks[k]; }
+  renderDesign();
+}
+let drag=null;
+function cardDown(e){
+  e.preventDefault(); e.stopPropagation();
+  drag={el:e.currentTarget, id:e.currentTarget.dataset.id, sx:e.clientX, sy:e.clientY, moved:false, ghost:null, hot:null};
+}
+window.addEventListener('pointermove', e=>{
+  if(!drag) return;
+  if(!drag.moved && Math.hypot(e.clientX-drag.sx, e.clientY-drag.sy)>8){
+    drag.moved=true; drag.ghost=drag.el.cloneNode(true); drag.ghost.classList.add('ghost'); drag.ghost.classList.remove('sel');
+    document.body.appendChild(drag.ghost); drag.el.classList.add('dragging');
+  }
+  if(drag.ghost){
+    const g=drag.ghost; g.style.left=(e.clientX-g.offsetWidth/2)+'px'; g.style.top=(e.clientY-g.offsetHeight/2)+'px';
+    const t=document.elementFromPoint(e.clientX,e.clientY), sl=t&&t.closest('.slot');
+    if(drag.hot&&drag.hot!==sl) drag.hot.classList.remove('hot');
+    if(sl){ sl.classList.add('hot'); drag.hot=sl; }
+  }
+});
+window.addEventListener('pointerup', e=>{
+  if(!drag) return; const d=drag; drag=null;
+  if(d.hot) d.hot.classList.remove('hot');
+  if(d.moved){
+    d.ghost.remove(); d.el.classList.remove('dragging');
+    const t=document.elementFromPoint(e.clientX,e.clientY), sl=t&&t.closest('.slot');
+    if(sl) placeCard(d.id, sl.dataset.slot);
+    else if(t&&t.closest('#pool')) returnCard(d.id);
+    else renderDesign();
+  } else {
+    G.dz.sel = G.dz.sel===d.id ? null : d.id; renderDesign();
+  }
+});
+window.addEventListener('pointercancel', ()=>{ if(drag){ drag.ghost&&drag.ghost.remove(); drag.el.classList.remove('dragging'); drag=null; } });
+
+function checkDesign(){
+  const s=G.stage, z=G.dz, c=k=>z.slots[k]?z.cards[z.slots[k]]:null;
+  const msgs=[]; z.marks={}; G.designTries++;
+  const cx=c('x'), cy=c('y'), cs=c('step'), cw=c('wave');
+  // 가로·세로
+  if(cx.val==='x') z.marks.x='good';
+  else { z.marks.x='bad'; msgs.push(cx.val==='y' ? '↔️ 가로와 세로가 바뀌었어요. 가로에는 <b>변하는 때</b>(시각·날짜·월 등)를 넣어요.' : `↔️ '${cx.label}'${josa(cx.label,'는','은')} 이 표에 없는 자료예요.`); }
+  if(cy.val==='y') z.marks.y='good';
+  else if(cx.val!=='y' || cy.val!=='x'){ z.marks.y='bad'; msgs.push(cy.val==='x' ? '↕️ 세로에는 <b>조사한 양</b>을 넣어요.' : `↕️ '${cy.label}'${josa(cy.label,'는','은')} 이 표에 없는 자료예요.`); }
+  else z.marks.y='bad';
+  // 눈금
+  const d = computeDesign(s.v, cs.val);
+  if(!d.ok){
+    z.marks.step='bad';
+    if(d.why==='div') msgs.push(`📏 눈금 한 칸이 ${fmt(cs.val)} ${s.unit}이면 <b>${fmt(d.bad)} ${s.unit}</b>${josa(s.unit,'는','은')} 눈금 위에 오지 않아요.`);
+    else if(d.why==='many') msgs.push(`📏 칸이 <b>${d.lines}칸</b>이나 돼서 그래프가 너무 빽빽해요. 한 칸을 더 크게 해 보세요. (알맞은 칸 수: ${MINL}~${MAXL}칸)`);
+    else msgs.push(`📏 칸이 <b>${d.lines}칸</b>밖에 안 돼서 변화가 잘 안 보여요. 한 칸을 더 작게 해 보세요.`);
+    msgs.push('〰️ 눈금을 맞히면 물결선도 확인할게요.');
+  } else {
+    z.marks.step='good';
+    if(cw.val===d.wave) z.marks.wave='good';
+    else {
+      z.marks.wave='bad';
+      msgs.push(d.wave ? `〰️ 0부터 그리면 <b>${d.noWave}칸</b>이 필요해요. 값이 없는 아랫부분을 물결선으로 줄여요.`
+                       : `〰️ 0부터 그려도 <b>${d.noWave}칸</b>이면 충분해서 물결선이 필요 없어요.`);
+    }
+  }
+  const ok = Object.values(z.marks).every(m=>m==='good') && Object.keys(z.marks).length===4;
+  if(ok){
+    sfx.good();
+    Object.assign(s, d, {step:cs.val});
+    renderDesign();
+    const waveTxt = d.wave ? `물결선으로 0~${fmt(d.yMin)} ${s.unit}을 줄였어요` : '0부터 시작해요';
+    showModal(`<div class="big">📐</div><h2 class="ok">설계 성공!</h2>
+      <p>가로: <b>${s.xTitle}</b>, 세로: <b>${s.yTitle}(${s.unit})</b><br>눈금 한 칸 <b>${fmt(cs.val)} ${s.unit}</b>, ${waveTxt}.</p>
+      <p>이제 내가 설계한 그래프에 점을 찍어 길을 만들어요!</p>`,
+      [{t:'길 만들러 가기 ▶', main:true, f:enterDraw}]);
+  } else {
+    sfx.bad(); z.msg = msgs.join('<br>'); renderDesign();
+  }
+}
+
+/* ================= 좌표 ================= */
+const snow=[];
+function resize(){
+  if(!G || $('canvasWrap').hidden) return;
+  const w = $('canvasWrap').clientWidth; if(!w) return;
+  const h = Math.round(Math.min(w*0.62, Math.max(260, window.innerHeight*0.52)));
+  const dpr = window.devicePixelRatio||1;
+  cv.width=w*dpr; cv.height=h*dpr; cv.style.height=h+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  L = {W:w,H:h,l:Math.max(52, Math.min(64,w*0.09)),r:16,t:34,b:50};
+  L.pw = L.W-L.l-L.r; L.ph = L.H-L.t-L.b;
+  L.band = G.stage.wave ? 30 : 0;
+  if(!snow.length) for(let i=0;i<40;i++) snow.push({x:Math.random(),y:Math.random(),s:1+Math.random()*2.5,v:0.02+Math.random()*0.04});
+}
+const colX = i => L.l + L.pw*(i+0.5)/G.n;
+function valY(v){ const s=G.stage, bot=L.t+L.ph-L.band, top=L.t+6; return bot - (v-s.yMin)/(s.yMax-s.yMin)*(bot-top); }
+function yVal(py){
+  const s=G.stage, bot=L.t+L.ph-L.band, top=L.t+6;
+  let v = s.yMin + (bot-py)/(bot-top)*(s.yMax-s.yMin);
+  v = s.yMin + Math.round((v-s.yMin)/s.step)*s.step;
+  return r2(Math.max(s.yMin, Math.min(s.yMax, v)));
+}
+const isRight = i => G.pts[i]!==null && Math.abs(G.pts[i]-G.stage.v[i])<1e-6;
+
+/* ================= 입력 ================= */
+cv.addEventListener('pointerdown', e=>{
+  if(!G) return;
+  const rc=cv.getBoundingClientRect(), x=e.clientX-rc.left, y=e.clientY-rc.top;
+  if(G.mode==='draw'){
+    if(x<L.l-10 || y<L.t-16 || y>L.t+L.ph+12) return;
+    const c = Math.max(0, Math.min(G.n-1, Math.round((x-L.l)/L.pw*G.n-0.5)));
+    G.pts[c] = yVal(y);
+    if(G.wrong===c) G.wrong=-1;
+    G.pops.push({x:colX(c),y:valY(G.pts[c]),t:0});
+    highlightCol(c); sfx.place(); updateUI();
+  } else if(G.mode==='booster'){
+    if(x<colX(0)-10 || x>colX(G.n-1)+10) return;
+    const seg = Math.max(0, Math.min(G.n-2, Math.floor((x-colX(0))/(colX(1)-colX(0)))));
+    chooseBooster(seg);
+  }
+});
+$('clearBtn').onclick=()=>{
+  if(!G) return;
+  if(G.mode==='draw'){ G.pts=G.pts.map(()=>null); G.wrong=-1; highlightCol(-1); updateUI(); }
+  else if(G.mode==='design'){ for(const k in G.dz.slots) G.dz.slots[k]=null; G.dz.marks={}; G.dz.msg=''; renderDesign(); }
+};
+$('actionBtn').onclick=()=>{
+  if(!G) return;
+  if(G.mode==='design') checkDesign();
+  else if(G.mode==='draw'){
+    highlightCol(-1);
+    if(G.booster===null){ G.mode='booster'; sfx.place(); notePhase(); } else startRun();
+    updateUI();
+  } else if(G.mode==='ready') startRun();
+};
+$('soundBtn').onclick=()=>{ soundOn=!soundOn; $('soundBtn').textContent=soundOn?'🔊':'🔇'; };
+window.addEventListener('resize', resize);
+
+/* ================= 부스터 ================= */
+function chooseBooster(seg){
+  const s=G.stage, d=analyze(s.v), ans=boosterAnswer(s.booster,d);
+  G.booster = ans; G.boosterOk = seg===ans; G.mode='boosterWait';
+  const segTxt = `${s.x[ans]} → ${s.x[ans+1]}`;
+  const ch = d[ans]>0?`+${fmt(d[ans])}`:fmt(d[ans]);
+  const why = s.booster==='flat' ? `${s.yTitle}${josa(s.yTitle,'가','이')} 그대로예요(변화 0 ${s.unit}).` : `${ch} ${s.unit}만큼 변했어요. 선의 기울기가 가장 가팔라요.`;
+  const go=()=>{G.mode='ready';updateUI();notePhase();};
+  if(G.boosterOk){
+    sfx.good(); burst((colX(seg)+colX(seg+1))/2, (valY(s.v[seg])+valY(s.v[seg+1]))/2, '#ffd23f', 24);
+    showModal(`<h2 class="ok">⚡ 부스터 설치 성공!</h2><p><b>${segTxt}</b> 구간에서 ${why}</p>`, [{t:'좋아요!',main:true,f:go}]);
+  } else {
+    sfx.bad();
+    showModal(`<h2 class="no">아쉬워요!</h2><p>정답은 <b>${segTxt}</b> 구간이에요.<br>${why}</p><p>부스터는 정답 구간에 놓아 줄게요.</p>`, [{t:'알겠어요',main:true,f:go}]);
+  }
+}
+
+/* ================= 달리기 ================= */
+function startRun(){
+  G.mode='run'; const r=G.run;
+  r.seg=0; r.t=0; r.vy=0; r.rot=0; r.timer=0;
+  r.x=colX(0); r.y=valY(G.pts[0]);
+  updateUI(); notePhase();
+  if(!isRight(0)) setTimeout(()=>breakAt(0),400);
+}
+function breakAt(j){
+  G.mode='fall'; G.wrong=j; sfx.fall();
+  burst(colX(j), valY(G.pts[j]), '#8d6e63', 30);
+  G.run.vy=-180; G.run.timer=0;
+}
+function onFallen(){
+  G.falls++; G.hearts=Math.max(0,G.hearts-1);
+  const s=G.stage, j=G.wrong;
+  if(G.hearts===0) G.ghost=true;
+  G.mode='draw'; updateUI(); notePhase();
+  showModal(`<div class="big">💥</div><h2>길이 무너졌어요!</h2>
+    <p><b>${s.x[j]}</b> 점이 표와 달라요.<br>표에서 ${s.x[j]}의 ${s.yTitle}${josa(s.yTitle,'를','을')} 확인하고, 세로 눈금 한 칸이 <b>${fmt(s.step)} ${s.unit}</b>인지 세어 보세요.</p>
+    ${G.ghost?'<p>💚 하트를 다 써서 <b>도움 점</b>이 나타났어요.</p>':''}`,
+    [{t:'점 고치러 가기',main:true,f:()=>highlightCol(j)}]);
+}
+function finishRun(){ G.mode='predict'; updateUI(); notePhase(); setTimeout(showPredict, 500); }
+
+/* ================= 예측 관문 ================= */
+function showPredict(){
+  if(!G) return;
+  const s=G.stage, p=s.predict;
+  let choices;
+  if(p.type==='next'){
+    choices=[{t:'오를 것이다 📈',v:'up'},{t:'내릴 것이다 📉',v:'down'},{t:'변화 없을 것이다 ➡️',v:'flat'}];
+  } else {
+    const a=s.v[p.i], b=s.v[p.i+1], ans=r2((a+b)/2), st=Math.abs(b-a)/2;
+    let far = r2(Math.max(a,b)+st*2);
+    choices = shuffle([ans,a,b,far].filter((x,i,arr)=>arr.indexOf(x)===i)).map(x=>({t:`${fmt(x)} ${s.unit}`,v:x}));
+  }
+  showModal(`<div class="big">🌉</div><h2>예측 관문</h2><p>다리를 놓으려면 그래프를 보고 예측하세요!</p><p><b>${p.q}</b></p>`, null, choices, answerPredict);
+}
+function answerPredict(val){
+  const s=G.stage, p=s.predict;
+  let ok, exp;
+  if(p.type==='next'){
+    const d=s.v[G.n-1]-s.v[G.n-2], dir=d>0?'up':d<0?'down':'flat';
+    ok = val===dir;
+    const w = dir==='up'?'올라가고':'내려가고', w2 = dir==='up'?'오를':'내릴';
+    exp = `마지막 구간(${s.x[G.n-2]} → ${s.x[G.n-1]})에서 ${s.subj}${josa(s.subj,'가','이')} ${w} 있어요. 그래서 ${p.label}에도 ${w2} 것이라고 예상할 수 있어요.`;
+  } else {
+    const a=s.v[p.i], b=s.v[p.i+1], ans=r2((a+b)/2);
+    ok = Math.abs(val-ans)<1e-6;
+    exp = `${s.x[p.i]}에는 ${fmt(a)} ${s.unit}, ${s.x[p.i+1]}에는 ${fmt(b)} ${s.unit}예요. 그 가운데쯤이니 두 값의 가운데인 약 <b>${fmt(ans)} ${s.unit}</b>라고 예상할 수 있어요.`;
+  }
+  G.predictOk = ok;
+  ok ? sfx.good() : sfx.bad();
+  showModal(`<h2 class="${ok?'ok':'no'}">${ok?'🌉 다리 완성!':'다리가 흔들려요!'}</h2><p>${exp}</p>`, [{t:'결과 보기',main:true,f:roundEnd}]);
+}
+
+/* ================= 라운드 끝 ================= */
+function roundScore(){
+  const sec = (performance.now()-G.t0)/1000;
+  const parts = [];
+  if(G.ctx.design) parts.push(['📐 그래프 설계', G.designTries<=1?100:G.designTries===2?60:30]);
+  parts.push(['🛤️ 길 만들기', Math.max(20, 100-30*G.falls)]);
+  parts.push(['⚡ 부스터 미션', G.boosterOk?50:0]);
+  parts.push(['🌉 예측 관문', G.predictOk?50:0]);
+  parts.push([`⏱️ 빠르기 보너스 (${Math.round(sec)}초)`, Math.max(0, 100-Math.floor(sec))]);
+  return parts;
+}
+function roundEnd(){
+  G.mode='done'; sfx.clear();
+  for(let i=0;i<5;i++) setTimeout(()=>G&&burst(L.W*Math.random(), L.H*0.3, ['#ff6b6b','#ffd23f','#4dabf7','#69db7c'][i%4], 20), i*150);
+  if(G.ctx.kind==='race') return raceRoundEnd();
+  const stars = (G.falls===0?1:0)+(G.boosterOk?1:0)+(G.predictOk?1:0);
+  const id=G.ctx.id;
+  if(id!=='R'){ save.stars[id]=Math.max(save.stars[id]||0, stars); storeSave(); }
+  const row=(ok,t)=>`<p>${ok?'⭐':'☆'} ${t}</p>`;
+  const cur=G, btns=[{t:'다시 하기',f:()=>startRound(STAGES[id-1]||genRandom(),cur.ctx)}];
+  const nextCtx={...cur.ctx};
+  if(id==='R') btns.push({t:'새 랜덤 🎲',main:true,f:()=>startRound(genRandom(),nextCtx)});
+  else if(id<STAGES.length) btns.push({t:'다음 스테이지 ▶',main:true,f:()=>startRound(STAGES[id],{...nextCtx,id:id+1})});
+  else btns.push({t:'랜덤 도전 🎲',main:true,f:()=>startRound(genRandom(),{...nextCtx,id:'R'})});
+  showModal(`<h2>🏁 스테이지 클리어!</h2><div class="big">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+    ${G.ctx.design?`<p>${G.designTries<=1?'📐 그래프 설계 한 번에 성공!':`📐 그래프 설계 ${G.designTries}번 만에 성공`}</p>`:''}
+    ${row(G.falls===0,'한 번에 길 만들기')}${row(G.boosterOk,'부스터 미션')}${row(G.predictOk,'예측 관문')}`, btns);
+}
+
+/* ================= 모달 ================= */
+function showModal(html, buttons, choices, onChoice){
+  const box=$('mbox'); box.innerHTML=html;
+  if(choices){
+    const w=document.createElement('div'); w.className='choices'+(choices.length===3?' one':'');
+    choices.forEach(c=>{ const b=document.createElement('button'); b.textContent=c.t; b.onclick=()=>{closeModal(); onChoice(c.v);}; w.appendChild(b); });
+    box.appendChild(w);
+  }
+  if(buttons){
+    const w=document.createElement('div'); w.className='mbtns';
+    buttons.forEach(c=>{ const b=document.createElement('button'); b.textContent=c.t; if(c.main) b.className='main';
+      b.onclick=()=>{closeModal(); c.f&&c.f();}; w.appendChild(b); });
+    box.appendChild(w);
+  }
+  $('modal').hidden=false;
+}
+function closeModal(){ $('modal').hidden=true; }
+
+/* ================= 그리기 ================= */
+function burst(x,y,color,n){ if(!G) return; for(let i=0;i<n;i++) G.particles.push({x,y,vx:(Math.random()-.5)*260,vy:-Math.random()*240,life:1,color,s:3+Math.random()*4}); }
+function drawBG(dt){
+  const g=ctx.createLinearGradient(0,0,0,L.H); g.addColorStop(0,'#9fd3ff'); g.addColorStop(1,'#e8f5ff');
+  ctx.fillStyle=g; ctx.fillRect(0,0,L.W,L.H);
+  ctx.fillStyle='#d7ecfb';
+  ctx.beginPath(); ctx.moveTo(0,L.H);
+  for(let x=0;x<=L.W;x+=L.W/6) ctx.lineTo(x, L.H*0.55 + Math.sin(x*0.02)*30);
+  ctx.lineTo(L.W,L.H); ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.85)';
+  snow.forEach(f=>{ f.y+=f.v*dt; if(f.y>1){f.y=0;f.x=Math.random();}
+    ctx.beginPath(); ctx.arc(f.x*L.W,f.y*L.H,f.s,0,7); ctx.fill(); });
+}
+function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function zig(y, reverse){
+  const x0=L.l-8, x1=L.l+L.pw, steps=Math.ceil((x1-x0)/12);
+  for(let k=0;k<=steps;k++){
+    const kk = reverse? steps-k : k, x=x0+(x1-x0)*kk/steps, yy=y+(kk%2?-3:3);
+    if(k===0 && !reverse) ctx.moveTo(x,yy); else ctx.lineTo(x,yy);
+  }
+}
+function drawGraph(){
+  const s=G.stage, bot=L.t+L.ph;
+  ctx.fillStyle='rgba(255,255,255,.9)'; roundRect(L.l, L.t-4, L.pw, L.ph+4, 8); ctx.fill();
+  const nLines=Math.round((s.yMax-s.yMin)/s.step), fs = L.W<480?11:13;
+  ctx.font=`${fs}px Jua, sans-serif`;
+  for(let k=0;k<=nLines;k++){
+    const v=r2(s.yMin+k*s.step), y=valY(v);
+    ctx.strokeStyle = k%5===0?'#a9c1dc':'#d5e3f2'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(L.l,y); ctx.lineTo(L.l+L.pw,y); ctx.stroke();
+    if(nLines<=14 || k%2===0){ ctx.fillStyle='#3b4f6b'; ctx.textAlign='right'; ctx.textBaseline='middle'; ctx.fillText(fmt(v), L.l-6, y); }
+  }
+  for(let i=0;i<G.n;i++){
+    ctx.strokeStyle='#e4edf7'; ctx.beginPath(); ctx.moveTo(colX(i),L.t); ctx.lineTo(colX(i),bot); ctx.stroke();
+    ctx.fillStyle='#3b4f6b'; ctx.textAlign='center'; ctx.textBaseline='top';
+    const lbl=s.x[i], sp=lbl.indexOf(' ');
+    if(sp>0 && L.pw/G.n<70){ ctx.fillText(lbl.slice(0,sp),colX(i),bot+6); ctx.fillText(lbl.slice(sp+1),colX(i),bot+6+fs+1); }
+    else ctx.fillText(lbl, colX(i), bot+6);
+  }
+  if(s.wave){
+    ctx.fillStyle='#3b4f6b'; ctx.textAlign='right'; ctx.textBaseline='middle'; ctx.fillText('0', L.l-6, bot);
+    const ym = bot - L.band/2;
+    ctx.fillStyle='#fff'; ctx.beginPath(); zig(ym-4); ctx.lineTo(L.l+L.pw, ym+4); zig(ym+4,true); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='#3b4f6b'; ctx.lineWidth=1.5;
+    ctx.beginPath(); zig(ym-4); ctx.stroke(); ctx.beginPath(); zig(ym+4); ctx.stroke();
+  }
+  ctx.strokeStyle='#3b4f6b'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(L.l,L.t-4); ctx.lineTo(L.l,bot); ctx.lineTo(L.l+L.pw,bot); ctx.stroke();
+  ctx.fillStyle='#1f5fa8'; ctx.textAlign='left'; ctx.textBaseline='bottom'; ctx.font=`${fs+1}px Jua, sans-serif`;
+  ctx.fillText(`(${s.unit}) ${s.yTitle}`, 6, L.t-8);
+  ctx.textAlign='right'; ctx.fillText(`${s.xTitle}(${s.xUnit})`, L.l+L.pw, L.H-2);
+}
+function drawPath(time){
+  const s=G.stage;
+  for(let i=0;i<G.n-1;i++){
+    if(G.pts[i]===null||G.pts[i+1]===null) continue;
+    if(G.mode==='fall' && (i===G.wrong-1||i===G.wrong)) continue;
+    const x0=colX(i),y0=valY(G.pts[i]),x1=colX(i+1),y1=valY(G.pts[i+1]);
+    if(G.mode==='booster'){
+      ctx.strokeStyle=`rgba(255,210,63,${0.35+0.3*Math.sin(time*6+i)})`; ctx.lineWidth=26; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
+    }
+    ctx.lineCap='round';
+    ctx.strokeStyle='#8d6e63'; ctx.lineWidth=10; ctx.beginPath(); ctx.moveTo(x0,y0+3); ctx.lineTo(x1,y1+3); ctx.stroke();
+    ctx.strokeStyle='#f4fbff'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(x0,y0-1); ctx.lineTo(x1,y1-1); ctx.stroke();
+    if(G.booster===i && G.mode!=='booster'){
+      ctx.font='22px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='bottom';
+      ctx.fillText('⚡',(x0+x1)/2,(y0+y1)/2-8+Math.sin(time*5)*3);
+    }
+  }
+  if(G.ghost){
+    ctx.setLineDash([4,4]); ctx.strokeStyle='#2fb36a'; ctx.lineWidth=2.5;
+    s.v.forEach((v,i)=>{ ctx.beginPath(); ctx.arc(colX(i),valY(v),12,0,7); ctx.stroke(); });
+    ctx.setLineDash([]);
+  }
+  G.pts.forEach((p,i)=>{
+    if(p===null || (G.mode==='fall' && i===G.wrong)) return;
+    const x=colX(i), y=valY(p);
+    if(G.mode==='draw'){
+      ctx.setLineDash([3,4]); ctx.strokeStyle='rgba(31,95,168,.35)'; ctx.lineWidth=1.2;
+      ctx.beginPath(); ctx.moveTo(L.l,y); ctx.lineTo(x,y); ctx.stroke(); ctx.setLineDash([]);
+    }
+    const bad = G.mode==='draw' && i===G.wrong;
+    ctx.fillStyle=bad?'#ffe1e1':'#fff'; ctx.strokeStyle=bad?'#e0453a':'#1f5fa8'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.arc(x,y,8,0,7); ctx.fill(); ctx.stroke();
+    if(bad){ ctx.fillStyle='#e0453a'; ctx.font='bold 16px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.fillText('?',x,y-11); }
+  });
+  G.pops = G.pops.filter(p=>{ p.t+=1/60; ctx.strokeStyle=`rgba(31,95,168,${Math.max(0,1-p.t*3)})`; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(p.x,p.y,8+p.t*60,0,7); ctx.stroke(); return p.t<0.33; });
+}
+function drawRunner(x,y,phase,rot,boost){
+  ctx.save(); ctx.translate(x,y-17); ctx.rotate(rot);
+  if(boost){ ctx.fillStyle='rgba(255,140,0,.7)'; ctx.beginPath(); ctx.moveTo(-12,-4); ctx.lineTo(-34-Math.random()*10,0); ctx.lineTo(-12,6); ctx.fill(); }
+  ctx.strokeStyle='#24324a'; ctx.lineWidth=3; ctx.lineCap='round';
+  const a=Math.sin(phase)*0.8;
+  ctx.beginPath(); ctx.moveTo(-4,10); ctx.lineTo(-4+Math.sin(a)*8,18); ctx.moveTo(4,10); ctx.lineTo(4-Math.sin(a)*8,18); ctx.stroke();
+  ctx.fillStyle='#ff8a3d'; ctx.beginPath(); ctx.arc(0,0,13,0,7); ctx.fill();
+  ctx.fillStyle='#e03131'; ctx.fillRect(-12,4,24,5);
+  ctx.fillStyle='#4dabf7'; ctx.beginPath(); ctx.arc(0,-6,12,Math.PI,0); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(0,-17,4,0,7); ctx.fill();
+  ctx.fillStyle='#24324a'; ctx.beginPath(); ctx.arc(4,-1,2.2,0,7); ctx.arc(9,-1,2.2,0,7); ctx.fill();
+  ctx.restore();
+}
+let last=performance.now(), time=0;
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000); last=now; time+=dt;
+  if(G && !$('game').hidden && !$('canvasWrap').hidden && L.W){
+    drawBG(dt); drawGraph(); drawPath(time);
+    const r=G.run;
+    if(G.mode==='run'){
+      const boost = G.booster===r.seg;
+      if(boost && r.t===0) sfx.boost();
+      r.t += dt/(boost?0.35:0.9); r.phase+=dt*(boost?30:16);
+      if(r.t>=1){
+        r.t=0; r.seg++;
+        if(!isRight(r.seg)){ r.x=colX(r.seg); r.y=valY(G.pts[r.seg]); breakAt(r.seg); }
+        else if(r.seg>=G.n-1){ r.x=colX(G.n-1); r.y=valY(G.pts[G.n-1]); finishRun(); }
+      }
+      if(G.mode==='run'){
+        const x0=colX(r.seg),y0=valY(G.pts[r.seg]),x1=colX(r.seg+1),y1=valY(G.pts[r.seg+1]);
+        r.x=x0+(x1-x0)*r.t; r.y=y0+(y1-y0)*r.t;
+        if(boost && Math.random()<0.5) G.particles.push({x:r.x-10,y:r.y-12,vx:-80,vy:-20,life:.5,color:'#ffd23f',s:3});
+      }
+      drawRunner(r.x,r.y,r.phase,0,boost);
+    } else if(G.mode==='fall'){
+      r.timer+=dt; r.vy+=900*dt; r.y+=r.vy*dt; r.x+=40*dt; r.rot+=6*dt;
+      drawRunner(r.x,r.y,r.phase,r.rot,false);
+      if(r.timer>1.3) onFallen();
+    } else if(G.mode==='predict'||G.mode==='done'){
+      drawRunner(colX(G.n-1),valY(G.pts[G.n-1]), time*2, 0, false);
+    } else {
+      const y0 = G.pts[0]!==null ? valY(G.pts[0]) : L.t+L.ph-L.band;
+      drawRunner(colX(0), y0, 0, Math.sin(time*3)*0.08, false);
+    }
+    G.particles = G.particles.filter(p=>{ p.life-=dt*1.2; p.vy+=500*dt; p.x+=p.vx*dt; p.y+=p.vy*dt;
+      ctx.globalAlpha=Math.max(0,p.life); ctx.fillStyle=p.color; ctx.fillRect(p.x,p.y,p.s,p.s); ctx.globalAlpha=1; return p.life>0; });
+  }
+  requestAnimationFrame(loop);
+}
+
+/* =====================================================
+   멀티플레이 레이스 (PeerJS, 로그인 없이 4자리 코드)
+   ===================================================== */
+const PFX='linerunner-43-';
+let peer=null, conn=null, myId=null, RACE=null, H=null;
+function loadPeer(cb){
+  if(window.Peer) return cb(true);
+  const urls=['https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'];
+  let i=0; const load=()=>{ const s=document.createElement('script'); s.src=urls[i]; s.onload=()=>cb(true); s.onerror=()=>{ i++; i<urls.length?load():cb(false); }; document.head.appendChild(s); };
+  load();
+}
+function netReset(){
+  try{ conn&&conn.close(); }catch(e){} try{ peer&&peer.destroy(); }catch(e){}
+  peer=null; conn=null; RACE=null; H=null; clearInterval(netReset.h);
+}
+function notePhase(){
+  if(!G || G.ctx.kind!=='race' || !RACE) return;
+  RACE.phase = PHASE_NAME[G.mode]||'';
+  sendProg();
+}
+function sendProg(){
+  if(conn && conn.open) try{ conn.send({t:'prog', round:RACE.round, phase:RACE.phase, score:RACE.score, done:RACE.done}); }catch(e){}
+}
+
+/* ---- 학생 ---- */
+$('goJoin').onclick=()=>{
+  show('join'); $('title').textContent='레이스 참가';
+  try{ $('jName').value = localStorage.getItem('lineRunnerName')||''; }catch(e){}
+  $('jStatus').textContent='';
+};
+$('jCode').addEventListener('input',e=>{ e.target.value=e.target.value.replace(/\D/g,'').slice(0,4); });
+$('jGo').onclick=()=>{
+  const name=$('jName').value.trim().slice(0,6), team=+$('jTeam').value, code=$('jCode').value;
+  if(!name){ $('jStatus').textContent='이름을 써 주세요.'; return; }
+  if(code.length!==4){ $('jStatus').textContent='참가 코드 숫자 4개를 입력해 주세요.'; return; }
+  try{ localStorage.setItem('lineRunnerName',name); }catch(e){}
+  $('jGo').disabled=true; $('jStatus').textContent='연결하는 중…';
+  loadPeer(ok=>{
+    if(!ok){ $('jGo').disabled=false; $('jStatus').textContent='인터넷에 연결되지 않았어요. 혼자 연습하기는 할 수 있어요.'; return; }
+    netReset();
+    RACE={name, team, round:0, rounds:0, score:0, rank:null, board:[], done:false, phase:'대기'};
+    peer=new window.Peer({debug:0});
+    peer.on('error',e=>{
+      $('jGo').disabled=false;
+      if(e.type==='peer-unavailable') $('jStatus').textContent='그 코드의 레이스를 찾을 수 없어요. 코드를 다시 확인해요.';
+      else $('jStatus').textContent='연결이 불안정해요. 잠시 뒤 다시 해 주세요.';
+    });
+    peer.on('open',id=>{
+      myId=id;
+      conn=peer.connect(PFX+code,{serialization:'json',reliable:true});
+      conn.on('open',()=>{ conn.send({t:'hi', name, team}); waitScreen(); });
+      conn.on('data',clientData);
+      conn.on('close',()=>{ if(RACE && !RACE.ended){ RACE=null; G=null; showModal('<div class="big">🔌</div><h2>연결이 끊겼어요</h2><p>참가 코드를 다시 입력해서 들어와 주세요.</p>',[{t:'처음으로',main:true,f:renderMenu}]); } });
+    });
+  });
+};
+function waitScreen(){
+  G=null; show('join');
+  $('jStatus').innerHTML=`✅ <b>${esc(RACE.name)}</b>${RACE.team?` (${RACE.team}모둠)`:''} 참가 완료! 선생님이 시작하면 레이스가 시작돼요.`;
+}
+function clientData(d){
+  if(!d || typeof d!=='object' || !RACE) return;
+  if(d.t==='start'){
+    Object.assign(RACE,{seed:d.seed, rounds:d.rounds, design:d.design, round:1, score:0, done:false, ended:false, rank:null});
+    startRaceRound();
+  } else if(d.t==='board'){
+    RACE.board=d.list; const i=d.list.findIndex(p=>p.id===myId); RACE.rank=i>=0?i+1:null;
+    if(G) updateUI();
+    if(RACE.done && !RACE.ended) showWaitFinal();
+  } else if(d.t==='end'){
+    RACE.ended=true; showFinal(d.list, d.teams, false);
+  } else if(d.t==='kick'){
+    RACE.ended=true; netReset(); G=null; showModal('<h2>레이스에서 나왔어요</h2>',[{t:'처음으로',main:true,f:renderMenu}]);
+  }
+}
+function startRaceRound(){
+  const st = genRandom(mulberry(RACE.seed*31+RACE.round));
+  startRound(st,{kind:'race', design:RACE.design});
+}
+function raceRoundEnd(){
+  const parts=roundScore(), sum=parts.reduce((a,p)=>a+p[1],0);
+  RACE.score+=sum;
+  const lastRound = RACE.round>=RACE.rounds;
+  if(lastRound){ RACE.done=true; RACE.phase='완주'; }
+  sendProg(); updateUI();
+  const list = parts.map(p=>`<div><span>${p[0]}</span><b>+${p[1]}</b></div>`).join('');
+  showModal(`<h2>🏁 라운드 ${RACE.round} 끝!</h2><div class="scoreList">${list}<div><span>이번 라운드</span><b>${sum}점</b></div></div>
+    <p>지금까지 <b>${RACE.score}점</b>${RACE.rank?` · 현재 <b>${RACE.rank}등</b>`:''}</p>`,
+    [{t: lastRound?'완주! 결과 기다리기':'다음 라운드 ▶', main:true, f:()=>{
+      if(lastRound) showWaitFinal(); else { RACE.round++; startRaceRound(); }
+    }}]);
+}
+function showWaitFinal(){
+  if(!$('modal').hidden && !$('mbox').querySelector('.waitFinal')) return;
+  const top = (RACE.board||[]).slice(0,5).map((p,i)=>`<div><span>${i+1}. ${esc(p.name)}</span><b>${p.score}점</b></div>`).join('');
+  showModal(`<div class="waitFinal"></div><div class="big">🎉</div><h2>완주했어요!</h2><p>총 <b>${RACE.score}점</b>${RACE.rank?` · 현재 <b>${RACE.rank}등</b>`:''}</p>
+    <p>다른 친구들이 끝날 때까지 기다려요.</p><div class="scoreList">${top}</div>`);
+}
+
+/* ---- 선생님(진행) ---- */
+$('goHost').onclick=()=>{
+  show('host'); $('title').textContent='레이스 진행';
+  $('hLobby').hidden=false; $('hRace').hidden=true; $('hCode').textContent='····';
+  $('hStatus').textContent='연결 준비 중…';
+  loadPeer(ok=>{
+    if(!ok){ $('hStatus').textContent='인터넷에 연결되지 않아 레이스를 열 수 없어요.'; return; }
+    netReset();
+    H={players:new Map(), running:false, ended:false};
+    hostOpen();
+    netReset.h = setInterval(hostTick, 1000);
+  });
+};
+function hostOpen(){
+  H.code=String(rint(1000,9999));
+  peer=new window.Peer(PFX+H.code,{debug:0});
+  peer.on('open',()=>{ $('hCode').textContent=H.code; $('hStatus').textContent='학생들은 [레이스 참가하기]에서 이 코드를 입력해요.'; });
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'){ try{peer.destroy();}catch(x){} hostOpen(); }
+    else if(e.type!=='peer-unavailable') $('hStatus').textContent='연결 문제가 생겼어요('+e.type+'). 잠시 뒤 다시 열어 주세요.';
+  });
+  peer.on('disconnected',()=>{ try{peer.reconnect();}catch(e){} });
+  peer.on('connection',cn=>{
+    cn.on('data',d=>hostData(cn,d));
+    const bye=()=>{ const p=H&&H.players.get(cn.peer); if(p){ p.online=false; renderHost(); } };
+    cn.on('close',bye); cn.on('error',bye);
+  });
+}
+function hostData(cn,d){
+  if(!H || !d || typeof d!=='object') return;
+  if(d.t==='hi'){
+    const name=String(d.name||'친구').slice(0,6), team=Math.max(0,Math.min(6,+d.team||0));
+    H.players.set(cn.peer,{id:cn.peer, name, team, score:0, round:0, phase:'대기', done:false, online:true, conn:cn, kick:0});
+    if(H.running) try{ cn.send({t:'start', seed:H.seed, rounds:H.rounds, design:H.design}); }catch(e){}
+    renderHost();
+  } else if(d.t==='prog'){
+    const p=H.players.get(cn.peer); if(!p) return;
+    p.round=+d.round||0; p.phase=String(d.phase||'').slice(0,8); p.score=+d.score||0; p.done=!!d.done;
+  }
+}
+function boardList(){
+  return [...H.players.values()].filter(p=>p.online||p.score>0)
+    .sort((a,b)=>b.score-a.score || b.round-a.round)
+    .map(p=>({id:p.id, name:p.name, team:p.team, score:p.score, round:p.round, phase:p.phase, done:p.done}));
+}
+function teamList(){
+  const t={};
+  H.players.forEach(p=>{ if(!p.team) return; (t[p.team]=t[p.team]||{team:p.team,sum:0,n:0}); t[p.team].sum+=p.score; t[p.team].n++; });
+  return Object.values(t).map(x=>({team:x.team, avg:Math.round(x.sum/x.n), n:x.n})).sort((a,b)=>b.avg-a.avg);
+}
+function broadcast(msg){ H.players.forEach(p=>{ if(p.online && p.conn && p.conn.open) try{ p.conn.send(msg); }catch(e){} }); }
+function hostTick(){
+  if(!H) return;
+  if(H.running && !H.ended){
+    const list=boardList();
+    broadcast({t:'board', list});
+    const live=[...H.players.values()].filter(p=>p.online);
+    if(live.length && live.every(p=>p.done)) hostEnd();
+  }
+  renderHost();
+}
+function renderHost(){
+  if(!H || $('host').hidden) return;
+  const ps=[...H.players.values()].filter(p=>p.online);
+  $('hCount').textContent=ps.length;
+  $('hStart').disabled = ps.length===0 || H.running;
+  const chips=$('hChips'); chips.innerHTML='';
+  ps.forEach(p=>{
+    const c=document.createElement('button'); c.className='chip'+(p.kick?' warn':'');
+    c.textContent = p.kick ? `${p.name} 내보낼까요?` : `${p.name}${p.team?` · ${p.team}모둠`:''}`;
+    c.onclick=()=>{ if(p.kick){ try{p.conn.send({t:'kick'});}catch(e){} setTimeout(()=>{try{p.conn.close();}catch(e){}},300); H.players.delete(p.id); }
+                    else { p.kick=1; setTimeout(()=>{p.kick=0; renderHost();},2500); } renderHost(); };
+    chips.appendChild(c);
+  });
+  if(H.running){
+    const list=boardList();
+    $('hRaceInfo').textContent = H.ended ? '🏆 레이스 끝!' : `🏁 레이스 중 · ${H.rounds}라운드 · 완주 ${list.filter(p=>p.done).length}/${list.length}명`;
+    $('hBoard').innerHTML = list.map((p,i)=>{
+      const pr = p.done?1:Math.max(0,(p.round-1))/H.rounds;
+      return `<tr><td>${i+1}</td><td>${esc(p.name)}</td><td>${p.team||'-'}</td>
+        <td><div class="bar"><i style="width:${Math.round(pr*100)}%"></i></div><small>${p.done?'완주 🎉':`${p.round}R · ${esc(p.phase)}`}</small></td><td><b>${p.score}</b></td></tr>`;
+    }).join('');
+    const tl=teamList();
+    $('hTeams').innerHTML = tl.length ? '모둠 평균: '+tl.map((t,i)=>`${i===0?'👑':''}${t.team}모둠 <b>${t.avg}</b>점`).join(' · ') : '';
+  }
+}
+$('hStart').onclick=()=>{
+  if(!H) return;
+  H.running=true; H.ended=false; H.seed=rint(1,1e6); H.rounds=+$('hRounds').value; H.design=$('hDesign').checked;
+  H.players.forEach(p=>{ p.score=0; p.round=1; p.done=false; p.phase='시작'; });
+  broadcast({t:'start', seed:H.seed, rounds:H.rounds, design:H.design});
+  $('hLobby').hidden=true; $('hRace').hidden=false; $('hEnd').textContent='레이스 끝내기';
+  sfx.clear(); renderHost();
+};
+$('hEnd').onclick=()=>{
+  if(!H) return;
+  if(H.ended){ H.running=false; H.ended=false; $('hLobby').hidden=false; $('hRace').hidden=true; renderHost(); return; }
+  hostEnd();
+};
+function hostEnd(){
+  H.ended=true; const list=boardList(), teams=teamList();
+  broadcast({t:'end', list, teams});
+  $('hEnd').textContent='새 레이스 준비';
+  renderHost(); showFinal(list, teams, true);
+}
+function showFinal(list, teams, isHost){
+  const pod=(p,cls,m)=>p?`<div class="${cls}">${m}<br><b>${esc(p.name)}</b><br>${p.score}점</div>`:'';
+  const mine = !isHost && RACE ? list.findIndex(p=>p.id===myId) : -1;
+  const rest = list.slice(3,10).map((p,i)=>`<div><span>${i+4}. ${esc(p.name)}</span><b>${p.score}점</b></div>`).join('');
+  const tt = teams&&teams.length ? `<p>👑 모둠 우승: <b>${teams[0].team}모둠</b> (평균 ${teams[0].avg}점)</p>` : '';
+  if(!isHost){ G=null; sfx.clear(); }
+  showModal(`<h2>🏆 레이스 결과</h2>
+    <div class="podium">${pod(list[1],'p2','🥈')}${pod(list[0],'p1','🥇')}${pod(list[2],'p3','🥉')}</div>
+    ${tt}<div class="scoreList">${rest}</div>
+    ${mine>=0?`<p>나는 <b>${mine+1}등</b> · ${list[mine].score}점!</p>`:''}`,
+    [{t:isHost?'닫기':'처음으로', main:true, f:isHost?null:()=>{ netReset(); renderMenu(); }}]);
+}
+
+$('homeBtn').onclick=()=>{
+  if(H || (RACE && !RACE.ended && RACE.round>0)){
+    showModal('<h2>처음으로 갈까요?</h2><p>레이스 연결이 끊어져요.</p>',[{t:'계속하기'},{t:'처음으로',main:true,f:()=>{netReset();G=null;renderMenu();}}]);
+    return;
+  }
+  netReset(); G=null; closeModal(); renderMenu();
+};
+
+renderMenu();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
