@@ -566,20 +566,21 @@ function bar(){const caught=S.m.filter(m=>m.c).length,badges=S.b.filter(Boolean)
 
 function renderDex(){
   $('#dexBar').innerHTML=bar();
+  const where=t=>{const k=TYU.indexOf(t);return k>=0?`${U[k].s}-${k%6+1} ${BIO[k].n}<br>${U[k].n}`:`희귀 · ${t}`};
   const H=t=>`<h2 class="ttl" style="grid-column:1/-1;font-size:30px;margin-top:18px">${t}</h2>`;
   const cU=u=>{const x=U[u],m=S.m[u],[r,t]=S.st[u],st=stg(u),nx=st===1?8:st===2?20:null,pct=nx?Math.min(100,Math.round(m.e/nx*100)):100;
-    if(!m.c)return `<div class="dc">${MON(u,1,{cls:'sil'})}<h3>???</h3><div class="u">${x.s}-${u%6+1} ${x.n}</div><div class="ev">아직 못 만났어요</div><div class="row"><span>맞힌 문제 ${m.e}</span><button data-seek="${u}">찾으러 가기</button></div></div>`;
-    return `<div class="dc${S.comp===u?' now':''}" style="--c:${x.c}">${MON(u,st,{gold:m.g})}<h3>${x.m[st-1]}${m.g?' ✦':''}${tp(TY(u))}</h3><div class="u">${x.s}-${u%6+1} ${x.n}${S.b[u]?' · ★배지':''}</div><div class="ev">${nx?`다음 진화까지 ${nx-m.e}문제`:'최종 진화!'}</div><div class="acc"><i style="width:${pct}%"></i></div>
-    <div class="row"><span>정답률 ${t?Math.round(r/t*100):0}% (${r}/${t})</span>${S.comp===u?'<span>함께하는 중</span>':`<button data-pal="${u}">함께하기</button>`}</div></div>`};
+    if(!m.c)return `<div class="dc">${MON(u,1,{cls:'sil'})}<h3>???</h3><div class="u">${where(TY(u))}</div><div class="ev">아직 못 만났어요</div><div class="row"><span>맞힌 문제 ${m.e}</span><button data-seek="${u}">찾으러 가기</button></div></div>`;
+    return `<div class="dc${S.comp===u?' now':''}" style="--c:${x.c}">${MON(u,st,{gold:m.g})}<h3>${x.m[st-1]}${m.g?' ✦':''}${tp(TY(u))}</h3><div class="u">${where(TY(u))}${S.b[u]?' · ★배지':''}</div><div class="ev">${nx?`다음 진화까지 ${nx-m.e}문제`:'최종 진화!'}</div><div class="acc"><i style="width:${pct}%"></i></div>
+    <div class="row"><span>맞힌 문제 ${m.e} · 정답률 ${t?Math.round(r/t*100):0}%</span>${S.comp===u?'<span>함께하는 중</span>':`<button data-pal="${u}">함께하기</button>`}</div></div>`};
   const cR=id=>{const x=RARE[id-12],m=S.r[id-12],st=stg(id),nx=st===1?8:st===2?20:null,pct=nx?Math.min(100,Math.round(m.e/nx*100)):100;
-    if(!m.c)return `<div class="dc">${MON(id,1,{cls:'sil'})}<h3>???</h3><div class="u">희귀 · ${x.t}</div><div class="ev">아직 못 만났어요</div><div class="row"><span>어느 풀숲에서든 만날 수 있어요</span></div></div>`;
+    if(!m.c)return `<div class="dc">${MON(id,1,{cls:'sil'})}<h3>???</h3><div class="u">희귀 · ${x.t}</div><div class="ev">아직 못 만났어요</div><div class="row"><span>맞힌 문제 ${m.e}</span></div></div>`;
     return `<div class="dc${S.comp===id?' now':''}" style="--c:${x.c}">${MON(id,st)}<h3>${x.m[st-1]} ✦${tp(x.t)}</h3><div class="u">희귀 · ${x.t}</div><div class="ev">${nx?`다음 진화까지 ${nx-m.e}문제`:'최종 진화!'}</div><div class="acc"><i style="width:${pct}%"></i></div>
-    <div class="row"><span>함께할 때 맞힌 문제로 자라요</span>${S.comp===id?'<span>함께하는 중</span>':`<button data-pal="${id}">함께하기</button>`}</div></div>`};
-  const where=t=>{const k=TYU.indexOf(t);return k>=0?`${U[k].s}-${k%6+1} ${BIO[k].n} 풀숲`:`희귀 · ${t}`};
+    <div class="row"><span>맞힌 문제 ${m.e}</span>${S.comp===id?'<span>함께하는 중</span>':`<button data-pal="${id}">함께하기</button>`}</div></div>`};
+  
   const cN=id=>{const x=NEW[id-20],m=S.x[id-20],st=stg(id),nx=st===1?8:st===2?20:null,pct=nx?Math.min(100,Math.round(m.e/nx*100)):100,rr=isRare(id);
-    if(!m.c)return `<div class="dc">${MON(id,1,{cls:'sil'})}<h3>???</h3><div class="u">${where(x.t)}</div><div class="ev">아직 못 만났어요</div><div class="row"><span>${rr?'어느 풀숲에서든 만날 수 있어요':'이 지역 풀숲에 살아요'}</span></div></div>`;
+    if(!m.c)return `<div class="dc">${MON(id,1,{cls:'sil'})}<h3>???</h3><div class="u">${where(x.t)}</div><div class="ev">아직 못 만났어요</div><div class="row"><span>맞힌 문제 ${m.e}</span>${rr?'':`<button data-seek="${TYU.indexOf(x.t)}">찾으러 가기</button>`}</div></div>`;
     return `<div class="dc${S.comp===id?' now':''}" style="--c:${TC[x.t]}">${MON(id,st)}<h3>${x.m[st-1]}${rr?' ✦':''}${tp(x.t)}</h3><div class="u">${where(x.t)}</div><div class="ev">${nx?`다음 진화까지 ${nx-m.e}문제`:'최종 진화!'}</div><div class="acc"><i style="width:${pct}%;background:${TC[x.t]}"></i></div>
-    <div class="row"><span>함께할 때 맞힌 문제로 자라요</span>${S.comp===id?'<span>함께하는 중</span>':`<button data-pal="${id}">함께하기</button>`}</div></div>`};
+    <div class="row"><span>맞힌 문제 ${m.e}</span>${S.comp===id?'<span>함께하는 중</span>':`<button data-pal="${id}">함께하기</button>`}</div></div>`};
   const byT=t=>NEW.map((x,i)=>x.t===t?20+i:-1).filter(i=>i>=0);
   const cnt=ids=>ids.filter(id=>MR(id).c).length;
   const baseIds=[...Array(12).keys()].flatMap(u=>[u,...byT(TYU[u])]);
@@ -825,7 +826,7 @@ function goTo(tx,ty){
   let bd=1e9,bx=-1,by=-1;for(let r=1;r<4&&bx<0;r++)for(let y=ty-r;y<=ty+r;y++)for(let x=tx-r;x<=tx+r;x++){if(walk((map[y]||[])[x])){const d=Math.abs(x-tx)+Math.abs(y-ty);if(d<bd){bd=d;bx=x;by=y}}}
   if(bx>=0)P.path=bfs(bx,by)||[];
 }
-function seek(u){let best=null,bd=1e9;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(map[y][x]===TL.TA&&zoneOf[y][x]===u){const d=Math.abs(x-P.x)+Math.abs(y-P.y);if(d<bd){bd=d;best=[x,y]}}if(best){goTo(best[0],best[1]);toast(`${U[u].n} · ${BIO[u].n} 풀숲으로 가요!`)}}
+function seek(u){let best=null,bd=1e9;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(map[y][x]===TL.TA&&(u<0||zoneOf[y][x]===u)){const d=Math.abs(x-P.x)+Math.abs(y-P.y);if(d<bd){bd=d;best=[x,y]}}if(best){goTo(best[0],best[1]);toast(u<0?'가장 가까운 풀숲으로 가요! 희귀 칠성몬은 가끔 나타나요':`${U[u].n} · ${BIO[u].n} 풀숲으로 가요!`)}}
 
 /* 그리기 */
 const cv=$('#cv'),g=cv.getContext('2d');let TS=48,VW=0,VH=0,DPR=1,lastT=0;
