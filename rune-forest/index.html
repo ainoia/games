@@ -145,11 +145,25 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .cards i{font-style:normal;font-size:12.5px;line-height:1.3;color:#6a4bc4;background:#efe4ff;border-radius:8px;padding:3px 6px;word-break:keep-all}
 .cards button.evo{background:linear-gradient(#fff3c4,#ffd96a);border-color:#c8902a;box-shadow:0 0 0 3px #f2c14e,0 0 18px #f2c14e}
 .cards em.ev{background:#e5484d;font-size:15px}
+.lvc.wide{width:min(1180px,100%)}
+.lvbody{display:grid;gap:14px}
+.lvc.wide .lvbody{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}
+@media(max-width:820px){.lvc.wide .lvbody{grid-template-columns:minmax(0,1fr)}}
+.lvc.wide #qT{font-size:clamp(20px,2.6vw,26px)}
+.pb{background:#2f8a4a}.pb[aria-pressed=true]{background:#d23347}
+.pad{display:flex;flex-direction:column;gap:6px}
+.padt{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.padt button{min-width:44px;min-height:44px;border-radius:10px;border:3px solid #c9a76a;background:#fff8e6;color:var(--ink);font-size:17px;padding:0 10px}
+.padt button.on{border-color:#6a4bc4;box-shadow:0 0 0 2px #6a4bc4;background:#efe4ff}
+.padt i{display:block;width:20px;height:20px;border-radius:50%;margin:auto}
+#padC{display:block;width:100%;height:min(52vh,430px);border-radius:12px;border:3px solid #c9a76a;background-color:#fff;background-image:linear-gradient(#e4ecf7 1px,transparent 1px),linear-gradient(90deg,#e4ecf7 1px,transparent 1px);background-size:24px 24px;touch-action:none;cursor:crosshair}
+@media(max-width:820px){#padC{height:min(38vh,340px)}}
 .tb{border:0;cursor:pointer;background:#6a4bc4;color:#fff;font-family:Jua,sans-serif;min-height:30px}
 </style>
 <div class="ov" id="lvl" hidden>
   <div class="card lvc">
-    <div class="lvh"><span class="badge" id="lvBadge">레벨 업!</span><span class="tag" id="lvTag"></span><button class="tag tb" type="button" data-book>📜 조합 보기</button></div>
+    <div class="lvh"><span class="badge" id="lvBadge">레벨 업!</span><span class="tag" id="lvTag"></span><button class="tag tb" type="button" data-book>📜 조합 보기</button><button class="tag tb pb" id="padB" type="button" aria-pressed="false">✏️ 연습장</button></div>
+    <div class="lvbody"><div class="lvq">
     <div id="qA">
       <p class="qh">맞히면 능력 <b>1개</b>를 얻고, 틀리면 얻지 못해요</p>
       <h2 id="qT"></h2>
@@ -157,6 +171,18 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     </div>
     <p class="qf" id="qF"></p>
     <div id="cA" hidden><h3 id="cT"></h3><div class="cards" id="cards"></div></div>
+    </div>
+    <div class="pad" id="padW" hidden>
+      <div class="padt" role="toolbar" aria-label="연습장 도구">
+        <button type="button" data-pc="#1b1530" class="on" aria-label="검은 펜"><i style="background:#1b1530"></i></button>
+        <button type="button" data-pc="#d23347" aria-label="빨간 펜"><i style="background:#d23347"></i></button>
+        <button type="button" data-pc="#2a6fd0" aria-label="파란 펜"><i style="background:#2a6fd0"></i></button>
+        <button type="button" data-pc="er" aria-label="지우개">🧽</button>
+        <button type="button" id="padU" aria-label="되돌리기">↩️</button>
+        <button type="button" id="padX">모두 지우기</button>
+      </div>
+      <canvas id="padC" aria-label="계산 연습장"></canvas>
+    </div></div>
   </div>
 </div>
 
@@ -2100,7 +2126,7 @@ $('cards').addEventListener('click',ev=>{const b=ev.target.closest('button');if(
     if(![...$('cards').children].some(x=>!x.disabled)){picksLeft=0}}
   if(picksLeft<=0){$('cards').querySelectorAll('button').forEach(x=>x.disabled=true);setTimeout(afterPick,450)}});
 function openLevel(){G.mode='lvl';joy=null;sfx('up');$('lvl').hidden=false;$('lvBadge').textContent=`레벨 ${G.lvl-G.pending+1}!`;$('lvTag').textContent=`${G.g}학년 ${G.s}학기 ${SUBN[G.sub]}`;$('cA').hidden=true;$('qA').hidden=false;$('qF').textContent='';askQ()}
-function askQ(){const b=QUIZ.bank(G.g,G.s,G.sub);let q=b[0];for(let i=0;i<80;i++){q=b[Math.floor(Math.random()*b.length)];if(!G.recent.includes(q.q))break}
+function askQ(){padClear();padVis(true);const b=QUIZ.bank(G.g,G.s,G.sub);let q=b[0];for(let i=0;i<80;i++){q=b[Math.floor(Math.random()*b.length)];if(!G.recent.includes(q.q))break}
   G.recent.push(q.q);if(G.recent.length>Math.min(150,b.length-5))G.recent.shift();G.curQ=q;
   if(G.sub==='mix')$('lvTag').textContent=`${G.g}학년 ${G.s}학기 ${QUIZ.SUBN[q.sub]}`;
   $('qT').textContent=q.q;const box=$('qO');box.replaceChildren();const os=[...q.o].sort(()=>Math.random()-.5);box.classList.toggle('one',os.some(o=>o.length>14));
@@ -2109,10 +2135,29 @@ function answer(bt,o){const q=G.curQ,btns=[...$('qO').children];if(btns.some(b=>
   if(ok){G.qok++;bt.classList.add('ok');$('qF').textContent='딩동댕! 정답이에요 🎉';$('qF').style.color='#22a35b';sfx('ok')}
   else{bt.classList.add('no');btns.forEach(b=>{if(b.textContent===q.a)b.classList.add('ok')});$('qF').textContent=`아쉬워요! 정답은 "${q.a}"`;$('qF').style.color='#d23347';sfx('no');G.wrong.push({q:q.q,a:q.a,mine:o})}
   hud(true);
-  qTimer=setTimeout(()=>{if(ok){$('qA').hidden=true;showChoices(1,'능력 1개를 골라요!',levelDone)}else{$('qF').textContent='이번에는 능력을 얻지 못했어요. 다음 문제에 도전!';qTimer=setTimeout(levelDone,1400)}},ok?800:2000)}
-function levelDone(){G.pending--;$('qF').textContent='';if(G.pending>0){openLevel();return}$('lvl').hidden=true;G.mode='play';G.inv=Math.max(G.inv,.8)}
-function openChest(){G.mode='lvl';joy=null;sfx('up');$('lvl').hidden=false;$('lvBadge').textContent='보물 상자!';$('lvTag').textContent='문제 없이 선물';$('qA').hidden=true;$('qF').textContent='';
+  qTimer=setTimeout(()=>{if(ok){$('qA').hidden=true;padVis(false);showChoices(1,'능력 1개를 골라요!',levelDone)}else{$('qF').textContent='이번에는 능력을 얻지 못했어요. 다음 문제에 도전!';qTimer=setTimeout(levelDone,1400)}},ok?800:2000)}
+function levelDone(){padVis(false);G.pending--;$('qF').textContent='';if(G.pending>0){openLevel();return}$('lvl').hidden=true;G.mode='play';G.inv=Math.max(G.inv,.8)}
+function openChest(){padVis(false);G.mode='lvl';joy=null;sfx('up');$('lvl').hidden=false;$('lvBadge').textContent='보물 상자!';$('lvTag').textContent='문제 없이 선물';$('qA').hidden=true;$('qF').textContent='';
   showChoices(1,'선물로 능력 1개를 골라요',()=>{$('lvl').hidden=true;G.mode='play';G.inv=Math.max(G.inv,.8)})}
+
+
+/* ---------- 연습장 ---------- */
+const pad={on:false,show:false,st:[],cur:null,col:'#1b1530'};
+function padFit(){const c=$('padC'),r=c.getBoundingClientRect();if(!r.width)return;const d=Math.min(2,devicePixelRatio||1);c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);c._d=d;padDraw()}
+function padLine(g,s){if(!s.p.length)return;g.globalCompositeOperation=s.er?'destination-out':'source-over';g.strokeStyle=s.col;g.fillStyle=s.col;g.lineWidth=s.er?22:3.2;g.lineCap='round';g.lineJoin='round';
+  if(s.p.length===1){g.beginPath();g.arc(s.p[0][0],s.p[0][1],g.lineWidth/2,0,TAU);g.fill();return}g.beginPath();g.moveTo(s.p[0][0],s.p[0][1]);for(let i=1;i<s.p.length;i++)g.lineTo(s.p[i][0],s.p[i][1]);g.stroke()}
+function padDraw(){const c=$('padC'),g=c.getContext('2d'),d=c._d||1;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,c.width,c.height);g.setTransform(d,0,0,d,0,0);for(const s of pad.st)padLine(g,s);g.globalCompositeOperation='source-over'}
+function padVis(v){pad.show=v&&pad.on;$('padW').hidden=!pad.show;document.querySelector('#lvl .lvc').classList.toggle('wide',pad.show);$('padB').hidden=!v;$('padB').setAttribute('aria-pressed',String(pad.on));$('padB').textContent=pad.on?'✏️ 연습장 닫기':'✏️ 연습장';if(pad.show)requestAnimationFrame(padFit)}
+function padClear(){pad.st=[];pad.cur=null;padDraw()}
+$('padB').addEventListener('click',()=>{pad.on=!pad.on;padVis(!$('qA').hidden)});
+$('padX').addEventListener('click',padClear);
+$('padU').addEventListener('click',()=>{pad.st.pop();padDraw()});
+document.querySelectorAll('[data-pc]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-pc]').forEach(x=>x.classList.toggle('on',x===b));pad.col=b.dataset.pc}));
+{const c=$('padC'),pos=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  c.addEventListener('pointerdown',e=>{e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(_){}pad.cur={col:pad.col==='er'?'#000':pad.col,er:pad.col==='er',p:[pos(e)],id:e.pointerId};pad.st.push(pad.cur);if(pad.st.length>300)pad.st.shift();padDraw()});
+  c.addEventListener('pointermove',e=>{if(!pad.cur||e.pointerId!==pad.cur.id)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const v of evs)pad.cur.p.push(pos(v));const g=c.getContext('2d'),d=c._d||1;g.setTransform(d,0,0,d,0,0);const s=pad.cur,n=s.p.length;padLine(g,{...s,p:s.p.slice(Math.max(0,n-evs.length-1))});g.globalCompositeOperation='source-over'});
+  const end=e=>{if(pad.cur&&e.pointerId===pad.cur.id){pad.cur=null;padDraw()}};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end)}
+addEventListener('resize',()=>{if(pad.show)padFit()});
 
 /* ---------- HUD ---------- */
 const fmtT=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
