@@ -21,7 +21,7 @@ a{color:inherit}
 </head>
 <body>
 <style>
-.board{margin:clamp(12px,3vw,32px) auto 0;max-width:1180px;padding:0 clamp(10px,3vw,24px)}
+.board{margin:clamp(12px,3vw,32px) auto 0;max-width:1320px;padding:0 clamp(10px,3vw,24px)}
 .chalk{position:relative;background:radial-gradient(ellipse at 30% 20%,#3a6d5e,var(--chalk) 60%,var(--chalk2));border:14px solid var(--wood);border-radius:10px;box-shadow:inset 0 0 40px rgba(0,0,0,.35),0 8px 0 #6b4428;padding:clamp(18px,3.4vw,38px) clamp(18px,4vw,48px) clamp(26px,4vw,44px);color:#f4f1e8;overflow:hidden}
 .chalk::after{content:"";position:absolute;left:8%;right:8%;bottom:-2px;height:10px;background:#a67b52;border-radius:4px 4px 0 0}
 .date{font:700 clamp(18px,2.2vw,24px) Gaegu,cursive;opacity:.85}
@@ -46,26 +46,35 @@ a{color:inherit}
 </header>
 
 <style>
-.cork{max-width:1180px;margin:22px auto 0;padding:0 clamp(10px,3vw,24px)}
+.cork{max-width:1320px;margin:22px auto 0;padding:0 clamp(10px,3vw,24px)}
 .corkin{background:var(--cork) radial-gradient(rgba(120,70,30,.18) 1.2px,transparent 1.6px) 0 0/9px 9px;border:12px solid var(--wood);border-radius:10px;box-shadow:inset 0 0 30px rgba(90,50,20,.35);padding:clamp(22px,3.4vw,40px)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:clamp(22px,3vw,34px)}
-.card{position:relative;background:var(--paper);border-radius:4px;padding:18px 18px 20px;box-shadow:0 10px 18px rgba(70,40,10,.28);transform:rotate(var(--r,-1deg));transition:transform .2s}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,2.4vw,30px)}
+@media(max-width:1060px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.grid{grid-template-columns:1fr}}
+.card{position:relative;display:flex;flex-direction:column;background:var(--paper);border-radius:4px;padding:16px 15px 18px;box-shadow:0 10px 18px rgba(70,40,10,.28);transform:rotate(var(--r,-1deg));transition:transform .2s}
 .card:hover{transform:rotate(0) translateY(-4px)}
 .pin{position:absolute;top:-10px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8,transparent 40%),var(--pc,#e5484d);box-shadow:0 4px 4px rgba(0,0,0,.3)}
 .art{display:block;width:100%;aspect-ratio:16/10;border-radius:4px;overflow:hidden;border:2px solid #efe6d2}
-.card h2{margin:14px 0 2px;font:400 28px/1.15 Jua,sans-serif}
-.card p{margin:0 0 10px;color:#5c554b}
+.card h2{margin:12px 0 2px;font:400 24px/1.15 Jua,sans-serif}
+.card p{margin:0 0 10px;color:#5c554b;font-size:15px;line-height:1.5}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.tags span{font:14px Jua,sans-serif;background:#f1ead8;border-radius:999px;padding:2px 10px;white-space:nowrap}
-.how{font:400 19px/1.35 Gaegu,cursive;background:#fff6b8;border-radius:3px;padding:8px 12px;margin-bottom:14px;transform:rotate(.6deg)}
-.go{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:14px;background:var(--gc,#3d7bff);color:#fff;text-decoration:none;font:22px Jua,sans-serif;box-shadow:0 5px 0 rgba(0,0,0,.22)}
+.tags span{font:13px Jua,sans-serif;background:#f1ead8;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.how{margin-top:auto;font:400 18px/1.3 Gaegu,cursive;background:#fff6b8;border-radius:3px;padding:8px 12px;margin-bottom:14px;transform:rotate(.6deg)}
+.go{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:14px;background:var(--gc,#3d7bff);color:#fff;text-decoration:none;font:20px Jua,sans-serif;box-shadow:0 5px 0 rgba(0,0,0,.22)}
 .go:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
 .go:focus-visible{outline:4px solid #ffe58a;outline-offset:3px}
-.soon{display:grid;place-items:center;text-align:center;min-height:300px;background:repeating-linear-gradient(#fffdf6 0 31px,#d9e7f5 31px 32px);font:700 30px/1.3 Gaegu,cursive;color:#7a7060}
-.soon small{display:block;font:400 20px Gaegu,cursive}
+.wish{background:repeating-linear-gradient(#fffdf6 0 31px,#d9e7f5 31px 32px);text-align:center}
+.wish h2{margin:6px 0 2px;font:700 28px/1.2 Gaegu,cursive;color:#5c554b}
+.wish .sub{font:400 18px/1.3 Gaegu,cursive;color:#7a7060;margin:0 0 8px}
+.wish input,.wish textarea{width:100%;font:18px/1.4 Gaegu,cursive;color:#2d2a26;background:rgba(255,255,255,.75);border:2px dashed #c9b893;border-radius:8px;padding:6px 10px;margin-bottom:8px}
+.wish textarea{min-height:96px;resize:vertical}
+.wish input:focus,.wish textarea:focus{outline:none;border-style:solid;border-color:#a35bd6}
+.wish .go{margin-top:auto;border:0;width:100%;cursor:pointer}.wish .go:disabled{opacity:.55;cursor:default}
+.wish .msg{min-height:1.4em;margin:8px 0 0;font:400 18px Gaegu,cursive;color:#2f8a57}
 .qr{background:#ffe27a;box-shadow:0 10px 18px rgba(70,40,10,.28);transform:rotate(2deg);padding:18px;text-align:center;align-self:start;position:relative}
 .qr::before{content:"";position:absolute;top:-12px;left:50%;width:90px;height:26px;margin-left:-45px;background:rgba(255,255,255,.55);transform:rotate(-3deg)}
-.qr h2{margin:0 0 8px;font:700 28px Gaegu,cursive}
+.qr h2{margin:0 0 8px;font:700 24px Gaegu,cursive;white-space:nowrap}
 .qr #qrbox{display:grid;place-items:center;background:#fff;padding:12px;border-radius:6px;min-height:200px}
 .qr #qrbox img,.qr #qrbox canvas{width:100%;max-width:200px;height:auto}
 .qr #qrbox{cursor:zoom-in}
@@ -87,7 +96,7 @@ a{color:inherit}
 </main>
 
 <style>
-.foot{max-width:1180px;margin:18px auto 40px;padding:0 clamp(10px,3vw,24px);color:#6b5f4f;font-size:15px;text-align:center}
+.foot{max-width:1320px;margin:18px auto 40px;padding:0 clamp(10px,3vw,24px);color:#6b5f4f;font-size:15px;text-align:center}
 </style>
 <p class="foot">태블릿에서는 브라우저 메뉴의 「홈 화면에 추가」를 누르면 앱처럼 바로 열 수 있어요.</p>
 
@@ -108,13 +117,24 @@ const SITE={
      tags:['단체전·개인전','최대 30명','동물 30종'],how:'선생님: 「경기장 열기」<br>친구들: 코드 4자리 넣고 「참가하기」',color:'#3d7bff',art:'snow'},
     {folder:'gagaball',title:'가가볼 대작전',desc:'팔각형 경기장에서 공을 쳐서 친구 발에 맞히면 아웃! 마지막까지 남으면 우승이에요.',
      tags:['개인전','최대 30명','캐릭터 6종'],how:'선생님: 「경기장 열기」<br>친구들: 코드 4자리 넣고 「참가하기」',color:'#ff6b8b',art:'gaga'},
+    {folder:'omok',title:'오목 대작전',desc:'다섯 알을 먼저 나란히 놓으면 이겨요! 봇 연습부터 1대1, 리그전, 토너먼트까지.',
+     tags:['봇·1대1','리그전·토너먼트'],how:'혼자: 봇이랑 하기<br>함께: 선생님 방에 코드로 참가',color:'#3a3a44',art:'omok'},
     {folder:'catchmind',title:'캐치마인드',desc:'출제자가 그린 그림을 보고 정답을 맞혀요. 빨리 맞힐수록, 빨리 맞히게 그릴수록 점수가 커져요!',
      tags:['그림 퀴즈','최대 30명','1분 그리기'],how:'선생님: 단어를 넣고 방 열기<br>친구들: 코드 넣고 참가, 차례가 오면 그리기',color:'#f2a516',art:'draw'},
     {folder:'rune-forest',title:'룬의 숲 서바이벌',desc:'몰려오는 몬스터를 피해 살아남아요. 레벨업할 때 문제를 맞히면 능력을 2개나 얻어요!',
      tags:['혼자 하기','문제 풀며 성장','학년·과목 선택'],how:'학년·학기·과목을 고르고 시작!<br>맞히면 능력 2개, 틀려도 1개',color:'#2fb36b',art:'rune'},
     {folder:'chilsungmon',title:'칠성몬 go',desc:'지도를 돌아다니다 만난 귀여운 몬스터와 수학 문제로 대결해요. 반 친구들과 함께 레이드도 할 수 있어요!',
-     tags:['4학년 수학','몬스터 수집','반 전체 레이드'],how:'지역을 골라 탐험 출발!<br>문제를 맞혀 몬스터를 잡아요',color:'#a35bd6',art:'mon'}
-  ]
+     tags:['4학년 수학','몬스터 수집','반 전체 레이드'],how:'지역을 골라 탐험 출발!<br>문제를 맞혀 몬스터를 잡아요',color:'#a35bd6',art:'mon'},
+    {folder:'fraction-pizza',title:'분수 피자 가게',desc:'손님 주문에 맞게 피자 조각을 더하고 빼요. 분수의 덧셈과 뺄셈 요리사가 되어 봐요!',
+     tags:['4학년 분수','혼자·함께','요리 게임'],how:'주문서를 보고<br>피자를 만들어 배달!',color:'#e8643a',art:'pizza'},
+    {folder:'linerunner',title:'꺾은선 러너',desc:'표를 보고 점을 찍으면 꺾은선그래프가 길이 돼요. 내가 만든 그래프 산을 달려요!',
+     tags:['4학년 꺾은선그래프','혼자·레이스'],how:'점 찍기 → 부스터 놓기<br>→ 달리기!',color:'#1f8fd6',art:'line'},
+    {folder:'polyland',title:'다각형 땅따먹기',desc:'돌을 튕겨 다각형을 그리고 내 땅으로 돌아오면 땅을 차지해요!',
+     tags:['4학년 다각형','최대 4명','봇과 연습'],how:'방향을 정하고<br>꾹 눌러 힘 조절!',color:'#d64a7a',art:'poly'}
+  ],
+  /* 게임 신청함: 구글 설문지 「미리 채워진 링크」를 붙여 넣으면 아이들이 쓴 내용이 설문지 응답으로 모여요.
+     설문지에 짧은 답 질문 2개(이름, 하고 싶은 게임)를 만들고, 미리 채우기에서 이름 칸에 '이름', 게임 칸에 '게임'이라고 쓴 뒤 나온 링크를 그대로 넣어요. 비워 두면 신청함이 잠겨 있어요. */
+  wishLink:''
 };
 /* ============================== */
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -164,7 +184,34 @@ mon:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200
 <ellipse cx="-24" cy="8" rx="6" ry="3.5" fill="#ff9fc0"/><ellipse cx="24" cy="8" rx="6" ry="3.5" fill="#ff9fc0"/><path d="M-5 8q5 5 10 0" stroke="#2d2a3a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
 <path d="M0-40l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ffd84a" stroke="#d9a900" stroke-width="1.5"/></g>
 <g transform="translate(62 150)"><circle r="16" fill="#fff" stroke="#3a2a2a" stroke-width="3"/><path d="M-16 0a16 16 0 0 1 32 0z" fill="#ff5a6a" stroke="#3a2a2a" stroke-width="3"/><path d="M-16 0h32" stroke="#3a2a2a" stroke-width="3"/><circle r="5" fill="#fff" stroke="#3a2a2a" stroke-width="3"/></g>
-<text x="250" y="192" text-anchor="middle" font-family="Jua" font-size="16" fill="#8a6fb3">야생 칠성몬 등장!</text></svg>`};
+<text x="250" y="192" text-anchor="middle" font-family="Jua" font-size="16" fill="#8a6fb3">야생 칠성몬 등장!</text></svg>`,
+pizza:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#fdebd3"/><rect y="150" width="320" height="50" fill="#c98a52"/><path d="M0 150h320" stroke="#a86c3a" stroke-width="4"/>
+<ellipse cx="130" cy="112" rx="98" ry="70" fill="#d9a066" stroke="#a86c3a" stroke-width="4"/><circle cx="130" cy="100" r="66" fill="#f6c25a" stroke="#d9862b" stroke-width="5"/>
+<g stroke="#d9862b" stroke-width="3">${[0,1,2,3,4,5,6,7].map(i=>`<line x1="130" y1="100" x2="${130+66*Math.cos(i*Math.PI/4)}" y2="${100+66*Math.sin(i*Math.PI/4)}"/>`).join('')}</g>
+<path d="M130 100L196 100A66 66 0 0 1 83.3 146.7z" fill="#ff7a5c" opacity=".55"/>
+<g fill="#d9412e">${[[150,80],[100,75],[110,125],[160,130],[175,105],[95,105],[130,60]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="7"/>`).join('')}</g><g fill="#5aa64a">${[[120,92],[148,112],[88,88],[170,85]].map(p=>`<ellipse cx="${p[0]}" cy="${p[1]}" rx="5" ry="3"/>`).join('')}</g>
+<g transform="translate(262 70) rotate(4)"><rect x="-44" y="-44" width="88" height="96" rx="6" fill="#fff" stroke="#d9c7a8" stroke-width="3"/><text y="-20" text-anchor="middle" font-family="Jua" font-size="15" fill="#a86c3a">주문서</text>
+<text y="8" text-anchor="middle" font-family="Jua" font-size="18" fill="#3a2a2a">3/8 + 2/8</text><text y="34" text-anchor="middle" font-family="Jua" font-size="18" fill="#e8643a">= ?</text></g>
+<text x="270" y="186" text-anchor="middle" font-family="Jua" font-size="16" fill="#fdebd3">주문 들어왔어요!</text></svg>`,
+line:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#e3f2fd"/><g stroke="#c4dff2" stroke-width="2">${[40,80,120,160].map(y=>`<line x1="30" y1="${y}" x2="300" y2="${y}"/>`).join('')}${[30,84,138,192,246,300].map(x=>`<line x1="${x}" y1="20" x2="${x}" y2="170"/>`).join('')}</g>
+<path d="M30 140L84 110L138 70L192 52L246 40L300 66L300 170L30 170z" fill="#fff"/><path d="M30 140L84 110L138 70L192 52L246 40L300 66" fill="none" stroke="#1f8fd6" stroke-width="5" stroke-linejoin="round"/>
+<g fill="#fff" stroke="#1f8fd6" stroke-width="3">${[[30,140],[84,110],[138,70],[192,52],[246,40],[300,66]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="6"/>`).join('')}</g>
+<path d="M30 170V20M30 170H300" stroke="#5b7a96" stroke-width="3"/>
+<g transform="translate(118 64) rotate(-34)"><circle r="13" fill="#ff8a3d" stroke="#c9621f" stroke-width="3"/><circle cx="4" cy="-3" r="2.5" fill="#3a2a2a"/><path d="M-8 10l-6 8M4 12l2 9" stroke="#c9621f" stroke-width="3" stroke-linecap="round"/></g>
+<path d="M164 70l-8 14h8l-6 14 16-18h-8l6-10z" fill="#ffd84a" stroke="#d9a900" stroke-width="2"/>
+<text x="230" y="192" text-anchor="middle" font-family="Jua" font-size="16" fill="#1f8fd6">그래프 산을 달려라!</text></svg>`,
+omok:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#f3e2bd"/><rect x="40" y="14" width="240" height="172" rx="6" fill="#e9c88a" stroke="#b38a4a" stroke-width="4"/>
+<g stroke="#8a6630" stroke-width="1.6">${[0,1,2,3,4,5,6,7,8].map(i=>`<line x1="${56+i*26}" y1="28" x2="${56+i*26}" y2="172"/>`).join('')}${[0,1,2,3,4,5,6].map(i=>`<line x1="56" y1="${28+i*24}" x2="264" y2="${28+i*24}"/>`).join('')}</g>
+<line x1="82" y1="148" x2="186" y2="52" stroke="#ff5a6a" stroke-width="22" stroke-linecap="round" opacity=".28"/>
+${[[82,148],[108,124],[134,100],[160,76],[186,52]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="10" fill="#2d2a3a"/><circle cx="${p[0]-3}" cy="${p[1]-3}" r="3" fill="#6a6680"/>`).join('')}
+${[[108,100],[160,100],[134,124],[212,76],[186,124],[238,100]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="10" fill="#fff" stroke="#b8b2a6" stroke-width="2"/>`).join('')}
+<text x="248" y="160" text-anchor="middle" font-family="Jua" font-size="18" fill="#d23347">오목!</text></svg>`,
+poly:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#f6f0e4"/><g stroke="#e2d8c4" stroke-width="1.5">${Array.from({length:17},(_,i)=>`<line x1="${i*20}" y1="0" x2="${i*20}" y2="200"/>`).join('')}${Array.from({length:11},(_,i)=>`<line x1="0" y1="${i*20}" x2="320" y2="${i*20}"/>`).join('')}</g>
+<rect x="20" y="120" width="60" height="60" fill="#ff8fb1" opacity=".55" stroke="#d64a7a" stroke-width="3"/><polygon points="80,120 140,80 180,130 120,180 80,180" fill="#ff8fb1" opacity=".4" stroke="#d64a7a" stroke-width="3"/>
+<rect x="240" y="20" width="60" height="60" fill="#8fc8ff" opacity=".55" stroke="#2a6fd0" stroke-width="3"/><polygon points="240,80 200,60 200,100" fill="#8fc8ff" opacity=".45" stroke="#2a6fd0" stroke-width="3"/>
+<path d="M180 130L222 88" stroke="#3a2a2a" stroke-width="3" stroke-dasharray="6 6"/><path d="M222 88l-12 2 8 8z" fill="#3a2a2a"/>
+<circle cx="180" cy="130" r="10" fill="#fff" stroke="#3a2a2a" stroke-width="3"/>
+<g transform="translate(70 24)"><rect width="110" height="16" rx="8" fill="#fff" stroke="#3a2a2a" stroke-width="2"/><rect x="3" y="3" width="70" height="10" rx="5" fill="#ff8a3d"/><text x="55" y="34" text-anchor="middle" font-family="Jua" font-size="14" fill="#8a7a62">힘 조절!</text></g></svg>`};
 const rot=[-1.6,1.2,-.6,1.8,-1.2];const pins=['#e5484d','#3d7bff','#2fb36b','#f2a516','#a35bd6'];
 const grid=$('grid');
 SITE.games.forEach((g,i)=>{const el=document.createElement('article');el.className='card';el.style.setProperty('--r',rot[i%rot.length]+'deg');el.style.setProperty('--pc',pins[i%pins.length]);
@@ -172,7 +219,17 @@ SITE.games.forEach((g,i)=>{const el=document.createElement('article');el.classNa
   el.innerHTML=`<span class="pin"></span><a class="art" href="${href}" tabindex="-1" aria-hidden="true">${ART[g.art]||`<svg viewBox="0 0 320 200"><rect width="320" height="200" fill="#eef4fb"/><text x="160" y="115" text-anchor="middle" font-family="Jua" font-size="40" fill="#9db4cc">${esc(g.title)}</text></svg>`}</a>
   <h2>${esc(g.title)}</h2><p>${esc(g.desc)}</p><div class="tags">${(g.tags||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
   ${g.how?`<div class="how">${g.how}</div>`:''}<a class="go" style="--gc:${esc(g.color||'#3d7bff')}" href="${href}">게임 하러 가기 ▶</a>`;grid.append(el)});
-const soon=document.createElement('article');soon.className='card soon';soon.style.setProperty('--r','1deg');soon.innerHTML='<span class="pin" style="--pc:#2fb36b"></span><div>새 게임 준비 중…<small>어떤 게임을 하고 싶은지<br>선생님께 말해 주세요!</small></div>';grid.append(soon);
+const wish=document.createElement('article');wish.className='card wish';wish.style.setProperty('--r','1deg');
+wish.innerHTML='<span class="pin" style="--pc:#2fb36b"></span><h2>✏️ 이런 게임 만들어 주세요!</h2><p class="sub">하고 싶은 게임이나 바라는 점을 적어 보내요</p><input id="wName" maxlength="10" placeholder="이름 (안 써도 돼요)" autocomplete="off"><textarea id="wText" maxlength="300" placeholder="예) 구구단으로 하는 달리기 게임이 있으면 좋겠어요!"></textarea><button class="go" id="wGo" type="button" style="--gc:#2fb36b">선생님께 보내기 ✉️</button><p class="msg" id="wMsg" aria-live="polite"></p>';grid.append(wish);
+(function(){const link=String(SITE.wishLink||'').trim();let form=null,eName=null,eText=null;
+  try{if(link){const u=new URL(link);for(const[k,v]of u.searchParams){if(!k.startsWith('entry.'))continue;if(v==='이름')eName=k;else if(v==='게임')eText=k}
+    if(eText&&/docs\.google\.com\/forms/.test(u.href))form=u.origin+u.pathname.replace(/\/viewform.*$/,'/formResponse')}}catch(e){}
+  const go=$('wGo'),msg=$('wMsg'),tx=$('wText'),nm=$('wName');
+  if(!form){go.disabled=true;tx.disabled=true;nm.disabled=true;msg.style.color='#a08a6a';msg.textContent='선생님이 신청함을 열면 쓸 수 있어요';return}
+  go.addEventListener('click',()=>{const t=tx.value.trim();if(t.length<2){msg.style.color='#d23347';msg.textContent='하고 싶은 게임을 적어 주세요!';tx.focus();return}
+    const fd=new FormData();fd.append(eText,t);if(eName)fd.append(eName,nm.value.trim());go.disabled=true;msg.style.color='#7a7060';msg.textContent='보내는 중…';
+    fetch(form,{method:'POST',mode:'no-cors',body:fd}).then(()=>{msg.style.color='#2f8a57';msg.textContent='선생님께 전달했어요! 고마워요 💌';tx.value=''})
+      .catch(()=>{msg.style.color='#d23347';msg.textContent='보내지 못했어요. 인터넷을 확인해 주세요'}).finally(()=>setTimeout(()=>{go.disabled=false},8000))})})();
 const qr=document.createElement('aside');qr.className='qr';const url=location.href.split('#')[0];
 qr.innerHTML='<h2>📱 찍으면 바로 와요</h2><div id="qrbox" role="button" tabindex="0" aria-label="QR 코드 크게 보기"></div><p></p><div class="tip">QR을 누르면 크게 보여요</div>';grid.append(qr);
 const isWeb=/^https?:/.test(location.protocol);qr.querySelector('p').textContent=isWeb?url:'인터넷 주소에 올리면 QR 코드가 생겨요';
