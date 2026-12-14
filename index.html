@@ -134,7 +134,7 @@ const SITE={
   ],
   /* 게임 신청함: 구글 설문지 「미리 채워진 링크」를 붙여 넣으면 아이들이 쓴 내용이 설문지 응답으로 모여요.
      설문지에 짧은 답 질문 2개(이름, 하고 싶은 게임)를 만들고, 미리 채우기에서 이름 칸에 '이름', 게임 칸에 '게임'이라고 쓴 뒤 나온 링크를 그대로 넣어요. 비워 두면 신청함이 잠겨 있어요. */
-  wishLink:''
+  wishLink:'https://docs.google.com/forms/d/e/1FAIpQLSd8em8Zs5spVZ-NxPTvKt0RaFNBHL04EFD4DmgqumxLi6crMQ/viewform?usp=pp_url&entry.1059819527=%EC%9D%B4%EB%A6%84&entry.758488016=%EA%B2%8C%EC%9E%84'
 };
 /* ============================== */
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -220,7 +220,7 @@ SITE.games.forEach((g,i)=>{const el=document.createElement('article');el.classNa
   <h2>${esc(g.title)}</h2><p>${esc(g.desc)}</p><div class="tags">${(g.tags||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
   ${g.how?`<div class="how">${g.how}</div>`:''}<a class="go" style="--gc:${esc(g.color||'#3d7bff')}" href="${href}">게임 하러 가기 ▶</a>`;grid.append(el)});
 const wish=document.createElement('article');wish.className='card wish';wish.style.setProperty('--r','1deg');
-wish.innerHTML='<span class="pin" style="--pc:#2fb36b"></span><h2>✏️ 이런 게임 만들어 주세요!</h2><p class="sub">하고 싶은 게임이나 바라는 점을 적어 보내요</p><input id="wName" maxlength="10" placeholder="이름 (안 써도 돼요)" autocomplete="off"><textarea id="wText" maxlength="300" placeholder="예) 구구단으로 하는 달리기 게임이 있으면 좋겠어요!"></textarea><button class="go" id="wGo" type="button" style="--gc:#2fb36b">선생님께 보내기 ✉️</button><p class="msg" id="wMsg" aria-live="polite"></p>';grid.append(wish);
+wish.innerHTML='<span class="pin" style="--pc:#2fb36b"></span><h2>✏️ 이런 게임 만들어 주세요!</h2><p class="sub">하고 싶은 게임이나 고쳐야 할 점을 적어 보내요</p><input id="wName" maxlength="10" placeholder="이름 (안 써도 돼요)" autocomplete="off"><textarea id="wText" maxlength="300" placeholder="예) 구구단으로 하는 달리기 게임이 있으면 좋겠어요!"></textarea><button class="go" id="wGo" type="button" style="--gc:#2fb36b">선생님께 보내기 ✉️</button><p class="msg" id="wMsg" aria-live="polite"></p>';grid.append(wish);
 (function(){const link=String(SITE.wishLink||'').trim();let form=null,eName=null,eText=null;
   try{if(link){const u=new URL(link);for(const[k,v]of u.searchParams){if(!k.startsWith('entry.'))continue;if(v==='이름')eName=k;else if(v==='게임')eText=k}
     if(eText&&/docs\.google\.com\/forms/.test(u.href))form=u.origin+u.pathname.replace(/\/viewform.*$/,'/formResponse')}}catch(e){}
