@@ -1,0 +1,2041 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>눈싸움 대작전</title>
+<meta name="claude:search" content="빨강 팀과 파랑 팀이 태블릿으로 함께 하는 귀여운 2D 눈싸움 게임. 이글루와 눈 블록 요새, 소나무, 얼음 연못, 큰 눈사람이 있는 눈 마을을 뛰어다니며 눈덩이를 던지고, 체력이 0이 되면 아웃됐다가 기지에서 부활한다. 스피드·멀티샷·파워·회복 아이템, 팀 점수판, 3분 타이머, 미니맵, 순위표가 있고 토끼·곰·고양이·펭귄·강아지·병아리 캐릭터를 고르고 개인전과 단체전을 할 수 있으며, 혼자일 때는 컴퓨터 친구들과 연습한다. 아웃되면 3~6학년 수학·영어·사회·과학 문제를 맞혀야 부활한다. 로그인 없이 참가 코드로 함께 할 수 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gothic+A1:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 겨울 운동장의 신나는 반 대항전, 그림책처럼 귀엽게
+   IDEA: 위에서 내려다본 눈 마을 — 이글루 기지, 눈 블록 요새, 소나무, 얼음 연못, 큰 눈사람
+   PICTURE: 게임 화면 자체가 그림 — 동글동글 아기 캐릭터, 펭귄 친구, 반짝이는 아이템
+   COLOUR and TYPE: 밤하늘 남색 틀 + 흰 눈밭, 빨강·파랑 팀색, 노랑 강조 / Jua + Gothic A1
+   LAYOUT: 점수판 띠 → 큰 게임판(HUD 겹침) → 버튼 → 설명 → 순위표 */
+:root{color-scheme:light dark;--bg:#10243a;--ink:#f3f8ff;--soft:#9fb8d3;--red:#ff5a6a;--blue:#4a8bff;--gold:#ffc83d;--panel:#173352}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gothic A1",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Jua,"Gothic A1",sans-serif;font-weight:400}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px max(3vw,14px) 10px;max-width:1400px;margin:0 auto}
+.top h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05;flex:1 1 auto}
+.board{display:flex;gap:8px}
+.sc{min-width:86px;padding:6px 14px;border-radius:16px;text-align:center;font-family:Jua,sans-serif;line-height:1.1}
+.sc b{display:block;font-size:34px;font-weight:400}.sc span{font-size:14px;opacity:.9}
+.sc.r{background:var(--red)}.sc.b{background:var(--blue)}.sc.t{background:var(--panel);color:var(--gold)}
+.sc.solo{background:var(--panel);color:var(--ink)}.sc b.nmv{font-size:22px;line-height:1.55;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip{font-size:14px;color:var(--soft);max-width:1400px;margin:0 auto;padding:0 max(3vw,14px)}
+.chip i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7a8ea5;margin-right:6px;vertical-align:1px}
+.chip.on i{background:#4be08a}
+</style>
+<header class="top">
+  <h1>⛄ 눈싸움 대작전</h1>
+  <div class="board" aria-live="polite">
+    <div class="sc r" id="bR"><span id="lR">빨강 팀</span><b id="sR">0</b></div>
+    <div class="sc t"><span id="lT">단체전</span><b id="tm">연습</b></div>
+    <div class="sc b" id="bB"><span id="lB">파랑 팀</span><b id="sB">0</b></div>
+  </div>
+</header>
+<div class="chip" id="chip"><i></i><span id="chipT">연결하는 중…</span></div>
+
+<style>
+.wrap{max-width:1400px;margin:10px auto 0;padding:0 max(3vw,14px)}
+.stage{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#eef6fc;box-shadow:0 10px 0 #0a1828;user-select:none;-webkit-user-select:none}
+.stage:fullscreen{border-radius:0;aspect-ratio:auto;width:100vw;height:100vh}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.hud{position:absolute;inset:0;pointer-events:none;font-family:Jua,sans-serif}
+.hpbox{position:absolute;left:14px;top:12px;width:min(250px,40%)}
+.hpbox .lb{display:flex;justify-content:space-between;color:#10243a;font-size:18px;text-shadow:0 1px 0 #fff}
+.hpbar{height:22px;border-radius:11px;background:rgba(16,36,58,.5);padding:3px;border:2px solid #fff}
+.hpbar i{display:block;height:100%;border-radius:8px;background:#4be08a;transition:width .15s}
+.buffs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.buffs span{color:#fff;border-radius:10px;padding:2px 10px;font-size:15px;border:2px solid #fff}
+.mm{position:absolute;right:12px;top:12px;width:min(180px,26%);aspect-ratio:240/156;border-radius:12px;background:rgba(16,36,58,.45);border:3px solid #fff}
+.feed{position:absolute;right:12px;top:calc(12px + min(180px,26%)*156/240 + 12px);display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.feed span{background:rgba(16,36,58,.72);color:#fff;border-radius:10px;padding:2px 10px;font-size:15px;white-space:nowrap}
+.toast{position:absolute;left:50%;top:20%;transform:translateX(-50%);font-size:clamp(22px,4vw,40px);color:#fff;-webkit-text-stroke:1px rgba(16,36,58,.35);text-shadow:0 3px 0 rgba(16,36,58,.5);white-space:nowrap;opacity:0;transition:opacity .2s}
+.toast.on{opacity:1}
+.dead{position:absolute;inset:0;display:grid;place-items:center;background:rgba(16,36,58,.3);color:#fff;font-size:clamp(28px,5vw,52px);text-align:center;line-height:1.2;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.dead[hidden]{display:none}.dead small{display:block;font-size:.5em}
+.vign{position:absolute;inset:0;box-shadow:inset 0 0 120px 30px rgba(255,90,106,.7);opacity:0;transition:opacity .35s}
+.jhint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);color:#fff;font-size:15px;background:rgba(16,36,58,.45);padding:4px 14px;border-radius:12px;white-space:nowrap}
+.ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(12,30,50,.45);padding:16px}
+.ov[hidden]{display:none}
+.card{background:#fff;color:#18324d;border-radius:24px;padding:clamp(14px,2.6vw,24px);width:min(460px,100%);max-height:100%;overflow:auto;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.card h2{margin:0 0 6px;font-size:32px;line-height:1.1}
+.card p{margin:0 0 14px;color:#4a6683;font-size:15px}
+.card input{width:100%;font:20px Jua,sans-serif;padding:10px 14px;border:3px solid #cfe0ee;border-radius:14px;text-align:center;color:#18324d;background:#f6fbff}
+.card input:focus{outline:none;border-color:var(--blue)}
+.chars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:12px 0 0;max-height:min(260px,30vh);overflow-y:auto;padding:2px}
+.ch{border:3px solid #e3eef7;background:#f6fbff;border-radius:14px;padding:2px 0 4px;font:13px Jua,sans-serif;color:#18324d;white-space:nowrap;overflow:hidden}
+.ch canvas{display:block;width:100%;aspect-ratio:84/90}
+.ch[aria-pressed=true]{border-color:var(--gold);background:#fff6d6}
+.ch:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+@media(max-width:420px){.chars{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 0}
+.teams[hidden]{display:none}
+.go{margin-top:14px}
+.tb{min-height:64px;border:4px solid transparent;border-radius:16px;color:#fff;font:22px/1.1 Jua,sans-serif;opacity:.55}
+.tb small{display:block;font:13px "Gothic A1",sans-serif}
+.tb.r{background:var(--red)}.tb.b{background:var(--blue)}
+.tb[aria-pressed=true]{opacity:1;border-color:var(--gold)}
+.go{width:100%;min-height:54px;border:0;border-radius:16px;background:var(--gold);color:#3b2a00;font:24px Jua,sans-serif;box-shadow:0 5px 0 #c99a1d}
+.go:focus-visible,.tb:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.join{display:flex;gap:8px;margin-top:12px}.join input{flex:1;font-size:26px!important;letter-spacing:.2em}.join .jb{width:auto;padding:0 18px;margin:0}
+.auto{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;font:17px Jua,sans-serif;color:#18324d;min-height:40px;cursor:pointer}
+.auto input{width:22px;height:22px;accent-color:#2a5fd0}
+.hostbar .btn[hidden]{display:none}
+.lnk{margin-top:12px;border:0;background:none;color:#2a5fd0;font:17px Jua,sans-serif;text-decoration:underline;min-height:40px}
+.msg{min-height:1.4em;margin:8px 0 0!important;color:#d23347!important}
+.codepill{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(16,36,58,.78);color:#fff;border:3px solid #fff;border-radius:16px;padding:2px 16px;font-size:20px}
+.codepill b{color:var(--gold);font-size:28px;font-weight:400;letter-spacing:.1em}
+.hostbar{max-width:1400px;margin:14px auto 0;padding:0 max(3vw,14px);display:flex;flex-wrap:wrap;gap:10px;align-items:center;font:18px Jua,sans-serif}
+.hostbar[hidden]{display:none}.hostbar b{color:var(--gold);font-weight:400}
+.hostbar summary{list-style:none;display:inline-flex;align-items:center}.hostbar details{position:relative}
+#kick{position:absolute;z-index:5;left:0;top:52px;min-width:240px;max-height:320px;overflow:auto;list-style:none;margin:0;padding:8px;background:#fff;color:#18324d;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#kick li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 6px}#kick li+li{border-top:1px solid #e3eef7}
+#kick button{border:0;background:#ff5a6a;color:#fff;border-radius:10px;min-height:36px;padding:0 12px;font:15px Jua,sans-serif}
+.dead{pointer-events:auto;padding:12px}
+.qcard{background:#fff;color:#18324d;border-radius:22px;padding:clamp(14px,2.4vw,24px);width:min(620px,100%);max-height:100%;overflow:auto;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.2);font-family:Jua,sans-serif;text-shadow:none}
+.qhead{font-size:clamp(16px,2vw,20px);color:#d23347}.qhead span{display:block;font-size:14px;color:#6a819a;margin-top:2px}
+.qt{font-size:clamp(20px,3vw,28px);line-height:1.35;margin:10px 0 14px;white-space:pre-line;word-break:keep-all}
+.qo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qo.one{grid-template-columns:1fr}
+.qo button{min-height:56px;border:3px solid #cfe0ee;background:#f6fbff;border-radius:16px;font:clamp(17px,2.2vw,22px)/1.25 Jua,sans-serif;color:#18324d;padding:6px 10px;word-break:keep-all}
+.qo button.ok{background:#4be08a;border-color:#22a35b;color:#fff}.qo button.no{background:#ff8a96;border-color:#d23347;color:#fff}
+.qo button:disabled{cursor:default}
+.qf{min-height:1.5em;margin-top:12px;font-size:clamp(17px,2.2vw,22px)}
+.qset{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px;margin-top:10px;font:16px Jua,sans-serif;color:#18324d}
+.qset b{font-weight:400}
+.qset select{font:16px Jua,sans-serif;min-height:40px;border:2px solid #cfe0ee;border-radius:10px;padding:0 6px;background:#f6fbff;color:#18324d}
+.qset label{display:flex;align-items:center;gap:6px;cursor:pointer}.qset input{width:20px;height:20px}
+.qwrap{width:100%;background:#fff;border-radius:14px;padding:4px 12px 10px}.qwrap[hidden]{display:none}.qwrap .qset{justify-content:flex-start}
+.qinfo{color:#2a5fd0!important;margin:0 0 6px!important}
+#top3{list-style:none;padding:0;margin:8px 0 16px;font:20px Jua,sans-serif}
+@media(max-width:600px){.jhint{font-size:12px}.feed span{font-size:12px}}
+</style>
+<main class="wrap">
+  <div class="stage" id="stage">
+    <canvas id="cv" aria-label="눈싸움 게임 화면"></canvas>
+    <div class="hud">
+      <div class="vign" id="vign"></div>
+      <div class="hpbox" id="hpbox" hidden><div class="lb"><span>❤ 체력</span><span id="hpN">100</span></div><div class="hpbar"><i id="hpF" style="width:100%"></i></div><div class="buffs" id="buffs"></div></div>
+      <canvas class="mm" id="mm" width="240" height="156"></canvas>
+      <div class="feed" id="feed"></div>
+      <div class="toast" id="toast"></div>
+      <div class="codepill" id="codePill" hidden>참가 코드 <b id="cpN">----</b></div>
+      <div class="jhint" id="jhint" hidden>왼쪽 아래 동그라미로 이동 · 화면을 톡! 누르면 그쪽으로 던져요</div>
+      <div class="dead" id="dead" hidden>
+        <div id="deadPlain">아웃! <span id="deadN">4</span><small>곧 다시 나와요</small></div>
+        <div class="qcard" id="qcard" hidden>
+          <div class="qhead">아웃! 문제를 맞히면 다시 나가요 <span id="qSub"></span></div>
+          <div class="qt" id="qT"></div>
+          <div class="qo" id="qO"></div>
+          <div class="qf" id="qF" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+    <div class="ov" id="net" hidden>
+      <div class="card">
+        <h2>눈싸움 경기장</h2>
+        <p>선생님이 경기장을 열면 참가 코드 4자리가 나와요.<br>친구들은 그 코드를 넣고 들어와요.</p>
+        <button class="go" id="nHost" type="button">경기장 열기 (선생님)</button>
+        <label class="auto"><input type="checkbox" id="nAuto" checked> 참가자 팀을 자동으로 나누기</label>
+        <div class="qset"><b>부활 문제</b>
+          <select class="qg" aria-label="학년"><option value="3">3학년</option><option value="4">4학년</option><option value="5">5학년</option><option value="6">6학년</option></select>
+          <select class="qs" aria-label="학기"><option value="1">1학기</option><option value="2">2학기</option></select>
+          <select class="qsub" aria-label="교과"><option value="math">수학</option><option value="eng">영어</option><option value="soc">사회</option><option value="sci">과학</option><option value="mix">모든 교과 섞기</option></select>
+          <label><input type="checkbox" class="qon" checked> 아웃되면 문제를 맞혀야 부활</label></div>
+        <div class="join"><input id="nCode" inputmode="numeric" maxlength="4" placeholder="참가 코드" autocomplete="off"><button class="go jb" id="nJoin" type="button">참가하기</button></div>
+        <button class="lnk" id="nSolo" type="button">혼자 연습하기</button>
+        <p class="msg" id="nMsg" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="ov" id="lobby">
+      <form class="card" id="lf">
+        <h2>눈싸움 입장!</h2>
+        <p class="qinfo" id="qInfo"></p>
+        <p id="modeNote">지금은 단체전이에요. 캐릭터와 팀을 고르세요</p>
+        <input id="nm" maxlength="8" placeholder="내 이름" autocomplete="off" required>
+        <div class="chars" id="chars" role="group" aria-label="캐릭터 고르기"></div>
+        <div class="teams" id="teamsBox">
+          <button type="button" class="tb r" data-t="r" aria-pressed="true">빨강 팀<small id="cR">0명</small></button>
+          <button type="button" class="tb b" data-t="b" aria-pressed="false">파랑 팀<small id="cB">0명</small></button>
+        </div>
+        <button class="go" type="submit">입장하기</button>
+      </form>
+    </div>
+    <div class="ov" id="result" hidden>
+      <div class="card">
+        <h2 id="winT" style="font-size:40px">빨강 팀 승리!</h2>
+        <p id="winS">0 : 0</p>
+        <ol id="top3"></ol>
+        <button class="go" id="again" type="button">한 판 더!</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<style>
+.ctl{max-width:1400px;margin:18px auto 0;padding:0 max(3vw,14px);display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:46px;padding:0 18px;border-radius:14px;border:0;background:var(--panel);color:var(--ink);font:18px Jua,sans-serif}
+.btn.main{background:var(--gold);color:#3b2a00}
+.help{max-width:1400px;margin:14px auto 0;padding:0 max(3vw,14px);color:var(--soft);font-size:15px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 24px}
+.help p{margin:0}.help b{color:var(--ink)}
+.it{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px}
+.rank{max-width:1400px;margin:22px auto 40px;padding:0 max(3vw,14px)}
+.rank h2{font-size:24px;margin:0 0 8px}
+.rank ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.rank li{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:14px;padding:8px 12px}
+.rank .no{font:18px Jua,sans-serif;color:var(--gold);width:1.6em}
+.rank .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .h{font:18px Jua,sans-serif;white-space:nowrap}
+.rank .empty{color:var(--soft);background:none;padding:0}
+@media(max-width:600px){.top h1{width:100%}.board{width:100%}.sc{flex:1}}
+</style>
+<div class="hostbar" id="hostbar" hidden>
+  <span>참가 코드 <b id="hCode">----</b> · 참가자 <b id="hCount">0</b>명</span>
+  <button class="btn" id="hAuto" type="button">팀 자동 나누기: 켜짐</button>
+  <button class="btn" id="hShuf" type="button">팀 다시 섞기</button>
+  <button class="btn" id="hPlay" type="button">나도 참가하기</button>
+  <details><summary class="btn">참가자 보기 · 내보내기</summary><ul id="kick"></ul></details>
+</div>
+<div class="ctl">
+  <div class="qwrap" id="qwrap"><div class="qset"><b>부활 문제</b>
+          <select class="qg" aria-label="학년"><option value="3">3학년</option><option value="4">4학년</option><option value="5">5학년</option><option value="6">6학년</option></select>
+          <select class="qs" aria-label="학기"><option value="1">1학기</option><option value="2">2학기</option></select>
+          <select class="qsub" aria-label="교과"><option value="math">수학</option><option value="eng">영어</option><option value="soc">사회</option><option value="sci">과학</option><option value="mix">모든 교과 섞기</option></select>
+          <label><input type="checkbox" class="qon" checked> 아웃되면 문제를 맞혀야 부활</label></div></div>
+  <button class="btn main" id="startT" type="button">▶ 단체전 시작 (3분)</button>
+  <button class="btn main" id="startS" type="button">▶ 개인전 시작 (3분)</button>
+  <button class="btn" id="swap" type="button">캐릭터·팀 바꾸기</button>
+  <button class="btn" id="fs" type="button">⛶ 전체 화면</button>
+</div>
+<div class="help">
+  <p><b>태블릿</b> 왼쪽 아래 동그라미를 끌어 이동하고, 화면 아무 곳이나 톡 누르면 그쪽으로 눈덩이를 던져요.</p>
+  <p><b>키보드</b> WASD·방향키로 이동, 마우스 클릭이나 스페이스로 던지기.</p>
+  <p><b>단체전</b> 빨강 팀과 파랑 팀으로 나뉘어 상대 팀을 아웃시킬 때마다 우리 팀 1점. <b>개인전</b> 모두가 서로 상대! 가장 많이 아웃시킨 친구가 우승.</p>
+  <p><b>규칙</b> 체력 100, 맞으면 25(파워는 50) 깎여요. 0이 되면 아웃, 4초 뒤 다시 나와요.</p>
+  <p><b>아이템</b> <span class="it" style="background:#ffb020"></span>스피드 <span class="it" style="background:#22c6aa"></span>멀티샷 <span class="it" style="background:#ff4f8b"></span>파워 <span class="it" style="background:#45c35a"></span>회복. 아웃된 자리에도 떨어져요.</p>
+</div>
+<section class="rank">
+  <h2>아웃시킨 순위</h2>
+  <ol id="rank"><li class="empty">아직 기록이 없어요</li></ol>
+</section>
+
+<script>
+window.QDATA={
+soc:{
+'3-1':`고장|우리가 살고 있는 곳
+지도|땅의 모습을 줄여서 약속된 기호로 나타낸 그림
+방위|동서남북으로 나타내는 방향
+방위표|지도에서 방향을 알려 주는 표시
+기호|지도에서 건물이나 장소를 간단히 나타낸 약속된 그림
+범례|지도에 쓰인 기호와 그 뜻을 모아 놓은 것
+축척|실제 거리를 지도에 줄인 정도
+디지털 영상 지도|인터넷에서 확대·축소하며 볼 수 있는 지도
+위성 사진|인공위성에서 땅을 찍은 사진
+랜드마크|고장을 대표하는 눈에 띄는 건물이나 장소
+문화유산|조상들이 남긴 가치 있는 것
+유형 문화유산|건축물, 책, 그림처럼 형태가 있는 문화유산
+무형 문화유산|판소리, 탈춤처럼 형태가 없는 문화유산
+옛이야기|고장에 오래전부터 전해 내려오는 이야기
+지명|고장이나 장소의 이름
+답사|직접 가서 보고 조사하는 것
+면담|궁금한 것을 사람을 만나 직접 묻는 것
+문화관광해설사|문화유산을 찾은 사람들에게 설명해 주는 사람
+교통수단|사람이나 물건을 옮기는 데 쓰는 것
+통신 수단|소식이나 정보를 주고받는 데 쓰는 것
+뗏목|통나무를 엮어 물 위로 다니던 옛날 교통수단
+가마|사람이 들고 다니던 옛날 교통수단
+봉수|불과 연기로 위급한 소식을 알리던 옛날 통신 수단
+파발|말을 타거나 걸어서 소식을 전하던 제도
+서찰|옛날에 소식을 적어 보내던 편지
+고속 열차|빠르게 먼 곳까지 가는 오늘날의 기차
+지하철|땅속에 길을 내어 다니는 열차
+스마트폰|전화, 인터넷, 사진을 한 번에 쓰는 통신 기기
+화상 통화|얼굴을 보며 이야기하는 통화
+누리 소통망|인터넷에서 많은 사람과 소식을 나누는 서비스(SNS)
+드론|사람이 타지 않고 원격으로 조종하는 비행 기구
+자율 주행 자동차|사람이 운전하지 않아도 스스로 달리는 자동차
+해|아침에 동쪽에서 떠서 저녁에 서쪽으로 지는 것
+산|주변보다 높이 솟은 땅
+하천|물이 흘러가는 길, 강이나 시내
+들|평평하고 넓은 땅
+바다|짠물이 넓게 고여 있는 곳
+공공기관|주민 모두를 위해 일하는 곳(시청, 경찰서 등)
+소방서|불을 끄고 사람을 구하는 일을 하는 곳
+경찰서|주민의 안전을 지키고 범죄를 막는 곳
+보건소|주민의 건강을 돌보는 공공기관
+도서관|책을 빌려 읽을 수 있는 곳
+시장|물건을 사고파는 곳
+안내도|장소의 위치와 길을 알려 주는 그림
+그림지도|고장의 장소를 그림으로 그려 나타낸 지도
+명절|설날, 추석처럼 해마다 기념하는 날
+전통 놀이|윷놀이, 연날리기처럼 옛날부터 해 온 놀이
+인공위성|지구 둘레를 돌며 사진을 찍는 장치
+우체국|편지와 소포를 보내는 공공기관
+마을 어르신|고장의 옛 모습을 잘 알아 면담하기 좋은 분`,
+'3-2':`자연환경|산, 들, 강, 바다, 날씨처럼 자연 그대로의 환경
+인문환경|사람들이 만든 건물, 도로, 다리 같은 환경
+기후|오랜 기간 나타나는 날씨의 평균적인 상태
+의식주|옷, 음식, 집을 함께 이르는 말
+농업|논밭에서 곡식과 채소를 기르는 일
+어업|바다나 강에서 물고기를 잡거나 기르는 일
+임업|산에서 나무를 기르고 베는 일
+목축업|소, 돼지 같은 가축을 기르는 일
+관광업|여행 온 사람들에게 서비스를 제공하는 일
+갯벌|밀물과 썰물이 드나드는 바닷가의 진흙 땅
+양식장|물고기나 김을 기르는 곳
+계단식 논|산비탈을 계단처럼 깎아 만든 논
+비닐하우스|추운 날에도 채소를 기를 수 있게 만든 시설
+우데기|울릉도에서 눈을 막으려고 집 둘레에 친 벽
+너와집|나무 조각으로 지붕을 덮은 산간 지역의 집
+초가집|볏짚으로 지붕을 덮은 집
+기와집|흙을 구워 만든 기와로 지붕을 덮은 집
+한복|우리나라의 전통 옷
+김치|배추 등을 소금에 절이고 양념해 발효시킨 음식
+온돌|아궁이 불로 방바닥을 데우는 난방 방식
+세시 풍속|해마다 일정한 때에 되풀이하는 전통 행사
+설날|음력 1월 1일, 떡국을 먹고 세배를 하는 명절
+정월 대보름|음력 1월 15일, 부럼을 깨고 오곡밥을 먹는 날
+단오|음력 5월 5일, 그네뛰기와 씨름을 하던 날
+추석|음력 8월 15일, 송편을 빚고 성묘하는 명절
+동지|밤이 가장 긴 날, 팥죽을 먹는 날
+한식|불을 피우지 않고 찬 음식을 먹던 날
+세배|설날에 어른께 드리는 큰절
+차례|명절에 조상께 지내는 의식
+부럼|정월 대보름에 깨물어 먹는 땅콩, 호두 같은 견과류
+송편|추석에 빚어 먹는 떡
+떡국|설날에 먹는 흰 떡으로 끓인 국
+맷돌|곡식을 갈 때 쓰던 둥근 돌 도구
+디딜방아|발로 디뎌 곡식을 찧던 도구
+키|곡식의 쭉정이나 티끌을 골라내던 도구
+호미|김을 매거나 땅을 파는 작은 농기구
+가족|결혼, 혈연, 입양 등으로 이루어진 집단
+대가족|여러 세대가 함께 사는 가족
+핵가족|부모와 결혼하지 않은 자녀로 이루어진 가족
+다문화 가족|다른 나라 출신의 가족 구성원이 있는 가족
+입양 가족|입양으로 이루어진 가족
+한부모 가족|엄마나 아빠 한 분과 자녀로 이루어진 가족
+조손 가족|조부모와 손자녀로 이루어진 가족
+혼례|옛날의 결혼식
+가족 회의|가족이 함께 의논해서 일을 정하는 것
+역할 분담|가족이 할 일을 나누어 맡는 것
+족보|한 집안의 조상 계통을 기록한 책
+촌수|친척 사이의 가깝고 먼 정도를 나타내는 수
+사촌|아버지나 어머니 형제자매의 자녀(4촌)
+삼촌|아버지의 형제를 부르는 말(3촌)`,
+'4-1':`방위표|지도에서 동서남북 방향을 알려 주는 표시
+범례|지도에 쓰인 기호와 뜻을 모아 놓은 것
+축척|실제 거리를 지도에 줄인 비율
+등고선|높이가 같은 곳을 이은 선
+기호|지도에서 장소를 간단히 나타낸 약속된 그림
+중심지|사람들이 많이 모이고 여러 시설이 모여 있는 곳
+행정 중심지|시청, 도청 같은 공공기관이 모인 곳
+상업 중심지|시장, 백화점처럼 물건을 사고파는 곳이 모인 곳
+교통 중심지|버스 터미널, 기차역이 모인 곳
+관광 중심지|볼거리가 많아 관광객이 많이 찾는 곳
+박물관|역사 유물을 모아 전시하는 곳
+문화유산|조상이 남긴 가치 있는 유산
+역사적 인물|지역과 나라를 위해 훌륭한 일을 한 옛 인물
+공공기관|주민 전체의 이익을 위해 국가나 지방 자치 단체가 세운 기관
+도청|도의 살림을 맡아보는 공공기관
+교육청|지역의 학교와 교육을 돌보는 공공기관
+주민 센터|주민 등록, 각종 증명서 발급을 하는 공공기관
+주민 참여|지역 일에 주민이 스스로 관심을 갖고 참여하는 것
+지역 문제|지역 주민들이 함께 해결해야 할 문제
+주민 회의|주민들이 모여 지역 일을 의논하는 회의
+서명 운동|여러 사람의 이름을 모아 의견을 전달하는 활동
+공청회|여러 사람의 의견을 듣는 공개 회의
+시민 단체|시민들이 스스로 모여 사회 문제를 해결하려는 단체
+지방 자치|지역 주민이 대표를 뽑아 지역 일을 스스로 처리하는 것
+지방 의회|주민 대표들이 지역의 규칙인 조례를 만드는 곳
+조례|지방 의회가 만드는 지역의 규칙
+선거|대표를 투표로 뽑는 일
+민주주의|국민이 나라의 주인으로 스스로 결정하는 정치
+다수결의 원칙|많은 사람의 의견을 따르는 방법
+소수 의견 존중|적은 사람의 의견도 귀 기울여 듣는 것
+대화와 타협|서로 의견을 나누고 양보해 합의하는 것
+님비 현상|필요하지만 내 지역에는 안 된다고 반대하는 현상
+촌락|자연환경을 이용해 생활하는 사람들이 모여 사는 곳
+도시|많은 사람이 모여 살며 여러 시설이 모여 있는 곳
+농촌|주로 농사를 지으며 사는 촌락
+어촌|주로 고기잡이를 하며 사는 바닷가 촌락
+산지촌|산에서 임업이나 밭농사를 하며 사는 촌락
+교류|지역 사이에 물건, 정보, 사람이 오가는 것
+자매결연|두 지역이 친하게 지내기로 약속하는 것
+지역 축제|지역의 특징을 살려 여는 잔치
+특산물|그 지역에서 특히 많이 나는 물건
+고지도|옛날에 만든 지도
+대동여지도|김정호가 만든 우리나라 옛 지도
+김정호|대동여지도를 만든 조선 시대 사람
+투표|선거에서 원하는 후보를 골라 표시하는 일
+지방 자치 단체장|시장, 군수, 도지사처럼 주민이 뽑은 지역의 대표
+주민 투표|지역의 중요한 일을 주민이 직접 투표로 정하는 것
+캠페인|사람들에게 알리고 참여를 이끄는 활동
+교통 체증|자동차가 많아 길이 막히는 문제
+문화 해설|문화유산에 담긴 이야기를 들려주는 것`,
+'4-2':`경제활동|생산, 소비, 교환처럼 필요한 것을 얻는 활동
+생산|필요한 물건을 만들거나 서비스를 제공하는 일
+소비|돈을 내고 물건이나 서비스를 사서 쓰는 일
+희소성|원하는 것은 많은데 자원은 부족한 것
+합리적 선택|적은 비용으로 큰 만족을 얻는 선택
+시장|물건을 사고파는 곳
+교환|서로 필요한 것을 주고받는 일
+물물 교환|돈 없이 물건과 물건을 바꾸는 것
+화폐|물건값을 치를 때 쓰는 돈
+서비스|병원 진료, 미용처럼 사람이 해 주는 일
+가계|소비 활동을 하는 집안 경제의 주체
+기업|물건을 만들어 팔아 이윤을 얻는 곳
+전통 시장|오래전부터 열려 온 상인들의 시장
+온라인 시장|인터넷으로 물건을 사고파는 시장
+택배|물건을 원하는 곳까지 배달해 주는 서비스
+무역|나라와 나라 사이에 물건을 사고파는 것
+수출|우리나라 물건을 다른 나라에 파는 것
+수입|다른 나라 물건을 사 오는 것
+지역 간 교류|지역끼리 서로 필요한 것을 주고받는 것
+저출산|아이를 적게 낳는 현상
+고령화|노인 인구 비율이 높아지는 현상
+정보화|정보가 생활의 중심이 되는 사회 변화
+세계화|세계 여러 나라가 가깝게 연결되는 것
+인공 지능|사람처럼 생각하고 배우는 컴퓨터 기술
+사이버 폭력|인터넷에서 남을 괴롭히는 행동
+개인 정보|이름, 주소처럼 그 사람을 알아볼 수 있는 정보
+저작권|글, 그림, 음악을 만든 사람이 가지는 권리
+문화|한 사회 사람들이 함께 가지는 생활 방식
+문화 다양성|여러 문화가 함께 어울려 있는 것
+편견|한쪽으로 치우친 생각
+차별|정당한 이유 없이 다르게 대하는 것
+다문화 사회|여러 나라 문화를 가진 사람들이 함께 사는 사회
+존중|상대를 귀하게 여기고 높이 받드는 것
+고정 관념|잘 바뀌지 않는 굳은 생각
+양성평등|남녀가 똑같이 존중받는 것
+노인 복지|노인이 편안하게 생활하도록 돕는 것
+스마트폰 과의존|스마트폰을 지나치게 많이 사용하는 것
+가상 현실|컴퓨터로 만든 진짜 같은 세계(VR)
+광고|물건이나 서비스를 사람들에게 알리는 것
+가격|물건을 살 때 내는 돈의 양
+용돈 기입장|용돈을 쓰고 받은 것을 적는 장부
+저축|돈을 쓰지 않고 모아 두는 것
+신용 카드|현금 대신 쓰고 나중에 값을 치르는 카드
+공정 무역|생산자에게 정당한 값을 주는 무역
+특산물|어느 지역에서 특별히 많이 나는 물건
+도농 교류|도시와 농촌이 서로 돕고 교류하는 것
+소비자|물건이나 서비스를 사서 쓰는 사람
+생산자|물건을 만들거나 기르는 사람
+원산지|물건이 생산된 곳
+유통|생산된 물건이 소비자에게 전달되는 과정`,
+'5-1':`국토|한 나라의 땅
+영토|한 나라의 주권이 미치는 땅
+영해|한 나라의 주권이 미치는 바다
+영공|영토와 영해 위의 하늘
+독도|우리나라 가장 동쪽 끝의 섬
+마라도|우리나라 가장 남쪽 끝의 섬
+위도|적도를 기준으로 남북으로 나타낸 위치
+경도|본초 자오선을 기준으로 동서로 나타낸 위치
+적도|위도 0°인 선
+반도|삼면이 바다로 둘러싸인 땅
+행정 구역|나라를 다스리기 위해 나눈 구역
+특별시|우리나라에서 서울만 해당하는 행정 구역
+광역시|부산, 대구처럼 인구가 많은 큰 도시
+세종특별자치시|행정 중심 복합 도시로 만든 특별자치시
+기온|공기의 온도
+강수량|비나 눈이 내린 양
+계절풍|계절에 따라 방향이 바뀌는 바람
+장마|여름철 오랫동안 비가 내리는 현상
+태풍|여름·가을에 강한 비바람을 몰고 오는 열대 저기압
+황사|중국 사막의 흙먼지가 날아오는 현상
+폭염|매우 심한 더위
+한파|갑자기 기온이 크게 떨어지는 추위
+지진|땅이 흔들리는 자연재해
+산지|산이 많은 땅
+평야|넓고 평평한 땅
+해안|바다와 육지가 맞닿은 곳
+갯벌|밀물과 썰물로 드러났다 잠겼다 하는 땅
+리아스 해안|해안선이 복잡하게 들쭉날쭉한 해안
+태백산맥|우리나라 동쪽에 남북으로 길게 뻗은 산맥
+인구 분포|인구가 퍼져 있는 상태
+수도권|서울과 그 주변 지역
+도시화|도시에 사는 인구가 늘어나는 현상
+고속 국도|빠르게 달릴 수 있게 만든 큰 도로
+인권|사람이라면 누구나 누려야 할 기본 권리
+세계 인권 선언|1948년 국제 연합이 발표한 인권 선언
+헌법|나라를 다스리는 기본이 되는 최고의 법
+기본권|헌법이 보장하는 국민의 기본 권리
+평등권|성별, 종교 등으로 차별받지 않을 권리
+자유권|간섭받지 않고 자유롭게 생활할 권리
+참정권|나라 일에 참여할 권리
+청구권|권리를 침해당했을 때 구제를 요구하는 권리
+사회권|인간다운 생활을 보장받을 권리
+납세의 의무|세금을 내야 하는 의무
+국방의 의무|나라를 지켜야 하는 의무
+교육의 의무|자녀에게 교육을 받게 해야 하는 의무
+근로의 의무|일을 해야 하는 의무
+법|나라에서 만든 강제성 있는 규칙
+국가인권위원회|인권 침해를 조사하고 구제하는 국가 기관
+방정환|어린이날을 만든 인물
+환경 보전의 의무|환경을 깨끗하게 지켜야 하는 의무`,
+'5-2':`고조선|단군왕검이 세운 우리 역사 최초의 나라
+단군왕검|고조선을 세운 인물
+8조법|고조선의 법
+고구려|주몽이 세운 나라
+백제|온조가 세운 나라
+신라|박혁거세가 세운 나라
+광개토대왕|고구려의 영토를 크게 넓힌 왕
+근초고왕|백제의 전성기를 이끈 왕
+진흥왕|신라의 영토를 넓히고 순수비를 세운 왕
+삼국 통일|신라가 백제와 고구려를 무너뜨린 일
+발해|대조영이 고구려 유민과 함께 세운 나라
+불국사|신라 때 세운 경주의 절
+석굴암|신라 때 돌로 만든 굴 모양의 절
+첨성대|신라 때 별을 관측하던 건축물
+고려|왕건이 세운 나라
+왕건|고려를 세운 인물
+서희|외교 담판으로 거란을 물러가게 한 인물
+강감찬|귀주 대첩에서 거란을 크게 물리친 장군
+팔만대장경|몽골의 침입을 불교의 힘으로 막고자 만든 경판
+고려청자|고려 시대에 만든 푸른빛의 도자기
+금속 활자|쇠로 만든 활자
+직지심체요절|현재 남아 있는 가장 오래된 금속 활자 책
+조선|이성계가 세운 나라
+이성계|조선을 세운 인물
+세종대왕|훈민정음을 만든 조선의 왕
+훈민정음|백성을 가르치는 바른 소리
+장영실|자격루, 측우기를 만든 과학자
+측우기|비의 양을 재는 기구
+앙부일구|해 그림자로 시간을 알려 주는 해시계
+임진왜란|1592년 일본이 조선을 침략한 전쟁
+이순신|거북선으로 왜군을 물리친 장군
+거북선|이순신이 만든 철갑 전투선
+병자호란|청나라가 조선을 침략한 전쟁
+실학|백성의 생활에 도움이 되는 학문
+정약용|거중기를 만든 실학자
+수원 화성|정조 때 쌓은 성
+영조|탕평책을 펼친 조선의 왕
+정조|규장각을 세우고 수원 화성을 쌓은 왕
+흥선 대원군|통상 수교 거부 정책을 편 인물
+강화도 조약|1876년 일본과 맺은 불평등 조약
+동학 농민 운동|전봉준이 이끈 농민들의 봉기
+독립 협회|서재필 등이 독립신문을 만든 단체
+을사늑약|일본이 대한 제국의 외교권을 빼앗은 조약
+안중근|하얼빈에서 이토 히로부미를 처단한 인물
+3·1 운동|1919년 전국에서 일어난 독립 만세 운동
+유관순|3·1 운동에 참여한 이화학당 학생
+대한민국 임시 정부|1919년 상하이에 세운 정부
+김구|대한민국 임시 정부를 이끈 독립운동가
+광복|1945년 8월 15일 나라를 되찾은 일
+6·25 전쟁|1950년에 일어난 남북 간의 전쟁`,
+'6-1':`민주주의|국민이 나라의 주인이 되는 정치
+4·19 혁명|1960년 3·15 부정 선거에 맞선 민주화 운동
+3·15 부정 선거|이승만 정부 때 일어난 부정 선거
+5·18 민주화 운동|1980년 광주에서 일어난 민주화 운동
+6월 민주 항쟁|1987년 대통령 직선제를 이끌어 낸 민주화 운동
+대통령 직선제|국민이 직접 대통령을 뽑는 제도
+지방 자치제|지역 주민이 대표를 뽑아 지역 일을 처리하는 제도
+보통 선거|일정 나이가 되면 누구나 투표하는 원칙
+평등 선거|누구나 한 표씩 똑같이 투표하는 원칙
+직접 선거|자신이 직접 투표하는 원칙
+비밀 선거|누구에게 투표했는지 알 수 없게 하는 원칙
+국민 주권|나라의 주인이 국민이라는 뜻
+권력 분립|국가 권력을 나누어 서로 견제하는 것
+국회|법을 만드는 국가 기관
+정부|법에 따라 나라 살림을 하는 국가 기관
+법원|법에 따라 재판하는 국가 기관
+입법권|법을 만드는 권한
+행정권|법에 따라 나라 일을 하는 권한
+사법권|재판하는 권한
+국회의원|국민이 뽑은 국회의 구성원
+대통령|정부를 이끄는 최고 책임자
+국무총리|대통령을 도와 행정 각부를 관리하는 사람
+헌법재판소|법률이 헌법에 맞는지 판단하는 기관
+삼심 제도|한 사건에 세 번까지 재판받을 수 있는 제도
+대법원|우리나라 최고 법원
+다수결의 원칙|많은 사람의 의견을 따르는 원칙
+관용|다른 의견도 너그럽게 받아들이는 태도
+비판적 태도|옳고 그름을 따져 보는 태도
+시민 단체|시민이 스스로 모여 사회 문제 해결에 나서는 단체
+경제 주체|가계, 기업, 정부처럼 경제활동을 하는 주체
+가계|기업에 노동을 제공하고 소득을 얻어 소비하는 주체
+기업|물건과 서비스를 생산해 이윤을 얻는 주체
+시장|사려는 사람과 팔려는 사람이 만나는 곳
+자유 경쟁|기업이 더 좋은 물건을 만들려고 겨루는 것
+공정 거래 위원회|불공정한 경쟁을 감시하는 기관
+경제 성장|나라의 생산과 소득이 늘어나는 것
+경공업|섬유, 신발처럼 가벼운 물건을 만드는 공업
+중화학 공업|철강, 배, 자동차처럼 무거운 제품을 만드는 공업
+경부 고속 국도|1970년 서울과 부산을 이은 고속 도로
+수출|국내 물건을 외국에 파는 것
+반도체|컴퓨터, 휴대 전화에 들어가는 핵심 부품
+첨단 산업|최신 기술을 이용하는 산업
+서비스 산업|관광, 의료, 금융처럼 서비스를 제공하는 산업
+양극화|소득 차이가 크게 벌어지는 것
+노사 갈등|노동자와 기업 사이의 갈등
+환경 오염|공기, 물, 땅이 더럽혀지는 것
+자유 무역 협정|나라끼리 관세를 줄이기로 한 약속(FTA)
+관세|수입 물건에 매기는 세금
+세계 무역 기구|나라 간 무역 문제를 다루는 국제기구(WTO)
+선거 관리 위원회|선거를 공정하게 관리하는 기관`,
+'6-2':`대륙|지구의 큰 땅덩어리
+대양|지구의 큰 바다
+아시아|우리나라가 속한 가장 큰 대륙
+유럽|프랑스, 독일 등이 있는 대륙
+아프리카|이집트, 케냐 등이 있는 대륙
+북아메리카|미국, 캐나다가 있는 대륙
+남아메리카|브라질, 아르헨티나가 있는 대륙
+오세아니아|오스트레일리아, 뉴질랜드가 있는 대륙
+태평양|세계에서 가장 넓은 바다
+대서양|유럽·아프리카와 아메리카 사이의 바다
+인도양|아시아 남쪽, 아프리카와 오세아니아 사이의 바다
+지구본|지구를 작게 줄인 둥근 모형
+세계 지도|세계 전체를 평면에 나타낸 지도
+본초 자오선|경도 0°를 나타내는 선
+열대 기후|일 년 내내 덥고 비가 많은 기후
+건조 기후|비가 적게 내리는 기후
+온대 기후|사계절이 나타나는 기후
+냉대 기후|겨울이 길고 매우 추운 기후
+한대 기후|일 년 내내 매우 추운 기후
+고산 기후|높은 산지에서 나타나는 서늘한 기후
+사막|비가 매우 적어 모래나 자갈이 많은 땅
+오아시스|사막에서 물이 솟아나는 곳
+툰드라|여름에만 잠깐 이끼가 자라는 추운 땅
+열대 우림|덥고 비가 많아 큰 나무가 빽빽한 숲
+중국|만리장성이 있는 이웃 나라
+일본|후지산이 있는 이웃 섬나라
+러시아|세계에서 영토가 가장 넓은 나라
+독도|우리나라 동쪽 끝의 섬, 천연기념물
+울릉도|독도와 가장 가까운 우리나라 섬
+남북 분단|광복 후 남한과 북한으로 나뉜 것
+휴전선|6·25 전쟁 후 남북을 가르는 군사 분계선
+비무장 지대|휴전선 남북으로 군대를 두지 않는 지역(DMZ)
+이산가족|분단으로 헤어져 살게 된 가족
+남북 정상 회담|남한과 북한의 정상이 만나는 회담
+통일|남북이 하나의 나라가 되는 것
+지구촌|세계가 한 마을처럼 가까워졌다는 뜻
+국제 연합|세계 평화를 위해 만든 국제기구(UN)
+유니세프|어린이를 돕는 국제기구
+유네스코|교육·과학·문화를 위해 일하는 국제기구
+세계 보건 기구|세계 사람들의 건강을 위해 일하는 국제기구(WHO)
+비정부 기구|개인이나 단체가 만든 민간 단체(NGO)
+그린피스|환경 보호 활동을 하는 비정부 기구
+국경 없는 의사회|어려운 곳에서 의료 활동을 하는 비정부 기구
+난민|전쟁이나 박해를 피해 나라를 떠난 사람
+지구 온난화|지구의 평균 기온이 높아지는 현상
+지속 가능한 미래|다음 세대도 함께 누릴 수 있는 미래
+세계 시민|지구촌 문제에 관심을 가지고 함께 해결하려는 사람
+공정 무역|생산자에게 정당한 값을 주는 무역
+미국|우리나라와 교류가 많은 북아메리카의 나라
+베트남|쌀국수로 유명한 동남아시아의 나라`},
+sci:{
+'3-1':`탐구|궁금한 것을 관찰하고 실험으로 알아내는 것
+관찰|감각 기관으로 대상을 자세히 살펴보는 것
+측정|도구로 길이, 무게 등을 재는 것
+예상|관찰이나 경험을 바탕으로 앞으로의 일을 미리 생각하는 것
+분류|기준에 따라 대상을 나누는 것
+추리|관찰한 것을 바탕으로 이유를 생각하는 것
+물체|모양이 있고 공간을 차지하는 것
+물질|물체를 만드는 재료
+금속|단단하고 광택이 있는 물질
+플라스틱|가볍고 여러 모양으로 만들기 쉬운 물질
+나무|금속보다 가볍고 특유의 무늬와 향이 있는 물질
+고무|잘 늘어나고 구부러지는 물질
+섬유|실처럼 가늘고 길어 옷을 만드는 재료
+한살이|동물이 태어나서 자라 자손을 남기는 과정
+알|배추흰나비 한살이의 첫 단계
+애벌레|배추흰나비 알에서 깨어 나온 것
+번데기|애벌레가 어른벌레가 되기 전 단계
+어른벌레|날개가 있어 날 수 있는 다 자란 곤충
+완전 탈바꿈|알-애벌레-번데기-어른벌레 순으로 자라는 것
+불완전 탈바꿈|번데기 단계 없이 자라는 것
+허물|곤충이 자라면서 벗는 껍질
+배추흰나비|배춧잎에 알을 낳는 나비
+잠자리|번데기 단계 없이 자라는 곤충
+닭|알을 낳아 번식하는 새
+포유류|새끼를 낳아 젖을 먹여 기르는 동물 무리
+자석|철로 된 물체를 끌어당기는 물체
+자석의 극|자석에서 철을 가장 세게 끌어당기는 부분
+N극|자석에서 북쪽을 가리키는 극
+S극|자석에서 남쪽을 가리키는 극
+나침반|자석을 이용해 방향을 알려 주는 도구
+같은 극|서로 밀어 내는 자석 극의 관계
+다른 극|서로 끌어당기는 자석 극의 관계
+철|자석에 붙는 금속
+지구|우리가 사는 둥근 행성
+공기|지구를 둘러싸고 있는 기체
+육지|지구 표면에서 물이 없는 땅
+바다|지구 표면의 약 3분의 2를 차지하는 곳
+달|지구 둘레를 도는 위성
+충돌 구덩이|달 표면의 움푹 파인 구덩이
+달의 바다|달에서 어둡게 보이는 넓은 곳
+태양|스스로 빛을 내며 지구를 비추는 별
+돋보기|물체를 크게 보이게 하는 도구
+저울|무게를 재는 도구
+물|생물이 살아가는 데 꼭 필요한 액체
+산소|생물이 숨 쉬는 데 필요한 기체
+메뚜기|번데기 단계를 거치지 않는 곤충
+자기 부상 열차|자석의 성질을 이용해 떠서 달리는 열차
+고무줄|고무로 만들어 잘 늘어나는 물체
+유리|투명해서 속이 잘 보이는 물질
+가위|금속과 플라스틱 등 여러 물질로 만든 물체`,
+'3-2':`곤충|몸이 머리, 가슴, 배로 나뉘고 다리가 6개인 동물
+거미|다리가 8개이고 곤충이 아닌 동물
+지렁이|땅속에 살며 흙을 기름지게 하는 동물
+두더지|앞발로 땅을 파며 땅속에 사는 동물
+아가미|물고기가 숨 쉬는 기관
+지느러미|물고기가 헤엄치는 데 쓰는 부분
+개구리|물과 땅을 오가며 사는 동물
+펭귄|날지 못하고 추운 곳에 사는 새
+낙타|사막에 살며 혹에 지방을 저장하는 동물
+북극곰|두꺼운 털로 추운 곳에 사는 동물
+박쥐|날개가 있지만 새가 아닌 동물
+생체 모방|동물의 특징을 본떠 물건을 만드는 것
+흙|바위가 부서진 알갱이와 생물이 썩은 것이 섞인 것
+부식물|생물이 썩어 흙에 섞인 것
+화단 흙|부식물이 많아 식물이 잘 자라는 흙
+운동장 흙|알갱이가 크고 물이 잘 빠지는 흙
+풍화|바위가 부서져 작은 알갱이가 되는 것
+침식|흐르는 물이 땅을 깎는 것
+퇴적|흐르는 물이 운반한 것을 쌓는 것
+운반|흐르는 물이 흙을 옮기는 것
+강 상류|경사가 급하고 큰 바위가 많은 곳
+강 하류|경사가 완만하고 모래가 많은 곳
+고체|모양과 부피가 일정한 물질의 상태
+액체|담는 그릇에 따라 모양이 바뀌는 상태
+기체|그릇을 가득 채우고 눈에 잘 보이지 않는 상태
+얼음|물이 고체 상태로 된 것
+수증기|물이 기체 상태로 된 것
+부피|물질이 차지하는 공간의 크기
+소리|물체가 떨릴 때 나는 것
+떨림|소리가 날 때 물체가 흔들리는 것
+큰 소리|물체를 세게 칠 때 나는 소리
+작은 소리|물체를 약하게 칠 때 나는 소리
+높은 소리|짧은 실로폰 음판에서 나는 소리
+낮은 소리|긴 실로폰 음판에서 나는 소리
+실 전화기|실을 통해 소리를 전하는 장난감
+소리의 반사|소리가 물체에 부딪쳐 되돌아오는 것
+메아리|산에서 소리가 반사되어 되돌아오는 소리
+소음|듣기 싫은 시끄러운 소리
+방음벽|도로의 소음을 줄이려고 세운 벽
+초식 동물|풀을 먹는 동물
+육식 동물|다른 동물을 먹는 동물
+날개|새나 곤충이 나는 데 쓰는 부분
+풍선|공기가 들어가면 부풀어 오르는 것
+수족관|물고기를 길러 보여 주는 곳
+갯벌 생물|게, 조개처럼 갯벌에 사는 동물
+비커|액체의 부피를 대략 잴 때 쓰는 그릇
+공기의 무게|공기를 넣은 공이 더 무거워지는 까닭
+수영 모자|물속에서 소리가 전달됨을 확인할 수 있는 활동
+산사태|비가 많이 와 산의 흙이 무너지는 것
+모래|바위가 부서져 만들어진 작은 알갱이`,
+'4-1':`지층|자갈, 모래, 진흙이 층층이 쌓인 것
+퇴적암|퇴적물이 굳어져 만들어진 암석
+이암|진흙처럼 작은 알갱이로 된 퇴적암
+사암|모래로 이루어진 퇴적암
+역암|자갈과 모래로 이루어진 퇴적암
+화석|옛날 생물의 몸체나 흔적이 남은 것
+삼엽충|바다에 살던 옛날 생물로 화석으로 발견됨
+암모나이트|나선 모양 껍데기를 가진 옛날 바다 생물
+공룡 발자국 화석|공룡이 걸어간 흔적이 남은 화석
+퇴적물|물이 운반해 쌓아 놓은 자갈, 모래, 진흙
+화석 연료|석탄, 석유처럼 옛날 생물로 만들어진 연료
+씨|식물의 한살이가 시작되는 것
+싹|씨에서 처음 나오는 어린 식물
+떡잎|씨에서 처음 나오는 잎
+본잎|떡잎 다음에 나오는 잎
+뿌리|흙 속에서 물을 흡수하는 부분
+줄기|잎과 뿌리를 이어 주는 부분
+꽃|열매를 맺기 위해 피는 부분
+열매|꽃이 진 뒤 씨를 품고 자라는 부분
+한해살이 식물|한 해 안에 한살이를 마치는 식물
+여러해살이 식물|여러 해 동안 살며 열매를 맺는 식물
+강낭콩|떡잎이 두 장인 한해살이 식물
+감나무|여러해살이 식물의 예
+꽃가루|꽃의 수술에서 만들어지는 가루
+암술|꽃가루를 받는 꽃의 부분
+수술|꽃가루를 만드는 꽃의 부분
+무게|지구가 물체를 끌어당기는 힘의 크기
+용수철저울|용수철이 늘어나는 길이로 무게를 재는 저울
+수평 잡기|양쪽 무게가 같아 기울지 않는 상태
+받침점|시소나 양팔저울을 받치는 점
+양팔저울|두 물체의 무게를 비교하는 저울
+전자저울|무게를 숫자로 보여 주는 저울
+용수철|힘을 주면 늘어났다가 돌아오는 물체
+혼합물|두 가지 이상의 물질이 섞여 있는 것
+거름|거름종이로 고체와 액체를 분리하는 방법
+거름종이|작은 구멍이 있어 고체 알갱이를 걸러 내는 종이
+증발|액체 표면에서 기체로 변하는 현상
+체|크기가 다른 알갱이를 분리하는 도구
+자석 이용|철로 된 물질을 골라내는 분리 방법
+소금물|소금과 물의 혼합물
+정수기|물속 불순물을 걸러 깨끗한 물을 만드는 기계
+재활용|버려진 것을 다시 쓰는 것
+팥과 좁쌀|체로 분리할 수 있는 혼합물의 예
+지질 시대|화석으로 알 수 있는 지구의 옛 시대
+꽃잎|꽃을 둘러싼 색깔 있는 부분
+떡잎 두 장|강낭콩 싹에서 처음 볼 수 있는 것
+화석 발굴|땅속의 화석을 조심스럽게 캐내는 일
+천일염|바닷물을 증발시켜 얻는 소금
+사금 채취|체처럼 생긴 도구로 모래에서 금을 골라내는 일
+모종|옮겨 심으려고 기른 어린 식물`,
+'4-2':`광합성|식물이 빛을 받아 양분을 만드는 것
+잎|광합성이 주로 일어나는 식물의 부분
+수생 식물|물에 사는 식물
+부레옥잠|잎자루에 공기 주머니가 있어 물에 뜨는 식물
+연꽃|잎이 물 위에 떠 있는 수생 식물
+선인장|두꺼운 줄기에 물을 저장하는 사막 식물
+바오바브나무|두꺼운 줄기에 물을 저장하는 나무
+증산 작용|잎에서 물이 수증기로 빠져나가는 것
+기공|잎에 있는 아주 작은 구멍
+응고|액체가 고체로 변하는 것(물이 얼음이 됨)
+융해|고체가 액체로 변하는 것(얼음이 녹음)
+증발|물 표면에서 물이 수증기로 변하는 것
+끓음|물 표면과 물속에서 수증기가 되는 것
+응결|수증기가 물방울로 변하는 것
+이슬|새벽에 풀잎에 맺히는 물방울
+안개|공기 중 수증기가 응결해 떠 있는 것
+얼음|물이 얼어서 부피가 늘어난 것
+그림자|빛이 물체에 막혀 생기는 어두운 부분
+빛의 직진|빛이 곧게 나아가는 성질
+투명한 물체|빛이 대부분 통과하는 물체
+불투명한 물체|빛이 통과하지 못하는 물체
+거울|빛을 반사해 물체의 모습을 비추는 것
+빛의 반사|빛이 거울에 부딪쳐 방향이 바뀌는 것
+잠망경|거울로 높은 곳을 보는 도구
+화산|땅속 마그마가 지표로 분출해 생긴 지형
+마그마|땅속 깊은 곳의 암석이 녹은 것
+용암|마그마가 지표로 흘러나온 것
+화산재|화산 폭발로 나오는 작은 돌가루
+화산 가스|화산에서 나오는 기체
+현무암|색이 어둡고 구멍이 많은 화성암
+화강암|색이 밝고 알갱이가 큰 화성암
+화성암|마그마가 식어서 굳은 암석
+지진|땅이 흔들리거나 갈라지는 현상
+규모|지진의 세기를 나타내는 수
+백두산|우리나라의 대표적인 화산
+제주도|화산 활동으로 만들어진 섬
+온천|땅속 열로 데워진 따뜻한 물
+수조|물속 식물을 기르며 관찰하는 그릇
+가습기|물을 수증기로 만들어 공기를 촉촉하게 하는 기구
+지진 대피|책상 아래로 들어가 머리를 보호하는 행동`,
+'5-1':`온도|물체의 차갑고 따뜻한 정도
+온도계|온도를 재는 도구
+적외선 온도계|물체 표면의 온도를 재는 온도계
+알코올 온도계|액체나 기체의 온도를 재는 온도계
+열|온도가 높은 곳에서 낮은 곳으로 이동하는 것
+전도|고체에서 열이 이동하는 방식
+대류|액체나 기체에서 열이 이동하는 방식
+단열|열의 이동을 막는 것
+단열재|열이 잘 이동하지 않게 하는 재료
+태양계|태양과 태양 주위를 도는 천체들
+행성|태양 주위를 도는 천체
+수성|태양에 가장 가까운 행성
+금성|지구에서 가장 밝게 보이는 행성
+화성|붉게 보이는 행성
+목성|태양계에서 가장 큰 행성
+토성|큰 고리가 뚜렷한 행성
+천왕성|옆으로 누운 채로 도는 행성
+해왕성|태양에서 가장 먼 행성
+위성|행성 주위를 도는 천체
+별|스스로 빛을 내는 천체
+별자리|별들을 이어 이름을 붙인 것
+북극성|북쪽 하늘에서 거의 움직이지 않는 별
+북두칠성|국자 모양의 일곱 별
+카시오페이아자리|W자 모양의 별자리
+용해|물질이 물에 녹는 현상
+용질|녹는 물질(설탕물의 설탕)
+용매|녹이는 물질(설탕물의 물)
+용액|용질이 용매에 골고루 섞인 것
+진하기|용액이 진하고 묽은 정도
+균류|곰팡이, 버섯처럼 포자로 번식하는 생물
+버섯|균류에 속하는 생물
+곰팡이|빵, 귤에 잘 생기는 균류
+원생생물|짚신벌레, 해캄 같은 생물
+짚신벌레|원생생물의 한 종류
+세균|크기가 매우 작아 현미경으로 보는 생물
+현미경|작은 생물을 크게 보는 도구
+발효 식품|김치, 된장처럼 생물을 이용한 식품
+보온병|열의 이동을 막아 온도를 유지하는 병
+에어컨|대류를 이용해 높은 곳에 다는 냉방 기구
+태양|태양계의 중심에 있는 별`,
+'5-2':`생태계|생물과 환경이 서로 영향을 주고받는 것
+생산자|스스로 양분을 만드는 생물
+소비자|다른 생물을 먹어 양분을 얻는 생물
+분해자|죽은 생물을 분해하는 생물
+먹이 사슬|먹고 먹히는 관계가 사슬처럼 연결된 것
+먹이 그물|먹이 사슬이 그물처럼 얽힌 것
+비생물 요소|햇빛, 물, 공기처럼 살아 있지 않은 요소
+적응|생물이 환경에 맞게 살아가는 것
+보호색|주변과 비슷한 색으로 몸을 숨기는 것
+환경 오염|사람의 활동으로 환경이 더러워지는 것
+습도|공기 중 수증기의 양
+건습구 습도계|습도를 재는 도구
+이슬|수증기가 차가운 물체 표면에 응결한 것
+안개|지표 근처 수증기가 응결해 떠 있는 것
+구름|높은 곳에서 수증기가 응결한 것
+비|구름 속 물방울이 커져 떨어지는 것
+고기압|주변보다 기압이 높은 곳
+저기압|주변보다 기압이 낮은 곳
+바람|기압 차이로 공기가 이동하는 것
+해풍|낮에 바다에서 육지로 부는 바람
+육풍|밤에 육지에서 바다로 부는 바람
+운동|시간에 따라 물체의 위치가 바뀌는 것
+속력|단위 시간 동안 이동한 거리
+km/h|속력의 단위
+안전띠|자동차에 탔을 때 몸을 고정하는 장치
+과속 방지 턱|자동차의 속력을 줄이게 하는 시설
+산성 용액|푸른 리트머스 종이를 붉게 바꾸는 용액
+염기성 용액|붉은 리트머스 종이를 푸르게 바꾸는 용액
+리트머스 종이|산성과 염기성을 구분하는 종이
+페놀프탈레인 용액|염기성 용액에서 붉은색으로 변하는 지시약
+지시약|용액의 성질을 색으로 알려 주는 물질
+식초|산성 용액의 예
+비눗물|염기성 용액의 예
+제산제|위산을 줄이는 염기성 약
+중화|산성과 염기성이 섞여 성질이 약해지는 것
+기단|성질이 비슷한 큰 공기 덩어리
+에어백|충돌할 때 부풀어 몸을 보호하는 장치
+멸종 위기 생물|수가 크게 줄어 사라질 위험이 있는 생물`,
+'6-1':`자전|지구가 하루에 한 바퀴씩 스스로 도는 것
+공전|지구가 1년에 한 바퀴씩 태양 둘레를 도는 것
+낮과 밤|지구의 자전 때문에 생기는 현상
+자전축|지구가 자전하는 기준이 되는 축
+계절별 별자리|지구의 공전 때문에 계절마다 달라지는 별자리
+보름달|음력 15일 무렵의 둥근 달
+초승달|음력 2~3일 무렵 저녁 서쪽 하늘에 보이는 달
+상현달|음력 7~8일 무렵 오른쪽이 둥근 반달
+하현달|음력 22~23일 무렵 왼쪽이 둥근 반달
+그믐달|음력 27~28일 무렵 새벽 동쪽 하늘에 보이는 달
+산소|물질이 타는 것을 돕는 기체
+이산화 탄소|석회수를 뿌옇게 만드는 기체
+석회수|이산화 탄소를 만나면 뿌옇게 흐려지는 액체
+압력과 부피|압력이 커지면 기체의 부피가 작아지는 관계
+온도와 부피|온도가 높아지면 기체의 부피가 커지는 관계
+질소|공기의 약 78%를 차지하는 기체
+헬륨|풍선이나 비행선에 넣는 가벼운 기체
+네온|광고용 조명에 쓰이는 기체
+세포|생물의 몸을 이루는 기본 단위
+세포벽|식물 세포에만 있는 단단한 벽
+핵|세포의 생명 활동을 조절하는 부분
+뿌리털|뿌리 끝에 난 가는 털
+물관|뿌리에서 흡수한 물이 이동하는 통로
+광합성|빛, 물, 이산화 탄소로 양분을 만드는 것
+녹말|광합성으로 만들어진 양분
+증산 작용|잎의 기공으로 물이 빠져나가는 것
+수분|꽃가루가 암술머리에 옮겨 붙는 것
+씨 퍼짐|씨가 여러 곳으로 퍼지는 것
+프리즘|햇빛을 여러 색으로 나누는 기구
+굴절|빛이 다른 물질로 들어갈 때 꺾이는 현상
+볼록 렌즈|가운데가 가장자리보다 두꺼운 렌즈
+돋보기|볼록 렌즈를 이용한 도구
+사진기|볼록 렌즈로 상을 맺게 하는 도구
+무지개|햇빛이 물방울에서 굴절해 생기는 현상
+기공|잎 표면의 작은 구멍
+드라이아이스|이산화 탄소를 얼린 것
+소화기|이산화 탄소 등을 이용해 불을 끄는 기구
+기체 발생 장치|과산화 수소수로 산소를 모으는 실험 장치
+꽃받침|꽃잎을 받치는 부분`,
+'6-2':`전기 회로|전기 부품을 연결해 전기가 흐르게 한 것
+전지|전기 회로에 전기를 공급하는 것
+전구|전기가 흐르면 빛을 내는 것
+스위치|전기 회로를 연결하거나 끊는 장치
+전선|전기가 흐르는 길
+직렬연결|전구를 한 줄로 연결하는 방법
+병렬연결|전구를 여러 줄로 나누어 연결하는 방법
+전자석|전류가 흐를 때만 자석이 되는 것
+감전|몸에 전기가 흘러 다치는 것
+태양 고도|태양이 지표면과 이루는 각
+남중 고도|태양이 정남쪽에 있을 때의 고도
+계절 변화|자전축이 기울어진 채 공전해 생기는 것
+여름|태양 남중 고도가 가장 높은 계절
+겨울|태양 남중 고도가 가장 낮은 계절
+연소|물질이 산소와 반응해 빛과 열을 내는 현상
+발화점|물질이 불에 타기 시작하는 온도
+탈 물질|연소에 필요한, 불에 타는 물질
+소화|불을 끄는 것
+뼈|몸의 형태를 만들고 몸을 지탱하는 것
+근육|뼈에 붙어 몸을 움직이게 하는 것
+위|음식물을 잘게 쪼개고 소화액과 섞는 기관
+작은창자|영양소를 흡수하는 기관
+큰창자|수분을 흡수하는 기관
+폐|산소를 받아들이고 이산화 탄소를 내보내는 기관
+심장|피를 온몸으로 순환시키는 기관
+혈관|피가 이동하는 통로
+콩팥|피 속 노폐물을 걸러 오줌을 만드는 기관
+방광|오줌을 저장하는 기관
+감각 기관|눈, 귀, 코, 혀, 피부처럼 자극을 받아들이는 기관
+뇌|자극을 해석하고 명령을 내리는 기관
+에너지|일을 하거나 물체를 움직이는 능력
+빛에너지|햇빛이나 전등에서 나오는 에너지
+전기 에너지|전기 기구를 작동시키는 에너지
+화학 에너지|음식이나 연료에 저장된 에너지
+운동 에너지|움직이는 물체가 가진 에너지
+위치 에너지|높은 곳에 있는 물체가 가진 에너지
+에너지 전환|에너지가 다른 형태로 바뀌는 것
+발광 다이오드|전기 에너지를 효율적으로 빛에너지로 바꾸는 장치(LED)
+식도|입과 위를 잇는 음식물의 통로
+태양 전지|빛에너지를 전기 에너지로 바꾸는 장치`},
+eng:{
+'3-1':`hello|안녕
+goodbye|잘 가
+cat|고양이
+dog|개
+bird|새
+fish|물고기
+rabbit|토끼
+apple|사과
+banana|바나나
+grape|포도
+orange|오렌지
+red|빨간색
+blue|파란색
+yellow|노란색
+green|초록색
+black|검은색
+white|흰색
+one|하나
+two|둘
+three|셋
+four|넷
+five|다섯
+six|여섯
+seven|일곱
+eight|여덟
+nine|아홉
+ten|열
+book|책
+pencil|연필
+eraser|지우개
+bag|가방
+desk|책상
+chair|의자
+ruler|자
+father|아빠
+mother|엄마
+brother|남자 형제
+sister|여자 형제
+sit down|앉아
+stand up|일어서
+open|열다
+close|닫다
+happy|행복한
+sad|슬픈
+big|큰
+small|작은
+ball|공
+doll|인형
+robot|로봇
+Thank you.|고마워.
+Nice to meet you.|만나서 반가워.
+What's this?|이것은 무엇이니?`,
+'3-2':`head|머리
+eye|눈
+nose|코
+mouth|입
+ear|귀
+hand|손
+foot|발
+arm|팔
+leg|다리
+hair|머리카락
+milk|우유
+bread|빵
+pizza|피자
+juice|주스
+water|물
+egg|달걀
+cake|케이크
+cookie|쿠키
+run|달리다
+jump|뛰다
+swim|수영하다
+dance|춤추다
+sing|노래하다
+skate|스케이트 타다
+cold|추운
+hot|더운
+hungry|배고픈
+tired|피곤한
+sunny|맑은
+rainy|비 오는
+snowy|눈 오는
+windy|바람 부는
+cloudy|흐린
+hat|모자
+shoes|신발
+socks|양말
+umbrella|우산
+lion|사자
+tiger|호랑이
+monkey|원숭이
+elephant|코끼리
+bear|곰
+pig|돼지
+cow|소
+duck|오리
+horse|말
+How old are you?|너는 몇 살이니?
+I can swim.|나는 수영할 수 있어.
+How's the weather?|날씨가 어떠니?
+Do you like pizza?|너는 피자를 좋아하니?`,
+'4-1':`Monday|월요일
+Tuesday|화요일
+Wednesday|수요일
+Thursday|목요일
+Friday|금요일
+Saturday|토요일
+Sunday|일요일
+morning|아침
+afternoon|오후
+evening|저녁
+night|밤
+breakfast|아침 식사
+lunch|점심 식사
+dinner|저녁 식사
+eleven|열하나
+twelve|열둘
+twenty|스물
+thirty|서른
+hundred|백
+grandmother|할머니
+grandfather|할아버지
+uncle|삼촌
+baby|아기
+kitchen|부엌
+bedroom|침실
+bathroom|욕실
+living room|거실
+door|문
+window|창문
+sofa|소파
+bed|침대
+clock|시계
+cup|컵
+spoon|숟가락
+fork|포크
+on|~ 위에
+under|~ 아래에
+in|~ 안에
+next to|~ 옆에
+What time is it?|몇 시니?
+It's 7 o'clock.|7시야.
+Let's play soccer.|축구하자.
+Where is my cap?|내 모자는 어디 있니?
+Wake up!|일어나!
+Be careful!|조심해!
+Excuse me.|실례합니다.
+I'm sorry.|미안해.
+That's okay.|괜찮아.
+What day is it today?|오늘은 무슨 요일이니?
+It's time for lunch.|점심 먹을 시간이야.`,
+'4-2':`zoo|동물원
+park|공원
+school|학교
+hospital|병원
+library|도서관
+museum|박물관
+market|시장
+bank|은행
+police station|경찰서
+post office|우체국
+restaurant|식당
+bakery|빵집
+bookstore|서점
+cheap|싼
+expensive|비싼
+shirt|셔츠
+pants|바지
+skirt|치마
+jacket|재킷
+gloves|장갑
+scarf|목도리
+glasses|안경
+watch|손목시계
+tall|키가 큰
+long|긴
+fast|빠른
+slow|느린
+strong|힘이 센
+cute|귀여운
+pretty|예쁜
+cook|요리하다
+clean|청소하다
+read|읽다
+write|쓰다
+help|돕다
+wash|씻다
+draw|그리다
+spring|봄
+summer|여름
+fall|가을
+winter|겨울
+How much is it?|그것은 얼마니?
+I like spring.|나는 봄을 좋아해.
+Can I help you?|도와드릴까요?
+What are you doing?|너는 무엇을 하고 있니?
+I'm cooking.|나는 요리하고 있어.
+Whose bag is this?|이것은 누구의 가방이니?
+It's mine.|그것은 내 거야.
+Where do you live?|너는 어디에 사니?
+Let me see.|어디 보자.`,
+'5-1':`January|1월
+February|2월
+March|3월
+April|4월
+May|5월
+June|6월
+July|7월
+August|8월
+September|9월
+October|10월
+November|11월
+December|12월
+first|첫 번째
+second|두 번째
+third|세 번째
+birthday|생일
+math|수학
+science|과학
+English|영어
+music|음악
+art|미술
+P.E.|체육
+Korean|국어
+social studies|사회
+favorite|가장 좋아하는
+subject|과목
+teacher|선생님
+doctor|의사
+nurse|간호사
+chef|요리사
+farmer|농부
+pilot|조종사
+singer|가수
+police officer|경찰관
+firefighter|소방관
+scientist|과학자
+writer|작가
+headache|두통
+a cold|감기
+fever|열
+What do you want to be?|너는 무엇이 되고 싶니?
+I want to be a doctor.|나는 의사가 되고 싶어.
+When is your birthday?|너의 생일은 언제니?
+It's May 5th.|5월 5일이야.
+Where are you from?|너는 어디에서 왔니?
+I'm from Korea.|나는 한국에서 왔어.
+Take some medicine.|약을 먹어.
+What's your favorite subject?|네가 가장 좋아하는 과목은 무엇이니?
+I have a cold.|나는 감기에 걸렸어.
+Get some rest.|좀 쉬어.`,
+'5-2':`yesterday|어제
+today|오늘
+tomorrow|내일
+weekend|주말
+vacation|방학
+went|갔다
+ate|먹었다
+saw|보았다
+played|놀았다
+visited|방문했다
+made|만들었다
+swam|수영했다
+straight|곧장
+turn left|왼쪽으로 돌다
+turn right|오른쪽으로 돌다
+block|구역
+corner|모퉁이
+between|~ 사이에
+across from|~ 맞은편에
+brush teeth|이를 닦다
+get up|일어나다
+go to bed|잠자리에 들다
+always|항상
+usually|보통
+sometimes|가끔
+never|결코 ~ 않다
+delicious|맛있는
+salty|짠
+sweet|단
+spicy|매운
+sour|신
+bitter|쓴
+plan|계획
+future|미래
+garden|정원
+recycle|재활용하다
+save|아끼다
+energy|에너지
+camping|캠핑
+beach|해변
+What did you do yesterday?|너는 어제 무엇을 했니?
+I visited my grandma.|나는 할머니 댁을 방문했어.
+Where is the bank?|은행은 어디에 있니?
+Go straight and turn left.|곧장 가서 왼쪽으로 돌아.
+Would you like some more?|좀 더 먹을래?
+No, thanks. I'm full.|아니, 괜찮아. 배불러.
+What time do you get up?|너는 몇 시에 일어나니?
+I get up at 7.|나는 7시에 일어나.
+How was your vacation?|방학은 어땠니?
+It was great.|정말 좋았어.`,
+'6-1':`bigger|더 큰
+smaller|더 작은
+taller|키가 더 큰
+faster|더 빠른
+stronger|더 힘센
+heavier|더 무거운
+younger|더 어린
+older|더 나이 든
+once a week|일주일에 한 번
+twice a week|일주일에 두 번
+every day|매일
+toothache|치통
+stomachache|복통
+runny nose|콧물
+will|~할 것이다
+travel|여행하다
+country|나라
+culture|문화
+famous|유명한
+festival|축제
+quiet|조용한
+borrow|빌리다
+return|돌려주다
+novel|소설
+comic book|만화책
+interesting|재미있는
+boring|지루한
+exciting|신나는
+wonderful|훌륭한
+beautiful|아름다운
+environment|환경
+trash|쓰레기
+pick up|줍다
+turn off|끄다
+Who is taller?|누가 더 키가 크니?
+I'm taller than you.|나는 너보다 키가 더 커.
+How often do you exercise?|너는 얼마나 자주 운동하니?
+What's wrong?|무슨 일이니?
+I have a stomachache.|나는 배가 아파.
+You should see a doctor.|너는 병원에 가 봐야 해.
+I will visit Jeju.|나는 제주에 갈 거야.
+Can you help me?|나를 도와줄 수 있니?
+Sure.|물론이지.
+May I come in?|들어가도 될까요?
+Be quiet, please.|조용히 해 주세요.
+What a nice day!|정말 좋은 날이구나!
+Congratulations!|축하해!
+Good luck!|행운을 빌어!
+How was the movie?|영화는 어땠니?
+It was exciting.|신났어.`,
+'6-2':`agree|동의하다
+disagree|동의하지 않다
+opinion|의견
+idea|생각
+because|왜냐하면
+curly|곱슬곱슬한
+wear|입다
+sneakers|운동화
+uniform|교복
+volunteer|자원봉사하다
+donate|기부하다
+share|나누다
+graduation|졸업
+middle school|중학교
+memory|추억
+miss|그리워하다
+friendship|우정
+letter|편지
+invite|초대하다
+party|파티
+planet|행성
+earth|지구
+moon|달
+star|별
+space|우주
+astronaut|우주 비행사
+invent|발명하다
+inventor|발명가
+smart|똑똑한
+kind|친절한
+honest|정직한
+brave|용감한
+polite|예의 바른
+What do you think?|너는 어떻게 생각하니?
+I think so.|나도 그렇게 생각해.
+I don't think so.|나는 그렇게 생각하지 않아.
+Why?|왜?
+What does he look like?|그는 어떻게 생겼니?
+He has short hair.|그는 머리가 짧아.
+I'm going to clean the park.|나는 공원을 청소할 거야.
+Would you like to come to my party?|내 파티에 올래?
+I'd love to.|기꺼이 갈게.
+Sorry, I can't.|미안하지만 못 가.
+Here you are.|여기 있어.
+What are you going to do?|너는 무엇을 할 거니?
+I'm going to be a writer.|나는 작가가 될 거야.
+How can I get there?|거기에 어떻게 가니?
+You can take the bus.|버스를 타면 돼.
+Thank you for your help.|도와줘서 고마워.
+I'll miss you.|네가 그리울 거야.`}};
+
+</script>
+<script>
+window.QUIZ=(function(){
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a),lcm=(a,b)=>a/gcd(a,b)*b;
+const fmt=n=>n.toLocaleString('ko-KR');
+const clean=n=>String(Math.round(n*1000)/1000);
+function fr(n,d){const g=gcd(n,d);n/=g;d/=g;if(d===1)return String(n);if(n>d){const w=Math.floor(n/d),r=n%d;return `${w}와 ${r}/${d}`}return `${n}/${d}`}
+function near(ans){const s=String(ans);let m=s.match(/^(\d+)와 (\d+)\/(\d+)$/);
+  if(m){const w=+m[1],n=+m[2],d=+m[3];return[`${w+1}와 ${n}/${d}`,`${w}와 ${n+1<d?n+1:n-1}/${d}`,`${Math.max(1,w-1)}와 ${n}/${d}`,`${w}와 ${n}/${d+1}`]}
+  m=s.match(/^(\d+)\/(\d+)$/);if(m){const n=+m[1],d=+m[2];return[`${n+1}/${d}`,`${n}/${d+1}`,n>1?`${n-1}/${d}`:`${n}/${d+2}`,`${d}/${n}`,`${n+2}/${d}`]}
+  m=s.match(/^(-?[\d,]+(?:\.\d+)?)(.*)$/);if(!m)return[];const raw=m[1],suf=m[2],comma=raw.includes(','),n=Number(raw.replace(/,/g,'')),dp=(raw.split('.')[1]||'').length,st=dp?Math.pow(10,-dp):1;
+  const f=v=>{const t=dp?v.toFixed(dp):String(Math.round(v));return(comma?Number(t).toLocaleString('ko-KR',{minimumFractionDigits:dp}):t)+suf};
+  const c=[n+st,n-st,n+2*st,n+10*st,n-10*st,n*10,n+3*st].filter(v=>v>0);return c.map(f)}
+const STAT=(q,a,o)=>()=>[q,a,o];
+const PN=['삼각','사각','오각','육각','칠각','팔각'];
+const M={
+'3-1':[R=>{const a=R(120,699),b=R(110,299);return[`${a} + ${b} = ?`,a+b]},R=>{const a=R(400,999),b=R(110,399);return[`${a} - ${b} = ?`,a-b]},
+ R=>{const b=R(2,9),q=R(2,9);return[`${b*q} ÷ ${b} = ?`,q]},R=>{const a=R(12,49),b=R(2,9);return[`${a} × ${b} = ?`,a*b]},
+ R=>{const k=R(1,9),m=R(1,9)*100;return[`${k} km ${m} m는 몇 m인가요?`,(k*1000+m)+' m']},R=>{const c=R(2,15),mm=R(1,9);return[`${c} cm ${mm} mm는 몇 mm인가요?`,(c*10+mm)+' mm']},
+ R=>{const h=R(1,3),m=R(5,55);return[`${h}시간 ${m}분은 몇 분인가요?`,(h*60+m)+'분']},R=>{const m=R(1,4),s=R(5,55);return[`${m}분 ${s}초는 몇 초인가요?`,(m*60+s)+'초']},
+ R=>{const d=R(3,9),n=R(1,d-1);return[`전체를 똑같이 ${d}로 나눈 것 중의 ${n}을 분수로 나타내면?`,`${n}/${d}`,[`${d}/${n}`,`${n}/${d+1}`,`${n+1}/${d}`]]},
+ R=>{const n=R(2,9);return[`0.1이 ${n}개인 수는?`,`0.${n}`,[`${n}`,`0.0${n}`,`${n}.1`]]},R=>{const a=R(1,9),b=R(1,9);return[`${a}와 0.${b}만큼인 수는?`,`${a}.${b}`,[`${b}.${a}`,`${a}${b}`,`0.${a}${b}`]]},
+ R=>{const a=R(1,8),b=R(1,9);return[`${a}.${b}와 ${a+1}.${b===9?1:b+0} 중 더 큰 수는?`,`${a+1}.${b===9?1:b}`,[`${a}.${b}`,`둘이 같다`,`알 수 없다`]]},
+ STAT('직각이 4개이고 네 변의 길이가 모두 같은 사각형은?','정사각형',['직사각형','삼각형','원']),STAT('네 각이 모두 직각인 사각형은?','직사각형',['삼각형','원','오각형']),
+ STAT('한 각이 직각인 삼각형은?','직각삼각형',['정삼각형','이등변삼각형','사각형']),STAT('선분을 양쪽으로 끝없이 늘인 곧은 선은?','직선',['선분','반직선','곡선']),
+ STAT('한 점에서 시작하여 한쪽으로 끝없이 늘인 곧은 선은?','반직선',['직선','선분','곡선']),STAT('두 점을 곧게 이은 선은?','선분',['직선','반직선','곡선']),STAT('1 cm는 몇 mm인가요?','10 mm',['100 mm','1 mm','1000 mm']),STAT('1 km는 몇 m인가요?','1000 m',['100 m','10 m','10000 m'])],
+'3-2':[R=>{const a=R(120,499),b=R(2,9);return[`${a} × ${b} = ?`,a*b]},R=>{const a=R(12,49),b=R(12,39);return[`${a} × ${b} = ?`,a*b]},
+ R=>{const b=R(3,9),q=R(4,12),r=R(1,b-1);return[`${b*q+r} ÷ ${b}의 몫과 나머지는?`,`몫 ${q}, 나머지 ${r}`,[`몫 ${q+1}, 나머지 ${r}`,`몫 ${q}, 나머지 ${r===1?2:r-1}`,`몫 ${q-1}, 나머지 ${r}`]]},
+ R=>{const b=R(2,6),q=R(11,30);return[`${b*q} ÷ ${b} = ?`,q]},R=>{const r=R(2,15);return[`반지름이 ${r} cm인 원의 지름은 몇 cm인가요?`,(2*r)+' cm']},
+ R=>{const d=R(2,15)*2;return[`지름이 ${d} cm인 원의 반지름은 몇 cm인가요?`,(d/2)+' cm']},R=>{const d=R(2,6),n=R(2,8);return[`${d*n}의 1/${d}은 얼마인가요?`,n]},
+ R=>{const d=R(2,6),n=R(2,8),k=R(2,d>2?d-1:2);return[`${d*n}의 ${k}/${d}은 얼마인가요?`,n*k]},
+ R=>{const d=R(3,7),w=R(1,3),n=R(1,d-1);return[`${w*d+n}/${d}을 대분수로 나타내면?`,`${w}와 ${n}/${d}`]},
+ R=>{const d=R(3,7),w=R(1,3),n=R(1,d-1);return[`${w}와 ${n}/${d}을 가분수로 나타내면?`,`${w*d+n}/${d}`]},
+ R=>{const l=R(1,5),m=R(1,9)*100;return[`${l} L ${m} mL는 몇 mL인가요?`,(l*1000+m)+' mL']},R=>{const k=R(1,5),g=R(1,9)*100+R(0,9)*10;return[`${k} kg ${g} g은 몇 g인가요?`,(k*1000+g)+' g']},
+ STAT('원의 중심을 지나고 원 위의 두 점을 이은 선분은?','지름',['반지름','중심','둘레']),STAT('한 원에서 지름은 반지름의 몇 배인가요?','2배',['3배','4배','반']),STAT('1 L는 몇 mL인가요?','1000 mL',['100 mL','10 mL','10000 mL']),STAT('1 t은 몇 kg인가요?','1000 kg',['100 kg','10 kg','10000 kg'])],
+'4-1':[R=>{const a=R(1,9),b=R(1,9),c=R(1,9);return[`10000이 ${a}개, 1000이 ${b}개, 100이 ${c}개인 수는?`,fmt(a*10000+b*1000+c*100),[fmt(a*1000+b*100+c*10),fmt(a*100000+b*10000+c*1000),fmt(a*10000+c*1000+b*100)]]},
+ R=>{const d=R(2,9),k=R(4,6),n=R(1,9)*10**(k+1)+d*10**k+R(0,9)*10**(k-1);return[`${fmt(n)}에서 숫자 ${d}이(가) 나타내는 값은?`,fmt(d*10**k),[fmt(d*10**(k-1)),fmt(d*10**(k+1)),fmt(d*10**(k-2))]]},
+ R=>{const a=R(20,80),b=R(20,150-a);return[`삼각형의 두 각이 ${a}°, ${b}°일 때 나머지 한 각은?`,(180-a-b)+'°']},
+ R=>{const a=R(60,120),b=R(60,120),c=R(60,120);return[`사각형의 세 각이 ${a}°, ${b}°, ${c}°일 때 나머지 한 각은?`,(360-a-b-c)+'°']},
+ R=>{const a=R(15,90),b=R(15,90);return[`${a}° + ${b}° = ?`,(a+b)+'°']},R=>{const a=R(100,180),b=R(10,a-10);return[`${a}° - ${b}° = ?`,(a-b)+'°']},
+ R=>{const a=R(110,499),b=R(11,39);return[`${a} × ${b} = ?`,a*b]},R=>{const b=R(12,39),q=R(5,25);return[`${b*q} ÷ ${b} = ?`,q]},
+ R=>{const s=R(1,9),d=R(2,9);return[`규칙에 맞게 □에 알맞은 수는? ${s}, ${s+d}, ${s+2*d}, ${s+3*d}, □`,s+4*d]},R=>{const s=R(1,4),r=R(2,3);return[`규칙에 맞게 □에 알맞은 수는? ${s}, ${s*r}, ${s*r*r}, □`,s*r**3]},
+ STAT('1억은 1000만이 몇 개인 수인가요?','10개',['100개','1000개','5개']),STAT('1조는 1000억이 몇 개인 수인가요?','10개',['100개','1000개','10000개']),
+ STAT('직각보다 크고 180°보다 작은 각은?','둔각',['예각','직각','평각']),STAT('0°보다 크고 직각보다 작은 각은?','예각',['둔각','직각','평각']),
+ STAT('도형을 밀면 모양은 어떻게 되나요?','바뀌지 않는다',['왼쪽과 오른쪽이 바뀐다','위쪽과 아래쪽이 바뀐다','크기가 커진다']),
+ STAT('도형을 오른쪽으로 뒤집으면 어떻게 되나요?','왼쪽과 오른쪽이 바뀐다',['위쪽과 아래쪽이 바뀐다','바뀌지 않는다','크기가 작아진다']),
+ STAT('도형을 시계 방향으로 360° 돌리면?','처음 도형과 같다',['위아래가 바뀐다','왼쪽과 오른쪽이 바뀐다','크기가 커진다']),
+ STAT('조사한 자료를 막대 모양으로 나타낸 그래프는?','막대그래프',['꺾은선그래프','그림그래프','원그래프']),STAT('직각의 크기는?','90°',['180°','45°','360°'])],
+'4-2':[R=>{const d=R(5,12),a=R(1,d-2),b=R(1,d-1-a);return[`${a}/${d} + ${b}/${d} = ?`,`${a+b}/${d}`]},R=>{const d=R(5,12),a=R(3,d-1),b=R(1,a-1);return[`${a}/${d} - ${b}/${d} = ?`,`${a-b}/${d}`]},
+ R=>{const d=R(5,9),a=R(1,d-2),b=R(1,d-1-a),w=R(1,3),v=R(1,3);return[`${w}와 ${a}/${d} + ${v}와 ${b}/${d} = ?`,`${w+v}와 ${a+b}/${d}`]},
+ R=>{const d=R(4,9),a=R(1,d-1);return[`1 - ${a}/${d} = ?`,`${d-a}/${d}`]},
+ R=>{const a=R(110,899),b=R(110,899);return[`${(a/100).toFixed(2)} + ${(b/100).toFixed(2)} = ?`,((a+b)/100).toFixed(2)]},
+ R=>{const a=R(300,999),b=R(110,a-50);return[`${(a/100).toFixed(2)} - ${(b/100).toFixed(2)} = ?`,((a-b)/100).toFixed(2)]},
+ R=>{const t=R(2,8)*10;return[`꼭지각이 ${t}°인 이등변삼각형의 한 밑각은?`,((180-t)/2)+'°']},
+ R=>{const n=R(4,8),nm=['사각형','오각형','육각형','칠각형','팔각형'][n-4];return[`${nm}의 대각선은 모두 몇 개인가요?`,(n*(n-3)/2)+'개']},
+ R=>{const n=R(5,8),s=R(2,9),nm=['정오각형','정육각형','정칠각형','정팔각형'][n-5];return[`한 변이 ${s} cm인 ${nm}의 둘레는?`,(n*s)+' cm']},
+ STAT('세 변의 길이가 같은 삼각형은?','정삼각형',['이등변삼각형','직각삼각형','둔각삼각형']),STAT('정삼각형의 한 각의 크기는?','60°',['90°','45°','30°']),
+ STAT('평행한 변이 한 쌍이라도 있는 사각형은?','사다리꼴',['삼각형','오각형','원']),STAT('네 변의 길이가 모두 같은 사각형은?','마름모',['사다리꼴','직사각형','평행사변형']),
+ STAT('마주 보는 두 쌍의 변이 서로 평행한 사각형은?','평행사변형',['사다리꼴','삼각형','오각형']),STAT('서로 만나지 않는 두 직선의 관계는?','평행',['수직','대각선','수선']),
+ STAT('두 직선이 만나서 이루는 각이 직각일 때 두 직선의 관계는?','수직',['평행','대각선','예각']),STAT('시간에 따른 변화를 선으로 이어 나타낸 그래프는?','꺾은선그래프',['막대그래프','그림그래프','표']),
+ STAT('선분으로만 둘러싸인 도형은?','다각형',['원','곡선','직선']),STAT('세 각이 모두 예각인 삼각형은?','예각삼각형',['둔각삼각형','직각삼각형','사각형'])],
+'5-1':[R=>{const b=R(2,9),c=R(2,9),d=R(2,6),e=d*R(2,9),a=R(b*c+1,b*c+40);return[`${a} - ${b} × ${c} + ${e} ÷ ${d} = ?`,a-b*c+e/d]},
+ R=>{const a=R(2,9),b=R(2,9),c=R(2,9);return[`(${a} + ${b}) × ${c} = ?`,(a+b)*c]},R=>{const a=R(20,60),b=R(2,9),c=R(2,9);return[`${a} - (${b} + ${c}) = ?`,a-b-c]},
+ R=>{const n=[12,16,18,20,24,28,30,36,40,48][R(0,9)];let c=0;for(let i=1;i<=n;i++)if(n%i===0)c++;return[`${n}의 약수는 모두 몇 개인가요?`,c+'개']},
+ R=>{const g=R(2,9),p=[[2,3],[2,5],[3,4],[3,5],[2,7],[4,5]][R(0,5)];return[`${g*p[0]}과 ${g*p[1]}의 최대공약수는?`,g]},
+ R=>{const p=[[4,6],[6,8],[6,9],[8,12],[9,12],[10,15],[4,10],[6,10]][R(0,7)];return[`${p[0]}과 ${p[1]}의 최소공배수는?`,lcm(p[0],p[1])]},
+ R=>{let n,d;do{n=R(1,6);d=n+R(1,6)}while(gcd(n,d)!==1);const g=R(2,6);return[`${n*g}/${d*g}을 기약분수로 나타내면?`,`${n}/${d}`]},
+ R=>{const a=[2,3,4,5,6][R(0,4)];let b;do{b=[2,3,4,5,6][R(0,4)]}while(b===a);const x=R(1,a-1),y=R(1,b-1);return[`${x}/${a} + ${y}/${b} = ?`,fr(x*b+y*a,a*b)]},
+ R=>{const a=[2,3,4,5,6][R(0,4)];let b;do{b=[2,3,4,5,6][R(0,4)]}while(b===a);let x=R(1,a-1),y=R(1,b-1);if(x/a<y/b){[x,y]=[y,x];return[`${x}/${b} - ${y}/${a} = ?`,fr(x*a-y*b,a*b)]}if(x*b===y*a)x=a-1;return[`${x}/${a} - ${y}/${b} = ?`,fr(x*b-y*a,a*b)]},
+ R=>{const w=R(3,15),h=R(2,12);return[`가로 ${w} cm, 세로 ${h} cm인 직사각형의 넓이는?`,(w*h)+' cm²']},R=>{const b=R(2,10)*2,h=R(3,12);return[`밑변 ${b} cm, 높이 ${h} cm인 삼각형의 넓이는?`,(b*h/2)+' cm²']},
+ R=>{const b=R(3,12),h=R(3,12);return[`밑변 ${b} cm, 높이 ${h} cm인 평행사변형의 넓이는?`,(b*h)+' cm²']},R=>{const s=R(3,20);return[`한 변이 ${s} cm인 정사각형의 둘레는?`,(4*s)+' cm']},
+ R=>{const w=R(3,12),h=R(2,10);return[`가로 ${w} cm, 세로 ${h} cm인 직사각형의 둘레는?`,(2*(w+h))+' cm']},
+ R=>{const k=R(2,9),n=R(5,12);return[`△가 1, 2, 3일 때 ○가 ${k}, ${2*k}, ${3*k}입니다. △가 ${n}이면 ○는?`,k*n]},
+ R=>{const k=R(2,9),n=R(5,12);return[`△가 1, 2, 3일 때 ○가 ${1+k}, ${2+k}, ${3+k}입니다. △가 ${n}이면 ○는?`,n+k]}],
+'5-2':[R=>{const a=R(10,90),w=R(3,8);return[`${a} 이상 ${a+w} 미만인 자연수는 몇 개인가요?`,w+'개']},R=>{const a=R(10,90),w=R(3,8);return[`${a} 초과 ${a+w} 이하인 자연수는 몇 개인가요?`,w+'개']},
+ R=>{const a=R(10,90),w=R(3,8);return[`${a} 이상 ${a+w} 이하인 자연수는 몇 개인가요?`,(w+1)+'개']},
+ R=>{const n=R(1000,9999);return[`${fmt(n)}을 반올림하여 백의 자리까지 나타내면?`,fmt(Math.round(n/100)*100),[fmt(Math.floor(n/100)*100+(Math.round(n/100)*100===Math.floor(n/100)*100?100:0)),fmt(Math.round(n/10)*10),fmt(Math.round(n/1000)*1000)]]},
+ R=>{const n=R(1001,9999);return[`${fmt(n)}을 올림하여 십의 자리까지 나타내면?`,fmt(Math.ceil(n/10)*10)]},R=>{const n=R(1001,9999);return[`${fmt(n)}을 버림하여 천의 자리까지 나타내면?`,fmt(Math.floor(n/1000)*1000)]},
+ R=>{const d=R(2,9),n=R(1,d-1),k=d*R(1,4);return[`${n}/${d} × ${k} = ?`,n*k/d]},R=>{const a=R(2,6),b=R(2,7),x=R(1,a-1),y=R(1,b-1);return[`${x}/${a} × ${y}/${b} = ?`,fr(x*y,a*b)]},
+ R=>{const a=R(11,99),b=R(2,9);return[`${(a/10).toFixed(1)} × ${b} = ?`,clean(a*b/10)]},R=>{const a=R(2,9),b=R(2,9);return[`0.${a} × 0.${b} = ?`,clean(a*b/100)]},
+ R=>{const m=R(5,20),o=R(1,4),p=R(1,4);return[`${m-o}, ${m+p}, ${m+o}, ${m-p}의 평균은?`,m]},
+ STAT('직육면체의 면은 몇 개인가요?','6개',['8개','12개','4개']),STAT('직육면체의 모서리는 몇 개인가요?','12개',['6개','8개','10개']),STAT('직육면체의 꼭짓점은 몇 개인가요?','8개',['6개','12개','4개']),
+ STAT('모양과 크기가 같아서 포개었을 때 완전히 겹치는 두 도형은?','합동',['대칭','평행','수직']),STAT('한 직선을 따라 접었을 때 완전히 겹치는 도형은?','선대칭도형',['점대칭도형','합동','평행사변형']),
+ STAT('한 점을 중심으로 180° 돌렸을 때 처음 도형과 완전히 겹치는 도형은?','점대칭도형',['선대칭도형','삼각형','직각']),STAT('주사위를 굴려 짝수가 나올 가능성을 수로 나타내면?','1/2',['1','0','1/6']),
+ STAT('정육면체의 면은 모두 어떤 모양인가요?','정사각형',['직사각형','삼각형','원']),STAT('주사위를 굴려 7이 나올 가능성을 수로 나타내면?','0',['1','1/2','1/6'])],
+'6-1':[R=>{const d=R(3,9),k=R(2,5),n=k*R(1,3);return[`${n}/${d} ÷ ${k} = ?`,fr(n/k,d)]},R=>{const d=R(2,7),n=R(1,d-1),k=R(2,5);return[`${n}/${d} ÷ ${k} = ?`,fr(n,d*k)]},
+ R=>{const q=R(11,99),k=R(2,9);return[`${(q*k/10).toFixed(1)} ÷ ${k} = ?`,(q/10).toFixed(1)]},
+ R=>{const p=[[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,10],[3,10],[7,10]][R(0,9)];return[`${p[0]} : ${p[1]}의 비율을 소수로 나타내면?`,clean(p[0]/p[1])]},
+ R=>{const t=[20,25,50,200,400][R(0,4)],pc=[10,20,25,40,50,60,75][R(0,6)],p=t*pc/100;return Number.isInteger(p)?[`전체 ${t}명 중 ${p}명은 전체의 몇 %인가요?`,pc+'%']:[`전체 50명 중 10명은 전체의 몇 %인가요?`,'20%']},
+ R=>{const a=R(2,9),b=R(2,9);return[`${a} 대 ${b}를 비로 나타내면?`,`${a} : ${b}`,[`${b} : ${a}`,`${a+b} : ${a}`,`${a} : ${a+b}`]]},
+ R=>{const n=R(3,8),nm=PN[n-3];return[`${nm}기둥의 꼭짓점은 몇 개인가요?`,(2*n)+'개']},R=>{const n=R(3,8),nm=PN[n-3];return[`${nm}기둥의 모서리는 몇 개인가요?`,(3*n)+'개']},
+ R=>{const n=R(3,8),nm=PN[n-3];return[`${nm}기둥의 면은 몇 개인가요?`,(n+2)+'개']},R=>{const n=R(3,8),nm=PN[n-3];return[`${nm}뿔의 꼭짓점은 몇 개인가요?`,(n+1)+'개']},
+ R=>{const n=R(3,8),nm=PN[n-3];return[`${nm}뿔의 모서리는 몇 개인가요?`,(2*n)+'개']},
+ R=>{const l=R(2,9),w=R(2,9),h=R(2,9);return[`가로 ${l} cm, 세로 ${w} cm, 높이 ${h} cm인 직육면체의 부피는?`,(l*w*h)+' cm³']},
+ R=>{const a=R(2,10);return[`한 모서리가 ${a} cm인 정육면체의 겉넓이는?`,(6*a*a)+' cm²']},R=>{const a=R(2,10);return[`한 모서리가 ${a} cm인 정육면체의 부피는?`,(a*a*a)+' cm³']},
+ STAT('1 m³는 몇 cm³인가요?','1000000 cm³',['1000 cm³','100 cm³','10000 cm³']),STAT('25%를 기약분수로 나타내면?','1/4',['1/25','2/5','1/2']),STAT('0.3을 백분율로 나타내면?','30%',['3%','0.3%','300%'])],
+'6-2':[R=>{const d=R(5,12),a=R(2,d-1),b=R(1,a-1);return[`${a}/${d} ÷ ${b}/${d} = ?`,fr(a,b)]},R=>{const b=R(2,6),e=R(2,6),a=R(1,b-1),c=R(1,e-1);return[`${a}/${b} ÷ ${c}/${e} = ?`,fr(a*e,b*c)]},
+ R=>{const k=R(2,9),d=R(2,7),n=R(1,d-1);return[`${k} ÷ ${n}/${d} = ?`,fr(k*d,n)]},
+ R=>{const q=R(2,12),b=R(2,9);return[`${clean(q*b/10)} ÷ 0.${b} = ?`,q]},R=>{const q=R(2,9),b=R(11,30);return[`${clean(q*b/10)} ÷ ${(b/10).toFixed(1)} = ?`,q]},
+ R=>{const a=R(1,6),b=R(2,9),k=R(2,6);return[`${a} : ${b} = ${a*k} : □`,b*k]},R=>{const a=R(1,5),b=a+R(1,4),k=R(2,8);return[`${(a+b)*k}을 ${a} : ${b}로 비례배분하면 작은 쪽은?`,a*k]},
+ R=>{const r=R(2,10);return[`반지름이 ${r} cm인 원의 넓이는? (원주율 3.14)`,clean(3.14*r*r)+' cm²']},R=>{const d=R(2,20);return[`지름이 ${d} cm인 원의 원주는? (원주율 3.14)`,clean(3.14*d)+' cm']},
+ R=>{const r=R(2,10);return[`반지름이 ${r} cm인 원의 원주는? (원주율 3.14)`,clean(6.28*r)+' cm']},
+ STAT('원기둥의 밑면은 몇 개인가요?','2개',['1개','3개','없다']),STAT('원뿔의 밑면은 몇 개인가요?','1개',['2개','3개','없다']),STAT('어느 방향에서 보아도 원 모양인 입체도형은?','구',['원기둥','원뿔','정육면체']),
+ STAT('원주율은 원주를 무엇으로 나눈 값인가요?','지름',['반지름','넓이','중심']),STAT('원기둥의 전개도에서 옆면의 모양은?','직사각형',['원','삼각형','오각형']),STAT('원주율을 소수 둘째 자리까지 나타내면?','3.14',['3.41','3.12','2.14'])]};
+const SUBN={math:'수학',eng:'영어',soc:'사회',sci:'과학',mix:'모든 교과'};
+const cache={};
+function opts(a,ds,q){const nr=near(a),r=rng(hash(q+a));for(let j=nr.length-1;j>0;j--){const k=Math.floor(r()*(j+1));[nr[j],nr[k]]=[nr[k],nr[j]]}const out=[String(a)];for(const d of [...(ds||[]),...nr]){const s=String(d);if(out.length>=4)break;if(s&&!out.includes(s))out.push(s)}while(out.length<4)out.push(String(Number(String(a).replace(/[^\d.]/g,''))+out.length*7||'없음'));return out}
+function mathBank(key){const gens=M[key],R0=rng(hash('m'+key)),R=(a,b)=>a+Math.floor(R0()*(b-a+1)),list=[],seen=new Set();let tries=0;
+  while(list.length<100&&tries++<5000){const g=gens[Math.floor(R0()*gens.length)],r=g(R);const q=r[0];if(seen.has(q))continue;seen.add(q);const a=typeof r[1]==='number'?clean(r[1]):String(r[1]);list.push({q,a,o:opts(a,r[2],q)})}return list}
+function textBank(sub,key){const raw=(window.QDATA&&QDATA[sub]&&QDATA[sub][key])||'';const P=raw.split('\n').map(l=>l.split('|')).filter(p=>p.length===2&&p[0]&&p[1]);
+  const R0=rng(hash(sub+key)),pick=(arr,ex,n)=>{const c=arr.filter(x=>x!==ex);const o=[];while(o.length<n&&c.length)o.push(c.splice(Math.floor(R0()*c.length),1)[0]);return o};
+  const T=P.map(p=>p[0]),D=P.map(p=>p[1]),items=[];
+  for(const[t,d]of P){
+    if(sub==='eng'){items.push({q:`"${t}"의 뜻은?`,a:d,o:[d,...pick(D,d,3)]});items.push({q:`"${d}"을(를) 영어로 하면?`,a:t,o:[t,...pick(T,t,3)]})}
+    else{items.push({q:`다음 설명에 알맞은 말은?\n"${d}"`,a:t,o:[t,...pick(T,t,3)]});items.push({q:`"${t}"에 대한 설명으로 알맞은 것은?`,a:d,o:[d,...pick(D,d,3)]})}}
+  let i=0;while(items.length<100&&P.length){const[t,d]=P[i%P.length];const wrong=R0()<.5;const dd=wrong?pick(D,d,1)[0]:d;items.push({q:`다음 설명이 맞으면 O, 틀리면 X\n"${t}" — ${dd}`,a:wrong?'X':'O',o:['O','X'],k:'ox'+i});i++}
+  for(let j=items.length-1;j>0;j--){const k=Math.floor(R0()*(j+1));[items[j],items[k]]=[items[k],items[j]]}return items.slice(0,100)}
+function bank(g,s,sub){const key=g+'-'+s,ck=sub+key;if(cache[ck])return cache[ck];
+  if(sub==='mix'){cache[ck]=['math','eng','soc','sci'].flatMap(x=>bank(g,s,x).map(q=>({...q,sub:x})));return cache[ck]}
+  cache[ck]=(sub==='math'?mathBank(key):textBank(sub,key)).map(q=>({...q,sub}));return cache[ck]}
+return{bank,SUBN};
+})();
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const W=2400,H=1560,VW=1200,VH=675,SPD=250,SPDF=390,BSP=.85,RANGE=620,HR=24,DMG=25,RESP=4000,INV=3000,BUFF=8000,ROUND=180000,CD=380;
+const TEAM={r:{c:'#ff5a6a',d:'#d23347',s:'#ffd166',n:'빨강'},b:{c:'#4a8bff',d:'#2a5fd0',s:'#8ff0ff',n:'파랑'}};
+const ITEMS={sp:{c:'#ffb020',g:'⚡',l:'스피드 UP!',s:'스피드'},ms:{c:'#22c6aa',g:'×3',l:'멀티샷!',s:'멀티샷'},pw:{c:'#ff4f8b',g:'💥',l:'파워 UP!',s:'파워'},hl:{c:'#45c35a',g:'❤',l:'체력 회복!',s:'회복'}};
+const TYPES=['sp','ms','pw','hl'];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const now=()=>performance.now(),clamp=(v,a,b)=>v<a?a:v>b?b:v,num=(v,d)=>Number.isFinite(+v)?+v:d,rd=Math.round;
+const cv=$('cv'),stage=$('stage');let ctx=cv.getContext('2d');
+let sc=1,dpr=1;
+
+// ---------- map ----------
+const half=[['wall',480,450,36,210],['wall',480,1110,36,210],['wall',780,780,36,270],['wall',960,270,180,36],['wall',960,1290,180,36],
+ ['tree',300,210,44,40],['tree',690,150,44,40],['tree',300,1350,44,40],['tree',690,1420,44,40],['tree',630,630,44,40],['tree',630,960,44,40],['igloo',125,780,150,100]];
+const mk=([k,cx,cy,w,h])=>({k,cx,cy,w,h,x:cx-w/2,y:cy-h/2});
+const obs=[...half.map(mk),...half.map(a=>mk([a[0],W-a[1],a[2],a[3],a[4]])),mk(['snowman',1200,780,70,44])];
+const spots=[[1200,510],[1200,1050],[900,780],[1500,780],[600,360],[1800,1200],[600,1200],[1800,360],[1200,150],[1200,1410],[1020,560],[1380,1000],[300,520],[2100,1040]];
+const inR=(x,y,o,p)=>x>o.x-p&&x<o.x+o.w+p&&y>o.y-p&&y<o.y+o.h+p;
+const blocked=(x,y)=>x<40||x>W-40||y<60||y>H-30||obs.some(o=>inR(x,y,o,18));
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function ell(x,y,a,b,f,s,lw){ctx.beginPath();ctx.ellipse(x,y,a,b,0,0,Math.PI*2);if(f){ctx.fillStyle=f;ctx.fill()}if(s){ctx.strokeStyle=s;ctx.lineWidth=lw||2.5;ctx.stroke()}}
+const OL='rgba(36,52,80,.55)';
+
+// ---------- static ground layer ----------
+const bg=document.createElement('canvas');bg.width=W;bg.height=H;
+(function paintBg(){const g=bg.getContext('2d');const R=(a,b)=>a+Math.random()*(b-a);
+  let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#f7fbff');gr.addColorStop(1,'#e8f2fa');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  for(const[x,c]of[[230,'255,90,106'],[W-230,'74,139,255']]){const rg=g.createRadialGradient(x,780,20,x,780,360);rg.addColorStop(0,`rgba(${c},.2)`);rg.addColorStop(1,`rgba(${c},0)`);g.fillStyle=rg;g.fillRect(x-360,420,720,720)}
+  for(let i=0;i<70;i++){g.fillStyle='rgba(170,205,232,.18)';g.beginPath();g.ellipse(R(0,W),R(0,H),R(40,120),R(12,30),0,0,7);g.fill()}
+  for(let i=0;i<2600;i++){g.fillStyle=Math.random()<.5?'rgba(150,190,222,.3)':'#fff';g.beginPath();g.arc(R(0,W),R(0,H),R(.8,2.4),0,7);g.fill()}
+  g.strokeStyle='#b5d4ec';g.lineWidth=7;g.beginPath();g.arc(1200,780,170,0,7);g.stroke();
+  g.setLineDash([26,20]);g.beginPath();g.moveTo(1200,70);g.lineTo(1200,600);g.moveTo(1200,960);g.lineTo(1200,H-40);g.stroke();g.setLineDash([]);
+  for(const[x,y,a,b]of[[1580,170,120,50],[820,1400,120,50]]){g.fillStyle='#bfe6fb';g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=6;g.stroke();
+    g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=4;g.beginPath();g.moveTo(x-60,y-12);g.lineTo(x-20,y-24);g.moveTo(x+10,y+14);g.lineTo(x+50,y+2);g.stroke()}
+  for(let i=0;i<55;i++){const x=R(60,W-60),y=R(80,H-50);if(obs.some(o=>inR(x,y,o,50)))continue;g.fillStyle='rgba(140,180,215,.35)';g.beginPath();g.ellipse(x,y+6,R(14,26),7,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.ellipse(x,y,R(12,24),R(8,12),0,0,7);g.fill()}
+  for(let i=0;i<18;i++){const x=R(80,W-80),y=R(90,H-60);if(obs.some(o=>inR(x,y,o,50)))continue;g.fillStyle='#8a97a8';g.beginPath();g.ellipse(x,y,9,6,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.ellipse(x-1,y-3,7,3,0,0,7);g.fill()}
+  for(let i=0;i<8;i++){let x=R(200,W-200),y=R(200,H-200);for(let s=0;s<10;s++){x+=18;y+=Math.sin(s)*6;g.fillStyle='rgba(150,185,215,.4)';g.beginPath();g.ellipse(x,y+(s%2?6:-6),4,6,0,0,7);g.fill()}}
+  for(let x=0;x<=W;x+=34){for(const y of[22,H-8]){g.fillStyle='rgba(140,180,215,.35)';g.beginPath();g.ellipse(x,y+8,30,12,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.ellipse(x,y,28,16,0,0,7);g.fill()}}
+  for(let y=0;y<=H;y+=34)for(const x of[10,W-10]){g.fillStyle='#fff';g.beginPath();g.ellipse(x,y,18,26,0,0,7);g.fill()}
+})();
+
+// ---------- props ----------
+function drawTree(o,fade){const x=o.cx,y=o.cy+16;ctx.save();ctx.globalAlpha=fade?.45:1;
+  ell(x,y+4,40,12,'rgba(70,110,150,.18)');ctx.fillStyle='#8b5a3c';rr(x-8,y-26,16,28,5);ctx.fill();
+  [[0,62,30],[-34,50,44],[-64,38,54]].forEach(([dy,w,hh],i)=>{const ty=y-26+dy-hh*0;ctx.fillStyle=['#3aa76d','#34985f','#2f8a57'][i];
+    ctx.beginPath();ctx.moveTo(x,ty-hh-26);ctx.quadraticCurveTo(x+w*.15,ty-hh*.5-10,x+w,ty);ctx.quadraticCurveTo(x,ty+10,x-w,ty);ctx.quadraticCurveTo(x-w*.15,ty-hh*.5-10,x,ty-hh-26);ctx.fill();ctx.strokeStyle='rgba(30,80,60,.5)';ctx.lineWidth=2.5;ctx.stroke();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(x,ty-hh-26);ctx.quadraticCurveTo(x+w*.3,ty-hh*.5-14,x+w*.42,ty-hh*.45);ctx.quadraticCurveTo(x+w*.2,ty-hh*.55,x,ty-hh*.5);ctx.quadraticCurveTo(x-w*.2,ty-hh*.55,x-w*.42,ty-hh*.45);ctx.quadraticCurveTo(x-w*.3,ty-hh*.5-14,x,ty-hh-26);ctx.fill()});
+  ctx.fillStyle='#ffd84a';star(x,y-148,9);ctx.restore()}
+function star(x,y,r){ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr2=i%2?r*.45:r;ctx.lineTo(x+Math.cos(a)*rr2,y+Math.sin(a)*rr2)}ctx.closePath();ctx.fill()}
+function drawWall(o){const hgt=28;ell(o.cx,o.y+o.h+4,o.w/2+12,10,'rgba(70,110,150,.18)');
+  ctx.fillStyle='#d6e7f5';rr(o.x,o.y+o.h-hgt+2,o.w,hgt,8);ctx.fill();ctx.strokeStyle=OL;ctx.lineWidth=2.5;ctx.stroke();
+  ctx.strokeStyle='#b4cfe6';ctx.lineWidth=2;for(let xx=o.x+18;xx<o.x+o.w-6;xx+=26){ctx.beginPath();ctx.moveTo(xx,o.y+o.h-hgt+4);ctx.lineTo(xx,o.y+o.h);ctx.stroke()}
+  ctx.fillStyle='#fff';rr(o.x,o.y-hgt,o.w,o.h+4,10);ctx.fill();ctx.strokeStyle=OL;ctx.lineWidth=2.5;ctx.stroke();
+  ctx.strokeStyle='#dbe9f5';ctx.lineWidth=2;const vert=o.h>o.w;
+  for(let i=1;i<(vert?o.h:o.w)/34;i++){ctx.beginPath();if(vert){ctx.moveTo(o.x+5,o.y-hgt+i*34);ctx.lineTo(o.x+o.w-5,o.y-hgt+i*34)}else{ctx.moveTo(o.x+i*34,o.y-hgt+5);ctx.lineTo(o.x+i*34,o.y-hgt+o.h-1)}ctx.stroke()}}
+function drawIgloo(o,t){const red=o.cx<W/2,tm=TEAM[red?'r':'b'],x=o.cx,by=o.cy+o.h/2,rx=o.w/2,ry=o.h*1.05;
+  ell(x,by+4,rx+14,16,'rgba(70,110,150,.2)');
+  ctx.fillStyle='#f8fcff';ctx.beginPath();ctx.ellipse(x,by,rx,ry,0,Math.PI,0);ctx.closePath();ctx.fill();ctx.strokeStyle=OL;ctx.lineWidth=3;ctx.stroke();
+  ctx.save();ctx.clip();ctx.strokeStyle='#c4dcef';ctx.lineWidth=2.5;
+  for(let i=1;i<4;i++){const k=i/4;ctx.beginPath();ctx.ellipse(x,by,rx,ry*(1-k)+2,0,Math.PI,0);ctx.stroke()}
+  for(let i=0;i<4;i++)for(let j=0;j<5;j++){const a=Math.PI+(j+(i%2)*.5)*Math.PI/5,k=1-i/4;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*rx*k,by+Math.sin(a)*ry*k);ctx.lineTo(x+Math.cos(a)*rx*(k-.25),by+Math.sin(a)*ry*(k-.25));ctx.stroke()}
+  ctx.restore();ctx.fillStyle='rgba(255,255,255,.8)';ell(x-rx*.35,by-ry*.7,rx*.22,ry*.12,'rgba(255,255,255,.9)');
+  const ex=x+(red?rx-18:-rx+18);ctx.fillStyle='#f1f8fe';ctx.beginPath();ctx.ellipse(ex,by,34,40,0,Math.PI,0);ctx.closePath();ctx.fill();ctx.strokeStyle=OL;ctx.stroke();
+  ctx.fillStyle='#2a4566';ctx.beginPath();ctx.ellipse(ex,by,22,28,0,Math.PI,0);ctx.closePath();ctx.fill();
+  const px=x+(red?-28:28),py=by-ry-10;ctx.fillStyle='#8a94a6';rr(px-3,py-70,6,74,3);ctx.fill();
+  ctx.fillStyle=tm.c;ctx.beginPath();const d=red?1:-1;ctx.moveTo(px,py-70);
+  for(let i=0;i<=10;i++){const u=i/10;ctx.lineTo(px+d*u*56,py-70+Math.sin(u*5-t/220)*5*u)}for(let i=10;i>=0;i--){const u=i/10;ctx.lineTo(px+d*u*56,py-34+Math.sin(u*5-t/220)*5*u)}
+  ctx.closePath();ctx.fill();ctx.strokeStyle=OL;ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#fff';star(px+d*26,py-52,9)}
+function drawSnowman(o,t){const x=o.cx,y=o.cy+18;ell(x,y+4,50,14,'rgba(70,110,150,.2)');
+  ell(x,y-28,42,34,'#fff',OL,3);ell(x,y-82,32,27,'#fff',OL,3);ell(x,y-126,25,22,'#fff',OL,3);
+  ctx.fillStyle='#ff6b6b';rr(x-30,y-108,60,12,6);ctx.fill();rr(x+8,y-104,12,30,5);ctx.fill();
+  [[-9,-130],[9,-130]].forEach(([a,b])=>ell(x+a,y+b,3.5,4.5,'#222'));ell(x-14,y-120,5,3,'#ffb3c1');ell(x+14,y-120,5,3,'#ffb3c1');
+  ctx.fillStyle='#ff8a1f';ctx.beginPath();ctx.moveTo(x,y-126);ctx.lineTo(x+24,y-120);ctx.lineTo(x,y-118);ctx.fill();
+  [-1,0,1].forEach(i=>ell(x+i*6,y-112+Math.abs(i)*-2,2,2,'#333'));[-64,-46].forEach(b=>ell(x,y+b-8,4,4,'#333'));
+  ctx.fillStyle='#2b2f3a';rr(x-26,y-150,52,7,3);ctx.fill();rr(x-17,y-184,34,36,5);ctx.fill();ctx.fillStyle='#4a8bff';ctx.fillRect(x-17,y-158,34,7);
+  ctx.strokeStyle='#8b5a3c';ctx.lineWidth=4;const w=Math.sin(t/400)*6;ctx.beginPath();ctx.moveTo(x-30,y-86);ctx.lineTo(x-64,y-110+w);ctx.moveTo(x+30,y-86);ctx.lineTo(x+64,y-108-w);ctx.stroke()}
+
+// ---------- characters ----------
+const CH=[
+['rabbit','토끼','#fffafd','#dcb3c6','#ffe3ee','#ff8fb1',{ear:'long',ein:'#ffc6d9',nose:'pink'}],
+['bear','곰','#c8915f','#8f5f38','#f3d6b4','#7cc47f',{ear:'round',ein:'#f3d6b4',muz:1}],
+['cat','고양이','#ffb35c','#c9762b','#fff0da','#6fb6ff',{ear:'tri',ein:'#ffc6d9',nose:'pink',muz:1,whisk:1,stripe:1}],
+['penguin','펭귄','#4a5a82','#2b3654','#ffffff','#ffcf4a',{ear:'none',face:'#ffffff',nose:'beak',feet:'#ffa32b'}],
+['puppy','강아지','#f6e2bf','#b98f5c','#fffaf0','#ff7a7a',{ear:'flop',ein:'#c79a63',muz:1,spot:1}],
+['chick','병아리','#ffe14d','#d9a900','#fff6bf','#7fd3ff',{ear:'none',nose:'beak',tuft:1,feet:'#ffa32b'}],
+['panda','판다','#ffffff','#9aa3b5','#ffffff','#6fd39a',{ear:'round',ec:'#2e2e38',ein:'#2e2e38',patch:1,arm:'#2e2e38',feet:'#2e2e38'}],
+['fox','여우','#ff9a4a','#c4621f','#fff4e6','#4ab3ff',{ear:'tri',ein:'#3a2a2a',muz:1,tail:'fox'}],
+['pig','돼지','#ffc4d2','#e08aa3','#ffe1e9','#9be36b',{ear:'tri',ein:'#ff9fb8',nose:'snout'}],
+['frog','개구리','#8fdc6a','#4f9e35','#e7ffd6','#ff8fb1',{ear:'none',frog:1,nose:'none'}],
+['koala','코알라','#b9c0cc','#7b8494','#e9edf2','#ffb347',{ear:'big',ein:'#f1e4ea',nose:'koala'}],
+['hamster','햄스터','#f5c27a','#c98e3f','#fff5e6','#ff8fb1',{ear:'small',ein:'#ffc6d9',nose:'pink',cheek:1}],
+['squirrel','다람쥐','#c77b42','#8c4f22','#f7dcc0','#7cc47f',{ear:'tri',ein:'#f7dcc0',muz:1,tail:'sq'}],
+['lion','사자','#ffcb5c','#c98d1a','#fff1c9','#ff6b6b',{ear:'round',ein:'#f3b13c',mane:'#d9822b',muz:1}],
+['tiger','호랑이','#ffa940','#c46a12','#fff3e0','#5ab0ff',{ear:'round',ein:'#fff3e0',muz:1,tiger:1,whisk:1}],
+['monkey','원숭이','#a86b45','#6e4126','#f6d2b0','#ffd84a',{ear:'side',ein:'#f6d2b0',monkey:1}],
+['sheep','양','#f4f1ea','#bdb3a2','#ffe9d6','#7fbfff',{ear:'flop',ein:'#ffd9c2',wool:'#ffffff',face:'#ffe9d6'}],
+['cow','젖소','#ffffff','#9aa3b5','#ffc6d9','#ffcf4a',{ear:'flop',ein:'#ffc6d9',horn:'cow',cowspot:1,nose:'wide'}],
+['mouse','생쥐','#c8ccd6','#8b91a0','#f4f5f8','#ff8fb1',{ear:'mouse',ein:'#ffc6d9',nose:'pink',whisk:1}],
+['owl','부엉이','#9b6b4a','#6b4329','#f1dcc0','#7fd3ff',{ear:'tuft',owl:1,nose:'beak'}],
+['duck','오리','#ffffff','#b8c4d4','#ffffff','#5ab0ff',{ear:'none',nose:'duck',feet:'#ffa32b',tuft:1}],
+['raccoon','너구리','#9aa1ad','#5d6370','#f4f5f8','#ffb347',{ear:'round',ein:'#3d4250',mask:1,muz:1}],
+['otter','수달','#a2754f','#6b4a2e','#f2dcc4','#5ad1c4',{ear:'small',ein:'#6b4a2e',muz:1,whisk:1}],
+['hippo','하마','#b7a3d9','#7d68a8','#e4d9f5','#ff8fb1',{ear:'small',ein:'#ffc6d9',nose:'hippo'}],
+['polar','북극곰','#ffffff','#a8b6c8','#f1f5fa','#ff6b6b',{ear:'round',ein:'#e3e9f1',muz:1}],
+['seal','물범','#d5dde8','#8f9db0','#f4f7fb','#5ab0ff',{ear:'none',muz:1,dots:1,whisk:1}],
+['redpanda','레서판다','#e0703a','#a4441a','#fff4ea','#7cc47f',{ear:'tri',ein:'#fff4ea',rp:1,tail:'rp',arm:'#5a2a14',feet:'#5a2a14'}],
+['alpaca','알파카','#fff6e6','#cbb894','#fff6e6','#ff8fb1',{ear:'flop',ein:'#f3dcc0',fluff:1,muz:1}],
+['hedgehog','고슴도치','#f6dcc0','#b88a5c','#fff3e4','#7fd3ff',{ear:'small',ein:'#f6dcc0',spines:'#8a5a3a'}],
+['unicorn','유니콘','#fff7fd','#d6b4d8','#ffe9f5','#b48cff',{ear:'tri',ein:'#ffc6d9',horn:'uni',umane:1,nose:'none'}]];
+const CHARS={};CH.forEach(([id,n,b,o,bl,a,f])=>CHARS[id]={n,b,o,bl,a,f});
+const CIDS=Object.keys(CHARS),CS=.78;
+function tri(a,b,c,d,e,g,fill,stroke){ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.lineTo(e,g);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2.5;ctx.stroke()}}
+function head(cid,o,t){const c=CHARS[cid],F=c.f,f=o.face||1,ex=f*3,ph=o.ph||0,mv=o.moving;
+  if(F.mane)for(let i=0;i<14;i++){const a=i/14*Math.PI*2;ell(Math.cos(a)*29,-52+Math.sin(a)*26,11,11,F.mane)}
+  if(F.spines){for(let i=0;i<11;i++){const a=Math.PI*(1.05+i*.09);tri(Math.cos(a-.12)*24,-52+Math.sin(a-.12)*21,Math.cos(a)*40,-52+Math.sin(a)*36,Math.cos(a+.12)*24,-52+Math.sin(a+.12)*21,F.spines)}}
+  if(F.wool)for(let i=0;i<11;i++){const a=Math.PI*(.95+i*.11);ell(Math.cos(a)*25,-52+Math.sin(a)*23,10,10,F.wool,c.o,2)}
+  if(F.umane)for(let i=0;i<5;i++)ell(-f*(20+i*2),-66+i*9,8,8,['#ff9ad5','#ffd36b','#8fe3a8','#8fc8ff','#c4a2ff'][i]);
+  for(const s of[-1,1]){const ear=F.ear,ec=F.ec||c.b,ei=F.ein||c.bl;
+    if(ear==='long'){ctx.save();ctx.translate(s*10,-72);ctx.rotate(s*.2+(mv?Math.sin(ph+s)*.1:Math.sin(t/600+s)*.05));ell(0,-15,8,20,ec,c.o,2.5);ell(0,-13,4,13,ei);ctx.restore()}
+    if(ear==='round'){ell(s*19,-70,9.5,9.5,ec,c.o,2.5);ell(s*19,-70,5,5,ei)}
+    if(ear==='big'){ell(s*24,-64,13,12,ec,c.o,2.5);ell(s*24,-64,7,6.5,ei)}
+    if(ear==='small'){ell(s*18,-71,6.5,6.5,ec,c.o,2.5);ell(s*18,-71,3.2,3.2,ei)}
+    if(ear==='mouse'){ell(s*21,-71,13,13,ec,c.o,2.5);ell(s*21,-71,8,8,ei)}
+    if(ear==='side'){ell(s*27,-52,8,9,ec,c.o,2.5);ell(s*27,-52,4.5,5,ei)}
+    if(ear==='tri'){tri(s*6,-72,s*22,-88,s*25,-62,ec,c.o);tri(s*11,-71,s*20,-81,s*22,-66,ei)}
+    if(ear==='tuft')tri(s*10,-72,s*22,-84,s*22,-66,c.o);
+    if(F.horn==='cow')ell(s*13,-76,4,6.5,'#f3e2b5','#c9b27a',2)}
+  if(F.horn==='uni'){tri(-5,-74,5,-74,0,-100,'#ffd84a','#d9a900');ctx.strokeStyle='#d9a900';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-3,-80);ctx.lineTo(3,-83);ctx.moveTo(-2,-88);ctx.lineTo(2,-90);ctx.stroke()}
+  if(F.fluff)for(const d of[-12,-4,4,12])ell(d,-74-Math.abs(d)*-.2,9,8,c.b,c.o,2);
+  if(F.frog)for(const s of[-1,1])ell(ex+s*12,-70,10.5,9.5,c.b,c.o,2.5);
+  ell(0,-52,27,24,c.b,c.o,2.5);
+  if(F.fluff)for(const d of[-8,0,8])ell(d,-72,8,6,c.b);
+  if(F.face)ell(f*2,-48,20,17,F.face);
+  if(F.monkey){ell(ex-8,-54,10,10,c.bl);ell(ex+8,-54,10,10,c.bl);ell(ex,-44,15,10,c.bl)}
+  if(F.cowspot){ell(-12,-63,9,7,'#3a3a44');ell(17,-48,5,6,'#3a3a44')}
+  if(F.stripe){ctx.strokeStyle=c.o;ctx.lineWidth=2.5;ctx.lineCap='round';for(const d of[-6,0,6]){ctx.beginPath();ctx.moveTo(d,-75);ctx.lineTo(d,-69);ctx.stroke()}}
+  if(F.tiger){ctx.strokeStyle='#3a2a2a';ctx.lineWidth=3;ctx.lineCap='round';for(const d of[-7,0,7]){ctx.beginPath();ctx.moveTo(d,-76);ctx.lineTo(d*.7,-68);ctx.stroke()}for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(s*26,-56);ctx.lineTo(s*19,-54);ctx.moveTo(s*26,-48);ctx.lineTo(s*19,-48);ctx.stroke()}}
+  if(F.spot)ell(ex+10,-53,7,6.5,'rgba(185,143,92,.45)');
+  if(F.patch)for(const s of[-1,1]){ctx.save();ctx.translate(ex+s*10,-50);ctx.rotate(s*-.5);ell(0,0,7,9,'#2e2e38');ctx.restore()}
+  if(F.mask){ctx.fillStyle='#3d4250';rr(ex-23,-57,46,13,6.5);ctx.fill()}
+  if(F.rp){ell(ex-15,-43,8,6,'#fff4ea');ell(ex+15,-43,8,6,'#fff4ea');ell(ex-10,-60,3,2,'#fff4ea');ell(ex+10,-60,3,2,'#fff4ea')}
+  if(F.owl)for(const s of[-1,1])ell(ex+s*10,-50,10,10,c.bl,c.o,1.5);
+  if(F.muz)ell(ex,-42,10,7.5,c.bl);
+  if(F.cheek){ell(ex-16,-42,9,7,c.bl);ell(ex+16,-42,9,7,c.bl)}
+  const ey=F.frog?-70:-50,ed=F.frog?12:10,big=F.owl?1.25:1;
+  if(o.hurt){ctx.strokeStyle='#3a2a2a';ctx.lineWidth=2.6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(ex-ed-4,ey-4);ctx.lineTo(ex-ed+3,ey);ctx.lineTo(ex-ed-4,ey+4);ctx.moveTo(ex+ed+4,ey-4);ctx.lineTo(ex+ed-3,ey);ctx.lineTo(ex+ed+4,ey+4);ctx.stroke()}
+  else for(const s of[-1,1]){const pc=F.patch||F.mask?'#1b1b22':'#3a2a2a';ell(ex+s*ed,ey,4.8*big,5.8*big,pc);ell(ex+s*ed+1.5,ey-2.2,1.9,1.9,'#fff');ell(ex+s*ed-1.3,ey+1.8,.9,.9,'#fff')}
+  ell(ex-17,-42,5.2,3.2,'rgba(255,120,150,.55)');ell(ex+17,-42,5.2,3.2,'rgba(255,120,150,.55)');
+  const nose=F.nose||'dot';ctx.lineCap='round';
+  if(nose==='beak')tri(ex-5,-44,ex+5,-44,ex,-38,'#ffa32b','#d9801a');
+  else if(nose==='duck')ell(ex,-42,9,4.5,'#ffa32b','#d9801a',1.5);
+  else{
+    if(nose==='snout'){ell(ex,-42,8,6,'#ff9fb8',c.o,2);ell(ex-2.5,-42,1.3,2,'#b2546d');ell(ex+2.5,-42,1.3,2,'#b2546d')}
+    else if(nose==='wide'||nose==='hippo'){const w=nose==='hippo'?15:12;ell(ex,-40,w,8,c.bl,c.o,2);ell(ex-4,-41,1.6,2.2,'#7a5f7a');ell(ex+4,-41,1.6,2.2,'#7a5f7a')}
+    else if(nose==='koala')ell(ex,-45,5,6,'#3a3a44');
+    else if(nose==='pink')ell(ex,-44.5,2.8,2.1,'#ff8fb1');
+    else if(nose==='dot')ell(ex,-44.5,2.8,2.1,'#3a2a2a');
+    ctx.strokeStyle='#3a2a2a';ctx.lineWidth=1.6;
+    if(o.hurt)ell(ex,-36.5,2.4,2.8,'#c0405a');
+    else if(nose==='wide'||nose==='hippo'){ctx.beginPath();ctx.arc(ex,-36,3.5,.2,Math.PI-.2);ctx.stroke()}
+    else if(F.frog){ctx.beginPath();ctx.arc(ex,-48,9,.25,Math.PI-.25);ctx.stroke()}
+    else{const my=nose==='none'?-44:-42;ctx.beginPath();ctx.arc(ex-2.4,my,2.4,.15,Math.PI-.15);ctx.moveTo(ex+4.8,my);ctx.arc(ex+2.4,my,2.4,.15,Math.PI-.15);ctx.stroke()}}
+  if(F.dots)for(const s of[-1,1])for(const d of[-2,2])ell(ex+s*6,-42+d,1,1,'#8f9db0');
+  if(F.whisk){ctx.strokeStyle='rgba(90,70,60,.55)';ctx.lineWidth=1.3;for(const s of[-1,1])for(const d of[-2,2]){ctx.beginPath();ctx.moveTo(ex+s*13,-43+d);ctx.lineTo(ex+s*24,-44+d*2);ctx.stroke()}}
+  if(F.ear==='flop')for(const s of[-1,1]){ctx.save();ctx.translate(s*23,-64);ctx.rotate(s*-.3+(mv?Math.sin(ph)*.12:0));ell(0,10,8,16,F.ein,c.o,2.5);ctx.restore()}
+  if(F.tuft){ctx.strokeStyle=c.o;ctx.lineWidth=2.5;for(const d of[-5,0,5]){ctx.beginPath();ctx.moveTo(d*.5,-75);ctx.quadraticCurveTo(d*1.6,-86,d*1.2+3,-87);ctx.stroke()}}
+}
+function drawAnimal(x,y,cid,o,t,accent,ring){
+  const c=CHARS[cid]||CHARS.rabbit,F=c.f;ctx.save();ctx.translate(x,y);ctx.scale(CS,CS);
+  ell(0,2,22,7,'rgba(60,100,140,.22)');if(ring&&!o.dead)ell(0,2,25,8.5,null,ring,3);
+  if(o.dead){ell(0,-10,32,16,'#fff',OL,2.5);ctx.save();ctx.translate(0,-6);ctx.scale(.62,.62);head(cid,{face:1,hurt:true},t);ctx.restore();
+    ctx.fillStyle='#ffd84a';for(let i=0;i<3;i++){const a=t/300+i*2.1;star(Math.cos(a)*26,-58+Math.sin(a)*7,6)}ctx.restore();return}
+  if(o.blink&&Math.floor(t/110)%2)ctx.globalAlpha=.35;
+  if(o.buff){ctx.fillStyle=o.buff;for(let i=0;i<4;i++){const a=t/250+i*1.57;star(Math.cos(a)*32,-34+Math.sin(a)*12,5)}}
+  const ph=o.ph||0,mv=o.moving,f=o.face||1,bob=mv?Math.abs(Math.sin(ph))*4:Math.sin(t/420)*1.2,ac=F.arm||c.b;
+  for(const s of[-1,1])ell(s*8,-3+(mv?Math.sin(ph+(s>0?Math.PI:0))*2.5:0),7,5,F.feet||c.o);
+  ctx.translate(0,-bob);
+  if(F.tail){const w=mv?Math.sin(ph)*.15:Math.sin(t/500)*.1;ctx.save();ctx.translate(-f*12,-14);ctx.rotate(-f*(.6+w));
+    if(F.tail==='fox'){ell(0,-14,10,18,c.b,c.o,2.5);ell(0,-28,6,6,'#fff')}
+    else if(F.tail==='sq'){ell(-f*4,-20,12,24,c.b,c.o,2.5);ell(-f*4,-22,6,16,c.bl)}
+    else{ell(0,-14,9,17,c.b,c.o,2.5);for(const d of[-20,-12,-4])ell(0,d,8.5,2.5,'#7a3412')}ctx.restore()}
+  ell(0,-17,15,14,c.b,c.o,2.5);ell(f*1.5,-15,9.5,9,c.bl);
+  const th=o.throwP<1?o.throwP:-1,sw=mv?Math.sin(ph)*3:0;
+  ell(-f*14,-19+sw,5.5,6.5,ac,c.o,2);
+  if(th>=0){const a=-2.4+th*2.6;ell(f*(9+Math.cos(a)*12),-30+Math.sin(a)*14,5.5,6.5,ac,c.o,2)}else ell(f*14,-19-sw,5.5,6.5,ac,c.o,2);
+  ctx.fillStyle=accent;rr(-14,-32,28,8,4);ctx.fill();ctx.strokeStyle='rgba(36,52,80,.35)';ctx.lineWidth=1.5;ctx.stroke();rr(-f*9-3,-28,7,11,3);ctx.fill();ctx.stroke();
+  head(cid,o,t);
+  ctx.restore();
+}
+function drawTag(x,y,name,hp,team,mine){
+  ctx.font='15px Jua, sans-serif';ctx.textAlign='center';const w=Math.max(46,ctx.measureText(name).width+16);
+  ctx.fillStyle=mine?'#ffc83d':'rgba(16,36,58,.78)';rr(x-w/2,y-104,w,21,10.5);ctx.fill();ctx.strokeStyle=mode==='team'?TEAM[team].c:'#fff';ctx.lineWidth=2.5;ctx.stroke();
+  ctx.fillStyle=mine?'#3b2a00':'#fff';ctx.fillText(name,x,y-88.5);
+  ctx.fillStyle='rgba(16,36,58,.7)';rr(x-22,y-80,44,7,3.5);ctx.fill();
+  if(hp>0){ctx.fillStyle=hp>50?'#4be08a':hp>25?'#ffc83d':'#ff5a5f';rr(x-21,y-79,42*hp/100,5,2.5);ctx.fill()}}
+
+// ---------- state ----------
+const me={id:'me',char:CIDS.includes(store.get('sb_c'))?store.get('sb_c'):'rabbit',name:store.get('sb_n')||'',team:store.get('sb_t')==='b'?'b':'r',x:250,y:780,face:1,hp:100,dead:false,deadUntil:0,inv:0,deaths:0,ko:{},buff:{sp:0,ms:0,pw:0},joined:false,lastThrow:0,moving:false,ph:0,throwT:-1e9,hurtT:-1e9,dk:null};
+let mode='team',myPeer=null,room=null,myRound=0,roundT0=0,over=false,lastSend=0,nId=0,final={r:0,b:0};
+const remotes=new Map(),balls=new Map(),seen=new Set(),drops=new Map(),picked=new Set(),seenDk=new Set(),seenK=new Set(),seenDrop=new Set(),mine=new Set();
+const myThrows=[],myKills=[],myPicks=[],myDrops=[],feed=[],parts=[],pops=[];
+const myKey=()=>myPeer||'me';
+const BOTC=[...CIDS].sort(()=>Math.random()-.5).slice(0,3);
+const bots=[1,2,3].map(i=>({id:'bot'+i,char:BOTC[i-1],name:CHARS[BOTC[i-1]].n+' 봇',team:'b',x:0,y:0,face:-1,hp:100,dead:false,deadUntil:0,inv:0,deaths:0,ko:{},nt:0,tx:0,ty:0,moving:false,ph:0,throwT:-1e9,hurtT:-1e9}));
+const botsOn=()=>!room||!remotes.size;
+function spawnAt(o){if(mode==='solo'){do{const p=spots[Math.floor(Math.random()*spots.length)];o.x=p[0]+(Math.random()-.5)*160;o.y=p[1]+(Math.random()-.5)*160}while(blocked(o.x,o.y));o.face=o.x<W/2?1:-1;return}
+  const red=o.team==='r';do{o.x=red?230+Math.random()*120:W-230-Math.random()*120;o.y=560+Math.random()*440}while(blocked(o.x,o.y));o.face=red?1:-1}
+function resetBots(){bots.forEach((b,i)=>{b.team=mode==='solo'?(i%2?'r':'b'):me.team==='r'?'b':'r';spawnAt(b);b.tx=b.x;b.ty=b.y;b.hp=100;b.dead=false;b.deaths=0;b.ko={};b.nt=now()+2000})}
+const nameOf=id=>id===myKey()?me.name:remotes.get(id)?.name||bots.find(b=>b.id===id)?.name||'누군가';
+const teamOf=id=>id===myKey()?me.team:remotes.get(id)?.team||bots.find(b=>b.id===id)?.team||'r';
+
+// ---------- balls ----------
+function makeBall(id,team,owner,x0,y0,x1,y1,pw){
+  if(seen.has(id))return;seen.add(id);if(seen.size>3000)seen.clear();
+  let dx=x1-x0,dy=y1-y0,d=Math.hypot(dx,dy)||1;const ux=dx/d,uy=dy/d;d=Math.min(d,RANGE);let ed=d;
+  for(let s=26;s<d;s+=8)if(obs.some(o=>inR(x0+ux*s,y0+uy*s,o,2))){ed=s;break}
+  balls.set(id,{id,team,owner,x0,y0,ux,uy,d:ed,t0:now(),dur:ed/BSP,arc:Math.min(80,ed*.16),pw,rad:pw?11:7.5,dead:false,x:x0,y:y0,h:0});
+}
+function burst(x,y,n,c){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=60+Math.random()*160;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s*.6,r:2+Math.random()*4,l:.5,c:c||'#fff'})}}
+function pop(x,y,s,c){pops.push({x,y,s,c,t:now()})}
+let toastT=0;function toast(s,c){const e=$('toast');e.textContent=s;e.style.color=c||'#fff';e.classList.add('on');toastT=now()+1100}
+function addFeed(killer,victim){feed.push({t:now(),k:nameOf(killer),kt:teamOf(killer),v:victim.name,vt:victim.team});if(feed.length>5)feed.shift()}
+function renderFeed(){const f=$('feed');f.replaceChildren();for(const e of feed){if(now()-e.t>6000)continue;const s=document.createElement('span'),a=document.createElement('b'),v=document.createElement('b');
+  a.style.color=mode==='team'?TEAM[e.kt].c:'#ffe27a';a.textContent=e.k;v.style.color=mode==='team'?TEAM[e.vt].c:'#fff';v.textContent=e.v;s.append(a,' ❄ ',v,' 아웃');f.append(s)}}
+function throwFrom(o,tx,ty,pw,multi,owner,isMe){
+  const a0=Math.atan2(ty-o.y,tx-o.x),dist=Math.min(RANGE,Math.hypot(tx-o.x,ty-o.y)),out=[];
+  for(const da of multi?[-.2,0,.2]:[0]){const a=a0+da,id=(isMe?'x':o.id+'-')+(++nId)+Math.random().toString(36).slice(2,5);
+    const x0=rd(o.x+Math.cos(a)*14),y0=rd(o.y-6),x1=rd(o.x+Math.cos(a)*dist),y1=rd(o.y+Math.sin(a)*dist);
+    makeBall(id,o.team,owner,x0,y0,x1,y1,pw);if(isMe)mine.add(id);out.push({i:id,x0,y0,x1,y1,p:pw?1:0})}
+  o.face=Math.cos(a0)>=0?1:-1;o.throwT=now();return out}
+function myThrow(tx,ty){const t=now();if(!me.joined||me.dead||over||t-me.lastThrow<CD)return;me.lastThrow=t;
+  const out=throwFrom(me,tx,ty,me.buff.pw>t,me.buff.ms>t,myKey(),true);for(const s of out){s.t=t;myThrows.push(s)}while(myThrows.length>6)myThrows.shift();send(true)}
+const foe=(b,team,key)=>mode==='solo'?b.owner!==key:b.team!==team;
+const hitBy=(p,b,t,key)=>!p.dead&&t>p.inv&&foe(b,p.team,key)&&Math.hypot(b.x-p.x,b.y-(p.y-18))<HR+b.rad;
+function dropItem(x,y,local){const id='d'+Math.random().toString(36).slice(2,8),ty=TYPES[Math.floor(Math.random()*4)];drops.set(id,{id,x,y,ty,t0:now()});if(!local){myDrops.push({i:id,x:rd(x),y:rd(y),ty});if(myDrops.length>3)myDrops.shift()}}
+function damageMe(b,t){me.hp=Math.max(0,me.hp-(b.pw?DMG*2:DMG));me.hurtT=t;myKills.push(b.id);if(myKills.length>8)myKills.shift();
+  const v=$('vign');v.style.opacity=1;setTimeout(()=>v.style.opacity=0,180);pop(me.x,me.y-58,'퍽!','#ff5a6a');
+  if(me.hp<=0){me.dead=true;me.deadUntil=QZ.on?Infinity:t+RESP;if(QZ.on)startQuiz();me.deaths++;const k='p'+b.owner;me.ko[k]=(me.ko[k]||0)+1;
+    me.dk={i:'k'+(++nId)+Math.random().toString(36).slice(2,5),b:b.owner};seenDk.add(me.dk.i);addFeed(b.owner,me);dropItem(me.x,me.y,false);burst(me.x,me.y-20,18)}send(true)}
+function damageBot(bo,b,t){bo.hp=Math.max(0,bo.hp-(b.pw?DMG*2:DMG));bo.hurtT=t;pop(bo.x,bo.y-58,'퍽!','#ff5a6a');
+  if(bo.hp<=0){bo.dead=true;bo.deadUntil=t+RESP;bo.deaths++;const k='p'+b.owner;bo.ko[k]=(bo.ko[k]||0)+1;addFeed(b.owner,bo);dropItem(bo.x,bo.y,true);burst(bo.x,bo.y-20,18);
+    if(b.owner===myKey())toast(bo.name+' 아웃시켰다!','#ffc83d')}}
+
+// ---------- items ----------
+function hs(n){n=(n^61)^(n>>>16);n=Math.imul(n,9);n^=n>>>4;n=Math.imul(n,0x27d4eb2d);n^=n>>>15;return n>>>0}
+function mapItems(){const B=7000,b1=Math.floor(Date.now()/B),used=new Set(),list=[];
+  for(let b=b1-4;b<=b1;b++){let si=hs(b)%spots.length;while(used.has(si))si=(si+1)%spots.length;used.add(si);const id='m'+b;if(!picked.has(id))list.push({id,x:spots[si][0],y:spots[si][1],ty:TYPES[hs(b*7+3)%4]})}return list}
+function allItems(){const t=now();for(const[d,v]of drops)if(t-v.t0>15000||picked.has(d))drops.delete(d);return[...mapItems(),...drops.values()]}
+function applyItem(it,t){picked.add(it.id);myPicks.push(it.id);if(myPicks.length>12)myPicks.shift();
+  if(it.ty==='hl')me.hp=Math.min(100,me.hp+50);else me.buff[it.ty]=t+BUFF;toast(ITEMS[it.ty].l,ITEMS[it.ty].c);burst(it.x,it.y-30,12,ITEMS[it.ty].c);send(true)}
+function drawItem(it,t){if(it.t0&&t-it.t0>11000&&Math.floor(t/150)%2)return;const b=Math.sin(t/300+it.x)*5,y=it.y-34+b,c=ITEMS[it.ty].c;
+  ell(it.x,it.y,20-b*.6,6,'rgba(60,100,140,.22)');ctx.save();ctx.globalAlpha=.35+Math.sin(t/200)*.15;ell(it.x,y,30,30,c);ctx.restore();
+  ell(it.x,y,21,21,c,'#fff',4);ctx.fillStyle='#fff';ctx.font='22px Jua, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ITEMS[it.ty].g,it.x,y+1);ctx.textBaseline='alphabetic';
+  ctx.fillStyle='#fff';star(it.x+18,y-18+Math.sin(t/180)*3,4)}
+
+// ---------- room ----------
+let lastJ='';
+function send(force){
+  if(!room)return;const t=now();
+  if(!me.joined){if(force||t-lastSend>600){lastSend=t;room.presence({on:0,r:myRound,m:mode,qz:qzStr()}).catch(()=>{})}return}
+  if(!force&&t-lastSend<(netMode==='code'?100:80))return;lastSend=t;
+  const P={on:1,qz:qzStr(),n:me.name,c:me.char,m:mode,t:me.team,x:rd(me.x),y:rd(me.y),f:me.face,hp:me.hp,d:me.dead?1:0,iv:me.inv>t?1:0,mv:me.moving?1:0,
+    pw:me.buff.pw>t?1:0,sp:me.buff.sp>t?1:0,ms:me.buff.ms>t?1:0,tk:me.deaths,ko:me.ko,r:myRound,
+    b:myThrows.filter(s=>t-s.t<1500).map(({t,...s})=>s),k:myKills.slice(-6),g:myPicks.slice(-12),dr:myDrops,dk:me.dk};const j=JSON.stringify(P);if(!force&&j===lastJ&&t-lastKeep<1000)return;lastJ=j;lastKeep=t;room.presence(P).catch(()=>{});
+}
+let lastKeep=0;
+function onPeers(list){
+  const mp=list.find(p=>p.sameTab);if(mp)myPeer=mp.peer;const alive=new Set();let maxR=myRound,maxM=mode,maxQ=null;const t=now();
+  for(const p of list){
+    if(p.sameTab||p.kind!=='viewer')continue;const pr=p.presence||{};if(netMode==='code'&&p.peer==='h'&&pr.qz&&pr.qz!==qzStr())setQZ(pr.qz,true);if(num(pr.r,0)>maxR){maxR=num(pr.r,0);maxM=pr.m==='solo'?'solo':'team';maxQ=pr.qz}if(pr.on!==1)continue;alive.add(p.peer);
+    let o=remotes.get(p.peer);if(!o){o={peer:p.peer,x:num(pr.x,W/2),y:num(pr.y,H/2),ph:0,throwT:-1e9,hurtT:-1e9,lastHp:100};remotes.set(p.peer,o)}
+    o.team=pr.t==='b'?'b':'r';o.char=CIDS.includes(pr.c)?pr.c:'rabbit';o.m=pr.m==='solo'?'solo':'team';o.name=String(pr.n||'친구').slice(0,8);o.tx=clamp(num(pr.x,o.x),0,W);o.ty=clamp(num(pr.y,o.y),0,H);o.face=pr.f===-1?-1:1;
+    o.hp=clamp(num(pr.hp,100),0,100);if(o.hp<o.lastHp)o.hurtT=t;o.lastHp=o.hp;o.dead=pr.d===1;o.iv=pr.iv===1;o.mv=pr.mv===1;o.pw=pr.pw===1;o.sp=pr.sp===1;o.ms=pr.ms===1;
+    o.tk=Math.max(0,num(pr.tk,0));o.ko=pr.ko&&typeof pr.ko==='object'?pr.ko:{};o.r=num(pr.r,0);if(o.r>maxR){maxR=o.r;maxM=o.m}
+    if(Array.isArray(pr.b))for(const s of pr.b.slice(0,6))if(s&&typeof s.i==='string'&&!seen.has(s.i)){makeBall(s.i.slice(0,24),o.team,p.peer,num(s.x0,0),num(s.y0,0),num(s.x1,0),num(s.y1,0),s.p===1);o.throwT=t}
+    if(Array.isArray(pr.k))for(const id of pr.k){if(typeof id!=='string')continue;const b=balls.get(id);if(b&&!b.dead){b.dead=true;burst(b.x,b.y-b.h,6)}
+      if(mine.has(id)&&!seenK.has(id)){seenK.add(id);toast('명중!','#ffe27a')}}
+    if(Array.isArray(pr.g))for(const id of pr.g)if(typeof id==='string')picked.add(id);
+    if(Array.isArray(pr.dr))for(const d of pr.dr)if(d&&typeof d.i==='string'&&!seenDrop.has(d.i)&&TYPES.includes(d.ty)){seenDrop.add(d.i);if(!picked.has(d.i))drops.set(d.i,{id:d.i,x:num(d.x,0),y:num(d.y,0),ty:d.ty,t0:t})}
+    if(pr.dk&&typeof pr.dk.i==='string'&&!seenDk.has(pr.dk.i)){seenDk.add(pr.dk.i);const kb=String(pr.dk.b);addFeed(kb,o);if(kb===myKey())toast(o.name+' 아웃시켰다!','#ffc83d')}
+  }
+  for(const k of[...remotes.keys()])if(!alive.has(k))remotes.delete(k);
+  if(maxR>myRound)adopt(maxR,maxM,maxQ);updateChip();hostUI();
+}
+function updateChip(){const c=$('chip');
+  if(netMode==='code'&&room){c.classList.add('on');$('chipT').textContent=(isHost?'경기장을 열었어요 · 코드 ':'경기장에 연결됨 · 코드 ')+netCode+` · ${remotes.size+(me.joined?1:0)}명 참가`;return}
+  if(netMode==='code'&&$('net')&&!$('net').hidden){c.classList.remove('on');$('chipT').textContent='경기장을 열거나 코드로 참가하세요';return}
+  if(!room){c.classList.remove('on');$('chipT').textContent='혼자 연습 모드 · 컴퓨터 친구들과 대결해요';return}
+  c.classList.add('on');$('chipT').textContent=remotes.size?`같이 하는 중 · ${remotes.size+(me.joined?1:0)}명 참가`:'온라인 · 친구를 기다리는 동안 컴퓨터 친구들과 연습해요'}
+const netMode=window.claude&&claude.use?'room':'code';let isHost=false,netCode='',hostApi=null,hostAuto=true,autoTeam=null;
+function setAutoTeam(t){autoTeam=t==='r'||t==='b'?t:null;if(autoTeam){const ch=me.team!==autoTeam;me.team=autoTeam;pickTeam(autoTeam);
+  if(ch&&me.joined&&mode==='team'){spawnAt(me);me.inv=now()+INV;send(true);toast(TEAM[autoTeam].n+' 팀이 되었어요!',TEAM[autoTeam].c)}}applyMode()}
+if(netMode==='room'){(async()=>{try{room=await claude.use('room')}catch(e){room=null}
+  if(!room){updateChip();return}room.onPeers(ch=>onPeers(ch.peers),()=>{room=null;remotes.clear();updateChip()});updateChip();send(true)})();setTimeout(()=>{if(!room)updateChip()},4000)}
+const NETP='nsd-snowfight-v1-';
+function loadPeer(){if(window.Peer)return Promise.resolve();const urls=['https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'];
+  return new Promise((ok,no)=>{let i=0;const nx=()=>{if(i>=urls.length)return no(new Error('load'));const sc=document.createElement('script');sc.src=urls[i++];sc.onload=()=>window.Peer?ok():nx();sc.onerror=nx;document.head.append(sc)};nx()})}
+function makeHost(peer){const conns=new Map(),team=new Map();let self={},cb=null,n=0;const dirty=new Set(),gone=[];
+  const pick=()=>{let r=0,b=0;for(const t of team.values())t==='r'?r++:b++;if(me.joined&&mode==='team')me.team==='r'?r++:b++;return r<b?'r':b<r?'b':Math.random()<.5?'r':'b'};
+  const tell=(sid)=>{const c=conns.get(sid);if(c)try{c.conn.send({team:hostAuto?team.get(sid)||null:null})}catch(e){}};
+  const list=()=>[{peer:'h',sameTab:true,kind:'viewer',presence:self},...[...conns].map(([k,v])=>({peer:k,sameTab:false,kind:'viewer',presence:v.p}))];
+  peer.on('connection',conn=>{const sid='u'+(++n);
+    conn.on('open',()=>{if(conns.size>=40){try{conn.send({err:'full'})}catch(e){}setTimeout(()=>conn.close(),300);return}
+      conns.set(sid,{conn,p:{}});if(hostAuto)team.set(sid,pick());try{conn.send({team:hostAuto?team.get(sid):null,you:sid,full:[['h',self],...[...conns].filter(([k])=>k!==sid).map(([k,v])=>[k,v.p])]})}catch(e){}hostUI()});
+    conn.on('data',d=>{const c=conns.get(sid);if(c&&d&&typeof d==='object'&&d.p&&typeof d.p==='object'&&!Array.isArray(d.p)){c.p=d.p;dirty.add(sid)}});
+    conn.on('close',()=>{team.delete(sid);if(conns.delete(sid)){gone.push(sid);hostUI()}});conn.on('error',()=>{})});
+  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+  setInterval(()=>{if(!dirty.size&&!gone.length)return;const msg={u:[...dirty].map(k=>[k,k==='h'?self:conns.get(k)?.p]).filter(e=>e[1]),g:gone.splice(0)};dirty.clear();
+    for(const c of conns.values())try{if(c.conn.open)c.conn.send(msg)}catch(e){}if(cb)cb({peers:list()})},100);
+  return{presence(p){self=p;dirty.add('h');return Promise.resolve()},onPeers(f){cb=f;return()=>{}},
+    kick(sid){const c=conns.get(sid);if(!c)return;try{c.conn.send({kick:1})}catch(e){}setTimeout(()=>{try{c.conn.close()}catch(e){}},250);conns.delete(sid);team.delete(sid);gone.push(sid);hostUI()},size:()=>conns.size,teamOf:sid=>team.get(sid),
+    shuffle(){team.clear();if(hostAuto){const ids=[...conns.keys()].sort(()=>Math.random()-.5);for(const id of ids)team.set(id,pick())}for(const id of conns.keys())tell(id);hostUI()}}}
+function makeClient(conn){const map=new Map();let you=null,cb=null;
+  conn.on('data',d=>{if(!d||typeof d!=='object')return;if(d.kick)return netLost('선생님이 경기장에서 내보냈어요');if(d.err==='full')return netLost('경기장이 꽉 찼어요');
+    if('team' in d)setAutoTeam(d.team);if(d.you){you=String(d.you);map.clear()}if(Array.isArray(d.full))for(const e of d.full)if(Array.isArray(e))map.set(String(e[0]),e[1]||{});
+    if(Array.isArray(d.u))for(const e of d.u)if(Array.isArray(e)&&String(e[0])!==you)map.set(String(e[0]),e[1]||{});if(Array.isArray(d.g))for(const k of d.g)map.delete(String(k));
+    if(cb)cb({peers:[{peer:you||'me',sameTab:true,kind:'viewer',presence:{}},...[...map].filter(([k])=>k!==you).map(([k,p])=>({peer:k,sameTab:false,kind:'viewer',presence:p&&typeof p==='object'?p:{}}))]})});
+  conn.on('close',()=>netLost('경기장과 연결이 끊겼어요. 코드를 다시 넣어 주세요'));conn.on('error',()=>{});
+  return{presence(p){try{if(conn.open)conn.send({p})}catch(e){}return Promise.resolve()},onPeers(f){cb=f;return()=>{}}}}
+let netPeer=null;
+function netMsg(m){$('nMsg').textContent=m}
+function netBusy(b){['nHost','nJoin','nSolo'].forEach(id=>$(id).disabled=b)}
+async function openHost(){hostAuto=$('nAuto').checked;autoBtn();netBusy(true);netMsg('경기장을 여는 중…');
+  try{await loadPeer()}catch(e){netBusy(false);return netMsg('인터넷 연결을 확인해 주세요 (연결 프로그램을 불러오지 못했어요)')}
+  const tryOpen=(left)=>{const code=String(1000+Math.floor(Math.random()*9000));const p=new Peer(NETP+code);
+    p.on('open',()=>{netPeer=p;netCode=code;isHost=true;hostApi=makeHost(p);room=hostApi;room.onPeers(ch=>onPeers(ch.peers));
+      $('net').hidden=true;$('hostbar').hidden=false;$('codePill').hidden=false;$('cpN').textContent=code;$('hCode').textContent=code;netBusy(false);ctlVis();updateChip();send(true)});
+    p.on('error',e=>{if(e.type==='unavailable-id'&&left>0){p.destroy();tryOpen(left-1)}else if(!isHost){netBusy(false);netMsg('경기장을 열지 못했어요. 잠시 뒤 다시 해 주세요 ('+e.type+')')}})};
+  tryOpen(5)}
+async function joinCode(){const code=$('nCode').value.replace(/\D/g,'');if(code.length!==4){netMsg('참가 코드 4자리를 넣어 주세요');return}
+  netBusy(true);netMsg('경기장을 찾는 중…');
+  try{await loadPeer()}catch(e){netBusy(false);return netMsg('인터넷 연결을 확인해 주세요 (연결 프로그램을 불러오지 못했어요)')}
+  const p=new Peer();let done=false;const fail=m=>{if(done)return;done=true;netBusy(false);netMsg(m);try{p.destroy()}catch(e){}};
+  const to=setTimeout(()=>fail('경기장을 찾지 못했어요. 코드를 확인해 주세요'),12000);
+  p.on('error',e=>fail(e.type==='peer-unavailable'?'그런 코드의 경기장이 없어요. 코드를 확인해 주세요':'연결하지 못했어요 ('+e.type+')'));
+  p.on('open',()=>{const conn=p.connect(NETP+code,{reliable:true});conn.on('open',()=>{if(done)return;done=true;clearTimeout(to);netPeer=p;netCode=code;
+    room=makeClient(conn);room.onPeers(ch=>onPeers(ch.peers));$('net').hidden=true;$('lobby').hidden=false;$('codePill').hidden=false;$('cpN').textContent=code;netBusy(false);netMsg('');ctlVis();updateChip()})})}
+function netLost(m){if(!room||isHost)return;room=null;try{netPeer&&netPeer.destroy()}catch(e){}netPeer=null;remotes.clear();me.joined=false;setPlaying(false);
+  $('lobby').hidden=true;$('result').hidden=true;$('dead').hidden=true;$('codePill').hidden=true;$('net').hidden=false;netMsg(m);ctlVis();updateChip()}
+function hostUI(){if(!isHost)return;$('hCount').textContent=hostApi.size();const ul=$('kick');ul.replaceChildren();
+  const list=[...remotes.values()];if(!list.length){const li=document.createElement('li');li.textContent='아직 들어온 친구가 없어요';ul.append(li)}
+  for(const o of list){const li=document.createElement('li'),sp=document.createElement('span'),b=document.createElement('button');sp.textContent=o.name+' ('+CHARS[o.char].n+')'+(mode==='team'?' · '+TEAM[o.team].n:'');b.type='button';b.textContent='내보내기';
+    b.addEventListener('click',()=>{hostApi.kick(o.peer);remotes.delete(o.peer);hostUI()});li.append(sp,b);ul.append(li)}}
+function autoBtn(){$('hAuto').textContent='팀 자동 나누기: '+(hostAuto?'켜짐':'꺼짐');$('hShuf').hidden=!hostAuto}
+$('hAuto').addEventListener('click',()=>{hostAuto=!hostAuto;autoBtn();hostApi&&hostApi.shuffle()});
+$('hShuf').addEventListener('click',()=>{hostApi&&hostApi.shuffle();toast('팀을 다시 섞었어요!','#ffc83d')});
+function ctlVis(){const can=netMode==='room'||isHost||!room;['startT','startS','again'].forEach(id=>$(id).hidden=!can);$('qwrap').hidden=!can}
+// ---------- quiz ----------
+let QZ={g:4,s:2,sub:'math',on:true};
+try{const v=store.get('sb_q');if(v)parseQZ(v,QZ)}catch(e){}
+function parseQZ(str,into){const m=/^([3-6])-([12])-(math|eng|soc|sci|mix)-([01])$/.exec(String(str||''));if(!m)return false;into.g=+m[1];into.s=+m[2];into.sub=m[3];into.on=m[4]==='1';return true}
+const qzStr=()=>`${QZ.g}-${QZ.s}-${QZ.sub}-${QZ.on?1:0}`;
+function syncQZ(){document.querySelectorAll('.qset').forEach(b=>{b.querySelector('.qg').value=QZ.g;b.querySelector('.qs').value=QZ.s;b.querySelector('.qsub').value=QZ.sub;b.querySelector('.qon').checked=QZ.on});
+  $('qInfo').textContent=QZ.on?`아웃되면 ${QZ.g}학년 ${QZ.s}학기 ${QUIZ.SUBN[QZ.sub]} 문제를 맞혀야 다시 나가요`:'아웃되면 4초 뒤에 다시 나가요'}
+function setQZ(str,fromNet){const n={...QZ};if(!parseQZ(str,n))return;const ch=qzStr()!==`${n.g}-${n.s}-${n.sub}-${n.on?1:0}`;QZ=n;syncQZ();if(!fromNet){store.set('sb_q',qzStr());send(true)}
+  if(ch&&!QZ.on&&quiz.active){stopQuiz();me.deadUntil=now()+1500}}
+document.querySelectorAll('.qset').forEach(b=>b.addEventListener('change',()=>setQZ(`${b.querySelector('.qg').value}-${b.querySelector('.qs').value}-${b.querySelector('.qsub').value}-${b.querySelector('.qon').checked?1:0}`,false)));
+const WRONG_WAIT=5000;const quiz={active:false,cur:null,lock:false,recent:[],timer:null};
+function stopQuiz(){quiz.active=false;quiz.lock=false;clearInterval(quiz.timer);quiz.timer=null;$('qcard').hidden=true}
+function startQuiz(){quiz.active=true;nextQ()}
+function nextQ(){if(!quiz.active)return;clearInterval(quiz.timer);const b=QUIZ.bank(QZ.g,QZ.s,QZ.sub);let q=b[0];
+  for(let i=0;i<30;i++){q=b[Math.floor(Math.random()*b.length)];if(!quiz.recent.includes(q.q))break}
+  quiz.recent.push(q.q);if(quiz.recent.length>20)quiz.recent.shift();quiz.cur=q;quiz.lock=false;
+  $('qSub').textContent=`${QZ.g}학년 ${QZ.s}학기 ${QUIZ.SUBN[q.sub]}`;$('qT').textContent=q.q;$('qF').textContent='';
+  const box=$('qO');box.replaceChildren();const os=[...q.o].sort(()=>Math.random()-.5);box.classList.toggle('one',os.some(o=>o.length>13));
+  os.forEach(o=>{const bt=document.createElement('button');bt.type='button';bt.textContent=o;bt.addEventListener('click',()=>answer(bt,o));box.append(bt)});$('qcard').hidden=false}
+function answer(bt,o){if(quiz.lock||!quiz.active)return;quiz.lock=true;const q=quiz.cur,btns=[...$('qO').children];btns.forEach(b=>b.disabled=true);
+  if(o===q.a){bt.classList.add('ok');$('qF').textContent='딩동댕! 🎉 다시 출발!';$('qF').style.color='#22a35b';setTimeout(()=>{if(!quiz.active)return;stopQuiz();me.deadUntil=0},800);return}
+  bt.classList.add('no');btns.forEach(b=>{if(b.textContent===q.a)b.classList.add('ok')});$('qF').style.color='#d23347';
+  const end=now()+WRONG_WAIT;const tick=()=>{const left=Math.ceil((end-now())/1000);if(left<=0){nextQ();return}$('qF').textContent=`땡! 정답은 "${q.a}" · ${left}초 뒤에 새 문제가 나와요`};tick();quiz.timer=setInterval(tick,250)}
+$('nHost').addEventListener('click',openHost);$('nJoin').addEventListener('click',joinCode);$('nCode').addEventListener('keydown',e=>{if(e.key==='Enter')joinCode()});
+$('nSolo').addEventListener('click',()=>{room=null;$('net').hidden=true;$('lobby').hidden=false;ctlVis();updateChip()});
+$('hPlay').addEventListener('click',()=>{$('lobby').hidden=false;$('nm').focus()});
+if(netMode==='code'){$('lobby').hidden=true;$('net').hidden=false}
+function adopt(r,m,q){feed.length=0;stopQuiz();if(q)setQZ(q,true);mode=m==='solo'?'solo':'team';applyMode();myRound=r;roundT0=now();over=false;me.deaths=0;me.ko={};me.hp=100;me.dead=false;me.buff={sp:0,ms:0,pw:0};me.dk=null;
+  if(me.joined)spawnAt(me);for(const b of balls.values())b.dead=true;drops.clear();resetBots();$('result').hidden=true;send(true)}
+
+// ---------- input ----------
+const keys={},ptrs=new Map();let joyV={x:0,y:0},camX=0,camY=0;
+const JC={x:140,y:VH-140};
+const toView=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*VW,y:(e.clientY-r.top)/r.height*VH}};
+cv.addEventListener('pointerdown',e=>{if(!me.joined)return;const v=toView(e);
+  const joyUsed=[...ptrs.values()].some(p=>p.k==='joy');
+  if(!joyUsed&&e.pointerType!=='mouse'&&Math.hypot(v.x-JC.x,v.y-JC.y)<160){ptrs.set(e.pointerId,{k:'joy'});setJoy(v);try{cv.setPointerCapture(e.pointerId)}catch(_){}}
+  else myThrow(camX+v.x,camY+v.y);e.preventDefault()});
+function setJoy(v){let dx=(v.x-JC.x)/80,dy=(v.y-JC.y)/80;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}joyV={x:dx,y:dy}}
+cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(p&&p.k==='joy')setJoy(toView(e))});
+const endP=e=>{const p=ptrs.get(e.pointerId);if(!p)return;ptrs.delete(e.pointerId);joyV={x:0,y:0}};
+cv.addEventListener('pointerup',endP);cv.addEventListener('pointercancel',endP);
+let mouseV=null;cv.addEventListener('mousemove',e=>{mouseV=toView(e)});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=true;
+  if(k===' '){const tx=mouseV?camX+mouseV.x:me.x+me.face*300,ty=mouseV?camY+mouseV.y:me.y;myThrow(tx,ty);e.preventDefault()}if(k.startsWith('Arrow'))e.preventDefault()});
+addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;ptrs.clear();joyV={x:0,y:0}});
+
+// ---------- update ----------
+function moveBody(o,dx,dy,spd,dt){const nx=o.x+dx*spd*dt,ny=o.y+dy*spd*dt;if(!blocked(nx,o.y))o.x=nx;if(!blocked(o.x,ny))o.y=ny}
+function updateMe(dt,t){if(!me.joined)return;
+  if(me.dead&&t>me.deadUntil){stopQuiz();me.dead=false;me.hp=100;me.inv=t+INV;me.buff={sp:0,ms:0,pw:0};spawnAt(me);send(true)}
+  let mx=joyV.x,my=joyV.y;if(keys.a||keys.ArrowLeft)mx=-1;if(keys.d||keys.ArrowRight)mx=1;if(keys.w||keys.ArrowUp)my=-1;if(keys.s||keys.ArrowDown)my=1;
+  const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}me.moving=!me.dead&&m>.12;
+  if(me.moving){const fast=me.buff.sp>t;moveBody(me,mx,my,fast?SPDF:SPD,dt);me.ph+=dt*(fast?16:12);if(Math.abs(mx)>.2&&t-me.throwT>400)me.face=mx>0?1:-1}
+  if(!me.dead)for(const it of allItems())if(Math.hypot(it.x-me.x,it.y-me.y)<40)applyItem(it,t)}
+function updateBots(dt,t){if(!botsOn())return;
+  for(const b of bots){
+    if(b.dead&&t>b.deadUntil){b.dead=false;b.hp=100;b.inv=t+INV;spawnAt(b);b.tx=b.x;b.ty=b.y}
+    b.moving=false;if(b.dead)continue;let tg=null,best=1e9;for(const c of[...(me.joined&&!me.dead?[me]:[]),...(mode==='solo'?bots:[])]){if(c===b||c.dead)continue;const d=Math.hypot(c.x-b.x,c.y-b.y);if(d<best){best=d;tg=c}}
+    if(Math.hypot(b.tx-b.x,b.ty-b.y)<10||Math.random()<dt*.3){if(tg){const a=Math.random()*6.28,d=260+Math.random()*180;b.tx=clamp(tg.x+Math.cos(a)*d,60,W-60);b.ty=clamp(tg.y+Math.sin(a)*d,80,H-50)}else{b.tx=100+Math.random()*(W-200);b.ty=100+Math.random()*(H-200)}}
+    const dx=b.tx-b.x,dy=b.ty-b.y,d=Math.hypot(dx,dy);
+    if(d>6){const ox=b.x,oy=b.y;moveBody(b,dx/d,dy/d,190,dt);b.moving=true;b.ph+=dt*12;if(Math.hypot(b.x-ox,b.y-oy)<dt*20){b.tx=b.x+(Math.random()-.5)*300;b.ty=b.y+(Math.random()-.5)*300}if(Math.abs(dx)>4)b.face=dx>0?1:-1}
+    if(tg){const ed=Math.hypot(tg.x-b.x,tg.y-b.y);if(ed<560&&t>b.nt&&!over){b.nt=t+1400+Math.random()*1700;const lead=ed/BSP/1000;
+      const lx=tg===me&&me.moving?joyV.x*SPD*lead:0,ly=tg===me&&me.moving?joyV.y*SPD*lead:0;throwFrom(b,tg.x+lx+(Math.random()-.5)*90,tg.y-12+ly+(Math.random()-.5)*90,false,false,b.id,false)}}}}
+function updateRemotes(dt){for(const o of remotes.values()){const f=Math.min(1,dt*12),ox=o.x,oy=o.y;o.x+=(o.tx-o.x)*f;o.y+=(o.ty-o.y)*f;if(o.mv)o.ph+=dt*(o.sp?16:12)}}
+function updateBalls(dt,t){
+  for(const b of balls.values()){
+    if(b.dead){balls.delete(b.id);continue}
+    const p=clamp((t-b.t0)/b.dur,0,1),s=b.d*p;b.x=b.x0+b.ux*s;b.y=b.y0+b.uy*s;b.h=Math.sin(Math.PI*p)*b.arc+16*(1-p);
+    if(!over){
+      if(me.joined&&hitBy(me,b,t,myKey())){b.dead=true;burst(b.x,b.y-b.h,10);damageMe(b,t);continue}
+      if(botsOn()){const bo=bots.find(x=>hitBy(x,b,t,x.id));if(bo){b.dead=true;burst(b.x,b.y-b.h,10);damageBot(bo,b,t);continue}}
+      let hit=false;for(const o of remotes.values())if(!o.dead&&!o.iv&&foe(b,o.team,o.peer)&&Math.hypot(b.x-o.x,b.y-(o.y-18))<HR+b.rad){hit=true;break}
+      if(hit){b.dead=true;burst(b.x,b.y-b.h,10);continue}}
+    if(p>=1){b.dead=true;burst(b.x,b.y-b.h,8)}}
+  for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.l-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=300*dt;if(q.l<=0)parts.splice(i,1)}
+  while(pops.length&&t-pops[0].t>700)pops.shift()}
+
+// ---------- drawing ----------
+const flakes=Array.from({length:90},()=>({x:Math.random()*VW,y:Math.random()*VH,r:1.5+Math.random()*3,s:25+Math.random()*45}));
+const acc=o=>mode==='team'?TEAM[o.team].c:CHARS[o.char]?.a||'#ff8fb1',ringC=tm=>mode==='team'?TEAM[tm].c:null;
+function look(o,t){return{moving:o.moving??o.mv,ph:o.ph,face:o.face,dead:o.dead,blink:o.inv===true||(typeof o.inv==='number'&&o.inv>t)||o.iv,hurt:t-o.hurtT<350,throwP:(t-o.throwT)/260,
+  buff:(o.buff?(o.buff.pw>t?ITEMS.pw.c:o.buff.sp>t?ITEMS.sp.c:o.buff.ms>t?ITEMS.ms.c:null):(o.pw?ITEMS.pw.c:o.sp?ITEMS.sp.c:o.ms?ITEMS.ms.c:null))}}
+function draw(t,dt){
+  const tx=me.joined?me.x-VW/2:W/2-VW/2+Math.sin(t/9000)*500,ty=me.joined?me.y-VH/2-30:H/2-VH/2+Math.cos(t/11000)*300;
+  camX+=(clamp(tx,0,W-VW)-camX)*Math.min(1,dt*8);camY+=(clamp(ty,0,H-VH)-camY)*Math.min(1,dt*8);
+  if(!me.joined){camX=clamp(tx,0,W-VW);camY=clamp(ty,0,H-VH)}
+  const spec=!me.joined&&!!room;ctx.setTransform(sc*dpr,0,0,sc*dpr,0,0);ctx.clearRect(0,0,VW,VH);
+  if(spec){const z=Math.min(VW/W,VH/H),ox=(VW-W*z)/2,oy=(VH-H*z)/2;ctx.fillStyle='#dcebf6';ctx.fillRect(0,0,VW,VH);ctx.setTransform(sc*dpr*z,0,0,sc*dpr*z,sc*dpr*ox,sc*dpr*oy);ctx.drawImage(bg,0,0)}
+  else{ctx.drawImage(bg,camX,camY,VW,VH,0,0,VW,VH);ctx.translate(-camX,-camY)}
+  const inView=(x,y,m)=>spec||x>camX-m&&x<camX+VW+m&&y>camY-m&&y<camY+VH+m+200;
+  const list=[];
+  for(const o of obs)if(inView(o.cx,o.cy,260)){
+    if(o.k==='tree'){const fade=me.joined&&me.y<o.cy+16&&me.y>o.cy-150&&Math.abs(me.x-o.cx)<70;list.push([o.cy+16,()=>drawTree(o,fade)])}
+    else if(o.k==='wall')list.push([o.y+o.h,()=>drawWall(o)]);else if(o.k==='igloo')list.push([o.cy+o.h/2,()=>drawIgloo(o,t)]);else list.push([o.cy+18,()=>drawSnowman(o,t)])}
+  for(const it of allItems())if(inView(it.x,it.y,60))list.push([it.y,()=>drawItem(it,t)]);
+  for(const o of remotes.values())list.push([o.y,()=>{drawAnimal(o.x,o.y,o.char,look(o,t),t,acc(o),ringC(o.team));if(!o.dead)drawTag(o.x,o.y,o.name,o.hp,o.team,false)}]);
+  if(botsOn())for(const b of bots)list.push([b.y,()=>{drawAnimal(b.x,b.y,b.char,look(b,t),t,acc(b),ringC(b.team));if(!b.dead)drawTag(b.x,b.y,b.name,b.hp,b.team,false)}]);
+  if(me.joined)list.push([me.y,()=>{drawAnimal(me.x,me.y,me.char,look(me,t),t,acc(me),mode==='team'?TEAM[me.team].c:'#ffc83d');if(!me.dead)drawTag(me.x,me.y,me.name,me.hp,me.team,true)}]);
+  for(const b of balls.values())ell(b.x,b.y,b.rad*.9,b.rad*.35,'rgba(60,100,140,.25)');
+  list.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());
+  for(const b of balls.values()){const y=b.y-b.h;if(b.pw){ctx.save();ctx.globalAlpha=.4;ell(b.x,y,b.rad+7,b.rad+7,ITEMS.pw.c);ctx.restore()}
+    ell(b.x,y,b.rad,b.rad,'#fff','#9fc2de',2.5);ell(b.x-b.rad*.35,y-b.rad*.35,b.rad*.3,b.rad*.3,'#e8f4fd')}
+  for(const q of parts){ctx.globalAlpha=Math.max(0,q.l*2);ell(q.x,q.y,q.r,q.r,q.c)}ctx.globalAlpha=1;
+  for(const p of pops){const k=(t-p.t)/700;ctx.globalAlpha=1-k;ctx.font=`${26+k*10}px Jua, sans-serif`;ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#fff';ctx.strokeText(p.s,p.x,p.y-k*30);ctx.fillStyle=p.c;ctx.fillText(p.s,p.x,p.y-k*30)}ctx.globalAlpha=1;
+  ctx.setTransform(sc*dpr,0,0,sc*dpr,0,0);
+  ctx.fillStyle='rgba(255,255,255,.9)';for(const f of flakes){f.y+=f.s*dt;f.x+=Math.sin(t/900+f.r)*10*dt;if(f.y>VH){f.y=-5;f.x=Math.random()*VW}ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,7);ctx.fill()}
+  if(me.joined&&!me.dead){ell(JC.x,JC.y,100,100,'rgba(16,36,58,.16)','rgba(255,255,255,.75)',4);const kx=JC.x+joyV.x*60,ky=JC.y+joyV.y*60;
+    ell(kx,ky,42,42,TEAM[me.team].c,'#fff',4);ctx.fillStyle='#fff';ctx.font='22px Jua, sans-serif';ctx.textAlign='center';ctx.fillText('이동',kx,ky+8)}
+}
+
+// ---------- score / HUD ----------
+function sources(){const s=[];if(me.joined)s.push({ko:me.ko,tk:me.deaths,team:me.team});
+  for(const o of remotes.values())if(o.r===myRound)s.push({ko:o.ko,tk:o.tk,team:o.team});if(botsOn())for(const b of bots)s.push({ko:b.ko,tk:b.deaths,team:b.team});return s}
+function scores(){let r=0,b=0;for(const s of sources())s.team==='b'?r+=s.tk:b+=s.tk;return{r,b}}
+function ranking(){const src=sources(),kos=k=>src.reduce((n,s)=>n+num(s.ko['p'+k],0),0),list=[];
+  if(me.joined)list.push({name:me.name+' (나)',team:me.team,char:me.char,h:kos(myKey())});for(const o of remotes.values())list.push({name:o.name,team:o.team,char:o.char,h:kos(o.peer)});
+  if(botsOn())for(const b of bots)list.push({name:b.name,team:b.team,char:b.char,h:kos(b.id)});return list.sort((a,b)=>b.h-a.h)}
+function renderRank(rk){const ol=$('rank');ol.replaceChildren();
+  if(!rk.length){const li=document.createElement('li');li.className='empty';li.textContent='아직 기록이 없어요';ol.append(li);return}
+  rk.slice(0,30).forEach((p,i)=>{const li=document.createElement('li'),a=document.createElement('span'),d=document.createElement('span'),n=document.createElement('span'),h=document.createElement('span');
+    a.className='no';a.textContent=i+1;d.className='dot';d.style.background=mode==='team'?TEAM[p.team].c:CHARS[p.char]?.a||'#fff';n.className='nm';n.textContent=p.name;h.className='h';h.textContent=p.h+'명';li.append(a,d,n,h);ol.append(li)})}
+function showResult(){final=scores();const rk=ranking();renderRank(rk);
+  if(mode==='solo'){const top=rk[0],tie=rk[1]&&rk[1].h===top?.h;$('winT').textContent=!top?'경기 끝!':tie?'공동 1등!':'🏆 '+top.name+' 우승!';$('winT').style.color='#d49a00';$('winS').textContent='개인전 결과 · 가장 많이 아웃시킨 친구'}
+  else{const tie=final.r===final.b,w=final.r>final.b?'r':'b';$('winT').textContent=tie?'무승부!':TEAM[w].n+' 팀 승리!';$('winT').style.color=tie?'#18324d':TEAM[w].c;$('winS').textContent=`빨강 ${final.r} : ${final.b} 파랑`}
+  const ol=$('top3');ol.replaceChildren();rk.slice(0,3).forEach((p,i)=>{const li=document.createElement('li');li.textContent=['🥇','🥈','🥉'][i]+' '+p.name+' · '+p.h+'명 아웃';ol.append(li)});$('result').hidden=false}
+const mm=$('mm').getContext('2d');
+function drawMini(){const k=240/W,X=x=>x*k,Y=y=>y*156/H;mm.clearRect(0,0,240,156);mm.fillStyle='rgba(255,255,255,.2)';mm.fillRect(0,0,240,156);
+  mm.fillStyle='rgba(255,255,255,.7)';for(const o of obs)mm.fillRect(X(o.x),Y(o.y),Math.max(3,o.w*k),Math.max(3,o.h*156/H));
+  for(const it of allItems()){mm.fillStyle=ITEMS[it.ty].c;mm.beginPath();mm.arc(X(it.x),Y(it.y),3.5,0,7);mm.fill()}
+  const dot=(x,y,c,r)=>{mm.fillStyle=c;mm.beginPath();mm.arc(X(x),Y(y),r,0,7);mm.fill()};
+  const mc=o=>mode==='team'?TEAM[o.team].c:'#ff5a6a';for(const o of remotes.values())if(!o.dead)dot(o.x,o.y,mc(o),4);if(botsOn())for(const b of bots)if(!b.dead)dot(b.x,b.y,mc(b),4);
+  mm.strokeStyle='rgba(255,255,255,.8)';mm.lineWidth=1.5;mm.strokeRect(X(camX),Y(camY),VW*k,VH*156/H);
+  if(me.joined){dot(me.x,me.y,'#ffc83d',5.5);mm.strokeStyle='#10243a';mm.beginPath();mm.arc(X(me.x),Y(me.y),5.5,0,7);mm.stroke()}}
+let hudT=0,rankKey='';
+function hud(t){if(toastT&&t>toastT){$('toast').classList.remove('on');toastT=0}
+  if(t-hudT<120)return;hudT=t;
+  if(mode==='team'){const s=over?final:scores();$('sR').textContent=s.r;$('sB').textContent=s.b}
+  else if(!over){const rk=ranking(),mineR=rk.find(p=>p.name.endsWith(' (나)'));$('sR').textContent=mineR?mineR.h:0;$('sB').textContent=rk[0]&&rk[0].h>0?rk[0].name.replace(' (나)','')+' '+rk[0].h:'-'}
+  if(!myRound)$('tm').textContent='연습';else{const sec=Math.ceil(Math.max(0,ROUND-(t-roundT0))/1000);$('tm').textContent=over?'끝!':Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+  if(me.joined){$('hpN').textContent=me.hp;const f=$('hpF');f.style.width=me.hp+'%';f.style.background=me.hp>50?'#4be08a':me.hp>25?'#ffc83d':'#ff5a5f';
+    const bf=$('buffs');bf.replaceChildren();for(const k of['sp','ms','pw']){const left=me.buff[k]-t;if(left>0){const e=document.createElement('span');e.style.background=ITEMS[k].c;e.textContent=ITEMS[k].s+' '+Math.ceil(left/1000);bf.append(e)}}
+    $('dead').hidden=!me.dead;$('deadPlain').hidden=quiz.active;if(me.dead&&Number.isFinite(me.deadUntil))$('deadN').textContent=Math.max(1,Math.ceil((me.deadUntil-t)/1000))}
+  drawMini();renderFeed();if(!over){const rk=ranking(),key=JSON.stringify(rk);if(key!==rankKey){rankKey=key;renderRank(rk)}}
+  let cr=me.joined&&me.team==='r'?1:0,cb=me.joined&&me.team==='b'?1:0;for(const o of remotes.values())o.team==='r'?cr++:cb++;$('cR').textContent=cr+'명';$('cB').textContent=cb+'명'}
+
+// ---------- loop ----------
+let last=now();
+function frame(){const t=now(),dt=Math.min(.05,(t-last)/1000);last=t;
+  updateMe(dt,t);updateBots(dt,t);updateRemotes(dt);updateBalls(dt,t);
+  if(myRound&&!over&&t-roundT0>=ROUND){over=true;showResult()}
+  send(false);draw(t,dt);hud(t);requestAnimationFrame(frame)}
+function resize(){const r=cv.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);sc=r.width/VW;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
+new ResizeObserver(resize).observe(cv);resize();
+
+// ---------- lobby & buttons ----------
+$('nm').value=me.name;const tbs=[...document.querySelectorAll('.tb')];
+function pickTeam(t){me.team=t;tbs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)))}
+pickTeam(me.team);tbs.forEach(b=>b.addEventListener('click',()=>pickTeam(b.dataset.t)));
+function setPlaying(on){$('hpbox').hidden=!on;$('jhint').hidden=!on}
+$('lf').addEventListener('submit',e=>{e.preventDefault();const n=$('nm').value.trim().slice(0,8);if(!n){$('nm').focus();return}
+  me.name=n;store.set('sb_n',n);store.set('sb_t',me.team);store.set('sb_c',me.char);spawnAt(me);camX=clamp(me.x-VW/2,0,W-VW);camY=clamp(me.y-VH/2,0,H-VH);me.hp=100;me.dead=false;me.inv=now()+INV;me.joined=true;resetBots();
+  $('lobby').hidden=true;setPlaying(true);updateChip();send(true);setTimeout(()=>$('jhint').hidden=true,7000)});
+$('swap').addEventListener('click',()=>{stopQuiz();me.joined=false;ptrs.clear();joyV={x:0,y:0};$('lobby').hidden=false;$('result').hidden=true;$('dead').hidden=true;setPlaying(false);
+  if(room)room.presence({on:0}).catch(()=>{});updateChip();$('nm').focus()});
+$('startT').addEventListener('click',()=>adopt(Date.now(),'team'));$('startS').addEventListener('click',()=>adopt(Date.now(),'solo'));$('again').addEventListener('click',()=>adopt(Date.now(),mode));
+$('fs').addEventListener('click',()=>{try{const p=document.fullscreenElement?document.exitFullscreen():(stage.requestFullscreen||stage.webkitRequestFullscreen).call(stage);if(p&&p.catch)p.catch(()=>{})}catch(e){}});
+function applyMode(){const solo=mode==='solo';$('lT').textContent=solo?'개인전':'단체전';
+  $('bR').className='sc '+(solo?'solo':'r');$('bB').className='sc '+(solo?'solo':'b');$('lR').textContent=solo?'내가 아웃시킨 수':'빨강 팀';$('lB').textContent=solo?'지금 1등':'파랑 팀';
+  $('sB').classList.toggle('nmv',solo);$('teamsBox').hidden=solo||!!autoTeam;$('modeNote').textContent=solo?'지금은 개인전이에요. 캐릭터를 고르세요':autoTeam?`팀은 선생님이 정해 줘요 · 나는 ${TEAM[autoTeam].n} 팀! 캐릭터를 고르세요`:'지금은 단체전이에요. 캐릭터와 팀을 고르세요'}
+const chBox=$('chars');
+CIDS.forEach(id=>{const b=document.createElement('button');b.type='button';b.className='ch';b.dataset.c=id;b.setAttribute('aria-pressed',String(id===me.char));
+  const c=document.createElement('canvas');c.width=168;c.height=180;const lb=document.createElement('span');lb.textContent=CHARS[id].n;b.append(c,lb);chBox.append(b);
+  const keep=ctx;ctx=c.getContext('2d');ctx.setTransform(2.1,0,0,2.1,0,0);drawAnimal(40,82,id,{face:1},0,CHARS[id].a,null);ctx=keep;
+  b.addEventListener('click',()=>{me.char=id;chBox.querySelectorAll('.ch').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))})});
+syncQZ();applyMode();ctlVis();updateChip();resetBots();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
