@@ -106,7 +106,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .tag{font-size:15px;background:#e9dcbc;border-radius:10px;padding:2px 10px;color:#5a3a1a}
 .qh{margin:6px 0 0;color:#6b4a2a;font-size:15px}
 .qh b{color:#4a2a8a}
-#qT{margin:12px 0 14px;font-size:clamp(22px,3.6vw,30px);line-height:1.3;color:#2a1a0a;word-break:keep-all}
+#qT{white-space:pre-line;margin:12px 0 14px;font-size:clamp(22px,3.6vw,30px);line-height:1.3;color:#2a1a0a;word-break:keep-all}
 .qo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .qo.one{grid-template-columns:minmax(0,1fr)}
 .qo button{min-height:60px;padding:8px 12px;border-radius:14px;border:3px solid #c9a76a;background:#fff8e6;color:var(--ink);font-size:clamp(18px,2.6vw,22px);line-height:1.25;word-break:keep-all}
@@ -1484,19 +1484,114 @@ const M={
  R=>{const r=R(2,10);return[`반지름이 ${r} cm인 원의 원주는? (원주율 3.14)`,clean(6.28*r)+' cm']},
  STAT('원기둥의 밑면은 몇 개인가요?','2개',['1개','3개','없다']),STAT('원뿔의 밑면은 몇 개인가요?','1개',['2개','3개','없다']),STAT('어느 방향에서 보아도 원 모양인 입체도형은?','구',['원기둥','원뿔','정육면체']),
  STAT('원주율은 원주를 무엇으로 나눈 값인가요?','지름',['반지름','넓이','중심']),STAT('원기둥의 전개도에서 옆면의 모양은?','직사각형',['원','삼각형','오각형']),STAT('원주율을 소수 둘째 자리까지 나타내면?','3.14',['3.41','3.12','2.14'])]};
+const NM=['민준','서연','지호','하은','도윤','수아','시우','지아','현우','예린','준서','다인'];
+const IT=[['사탕','개'],['구슬','개'],['색종이','장'],['딱지','장'],['연필','자루'],['스티커','장'],['쿠키','개'],['카드','장'],['귤','개'],['풍선','개'],['공책','권'],['동화책','권']];
+const bat=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28!==0};
+const J=(w,a,b)=>w+(bat(w)?a:b);
+const NMJ=n=>bat(n)?n+'이는':n+'는';
+function EXTRA(key){
+  const g=+key[0],s=+key[2];
+  const L={3:{a:[100,899],k:[2,9],x:[11,49],big:[100,999]},4:{a:[1000,9999],k:[11,39],x:[101,499],big:[10000,99999]},5:{a:[1000,9999],k:[11,49],x:[101,999],big:[10000,99999]},6:{a:[10000,99999],k:[11,99],x:[101,999],big:[100000,999999]}}[g];
+  const P=R=>NM[R(0,NM.length-1)],I=R=>IT[R(0,IT.length-1)],SA=g===3?[100,899]:[1000,5000],SR=R=>R(SA[0],SA[1]);
+  const A=R=>R(L.a[0],L.a[1]),K=R=>g===3?R(2,9):R(L.k[0],L.k[1]),X=R=>g===3?R(3,30):R(5,40);
+  const gens=[
+    R=>{const n=P(R),[it,u]=I(R),a=SR(R),b=SR(R);return[`${NMJ(n)} ${J(it,'을','를')} ${a}${u} 가지고 있었는데 ${b}${u}를 더 받았어요. 모두 몇 ${u}인가요?`,(a+b)+u]},
+    R=>{const[it,u]=I(R),a=SR(R),b=R(Math.floor(SA[0]/2),a-1);return[`${it} ${a}${u} 중에서 ${b}${u}를 동생에게 주었어요. 남은 ${it}은(는) 몇 ${u}인가요?`,(a-b)+u]},
+    R=>{const[it,u]=I(R),x=g===3?R(11,49):R(L.x[0],L.x[1]),k=K(R);return[`한 상자에 ${J(it,'이','가')} ${x}${u}씩 들어 있어요. ${k}상자에는 모두 몇 ${u}인가요?`,(x*k)+u]},
+    R=>{const[it,u]=I(R),x=X(R),k=K(R);return[`${it} ${x*k}${u}를 ${k}명에게 똑같이 나누어 주면 한 명에게 몇 ${u}씩 줄 수 있나요?`,x+u]},
+    R=>{if(key==='3-1')return['',null];const[it,u]=I(R),k=g===3?R(3,9):R(11,25),q=R(3,20),r=R(1,k-1);return[`${it} ${k*q+r}${u}를 한 봉지에 ${k}${u}씩 담으면 몇 봉지가 되고 몇 ${u}가 남나요?`,`${q}봉지, ${r}${u} 남음`,[`${q+1}봉지, ${r}${u} 남음`,`${q}봉지, ${k-r}${u} 남음`,`${q-1}봉지, ${r+k}${u} 남음`]]},
+    R=>{const n=P(R),[it,u]=I(R),a=SR(R),b=R(Math.floor(SA[0]/3),Math.floor(a/2)),c=R(Math.floor(SA[0]/3),SA[0]);return[`${NMJ(n)} ${J(it,'을','를')} ${a}${u} 가지고 있었어요. ${b}${u}를 쓰고 ${c}${u}를 더 샀어요. 지금 가진 ${it}은(는) 몇 ${u}인가요?`,(a-b+c)+u]},
+    R=>{const a=A(R),b=A(R);return[`□ + ${b} = ${a+b}일 때 □에 알맞은 수는?`,a]},
+    R=>{const a=A(R),b=R(Math.floor(L.a[0]/2),a-1);return[`${a} - □ = ${a-b}일 때 □에 알맞은 수는?`,b]},
+    R=>{const k=K(R),x=X(R);return[`${k} × □ = ${k*x}일 때 □에 알맞은 수는?`,x]},
+    R=>{const k=K(R),x=X(R);return[`□ ÷ ${k} = ${x}일 때 □에 알맞은 수는?`,k*x]},
+    R=>{const k=K(R),x=X(R);return[`어떤 수와 ${k}의 곱은 ${k*x}입니다. 어떤 수는?`,x]},
+    R=>{const a=A(R),b=R(Math.floor(L.a[0]/3),L.a[0]);return[`어떤 수에서 ${b}만큼 빼야 할 것을 잘못하여 더했더니 ${a+b}이(가) 되었어요. 바르게 계산한 값은?`,a-b]},
+    g===3?R=>{const k=R(2,5),x=R(2,9);return[`어떤 수에서 ${k}을(를) 빼야 할 것을 잘못하여 더했더니 ${x+k}이(가) 되었어요. 바르게 계산한 값은?`,x-k<=0?null:x-k]}:R=>{const k=K(R),x=X(R);return[`어떤 수를 ${k}로 나누어야 할 것을 잘못하여 곱했더니 ${k*k*x}이(가) 되었어요. 바르게 계산한 값은?`,x]},
+    R=>{const a=A(R),b=A(R),c=A(R),d=a+b-c+R(-30,30);const l=a+b,r=c+d;return[`두 식의 계산 결과를 비교하세요.\n${a} + ${b} ○ ${c} + ${d}\n○에 알맞은 것은?`,l>r?'>':l<r?'<':'=',['>','<','='].filter(x=>x!==(l>r?'>':l<r?'<':'='))]},
+    R=>{const k=K(R),x=X(R),y=x+R(-3,3);const l=k*x,r=k*y;return[`두 식의 계산 결과를 비교하세요.\n${k} × ${x} ○ ${k} × ${y}\n○에 알맞은 것은?`,l>r?'>':l<r?'<':'=',['>','<','='].filter(x=>x!==(l>r?'>':l<r?'<':'='))]},
+    R=>{const k=K(R),x=X(R),w=R(0,1),v=k*x+(w?R(1,3)*(R(0,1)?1:-1)*(g===3?1:10):0);return[`계산이 맞으면 O, 틀리면 X\n${k} × ${x} = ${v}`,w?'X':'O',[w?'O':'X']]},
+    R=>{const a=A(R),b=A(R),w=R(0,1),v=a+b+(w?(R(0,1)?10:100):0);return[`계산이 맞으면 O, 틀리면 X\n${a} + ${b} = ${v}`,w?'X':'O',[w?'O':'X']]},
+    R=>{const ex=[];for(let i=0;i<4;i++){const k=K(R),x=X(R)+i;ex.push([`${k} × ${x}`,k*x])}const mx=ex.reduce((p,q)=>q[1]>p[1]?q:p);if(ex.filter(e=>e[1]===mx[1]).length>1)return['8 × 7, 9 × 6, 5 × 9, 4 × 8 중 계산 결과가 가장 큰 것은?','8 × 7',['9 × 6','5 × 9','4 × 8']];return[`다음 중 계산 결과가 가장 큰 것은?`,mx[0],ex.filter(e=>e!==mx).map(e=>e[0])]},
+    R=>{const ex=[];for(let i=0;i<4;i++){const a=A(R),b=R(10,99);ex.push([`${a} - ${b}`,a-b])}const mn=ex.reduce((p,q)=>q[1]<p[1]?q:p);if(ex.filter(e=>e[1]===mn[1]).length>1)return['500 - 20, 430 - 15, 610 - 99, 450 - 70 중 계산 결과가 가장 작은 것은?','450 - 70',['500 - 20','430 - 15','610 - 99']];return[`다음 중 계산 결과가 가장 작은 것은?`,mn[0],ex.filter(e=>e!==mn).map(e=>e[0])]},
+    R=>{const h=R(1,11),m=R(1,11)*5,d=R(2,11)*5,t=h*60+m+d;return[`${h}시 ${m}분에 공부를 시작해서 ${d}분 동안 했어요. 공부를 마친 시각은?`,`${Math.floor(t/60)}시 ${t%60}분`,[`${Math.floor(t/60)}시 ${(t+10)%60}분`,`${Math.floor(t/60)+1}시 ${t%60}분`,`${h}시 ${(m+d)%60===t%60?(t+5)%60:(m+d)%60}분`]]},
+    R=>{const[it,u]=I(R),p=R(2,9)*100,k=R(2,6),pay=Math.ceil(p*k/1000)*1000+(R(0,1)?1000:0);return[`${p}원짜리 ${it} ${k}${u}를 사고 ${pay}원을 냈어요. 거스름돈은 얼마인가요?`,(pay-p*k)+'원']},
+    R=>{const n=P(R),k=R(2,8),d=R(2,6)*100;if(g===3)return[`${NMJ(n)} 하루에 ${d}원씩 ${k}일 동안 모았어요. 모은 돈은 모두 얼마인가요?`,(d*k)+'원'];return[`${NMJ(n)} 하루에 ${d}원씩 ${k * 7}일 동안 모았어요. 모은 돈은 모두 얼마인가요?`,(d*k*7)+'원']},
+    R=>{const a=R(L.big[0],L.big[1]),b=R(L.big[0],L.big[1]);if(a===b)return['3,456과 3,465 중 더 큰 수는?','3,465',['3,456','둘이 같다','알 수 없다']];return[`${fmt(a)}과(와) ${fmt(b)} 중 더 큰 수는?`,fmt(Math.max(a,b)),[fmt(Math.min(a,b)),'둘이 같다','알 수 없다']]},
+    R=>{const x=R(11,99),k=R(2,9),n=P(R);return[`${NMJ(n)} 매일 줄넘기를 ${x}번씩 했어요. ${k}일 동안 한 줄넘기는 모두 몇 번인가요?`,(x*k)+'번']},
+    R=>{const r=R(3,9),c=R(3,9);return[`의자가 한 줄에 ${c}개씩 ${r}줄 있어요. 학생 ${r*c+R(1,c-1)}명이 앉으려면 의자가 몇 개 더 필요한가요?`,null]}].slice(0,-1);
+  if(key==='4-2'){gens.push(
+    R=>{const it=['사탕','쿠키','젤리','과자','초콜릿'][R(0,4)],d=R(5,12),a=R(1,d-2),b=R(1,d-1-a);return[`${it} 한 봉지의 ${a}/${d}을(를) 먹고, ${b}/${d}을(를) 더 먹었어요. 먹은 양은 전체의 얼마인가요?`,`${a+b}/${d}`]},
+    R=>{const d=R(5,12),a=R(1,d-1);return[`피자 한 판을 ${d}조각으로 똑같이 나누어 ${a}조각을 먹었어요. 남은 피자는 전체의 얼마인가요?`,`${d-a}/${d}`]},
+    R=>{const x=R(11,99),y=R(11,99);return[`길이가 ${(x/10).toFixed(1)} m인 끈과 ${(y/10).toFixed(1)} m인 끈을 이으면 모두 몇 m인가요? (겹치는 부분 없음)`,clean((x+y)/10)+' m']},
+    R=>{const x=R(150,400),y=R(20,x-20);return[`우유 ${(x/100).toFixed(2)} L 중에서 ${(y/100).toFixed(2)} L를 마셨어요. 남은 우유는 몇 L인가요?`,((x-y)/100).toFixed(2)+' L']},
+    R=>{const a=R(11,99),b=R(11,99);return[`${(a/100).toFixed(2)}과(와) ${(b/100).toFixed(2)} 중 더 큰 수는?`,(Math.max(a,b)/100).toFixed(2),[(Math.min(a,b)/100).toFixed(2),'둘이 같다',(a+b)/100+'']]},
+    R=>{const n=R(11,99);return[`0.01이 ${n}개인 수는?`,(n/100).toFixed(2),[(n/10).toFixed(1),String(n),(n/1000).toFixed(3)]]})}
+  if(key==='5-1'){gens.push(
+    R=>{const n=[12,16,18,20,24,28,30,36][R(0,7)],ds=[];for(let i=1;i<=n;i++)if(n%i===0)ds.push(i);const no=[5,7,9,11,13,14,15,17].filter(x=>n%x!==0);const w=no[R(0,no.length-1)];const t=ds.filter(x=>x>1&&x<n);const o=[];while(o.length<3){const c=t[R(0,t.length-1)];if(!o.includes(String(c)))o.push(String(c))}return[`다음 중 ${n}의 약수가 아닌 것은?`,String(w),o]},
+    R=>{const a=[4,6,8,9,10,12][R(0,5)],b=[3,4,5,6][R(0,3)];if(a===b)return['3과 4의 공배수 중 가장 작은 수는?',12];return[`${a}과(와) ${b}의 공배수 중 두 번째로 작은 수는?`,2*lcm(a,b)]},
+    R=>{const g_=R(2,6),a=g_*R(2,4),b=g_*R(5,7);return[`사탕 ${a}개와 초콜릿 ${b}개를 최대한 많은 친구에게 남김없이 똑같이 나누어 주려고 해요. 몇 명에게 나누어 줄 수 있나요?`,gcd(a,b)+'명']},
+    R=>{const a=[2,3,4,5,6][R(0,4)],b=[4,6,8,10][R(0,3)];return[`버스 ㉠은 ${a}분마다, 버스 ㉡은 ${b}분마다 출발해요. 두 버스가 동시에 출발한 뒤 처음으로 다시 동시에 출발하는 것은 몇 분 뒤인가요?`,lcm(a,b)+'분']},
+    R=>{const a=R(2,9),b=R(2,9),c=R(2,9),d=R(10,40);return[`${d} + ${a} × ${b} - ${c} = ?`,d+a*b-c]},
+    R=>{const k=R(3,9),n=R(10,40);return[`한 변이 ${k} cm인 정사각형 ${n}개를 겹치지 않게 이어 붙였을 때 전체 넓이는?`,(k*k*n)+' cm²']})}
+  if(key==='5-2'){gens.push(
+    R=>{const x=R(11,29),k=R(3,9);return[`한 병에 ${(x/10).toFixed(1)} L씩 담긴 주스가 ${k}병 있어요. 주스는 모두 몇 L인가요?`,clean(x*k/10)+' L']},
+    R=>{const d=R(2,9),n=R(1,d-1),k=d*R(2,5);return[`${k}명의 ${n}/${d}이(가) 안경을 썼어요. 안경을 쓴 사람은 몇 명인가요?`,(k*n/d)+'명']},
+    R=>{const xs=[R(60,100),R(60,100),R(60,100),R(60,100)],s=xs.reduce((p,q)=>p+q,0);if(s%4)xs[0]+=4-s%4;const sum=xs.reduce((p,q)=>p+q,0);return[`네 번의 시험 점수가 ${xs.join('점, ')}점일 때 평균은 몇 점인가요?`,(sum/4)+'점']},
+    R=>{const a=R(10,60),w=R(3,9);return[`${a} 이상 ${a+w} 미만인 수가 아닌 것은?`,String(a+w),[String(a),String(a+1),String(a+w-1)]]},
+    R=>{const n=R(10001,99999);return[`${fmt(n)}을(를) 반올림하여 천의 자리까지 나타내면?`,fmt(Math.round(n/1000)*1000),[fmt(Math.floor(n/1000)*1000===Math.round(n/1000)*1000?Math.floor(n/1000)*1000+1000:Math.floor(n/1000)*1000),fmt(Math.round(n/100)*100),fmt(Math.round(n/10000)*10000)]]})}
+  if(key==='6-1'){gens.push(
+    R=>{const t=[20,25,40,50][R(0,3)],pc=[10,20,30,40,50,60,70,80][R(0,7)],p=t*pc/100;return Number.isInteger(p)?[`우리 반 ${t}명 중 ${p}명이 체육을 좋아해요. 체육을 좋아하는 학생은 전체의 몇 %인가요?`,pc+'%']:[`20명 중 5명은 전체의 몇 %인가요?`,'25%']},
+    R=>{const k=R(2,9),q=R(11,49);return[`길이가 ${(k*q/10).toFixed(1)} m인 리본을 ${k}명이 똑같이 나누면 한 명이 몇 m를 갖나요?`,(q/10).toFixed(1)+' m']},
+    R=>{const a=R(2,9),b=R(2,9);return[`빨간 구슬 ${a}개, 파란 구슬 ${b}개가 있어요. 파란 구슬 수에 대한 빨간 구슬 수의 비는?`,`${a} : ${b}`,[`${b} : ${a}`,`${a} : ${a+b}`,`${b} : ${a+b}`]]},
+    R=>{const d=R(2,6),k=R(2,5);return[`물 ${k}/${d} L를 ${k}개의 컵에 똑같이 나누어 담으면 한 컵에 몇 L인가요?`,fr(1,d)+' L',[fr(k,d)+' L',fr(1,d*k)+' L',fr(k,d*k)===fr(1,d)?fr(2,d)+' L':fr(k,d*k)+' L']]},
+    R=>{const l=R(2,8),w=R(2,8),h=R(2,8);return[`가로 ${l} cm, 세로 ${w} cm, 높이 ${h} cm인 직육면체의 겉넓이는?`,(2*(l*w+w*h+l*h))+' cm²']})}
+  if(key==='6-2'){gens.push(
+    R=>{const[it,u]=I(R),a=R(2,6),p=R(2,9)*100,c=R(7,15);return[`${it} ${a}${u}에 ${p*a}원이에요. 같은 ${it} ${c}${u}는 얼마인가요?`,(p*c)+'원']},
+    R=>{const a=R(1,4),b=a+R(1,3),t=(a+b)*R(3,9);return[`구슬 ${t}개를 형과 동생이 ${b} : ${a}의 비로 나누어 가졌어요. 동생은 몇 개를 가졌나요?`,(t/(a+b)*a)+'개']},
+    R=>{const r=R(2,10);return[`반지름이 ${r} cm인 원 모양 쟁반의 둘레는? (원주율 3)`,(6*r)+' cm']},
+    R=>{const d=R(2,6),k=R(2,6),n=R(1,d-1);return[`${k} L의 물을 한 병에 ${n}/${d} L씩 담으면 몇 병이 되나요?`,fr(k*d,n)+'병']},
+    R=>{const q=R(2,9),b=R(2,9);return[`${(q*b/10).toFixed(1)} m의 끈을 0.${b} m씩 자르면 몇 도막이 되나요?`,q+'도막']})}
+  if(g===3&&s===1)gens.push(R=>{const a=R(1,8),b=R(1,9);return[`${a}.${b} cm는 몇 mm인가요?`,(a*10+b)+' mm']},R=>{const k=R(2,9),x=R(2,9);return[`${k*x}을(를) ${k}씩 묶으면 몇 묶음인가요?`,x+'묶음']});
+  if(g===3&&s===2)gens.push(R=>{const r=R(3,12);return[`반지름이 ${r} cm인 원 2개를 겹치지 않게 나란히 붙였을 때 전체 가로 길이는?`,(4*r)+' cm']},R=>{const k=R(2,4),m=R(1,9)*100;return[`물 ${k} L ${m} mL와 ${k} L ${1000-m} mL를 합하면 몇 L인가요?`,(2*k+1)+' L']});
+  if(g===4&&s===1)gens.push(R=>{const a=R(20,80);return[`직각에서 ${a}°를 빼면 몇 도인가요?`,(90-a)+'°']},R=>{const n=R(2,9);return[`1000만이 ${n * 10}개인 수는?`,n+'억',[(n*10)+'억',n+'천만',n+'조']]});
+  return gens}
+for(const k in M)M[k].push(...EXTRA(k));
+
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const cho=w=>[...w].map(c=>{const k=c.charCodeAt(0)-0xAC00;return k>=0&&k<11172?CHO[Math.floor(k/588)]:c}).join('');
+function misspell(w,R){const out=new Set(),V='aeiou',chars=[...w],idx=chars.map((c,i)=>/[a-z]/.test(c)&&i>0?i:-1).filter(i=>i>=0);if(idx.length<3)return[];
+  for(let t=0;t<40&&out.size<3;t++){const c=chars.slice(),m=R(0,3),i=idx[R(0,idx.length-1)];
+    if(m===0&&i+1<c.length&&/[a-z]/.test(c[i+1])&&c[i]!==c[i+1])[c[i],c[i+1]]=[c[i+1],c[i]];
+    else if(m===1)c.splice(i,1);
+    else if(m===2)c.splice(i,0,c[i]);
+    else if(V.includes(c[i].toLowerCase())){const nv=V[R(0,4)];c[i]=c[i]===c[i].toUpperCase()?nv.toUpperCase():nv}
+    else{const cs='bcdfgklmnprst';c[i]=cs[R(0,cs.length-1)]}
+    const s=c.join('');if(s!==w)out.add(s)}return[...out]}
+function textBank(sub,key){const raw=(window.QDATA&&QDATA[sub]&&QDATA[sub][key])||'';const P=raw.split('\n').map(l=>l.split('|')).filter(p=>p.length===2&&p[0]&&p[1]);
+  const R0=rng(hash(sub+key)),R=(a,b)=>a+Math.floor(R0()*(b-a+1)),pick=(arr,ex,n)=>{const c=arr.filter(x=>!(Array.isArray(ex)?ex.includes(x):x===ex));const o=[];while(o.length<n&&c.length)o.push(c.splice(Math.floor(R0()*c.length),1)[0]);return o};
+  const T=P.map(p=>p[0]),D=P.map(p=>p[1]),items=[],seen=new Set(),eng=sub==='eng';
+  const add=(q,a,o)=>{const key=q+'|'+(o?[...o].sort().join('|'):'');if(seen.has(key)||!o||new Set(o).size!==o.length||o.length<2)return;seen.add(key);items.push({q,a,o})};
+  P.forEach(([t,d],i)=>{
+    if(eng){add(`"${t}"의 뜻은?`,d,[d,...pick(D,d,3)]);add(`"${d}"을(를) 영어로 하면?`,t,[t,...pick(T,t,3)]);
+      const ms=misspell(t,R);if(ms.length===3)add(`"${d}"을(를) 영어로 바르게 쓴 것은?`,t,[t,...ms]);
+      const li=[...t].map((c,j)=>/[a-z]/i.test(c)?j:-1).filter(j=>j>=0);if(li.length>=3){const j=li[R(1,li.length-1)],ch=t[j].toLowerCase(),mask=t.slice(0,j)+'_'+t.slice(j+1);const al='abcdefghijklmnoprstuwy'.split('').filter(x=>x!==ch);add(`빈칸에 들어갈 알파벳은?\n${mask}  (뜻: ${d})`,ch,[ch,...pick(al,ch,3)])}
+      add(`단어와 뜻이 맞으면 O, 틀리면 X\n${t} — ${d}`,'O',['O','X']);const wd=pick(D,d,1)[0];if(wd)add(`단어와 뜻이 맞으면 O, 틀리면 X\n${t} — ${wd}`,'X',['O','X'])}
+    else{add(`다음 설명에 알맞은 말은?\n"${d}"`,t,[t,...pick(T,t,3)]);add(`"${t}"에 대한 설명으로 알맞은 것은?`,d,[d,...pick(D,d,3)]);
+      if(/[가-힣]/.test(t)&&t.length>=2)add(`초성 퀴즈! 힌트를 보고 알맞은 말을 고르세요.\n초성: ${cho(t)}\n힌트: ${d}`,t,[t,...pick(T,t,3)]);
+      add(`다음 설명이 맞으면 O, 틀리면 X\n"${t}" — ${d}`,'O',['O','X']);const wd=pick(D,d,1)[0];if(wd)add(`다음 설명이 맞으면 O, 틀리면 X\n"${t}" — ${wd}`,'X',['O','X'])}});
+  const sep=eng?' — ':' : ';
+  for(let tries=0;items.length<400&&tries<4000&&P.length>=4;tries++){const ty=R(0,2),ids=[];while(ids.length<4){const x=R(0,P.length-1);if(!ids.includes(x))ids.push(x)}
+    if(ty===0){const q=`다음 중 바르게 짝지은 것은?`;const good=`${T[ids[0]]}${sep}${D[ids[0]]}`;const bad=[1,2,3].map(k=>`${T[ids[k]]}${sep}${D[ids[(k%3)+1]]}`);add(q,good,[good,...bad])}
+    else if(ty===1){const q=`다음 중 잘못 짝지은 것은?`;let oi=R(0,P.length-1);for(let z=0;z<20&&ids.includes(oi);z++)oi=R(0,P.length-1);if(ids.includes(oi))continue;const bad=`${T[ids[0]]}${sep}${D[oi]}`;const good=[1,2,3].map(k=>`${T[ids[k]]}${sep}${D[ids[k]]}`);add(q,bad,[bad,...good])}
+    else{const[a,b,c,e]=ids;const q=eng?`두 뜻에 알맞은 영어를 차례대로 고르면?\n㉠ ${D[a]}   ㉡ ${D[b]}`:`㉠, ㉡에 알맞은 말을 차례대로 고르면?\n㉠ ${D[a]}\n㉡ ${D[b]}`;const ok=`${T[a]}, ${T[b]}`;add(q,ok,[ok,`${T[b]}, ${T[a]}`,`${T[a]}, ${T[c]}`,`${T[e]}, ${T[b]}`])}}
+  for(let j=items.length-1;j>0;j--){const k=Math.floor(R0()*(j+1));[items[j],items[k]]=[items[k],items[j]]}return items.slice(0,400)}
+
 const SUBN={math:'수학',eng:'영어',soc:'사회',sci:'과학',mix:'모든 교과'};
 const cache={};
-function opts(a,ds,q){const nr=near(a),r=rng(hash(q+a));for(let j=nr.length-1;j>0;j--){const k=Math.floor(r()*(j+1));[nr[j],nr[k]]=[nr[k],nr[j]]}const out=[String(a)];for(const d of [...(ds||[]),...nr]){const s=String(d);if(out.length>=4)break;if(s&&!out.includes(s))out.push(s)}while(out.length<4)out.push(String(Number(String(a).replace(/[^\d.]/g,''))+out.length*7||'없음'));return out}
+function opts(a,ds,q){if(/^[OX<>=]$/.test(String(a)))return[String(a),...ds];const nr=near(a),r=rng(hash(q+a));for(let j=nr.length-1;j>0;j--){const k=Math.floor(r()*(j+1));[nr[j],nr[k]]=[nr[k],nr[j]]}const out=[String(a)];for(const d of [...(ds||[]),...nr]){const s=String(d);if(out.length>=4)break;if(s&&!out.includes(s))out.push(s)}while(out.length<4)out.push(String(Number(String(a).replace(/[^\d.]/g,''))+out.length*7||'없음'));return out}
 function mathBank(key){const gens=M[key],R0=rng(hash('m'+key)),R=(a,b)=>a+Math.floor(R0()*(b-a+1)),list=[],seen=new Set();let tries=0;
-  while(list.length<100&&tries++<5000){const g=gens[Math.floor(R0()*gens.length)],r=g(R);const q=r[0];if(seen.has(q))continue;seen.add(q);const a=typeof r[1]==='number'?clean(r[1]):String(r[1]);list.push({q,a,o:opts(a,r[2],q)})}return list}
-function textBank(sub,key){const raw=(window.QDATA&&QDATA[sub]&&QDATA[sub][key])||'';const P=raw.split('\n').map(l=>l.split('|')).filter(p=>p.length===2&&p[0]&&p[1]);
-  const R0=rng(hash(sub+key)),pick=(arr,ex,n)=>{const c=arr.filter(x=>x!==ex);const o=[];while(o.length<n&&c.length)o.push(c.splice(Math.floor(R0()*c.length),1)[0]);return o};
-  const T=P.map(p=>p[0]),D=P.map(p=>p[1]),items=[];
-  for(const[t,d]of P){
-    if(sub==='eng'){items.push({q:`"${t}"의 뜻은?`,a:d,o:[d,...pick(D,d,3)]});items.push({q:`"${d}"을(를) 영어로 하면?`,a:t,o:[t,...pick(T,t,3)]})}
-    else{items.push({q:`다음 설명에 알맞은 말은?\n"${d}"`,a:t,o:[t,...pick(T,t,3)]});items.push({q:`"${t}"에 대한 설명으로 알맞은 것은?`,a:d,o:[d,...pick(D,d,3)]})}}
-  let i=0;while(items.length<100&&P.length){const[t,d]=P[i%P.length];const wrong=R0()<.5;const dd=wrong?pick(D,d,1)[0]:d;items.push({q:`다음 설명이 맞으면 O, 틀리면 X\n"${t}" — ${dd}`,a:wrong?'X':'O',o:['O','X'],k:'ox'+i});i++}
-  for(let j=items.length-1;j>0;j--){const k=Math.floor(R0()*(j+1));[items[j],items[k]]=[items[k],items[j]]}return items.slice(0,100)}
+  while(list.length<400&&tries++<40000){const g=gens[Math.floor(R0()*gens.length)],r=g(R);const q=r[0];if(r[1]==null||seen.has(q))continue;seen.add(q);const a=typeof r[1]==='number'?clean(r[1]):String(r[1]);list.push({q,a,o:opts(a,r[2],q)})}return list}
 function bank(g,s,sub){const key=g+'-'+s,ck=sub+key;if(cache[ck])return cache[ck];
   if(sub==='mix'){cache[ck]=['math','eng','soc','sci'].flatMap(x=>bank(g,s,x).map(q=>({...q,sub:x})));return cache[ck]}
   cache[ck]=(sub==='math'?mathBank(key):textBank(sub,key)).map(q=>({...q,sub}));return cache[ck]}
@@ -1783,8 +1878,8 @@ function newGame(){G={hero:set.hero,g:set.g,s:set.s,sub:set.sub,t:0,mt:0,dur:set
   banner(`${set.g}학년 ${set.s}학기 ${SUBN[set.sub]} — 모험 시작!`)}
 function view(){return[W/Z,H/Z]}
 function spawnR(){const[vw,vh]=view();return Math.hypot(vw,vh)/2+50}
-function spawn(type,x,y){const T=ET[type],hs=T.boss?Math.pow(1+G.mt/120,1.15):1+G.mt/200;if(x===undefined){const a=Math.random()*TAU,R=spawnR();x=G.x+Math.cos(a)*R;y=G.y+Math.sin(a)*R}
-  const e={type,x,y,hp:T.hp*hs,maxhp:T.hp*hs,spd:T.spd*rnd(.9,1.1),dmg:T.dmg,r:T.r,xp:T.xp,boss:!!T.boss,kx:0,ky:0,flash:0,slow:0,slowT:0,runeT:0,ph:Math.random()*TAU,face:1,dead:false};
+function spawn(type,x,y){const T=ET[type],hs=T.boss?Math.pow(1+G.mt/100,1.45):1+G.mt/200+(G.mt/230)**2;if(x===undefined){const a=Math.random()*TAU,R=spawnR();x=G.x+Math.cos(a)*R;y=G.y+Math.sin(a)*R}
+  const e={type,x,y,hp:T.hp*hs,maxhp:T.hp*hs,spd:T.spd*rnd(.9,1.1)*(T.boss?1:1+G.mt/1500),dmg:Math.round(T.dmg*(1+G.mt/(T.boss?400:700))),r:T.r,xp:T.xp,boss:!!T.boss,kx:0,ky:0,flash:0,slow:0,slowT:0,runeT:0,ph:Math.random()*TAU,face:1,dead:false};
   G.en.push(e);if(e.boss){e.name=T.boss;G.bosses.push(e);banner(`보스 등장! ${T.boss}`);sfx('boss')}return e}
 function chooseType(){const un=UNLOCK.filter(u=>G.mt>=u[1]).map(u=>u[0]),c=un.slice(-4);let tot=0;const w=c.map((_,i)=>(tot+=i+1,i+1));let r=Math.random()*tot;for(let i=0;i<c.length;i++){if((r-=w[i])<0)return c[i]}return c[c.length-1]}
 function nearest(n,maxd){const a=[];for(const e of G.en){if(e.dead)continue;const d=(e.x-G.x)**2+(e.y-G.y)**2;if(d<maxd*maxd)a.push([d,e])}a.sort((p,q)=>p[0]-q[0]);return a.slice(0,n).map(p=>p[1])}
@@ -1808,20 +1903,21 @@ function bossAI(e,dt){
   if(e.jump){const j=e.jump;j.t+=dt;const k=Math.min(1,j.t/j.dur);e.x=j.sx+(j.tx-j.sx)*k;e.y=j.sy+(j.ty-j.sy)*k;e.jz=Math.sin(Math.PI*k)*140;if(k>=1){e.jump=null;e.jz=0}}
   if(e.dashT>0){e.dashT-=dt;e.x+=e.dvx*dt;e.y+=e.dvy*dt;if(G.inv<=0&&Math.hypot(G.x-e.x,G.y-e.y)<e.r+16)hitPlayer(e.dmg*1.3);if(Math.random()<.5)G.fx.push({k:'poof',x:e.x,y:e.y+e.r*.6,r:12,t:0,life:.3})}
   e.skT=(e.skT??2.5)-dt;if(e.skT>0||e.hold>0||e.dashT>0||e.jump)return;
-  e.skT=rnd(3.6,5);cast(e,pick(BSK[e.type]||['charge']))}
-function cast(e,sk){text(e.x,e.y-e.r-26,SKN[sk],'#ffd96a',true);const a=Math.atan2(G.y-e.y,G.x-e.x),D=e.dmg;
-  if(sk==='jump'){const tx=G.x,ty=G.y,R=120;warn({k:'c',x:tx,y:ty,R,life:1.1});e.hold=1.2;e.jump={sx:e.x,sy:e.y,tx,ty,t:0,dur:1.1};later(1.1,()=>{areaHit(tx,ty,R,D*1.5);G.fx.push({k:'boom',ice:1,x:tx,y:ty,R,t:0,life:.4});sfx('fire');if(e.type==='kslime')for(let i=0;i<3;i++)spawn('slime',tx+Math.cos(i*2.1)*60,ty+Math.sin(i*2.1)*60)})}
-  else if(sk==='split'){e.hold=.6;for(let i=0;i<6;i++){const b=i*TAU/6;spawn('slime',e.x+Math.cos(b)*e.r*1.6,e.y+Math.sin(b)*e.r*1.6)}G.fx.push({k:'poof',x:e.x,y:e.y,r:e.r,t:0,life:.4})}
-  else if(sk==='charge'){const L=460;warn({k:'l',x:e.x,y:e.y,a,len:L,w:e.r*2,life:.85});e.hold=.9;later(.9,()=>{if(e.dead)return;e.dashT=L/820;e.dvx=Math.cos(a)*820;e.dvy=Math.sin(a)*820;sfx('slash')})}
-  else if(sk==='slam'||sk==='spin'){const R=sk==='spin'?150:165;const w_=warn({k:'c',x:e.x,y:e.y,R,life:1,follow:e});e.hold=1.1;later(1,()=>{if(e.dead)return;areaHit(e.x,e.y,R,D*1.4);G.fx.push({k:sk==='spin'?'spin':'boom',ice:sk==='slam'&&e.type==='troll2',x:e.x,y:e.y,R,t:0,life:.4});sfx('fire')})}
-  else if(sk==='summon'){e.hold=.8;for(let i=0;i<6;i++){const b=i*TAU/6,x=e.x+Math.cos(b)*110,y=e.y+Math.sin(b)*110;warn({k:'c',x,y,R:22,life:.7});later(.7,()=>{if(G)spawn('skel',x,y)})}}
-  else if(sk==='bones'){e.hold=.5;for(let w=0;w<2;w++)later(w*.45,()=>{if(e.dead)return;for(let i=0;i<10;i++)shoot(e.x,e.y,i*TAU/10+w*.31,250,'bone',D*.55)})}
-  else if(sk==='shards'){e.hold=.6;later(.4,()=>{if(e.dead)return;const b=Math.atan2(G.y-e.y,G.x-e.x);for(let i=-2;i<=2;i++)shoot(e.x,e.y,b+i*.2,340,'ice',D*.5)})}
-  else if(sk==='blink'){const ang=Math.atan2(G.dy,G.dx),tx=G.x+Math.cos(ang)*190,ty=G.y+Math.sin(ang)*190;warn({k:'c',x:tx,y:ty,R:40,life:.7});e.hold=1.3;e.fade=.7;later(.7,()=>{if(e.dead)return;e.x=tx;e.y=ty;e.fade=0;for(let i=0;i<12;i++)shoot(tx,ty,i*TAU/12,200,'ghost',D*.5)})}
-  else if(sk==='ring'){e.hold=1;for(let w=0;w<3;w++)later(w*.4,()=>{if(e.dead)return;for(let i=0;i<14;i++)shoot(e.x,e.y,i*TAU/14+w*.22,190,'ghost',D*.5)})}
-  else if(sk==='shout'){e.hold=.7;for(const o of G.en)if(!o.boss&&Math.hypot(o.x-e.x,o.y-e.y)<450)o.haste=G.t+5;for(let i=0;i<4;i++){const b=i*TAU/4+.4;spawn('goblin',e.x+Math.cos(b)*90,e.y+Math.sin(b)*90)}G.fx.push({k:'boom',x:e.x,y:e.y,R:200,t:0,life:.5,shout:1});sfx('boss')}
-  else if(sk==='breath'){const R=340;warn({k:'v',x:e.x,y:e.y,a,R,half:.42,life:.9});e.hold=2.2;later(.9,()=>{for(let i=0;i<20;i++)later(i*.06,()=>{if(e.dead)return;shoot(e.x,e.y,a+rnd(-.42,.42),400,'fire',D*.35,R/400)})})}
-  else if(sk==='rain'){e.hold=.8;for(let i=0;i<6;i++){const x=G.x+rnd(-200,200),y=G.y+rnd(-170,170),R=75;warn({k:'c',x,y,R,life:1.1+i*.12});later(1.1+i*.12,()=>{areaHit(x,y,R,D*.9);G.fx.push({k:'boom',x,y,R,t:0,life:.38})})}}}
+  if(!e.enr&&e.hp<e.maxhp*.5){e.enr=1;e.spd*=1.3;text(e.x,e.y-e.r-50,'분노!','#ff5a6a',true);banner(`${e.name}이(가) 분노했어요!`);sfx('boss')}
+  e.skT=rnd(3.6,5)/(1+G.mt/450)*(e.enr?.6:1);cast(e,pick(BSK[e.type]||['charge']))}
+function cast(e,sk,dp){dp=dp||0;text(e.x,e.y-e.r-26,SKN[sk],'#ffd96a',true);const a=Math.atan2(G.y-e.y,G.x-e.x),D=e.dmg,mt=G.mt,late=mt>=300||e.enr;
+  if(sk==='jump'){const tx=G.x,ty=G.y,R=120;warn({k:'c',x:tx,y:ty,R,life:1.1});e.hold=1.2;e.jump={sx:e.x,sy:e.y,tx,ty,t:0,dur:1.1};later(1.1,()=>{areaHit(tx,ty,R,D*1.5);G.fx.push({k:'boom',ice:1,x:tx,y:ty,R,t:0,life:.4});sfx('fire');if(e.type==='kslime')for(let i=0;i<3;i++)spawn('slime',tx+Math.cos(i*2.1)*60,ty+Math.sin(i*2.1)*60);for(let i=0;i<8+Math.floor(mt/75);i++)shoot(tx,ty,i*TAU/(8+Math.floor(mt/75)),230,'ghost',D*.45)});if(late&&dp<1)later(1.6,()=>{if(!e.dead)cast(e,'jump',dp+1)})}
+  else if(sk==='split'){e.hold=.6;const n=6+Math.floor(mt/80);for(let i=0;i<n;i++){const b=i*TAU/n;spawn('slime',e.x+Math.cos(b)*e.r*1.6,e.y+Math.sin(b)*e.r*1.6)}G.fx.push({k:'poof',x:e.x,y:e.y,r:e.r,t:0,life:.4})}
+  else if(sk==='charge'){const L=460;warn({k:'l',x:e.x,y:e.y,a,len:L,w:e.r*2,life:.85});e.hold=.9;later(.9,()=>{if(e.dead)return;e.dashT=L/820;e.dvx=Math.cos(a)*820;e.dvy=Math.sin(a)*820;sfx('slash')});if(late&&dp<(mt>=480?2:1))later(1.55,()=>{if(!e.dead)cast(e,'charge',dp+1)})}
+  else if(sk==='slam'||sk==='spin'){const R=sk==='spin'?150:165;const w_=warn({k:'c',x:e.x,y:e.y,R,life:1,follow:e});e.hold=1.1;later(1,()=>{if(e.dead)return;areaHit(e.x,e.y,R,D*1.4);if(mt>=180){const n=10+Math.floor(mt/60);for(let i=0;i<n;i++)shoot(e.x,e.y,i*TAU/n,sk==='spin'?300:240,sk==='slam'&&e.type==='troll2'?'ice':'bone',D*.45)}G.fx.push({k:sk==='spin'?'spin':'boom',ice:sk==='slam'&&e.type==='troll2',x:e.x,y:e.y,R,t:0,life:.4});sfx('fire')})}
+  else if(sk==='summon'){e.hold=.8;const n=6+Math.floor(mt/100);for(let i=0;i<n;i++){const b=i*TAU/n,x=e.x+Math.cos(b)*110,y=e.y+Math.sin(b)*110;warn({k:'c',x,y,R:22,life:.7});later(.7,()=>{if(G)spawn('skel',x,y)})}}
+  else if(sk==='bones'){e.hold=.5;const W_=2+Math.floor(mt/200),n=10+Math.floor(mt/60);for(let w=0;w<W_;w++)later(w*.45,()=>{if(e.dead)return;for(let i=0;i<n;i++)shoot(e.x,e.y,i*TAU/n+w*.31,250+mt/6,'bone',D*.55)})}
+  else if(sk==='shards'){e.hold=.6;later(.4,()=>{if(e.dead)return;const b=Math.atan2(G.y-e.y,G.x-e.x);const h=2+Math.floor(mt/200);for(let w=0;w<(late?2:1);w++)later(w*.35,()=>{if(e.dead)return;const b2=Math.atan2(G.y-e.y,G.x-e.x);for(let i=-h;i<=h;i++)shoot(e.x,e.y,b2+i*.17,360+mt/5,'ice',D*.5)})})}
+  else if(sk==='blink'){const ang=Math.atan2(G.dy,G.dx),tx=G.x+Math.cos(ang)*190,ty=G.y+Math.sin(ang)*190;warn({k:'c',x:tx,y:ty,R:40,life:.7});e.hold=1.3;e.fade=.7;later(.7,()=>{if(e.dead)return;e.x=tx;e.y=ty;e.fade=0;const n=12+Math.floor(mt/50);for(let i=0;i<n;i++)shoot(tx,ty,i*TAU/n,200+mt/8,'ghost',D*.5)});if(late&&dp<1)later(1.5,()=>{if(!e.dead)cast(e,'blink',dp+1)})}
+  else if(sk==='ring'){e.hold=1;const W_=3+Math.floor(mt/180),n=14+Math.floor(mt/50);for(let w=0;w<W_;w++)later(w*.4,()=>{if(e.dead)return;for(let i=0;i<n;i++)shoot(e.x,e.y,i*TAU/n+w*.22,190+mt/8,'ghost',D*.5)})}
+  else if(sk==='shout'){e.hold=.7;for(const o of G.en)if(!o.boss&&Math.hypot(o.x-e.x,o.y-e.y)<450)o.haste=G.t+5;e.haste=G.t+4;const n=4+Math.floor(mt/90);for(let i=0;i<n;i++){const b=i*TAU/n+.4;spawn('goblin',e.x+Math.cos(b)*90,e.y+Math.sin(b)*90)}G.fx.push({k:'boom',x:e.x,y:e.y,R:200,t:0,life:.5,shout:1});sfx('boss')}
+  else if(sk==='breath'){const R=340;warn({k:'v',x:e.x,y:e.y,a,R,half:.42,life:.9});e.hold=2.2;const n=20+Math.floor(mt/25);later(.9,()=>{for(let i=0;i<n;i++)later(i*.05,()=>{if(e.dead)return;shoot(e.x,e.y,a+rnd(-.42,.42),420,'fire',D*.35,R/420)})});if(late&&dp<1)later(2.6,()=>{if(!e.dead)cast(e,'breath',dp+1)})}
+  else if(sk==='rain'){e.hold=.8;const n=6+Math.floor(mt/60);for(let i=0;i<n;i++){const x=G.x+rnd(-200,200),y=G.y+rnd(-170,170),R=75;warn({k:'c',x,y,R,life:1.1+i*.12});later(1.1+i*.12,()=>{areaHit(x,y,R,D*.9);G.fx.push({k:'boom',x,y,R,t:0,life:.38})})}}}
 function updBoss(dt){
   for(let i=G.tm.length-1;i>=0;i--){if(G.t>=G.tm[i].t){const f=G.tm[i].fn;G.tm.splice(i,1);f()}}
   for(const w of G.warn){w.t+=dt;if(w.follow){w.x=w.follow.x;w.y=w.follow.y}}G.warn=G.warn.filter(w=>w.t<w.life);
@@ -1915,8 +2011,8 @@ $('cards').addEventListener('click',ev=>{const b=ev.target.closest('button');if(
     if(![...$('cards').children].some(x=>!x.disabled)){picksLeft=0}}
   if(picksLeft<=0){$('cards').querySelectorAll('button').forEach(x=>x.disabled=true);setTimeout(afterPick,450)}});
 function openLevel(){G.mode='lvl';joy=null;sfx('up');$('lvl').hidden=false;$('lvBadge').textContent=`레벨 ${G.lvl-G.pending+1}!`;$('lvTag').textContent=`${G.g}학년 ${G.s}학기 ${SUBN[G.sub]}`;$('cA').hidden=true;$('qA').hidden=false;$('qF').textContent='';askQ()}
-function askQ(){const b=QUIZ.bank(G.g,G.s,G.sub);let q=b[0];for(let i=0;i<40;i++){q=b[Math.floor(Math.random()*b.length)];if(!G.recent.includes(q.q))break}
-  G.recent.push(q.q);if(G.recent.length>30)G.recent.shift();G.curQ=q;
+function askQ(){const b=QUIZ.bank(G.g,G.s,G.sub);let q=b[0];for(let i=0;i<80;i++){q=b[Math.floor(Math.random()*b.length)];if(!G.recent.includes(q.q))break}
+  G.recent.push(q.q);if(G.recent.length>Math.min(150,b.length-5))G.recent.shift();G.curQ=q;
   if(G.sub==='mix')$('lvTag').textContent=`${G.g}학년 ${G.s}학기 ${QUIZ.SUBN[q.sub]}`;
   $('qT').textContent=q.q;const box=$('qO');box.replaceChildren();const os=[...q.o].sort(()=>Math.random()-.5);box.classList.toggle('one',os.some(o=>o.length>14));
   os.forEach(o=>{const bt=document.createElement('button');bt.type='button';bt.textContent=o;bt.addEventListener('click',()=>answer(bt,o));box.append(bt)})}
