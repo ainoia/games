@@ -52,6 +52,20 @@ a{color:inherit}
 <style>
 .cork{max-width:1320px;margin:22px auto 0;padding:0 clamp(10px,3vw,24px)}
 .corkin{background:var(--cork) radial-gradient(rgba(120,70,30,.18) 1.2px,transparent 1.6px) 0 0/9px 9px;border:12px solid var(--wood);border-radius:10px;box-shadow:inset 0 0 30px rgba(90,50,20,.35);padding:clamp(22px,3.4vw,40px)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 clamp(18px,2.4vw,28px)}
+.filters button{min-height:46px;padding:0 18px;border:3px solid #fff;border-radius:999px;background:rgba(255,253,246,.85);color:var(--ink);font:19px Jua,sans-serif;box-shadow:0 4px 0 rgba(90,50,20,.25);cursor:pointer}
+.filters button b{font-weight:400;font-size:14px;opacity:.65;margin-left:4px}
+.filters button[aria-pressed=true]{background:var(--fc,#2f5d4f);color:#fff}
+.filters button:focus-visible{outline:4px solid #ffe58a;outline-offset:2px}
+.group{margin:0 0 clamp(26px,3vw,40px)}.card[hidden]{display:none}
+.gsub{display:inline-block;margin-left:12px;font:400 20px Gaegu,cursive;color:#5a3a1e;vertical-align:6px}
+.group .grid{margin-top:8px}
+.subj{position:absolute;z-index:2;top:22px;left:6px;background:var(--sc);color:#fff;font:15px Jua,sans-serif;padding:3px 12px 4px;border-radius:4px 12px 12px 4px;box-shadow:0 3px 0 rgba(0,0,0,.18);transform:rotate(-4deg)}.group[hidden]{display:none}
+.gtitle{display:inline-block;margin:0 0 14px;padding:6px 22px 8px;background:#2f5d4f;color:#f4f1e8;font:700 clamp(26px,3vw,34px)/1 Gaegu,cursive;border-radius:4px;box-shadow:0 6px 0 rgba(0,0,0,.18);transform:rotate(-1.2deg)}
+.sec{margin:0 0 clamp(22px,2.6vw,32px)}.sec[hidden]{display:none}
+.stitle{display:flex;align-items:center;gap:10px;margin:0 0 14px;font:400 24px Jua,sans-serif;color:#4a2f18}
+.stitle span{background:var(--sc);color:#fff;border-radius:10px;padding:2px 14px 4px;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.stitle small{font:400 19px Gaegu,cursive;color:#6b4a2e}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,2.4vw,30px)}
 @media(max-width:1060px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -101,7 +115,8 @@ a{color:inherit}
 </style>
 <main class="cork">
   <div class="corkin">
-    <div class="grid" id="grid"></div>
+    <nav class="filters" id="filters" aria-label="게임 분류"></nav>
+    <div id="secs"></div>
   </div>
 </main>
 
@@ -126,28 +141,28 @@ const SITE={
   teacher:'김은상',
   notice:'선생님이 경기장을 열면, 화면에 나온 참가 코드 4자리를 넣고 들어와요!',
   games:[
-    {folder:'snowball',title:'눈싸움 대작전',desc:'귀여운 동물 친구가 되어 눈덩이를 던져요. 아웃되면 문제를 맞혀야 다시 나가요!',
-     tags:['단체전·개인전','최대 30명','동물 30종'],how:'선생님: 「경기장 열기」<br>친구들: 코드 4자리 넣고 「참가하기」',color:'#3d7bff',art:'snow'},
-    {folder:'gagaball',title:'가가볼 대작전',desc:'팔각형 경기장에서 공을 쳐서 친구 발에 맞히면 아웃! 마지막까지 남으면 우승이에요.',
-     tags:['개인전','최대 30명','캐릭터 6종'],how:'선생님: 「경기장 열기」<br>친구들: 코드 4자리 넣고 「참가하기」',color:'#ff6b8b',art:'gaga'},
-    {folder:'omok',title:'오목 대작전',desc:'다섯 알을 먼저 나란히 놓으면 이겨요! 봇 연습부터 1대1, 리그전, 토너먼트까지.',
-     tags:['봇·1대1','리그전·토너먼트'],how:'혼자: 봇이랑 하기<br>함께: 선생님 방에 코드로 참가',color:'#3a3a44',art:'omok'},
-    {folder:'catchmind',title:'캐치마인드',desc:'출제자가 그린 그림을 보고 정답을 맞혀요. 빨리 맞힐수록, 빨리 맞히게 그릴수록 점수가 커져요!',
-     tags:['그림 퀴즈','최대 30명','1분 그리기'],how:'선생님: 단어를 넣고 방 열기<br>친구들: 코드 넣고 참가, 차례가 오면 그리기',color:'#f2a516',art:'draw'},
-    {folder:'angle-racing',title:'각도 레이싱',desc:'카트를 몰고 달리며 각도 문제를 맞히면 부스터가 팡! 친구들과 함께 레이스해요.',
+    {folder:'angle-racing',cat:'math',title:'각도 레이싱',desc:'카트를 몰고 달리며 각도 문제를 맞히면 부스터가 팡! 친구들과 함께 레이스해요.',
      tags:['4학년 각도','3D 레이싱','코드로 참가'],how:'혼자: 기록 도전<br>함께: 선생님 방에 코드로 참가',color:'#ff4f6a',art:'race'},
-    {folder:'rune-forest',title:'룬의 숲 서바이벌',desc:'몰려오는 몬스터를 피해 살아남아요. 레벨업할 때 문제를 맞히면 능력을 2개나 얻어요!',
-     tags:['혼자 하기','문제 풀며 성장','학년·과목 선택'],how:'학년·학기·과목을 고르고 시작!<br>맞히면 능력 2개, 틀려도 1개',color:'#2fb36b',art:'rune'},
-    {folder:'chilsungmon',title:'칠성몬 go',desc:'지도를 돌아다니다 만난 귀여운 몬스터와 수학 문제로 대결해요. 반 친구들과 함께 레이드도 할 수 있어요!',
+    {folder:'chilsungmon',cat:'math',title:'칠성몬 go',desc:'지도를 돌아다니다 만난 귀여운 몬스터와 수학 문제로 대결해요. 반 친구들과 함께 레이드도 할 수 있어요!',
      tags:['4학년 수학','몬스터 수집','반 전체 레이드'],how:'지역을 골라 탐험 출발!<br>문제를 맞혀 몬스터를 잡아요',color:'#a35bd6',art:'mon'},
-    {folder:'fraction-pizza',title:'분수 피자 가게',desc:'손님 주문에 맞게 피자 조각을 더하고 빼요. 분수의 덧셈과 뺄셈 요리사가 되어 봐요!',
+    {folder:'fraction-pizza',cat:'math',title:'분수 피자 가게',desc:'손님 주문에 맞게 피자 조각을 더하고 빼요. 분수의 덧셈과 뺄셈 요리사가 되어 봐요!',
      tags:['4학년 분수','혼자·함께','요리 게임'],how:'주문서를 보고<br>피자를 만들어 배달!',color:'#e8643a',art:'pizza'},
-    {folder:'linerunner',title:'꺾은선 러너',desc:'표를 보고 점을 찍으면 꺾은선그래프가 길이 돼요. 내가 만든 그래프 산을 달려요!',
+    {folder:'linerunner',cat:'math',title:'꺾은선 러너',desc:'표를 보고 점을 찍으면 꺾은선그래프가 길이 돼요. 내가 만든 그래프 산을 달려요!',
      tags:['4학년 꺾은선그래프','혼자·레이스'],how:'점 찍기 → 부스터 놓기<br>→ 달리기!',color:'#1f8fd6',art:'line'},
-    {folder:'polyland',title:'다각형 땅따먹기',desc:'돌을 튕겨 다각형을 그리고 내 땅으로 돌아오면 땅을 차지해요!',
+    {folder:'polyland',cat:'math',title:'다각형 땅따먹기',desc:'돌을 튕겨 다각형을 그리고 내 땅으로 돌아오면 땅을 차지해요!',
      tags:['4학년 다각형','최대 4명','봇과 연습'],how:'방향을 정하고<br>꾹 눌러 힘 조절!',color:'#d64a7a',art:'poly'},
-    {folder:'daegu-marble/daegu',title:'대구 한 바퀴',desc:'대구 9개 구·군을 돌며 땅을 사고 건물을 지어요. 사회 문제를 맞히면 땅값이 할인돼요!',
-     tags:['4학년 사회','최대 4명','대구 마블'],how:'혼자: 컴퓨터와 하기<br>함께: 방 만들고 코드로 참가',color:'#2f9e8f',art:'daegu'}
+    {folder:'daegu-marble/daegu',cat:'soc',title:'대구 한 바퀴',desc:'대구 9개 구·군을 돌며 땅을 사고 건물을 지어요. 사회 문제를 맞히면 땅값이 할인돼요!',
+     tags:['4학년 사회','최대 4명','대구 마블'],how:'혼자: 컴퓨터와 하기<br>함께: 방 만들고 코드로 참가',color:'#2f9e8f',art:'daegu'},
+    {folder:'snowball',cat:'multi',title:'눈싸움 대작전',desc:'귀여운 동물 친구가 되어 눈덩이를 던져요. 아웃되면 문제를 맞혀야 다시 나가요!',
+     tags:['단체전·개인전','최대 30명','동물 30종'],how:'선생님: 「경기장 열기」<br>친구들: 코드 4자리 넣고 「참가하기」',color:'#3d7bff',art:'snow'},
+    {folder:'rune-forest',cat:'multi',title:'룬의 숲 서바이벌',desc:'몰려오는 몬스터를 피해 살아남아요. 레벨업할 때 문제를 맞히면 능력을 2개나 얻어요!',
+     tags:['혼자 하기','문제 풀며 성장','학년·과목 선택'],how:'학년·학기·과목을 고르고 시작!<br>맞히면 능력 2개, 틀려도 1개',color:'#2fb36b',art:'rune'},
+    {folder:'gagaball',cat:'play',title:'가가볼 대작전',desc:'팔각형 경기장에서 공을 쳐서 친구 발에 맞히면 아웃! 마지막까지 남으면 우승이에요.',
+     tags:['개인전','최대 30명','캐릭터 6종'],how:'선생님: 「경기장 열기」<br>친구들: 코드 4자리 넣고 「참가하기」',color:'#ff6b8b',art:'gaga'},
+    {folder:'omok',cat:'play',title:'오목 대작전',desc:'다섯 알을 먼저 나란히 놓으면 이겨요! 봇 연습부터 1대1, 리그전, 토너먼트까지.',
+     tags:['봇·1대1','리그전·토너먼트'],how:'혼자: 봇이랑 하기<br>함께: 선생님 방에 코드로 참가',color:'#3a3a44',art:'omok'},
+    {folder:'catchmind',cat:'play',title:'캐치마인드',desc:'출제자가 그린 그림을 보고 정답을 맞혀요. 빨리 맞힐수록, 빨리 맞히게 그릴수록 점수가 커져요!',
+     tags:['그림 퀴즈','최대 30명','1분 그리기'],how:'선생님: 단어를 넣고 방 열기<br>친구들: 코드 넣고 참가, 차례가 오면 그리기',color:'#f2a516',art:'draw'}
   ],
   /* 게임 신청함: 구글 설문지 「미리 채워진 링크」를 붙여 넣으면 아이들이 쓴 내용이 설문지 응답으로 모여요.
      설문지에 짧은 답 질문 2개(이름, 하고 싶은 게임)를 만들고, 미리 채우기에서 이름 칸에 '이름', 게임 칸에 '게임'이라고 쓴 뒤 나온 링크를 그대로 넣어요. 비워 두면 신청함이 잠겨 있어요. */
@@ -253,12 +268,22 @@ poly:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="20
 <circle cx="180" cy="130" r="10" fill="#fff" stroke="#3a2a2a" stroke-width="3"/>
 <g transform="translate(70 24)"><rect width="110" height="16" rx="8" fill="#fff" stroke="#3a2a2a" stroke-width="2"/><rect x="3" y="3" width="70" height="10" rx="5" fill="#ff8a3d"/><text x="55" y="34" text-anchor="middle" font-family="Jua" font-size="14" fill="#8a7a62">힘 조절!</text></g></svg>`};
 const rot=[-1.6,1.2,-.6,1.8,-1.2];const pins=['#e5484d','#3d7bff','#2fb36b','#f2a516','#a35bd6'];
-const grid=$('grid');
-SITE.games.forEach((g,i)=>{const el=document.createElement('article');el.className='card';el.style.setProperty('--r',rot[i%rot.length]+'deg');el.style.setProperty('--pc',pins[i%pins.length]);
+const SECS={math:{t:'수학',i:'📐',c:'#3d7bff',d:'4학년 수학 단원을 놀면서 익혀요',g:'learn'},soc:{t:'사회',i:'🗺️',c:'#2f9e8f',d:'우리 지역과 사회를 배워요',g:'learn'},
+ multi:{t:'여러 교과',i:'🧠',c:'#a35bd6',d:'학년·학기·교과를 골라서 문제를 풀어요',g:'learn'},play:{t:'놀이 게임',i:'🎲',c:'#f2a516',d:'친구들과 함께 신나게 놀아요',g:'play'}};
+const GROUPS={learn:'📚 학습 게임',play:'🎲 놀이 게임'};
+let ci=0;
+function mkCard(g){const i=ci++,el=document.createElement('article');el.className='card';el.style.setProperty('--r',rot[i%rot.length]+'deg');el.style.setProperty('--pc',pins[i%pins.length]);
   const href='./'+String(g.folder).split('/').map(encodeURIComponent).join('/')+'/';
   el.innerHTML=`<span class="pin"></span><a class="art" href="${href}" tabindex="-1" aria-hidden="true">${ART[g.art]||`<svg viewBox="0 0 320 200"><rect width="320" height="200" fill="#eef4fb"/><text x="160" y="115" text-anchor="middle" font-family="Jua" font-size="40" fill="#9db4cc">${esc(g.title)}</text></svg>`}</a>
   <h2>${esc(g.title)}</h2><p>${esc(g.desc)}</p><div class="tags">${(g.tags||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
-  ${g.how?`<div class="how">${g.how}</div>`:''}<a class="go" style="--gc:${esc(g.color||'#3d7bff')}" href="${href}">게임 하러 가기 ▶</a>`;grid.append(el)});
+  ${g.how?`<div class="how">${g.how}</div>`:''}<a class="go" style="--gc:${esc(g.color||'#3d7bff')}" href="${href}">게임 하러 가기 ▶</a>`;return el}
+const secsBox=$('secs'),groupEls={},secEls={},grids={};
+const GSUB={learn:'수학·사회·여러 교과를 놀면서 익혀요',play:'친구들과 함께 신나게 놀아요'};
+for(const gk of ['learn','play']){const ge=document.createElement('div');ge.className='group';ge.dataset.g=gk;
+  ge.innerHTML=`<h2 class="gtitle">${GROUPS[gk]}</h2><span class="gsub">${GSUB[gk]}</span><div class="grid"></div>`;secsBox.append(ge);groupEls[gk]=ge;grids[gk]=ge.querySelector('.grid')}
+for(const[k,v]of Object.entries(SECS)){const list=SITE.games.filter(g=>(g.cat||'play')===k);if(!list.length)continue;secEls[k]=[];
+  list.forEach(g=>{const c=mkCard(g);c.dataset.k=k;if(v.g==='learn'){const t=document.createElement('span');t.className='subj';t.style.setProperty('--sc',v.c);t.textContent=v.i+' '+v.t;c.prepend(t)}grids[v.g].append(c);secEls[k].push(c)})}
+const grid=grids.play;
 const wish=document.createElement('article');wish.className='card wish';wish.style.setProperty('--r','1deg');
 wish.innerHTML='<span class="pin" style="--pc:#2fb36b"></span><h2>✏️ 이런 게임 만들어 주세요!</h2><p class="sub">하고 싶은 게임이나 고쳐야 할 점을 적어 보내요</p><input id="wName" maxlength="10" placeholder="이름 (안 써도 돼요)" autocomplete="off"><textarea id="wText" maxlength="300" placeholder="예) 구구단으로 하는 달리기 게임이 있으면 좋겠어요!"></textarea><button class="go" id="wGo" type="button" style="--gc:#2fb36b">선생님께 보내기 ✉️</button><p class="msg" id="wMsg" aria-live="polite"></p>';grid.append(wish);
 (function(){const link=String(SITE.wishLink||'').trim();let form=null,eName=null,eText=null;
@@ -270,6 +295,14 @@ wish.innerHTML='<span class="pin" style="--pc:#2fb36b"></span><h2>✏️ 이런 
     const fd=new FormData();fd.append(eText,t);if(eName)fd.append(eName,nm.value.trim());go.disabled=true;msg.style.color='#7a7060';msg.textContent='보내는 중…';
     fetch(form,{method:'POST',mode:'no-cors',body:fd}).then(()=>{msg.style.color='#2f8a57';msg.textContent='선생님께 전달했어요! 고마워요 💌';tx.value=''})
       .catch(()=>{msg.style.color='#d23347';msg.textContent='보내지 못했어요. 인터넷을 확인해 주세요'}).finally(()=>setTimeout(()=>{go.disabled=false},8000))})})();
+const FL=[['all','전체','#2f5d4f'],['learn','📚 학습 게임','#3d7bff'],...Object.entries(SECS).filter(([k])=>secEls[k]&&k!=='play').map(([k,v])=>[k,v.i+' '+v.t,v.c]),['play','🎲 놀이 게임','#f2a516']];
+const cnt=k=>k==='all'?SITE.games.length:k==='learn'?SITE.games.filter(g=>g.cat&&g.cat!=='play').length:SITE.games.filter(g=>(g.cat||'play')===k).length;
+const fb=$('filters');FL.forEach(([k,t,c])=>{const b=document.createElement('button');b.type='button';b.dataset.k=k;b.style.setProperty('--fc',c);b.innerHTML=`${t}<b>${cnt(k)}</b>`;b.addEventListener('click',()=>setF(k));fb.append(b)});
+function setF(k){fb.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k)));
+  for(const[gk,ge]of Object.entries(groupEls))ge.hidden=!(k==='all'||k===gk||(SECS[k]&&SECS[k].g===gk));
+  for(const[sk,cs]of Object.entries(secEls))cs.forEach(c=>c.hidden=!(k==='all'||k===sk||k===SECS[sk].g));
+  try{localStorage.setItem('hubFilter',k)}catch(e){}}
+let f0='all';try{f0=localStorage.getItem('hubFilter')||'all'}catch(e){}if(!FL.some(x=>x[0]===f0))f0='all';setF(f0);
 const qr=document.createElement('aside');qr.className='qr onboard';const url=location.href.split('#')[0];
 qr.innerHTML='<h2>📱 찍으면 바로 와요</h2><div id="qrbox" role="button" tabindex="0" aria-label="QR 코드 크게 보기"></div><p></p><div class="tip">누르면 크게 보여요</div>';document.querySelector('.chalk').append(qr);document.querySelector('.doodle').remove();
 const isWeb=/^https?:/.test(location.protocol);qr.querySelector('p').textContent=isWeb?url:'인터넷 주소에 올리면 QR 코드가 생겨요';
