@@ -29,6 +29,9 @@ a{color:inherit}
 .chalk h1 span{color:#ffe58a}
 .notice{display:flex;gap:12px;align-items:flex-start;font:400 clamp(21px,2.8vw,30px)/1.35 Gaegu,cursive;max-width:880px}
 .notice b{flex:none;color:#ffb3c1;font-weight:700}
+.sign{position:absolute;right:clamp(18px,4vw,52px);bottom:clamp(16px,2.4vw,26px);margin:0;font:700 clamp(20px,2.4vw,28px) Gaegu,cursive;color:#ffe58a;transform:rotate(-3deg)}
+.sign::before{content:'';display:inline-block;width:1.6em;height:2px;background:#ffe58a;vertical-align:middle;margin-right:.4em;opacity:.8}
+@media(max-width:600px){.sign{position:static;margin-top:12px;text-align:right}}
 .doodle{position:absolute;right:clamp(14px,4vw,48px);top:clamp(16px,3vw,30px);width:clamp(90px,14vw,150px);opacity:.9}
 @media(max-width:600px){.doodle{display:none}}
 </style>
@@ -42,6 +45,7 @@ a{color:inherit}
     <div class="date" id="date"></div>
     <h1 id="title">4학년 3반 게임방</h1>
     <p class="notice"><b>오늘의 공지</b><span id="notice"></span></p>
+    <p class="sign" id="sign"></p>
   </div>
 </header>
 
@@ -96,9 +100,10 @@ a{color:inherit}
 </main>
 
 <style>
-.foot{max-width:1320px;margin:18px auto 40px;padding:0 clamp(10px,3vw,24px);color:#6b5f4f;font-size:15px;text-align:center}
+.foot{max-width:1320px;margin:18px auto 40px;padding:0 clamp(10px,3vw,24px);color:#6b5f4f;font-size:15px;text-align:center;line-height:1.8}
+.foot span{font:400 19px Gaegu,cursive;color:#8a5a36}
 </style>
-<p class="foot">태블릿에서는 브라우저 메뉴의 「홈 화면에 추가」를 누르면 앱처럼 바로 열 수 있어요.</p>
+<p class="foot">태블릿에서는 브라우저 메뉴의 「홈 화면에 추가」를 누르면 앱처럼 바로 열 수 있어요.<br><span id="made"></span></p>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -111,6 +116,7 @@ a{color:inherit}
      tags: 작은 꼬리표, how: 노란 메모에 쓰이는 방법, color: 버튼 색, art: 그림('snow' 또는 'gaga' 또는 'none') */
 const SITE={
   name:'4학년 3반 게임방',
+  teacher:'김은상',
   notice:'선생님이 경기장을 열면, 화면에 나온 참가 코드 4자리를 넣고 들어와요!',
   games:[
     {folder:'snowball',title:'눈싸움 대작전',desc:'귀여운 동물 친구가 되어 눈덩이를 던져요. 아웃되면 문제를 맞혀야 다시 나가요!',
@@ -121,6 +127,8 @@ const SITE={
      tags:['봇·1대1','리그전·토너먼트'],how:'혼자: 봇이랑 하기<br>함께: 선생님 방에 코드로 참가',color:'#3a3a44',art:'omok'},
     {folder:'catchmind',title:'캐치마인드',desc:'출제자가 그린 그림을 보고 정답을 맞혀요. 빨리 맞힐수록, 빨리 맞히게 그릴수록 점수가 커져요!',
      tags:['그림 퀴즈','최대 30명','1분 그리기'],how:'선생님: 단어를 넣고 방 열기<br>친구들: 코드 넣고 참가, 차례가 오면 그리기',color:'#f2a516',art:'draw'},
+    {folder:'angle-racing',title:'각도 레이싱',desc:'카트를 몰고 달리며 각도 문제를 맞히면 부스터가 팡! 친구들과 함께 레이스해요.',
+     tags:['4학년 각도','3D 레이싱','코드로 참가'],how:'혼자: 기록 도전<br>함께: 선생님 방에 코드로 참가',color:'#ff4f6a',art:'race'},
     {folder:'rune-forest',title:'룬의 숲 서바이벌',desc:'몰려오는 몬스터를 피해 살아남아요. 레벨업할 때 문제를 맞히면 능력을 2개나 얻어요!',
      tags:['혼자 하기','문제 풀며 성장','학년·과목 선택'],how:'학년·학기·과목을 고르고 시작!<br>맞히면 능력 2개, 틀려도 1개',color:'#2fb36b',art:'rune'},
     {folder:'chilsungmon',title:'칠성몬 go',desc:'지도를 돌아다니다 만난 귀여운 몬스터와 수학 문제로 대결해요. 반 친구들과 함께 레이드도 할 수 있어요!',
@@ -139,6 +147,7 @@ const SITE={
 /* ============================== */
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.title=SITE.name;$('title').textContent=SITE.name;$('notice').textContent=SITE.notice;
+if(SITE.teacher){$('sign').textContent=`담임 ${SITE.teacher} 선생님`;$('made').textContent=`🎮 ${SITE.name}의 모든 게임은 ${SITE.teacher} 선생님이 우리 반을 위해 만들었어요.`}
 const d=new Date(),W='일월화수목금토';$('date').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일`;
 const ART={
 snow:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#dff0fb"/><path d="M0 130q80-30 160 0t160 0v70H0z" fill="#fff"/>
@@ -206,6 +215,17 @@ omok:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="20
 ${[[82,148],[108,124],[134,100],[160,76],[186,52]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="10" fill="#2d2a3a"/><circle cx="${p[0]-3}" cy="${p[1]-3}" r="3" fill="#6a6680"/>`).join('')}
 ${[[108,100],[160,100],[134,124],[212,76],[186,124],[238,100]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="10" fill="#fff" stroke="#b8b2a6" stroke-width="2"/>`).join('')}
 <text x="248" y="160" text-anchor="middle" font-family="Jua" font-size="18" fill="#d23347">오목!</text></svg>`,
+race:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#bfe6a8"/><path d="M0 40q70-22 160 0t160-6V0H0z" fill="#a8d8f0"/>
+<path d="M-10 190C40 150 90 140 150 120S260 60 330 50" fill="none" stroke="#6b6f7a" stroke-width="58" stroke-linecap="round"/>
+<path d="M-10 190C40 150 90 140 150 120S260 60 330 50" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="16 14"/>
+<path d="M-10 190C40 150 90 140 150 120S260 60 330 50" fill="none" stroke="#ff5a6a" stroke-width="6" stroke-dasharray="10 10" transform="translate(0 -31)" opacity=".9"/>
+<g transform="translate(150 118) rotate(-18)"><ellipse cy="16" rx="34" ry="8" fill="#3b3f48" opacity=".35"/><rect x="-30" y="-6" width="60" height="22" rx="9" fill="#ff4f6a" stroke="#c02a44" stroke-width="3"/>
+<circle cx="-18" cy="16" r="8" fill="#2d2a3a"/><circle cx="18" cy="16" r="8" fill="#2d2a3a"/><circle cx="-18" cy="16" r="3" fill="#f6c945"/><circle cx="18" cy="16" r="3" fill="#f6c945"/>
+<circle cy="-16" r="13" fill="#fffafd" stroke="#dcb3c6" stroke-width="3"/><ellipse cx="-6" cy="-34" rx="4" ry="11" fill="#fffafd" stroke="#dcb3c6" stroke-width="2.5"/><ellipse cx="6" cy="-34" rx="4" ry="11" fill="#fffafd" stroke="#dcb3c6" stroke-width="2.5"/>
+<circle cx="-4" cy="-17" r="2.2" fill="#3a2a2a"/><circle cx="5" cy="-17" r="2.2" fill="#3a2a2a"/><path d="M-44 0h-14M-44 8h-20M-44 -8h-10" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/></g>
+<g transform="translate(250 150)"><path d="M0 0h46" stroke="#2d2a3a" stroke-width="3"/><path d="M0 0l-23 -40" stroke="#2d2a3a" stroke-width="3"/><path d="M22 0A22 22 0 0 0 -11 -19" fill="none" stroke="#ff4f6a" stroke-width="3"/>
+<rect x="-6" y="-58" width="54" height="24" rx="12" fill="#fff" stroke="#2d2a3a" stroke-width="2"/><text x="21" y="-41" text-anchor="middle" font-family="Jua" font-size="16" fill="#ff4f6a">120°</text></g>
+<g transform="translate(36 30)"><rect width="66" height="22" rx="11" fill="#fff"/><text x="33" y="16" text-anchor="middle" font-family="Jua" font-size="14" fill="#ff4f6a">BOOST!</text></g></svg>`,
 poly:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#f6f0e4"/><g stroke="#e2d8c4" stroke-width="1.5">${Array.from({length:17},(_,i)=>`<line x1="${i*20}" y1="0" x2="${i*20}" y2="200"/>`).join('')}${Array.from({length:11},(_,i)=>`<line x1="0" y1="${i*20}" x2="320" y2="${i*20}"/>`).join('')}</g>
 <rect x="20" y="120" width="60" height="60" fill="#ff8fb1" opacity=".55" stroke="#d64a7a" stroke-width="3"/><polygon points="80,120 140,80 180,130 120,180 80,180" fill="#ff8fb1" opacity=".4" stroke="#d64a7a" stroke-width="3"/>
 <rect x="240" y="20" width="60" height="60" fill="#8fc8ff" opacity=".55" stroke="#2a6fd0" stroke-width="3"/><polygon points="240,80 200,60 200,100" fill="#8fc8ff" opacity=".45" stroke="#2a6fd0" stroke-width="3"/>
