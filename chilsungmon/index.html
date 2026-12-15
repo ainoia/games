@@ -58,6 +58,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px soli
     <button id="btnNew">모험 시작!</button>
     <button id="btnCont" class="ghost" hidden>이어서 하기</button>
     <button id="btnCode" class="ghost">저장 코드로 불러오기</button>
+    <button id="btnBak" class="ghost" hidden style="font-size:15px">지난 기록 되살리기</button>
     <button id="btnTeach" class="ghost" style="background:#ffb3c7">선생님: 우리 반 방 만들기</button>
     
     <div class="loadbox" id="loadBox" hidden>
@@ -1373,9 +1374,18 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(!$('#scrRaid').hidden&&$('#modal').hidden&&/^[1-4]$/.test(e.key))return raidAnswer(+e.key-1);if(B&&!$('#scrBattle').hidden&&$('#modal').hidden&&/^[1-4]$/.test(e.key))choose(+e.key-1)});
 $('#btnFlee').onclick=()=>showMap();
-$('#btnNew').onclick=()=>{const n=$('#nameIn').value.trim();if(!n){$('#tMsg').textContent='이름을 먼저 써 주세요!';$('#nameIn').focus();return}
-  const old=loadLocal();if(old&&old.name&&!$('#btnNew').dataset.sure){$('#btnNew').dataset.sure=1;$('#tMsg').textContent=`${old.name}의 기록이 있어요. 새로 시작하면 지워져요. 한 번 더 누르면 새로 시작해요.`;return}
+const BAK=KEY+'-bak';
+const cntC=o=>[...o.m,...o.r,...o.x].filter(m=>m&&m.c).length;
+$('#btnNew').onclick=()=>{const n=$('#nameIn').value.trim(),old=loadLocal();
+  if(old&&old.name&&(!n||n===old.name)){S=old;return enter()}
+  if(!n){$('#tMsg').textContent='이름을 먼저 써 주세요!';$('#nameIn').focus();return}
+  if(old&&old.name){modal(`<h2>잠깐! ${esc(old.name)}의 기록이 있어요</h2><p>이 태블릿에 <b>${esc(old.name)}</b>의 기록이 있어요 (칠성몬 ${cntC(old)}마리).<br>이어서 하려면 노란 버튼을 눌러요.</p>
+    <div class="btns"><button id="mCont">${esc(old.name)}(으)로 이어서 하기</button></div>
+    <div class="btns"><button id="mWipe" style="background:#ff8a8a;font-size:15px">기록 지우고 '${esc(n)}'(으)로 새로 시작</button><button data-act="close" style="background:#8fe3ff;font-size:15px">취소</button></div>`);
+    $('#mCont').onclick=()=>{S=old;enter()};
+    $('#mWipe').onclick=()=>{try{localStorage.setItem(BAK,localStorage.getItem(KEY))}catch(e){}closeModal();S=fresh(n);saveLocal();heroPick()};return}
   S=fresh(n);saveLocal();heroPick()};
+$('#btnBak').onclick=()=>{try{const cur=localStorage.getItem(KEY),b=localStorage.getItem(BAK);if(!b)return;localStorage.setItem(KEY,b);if(cur)localStorage.setItem(BAK,cur);S=loadLocal();enter()}catch(e){}};
 $('#btnTeach').onclick=()=>teacherOpen();
 $('#btnCont').onclick=()=>{S=loadLocal();if(S)enter()};
 $('#btnCode').onclick=()=>{$('#loadBox').hidden=!$('#loadBox').hidden};
@@ -1384,7 +1394,8 @@ $('#nameIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#btnNew').clic
 
 drawSky();
 try{$('#roomTitle').value=getRoom()}catch(e){}
-const sv=loadLocal();if(sv&&sv.name){$('#btnCont').hidden=false;$('#btnCont').textContent=`${sv.name}(으)로 이어서 하기`}
+const sv=loadLocal();if(sv&&sv.name){const bc=$('#btnCont'),bn=$('#btnNew');bc.hidden=false;bc.classList.remove('ghost');bc.textContent=`${sv.name}(으)로 이어서 하기 ▶`;bn.parentNode.insertBefore(bc,bn);bn.classList.add('ghost');bn.textContent='다른 이름으로 새로 시작';$('#nameIn').placeholder='새로 시작할 때만 이름을 써요'}
+try{const b=localStorage.getItem(BAK),o=b&&JSON.parse(b);if(o&&o.name){$('#btnBak').hidden=false;$('#btnBak').textContent=`지난 기록 되살리기 (${o.name})`}}catch(e){}
 window.__T={G,U,MON,RS,P,map,mini,NET,b:()=>B,s:()=>S};
 }
 </script>
