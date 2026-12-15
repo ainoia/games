@@ -146,7 +146,7 @@ const SITE={
      tags:['4학년 꺾은선그래프','혼자·레이스'],how:'점 찍기 → 부스터 놓기<br>→ 달리기!',color:'#1f8fd6',art:'line'},
     {folder:'polyland',title:'다각형 땅따먹기',desc:'돌을 튕겨 다각형을 그리고 내 땅으로 돌아오면 땅을 차지해요!',
      tags:['4학년 다각형','최대 4명','봇과 연습'],how:'방향을 정하고<br>꾹 눌러 힘 조절!',color:'#d64a7a',art:'poly'},
-    {folder:'daegu',title:'대구 한 바퀴',desc:'대구 9개 구·군을 돌며 땅을 사고 건물을 지어요. 사회 문제를 맞히면 땅값이 할인돼요!',
+    {folder:'daegu-marble/daegu',title:'대구 한 바퀴',desc:'대구 9개 구·군을 돌며 땅을 사고 건물을 지어요. 사회 문제를 맞히면 땅값이 할인돼요!',
      tags:['4학년 사회','최대 4명','대구 마블'],how:'혼자: 컴퓨터와 하기<br>함께: 방 만들고 코드로 참가',color:'#2f9e8f',art:'daegu'}
   ],
   /* 게임 신청함: 구글 설문지 「미리 채워진 링크」를 붙여 넣으면 아이들이 쓴 내용이 설문지 응답으로 모여요.
@@ -255,7 +255,7 @@ poly:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="20
 const rot=[-1.6,1.2,-.6,1.8,-1.2];const pins=['#e5484d','#3d7bff','#2fb36b','#f2a516','#a35bd6'];
 const grid=$('grid');
 SITE.games.forEach((g,i)=>{const el=document.createElement('article');el.className='card';el.style.setProperty('--r',rot[i%rot.length]+'deg');el.style.setProperty('--pc',pins[i%pins.length]);
-  const href='./'+encodeURIComponent(g.folder)+'/';
+  const href='./'+String(g.folder).split('/').map(encodeURIComponent).join('/')+'/';
   el.innerHTML=`<span class="pin"></span><a class="art" href="${href}" tabindex="-1" aria-hidden="true">${ART[g.art]||`<svg viewBox="0 0 320 200"><rect width="320" height="200" fill="#eef4fb"/><text x="160" y="115" text-anchor="middle" font-family="Jua" font-size="40" fill="#9db4cc">${esc(g.title)}</text></svg>`}</a>
   <h2>${esc(g.title)}</h2><p>${esc(g.desc)}</p><div class="tags">${(g.tags||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
   ${g.how?`<div class="how">${g.how}</div>`:''}<a class="go" style="--gc:${esc(g.color||'#3d7bff')}" href="${href}">게임 하러 가기 ▶</a>`;grid.append(el)});
