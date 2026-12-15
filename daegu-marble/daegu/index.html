@@ -320,7 +320,7 @@ const IMG=window.IMG||{},src=k=>IMG[k]||'img/'+k+'.webp',ch=k=>String.fromCharCo
 {let n=0;CELLS.forEach(c=>c.e=c.k==='land'?ch('p'+n++):ch(c.k));[0,1,2,3].forEach(i=>GOODS[i]=ch('g'+i))}
 PICS.forEach(k=>{new Image().src=src(k)});
 const AVAS=[...Array(12)].map((_,i)=>ch('a'+i)),COLS=['#d6402c','#2374c6','#2c8f5c','#8d4bbd'];
-const BOTN=['컴퓨터 팔공이','컴퓨터 비슬이','컴퓨터 금호'],LEN=[{start:100,lap:20,from:2,by:.5},{start:130,lap:30,from:3,by:.3},{start:200,lap:30,from:5,by:.2}],N=CELLS.length,ROLL=2300,LV=['땅',ch('b1')+' 가게',ch('b2')+' 문화관',ch('b3')+' 명소'],RATE=[.4,.9,1.5,2.2],CONT=10;
+const BOTN=['컴퓨터 팔공이','컴퓨터 비슬이','컴퓨터 금호'],LEN=[{start:130,lap:30,from:3,by:.3},{start:250,lap:50,from:12,by:.2},{start:300,lap:60,from:15,by:.15}],N=CELLS.length,ROLL=2300,LV=['땅',ch('b1')+' 가게',ch('b2')+' 문화관',ch('b3')+' 명소'],RATE=[.4,.9,1.5,2.2],CONT=10;
 const rnd=n=>Math.random()*n|0,shuf=a=>{a=a.slice();for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
 const buildCost=i=>Math.round(CELLS[i].p*.6),off=(v,r)=>r?Math.round(v*.7):v;
 const guN=(own,i)=>own[i]?CELLS.filter((c,j)=>c.g===CELLS[i].g&&own[j]&&own[j].o===own[i].o).length:0;
