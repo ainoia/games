@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>대구 한 바퀴</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#eaf0cf;color:#4a3426;font-family:'Jua','Apple SD Gothic Neo','Noto Sans CJK KR','Malgun Gothic',sans-serif;user-select:none;-webkit-user-select:none;word-break:keep-all}
+button,input{font-family:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:22px;font-size:18px;padding:11px 18px;background:#fff0cc;box-shadow:0 4px 0 #dcc7a0;transition:transform .1s}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #dcc7a0}
+button:disabled{opacity:.45;pointer-events:none}
+.pri{background:#e2664a;color:#fff;box-shadow:0 5px 0 #b54a31}
+.grn{background:#5b9440;color:#fff;box-shadow:0 5px 0 #42702c}
+.big{font-size:22px;padding:13px 24px}
+.scr{display:none;height:100%;overflow:auto}.scr.on{display:block}
+.wrap{max-width:940px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:44px;margin:4px 0 2px;text-align:center;font-weight:400;color:#7a4a24}
+h3{margin:0 0 8px;font-size:21px;font-weight:400}
+.sub{text-align:center;font-size:18px;margin-bottom:14px;color:#6d5138}
+.card{background:#fffdf6;border:3px solid #ecd9b4;border-radius:28px;padding:16px;margin-bottom:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.g2{grid-template-columns:1fr;gap:0}h1{font-size:34px}}
+input[type=text]{border:3px solid #e3cfa6;border-radius:14px;padding:10px 12px;font-size:20px;background:#fff;user-select:text;-webkit-user-select:text}
+.avas{display:grid;grid-template-columns:repeat(6,minmax(0,74px));gap:6px;margin-top:10px}
+.avas button{height:78px;padding:5px;box-shadow:none;background:#f6ecd4}
+.avas button.on{background:#ffd76a}
+.seg{display:inline-flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+.seg button,.un button{font-size:16px;padding:8px 12px;box-shadow:none;background:#f6ecd4}
+.seg button.on{background:#5b9440;color:#fff}
+.un{display:flex;flex-wrap:wrap;gap:6px}.un button{opacity:.5}.un button.on{opacity:1;background:#ffe9a8}
+.opt{margin:6px 0;font-size:17px}
+.muted{color:#806549;font-size:16px}
+ol.ru{margin:0;padding-left:22px;font-size:17px;line-height:1.6}
+/* game */
+#game{overflow:hidden}
+#game.on{display:flex;gap:8px;padding:6px;align-items:center;justify-content:center}
+.ic{height:1.35em;width:1.35em;object-fit:contain;vertical-align:-.32em;pointer-events:none}.avas .ic{width:100%;height:100%}.avas button.on .ic{animation:wig .5s infinite alternate}@keyframes wig{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}.ph .ic{width:210px;height:170px}.win .ic{width:150px;height:150px}.pl .ic{width:44px;height:44px;vertical-align:middle}#home,#lob,#res{background-size:cover;background-position:center;background-attachment:local}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#bd{--b:min((100vh - 12px)*10/9,100vw - 246px);width:var(--b);height:calc(var(--b)*.9);flex:none;position:relative;display:grid;grid-template:repeat(9,minmax(0,1fr))/repeat(10,minmax(0,1fr));gap:3px;container-type:size;background:#c08d5a;border-radius:24px;padding:7px;box-shadow:inset 0 0 0 3px #a87445}
+@supports(height:100dvh){#bd{--b:min((100dvh - 12px)*10/9,100vw - 246px)}}
+.cell{background:#fffdf6;border-radius:1.3cqw;box-shadow:0 2px 0 #9b6a3d;cursor:pointer;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;min-height:0}
+.cell .gu{width:100%;color:#4a3426;font-size:1.4cqw;line-height:1.85cqw;height:1.85cqw;flex:none}
+.cell .em{height:4.2cqw;width:100%;flex:none}.cell .em .ic{width:94%;height:100%;display:block;margin:auto}
+.cell .nm{font-size:1.5cqw;line-height:1.75cqw;white-space:nowrap}
+.cell .pr{position:absolute;bottom:0;font-size:1.3cqw;line-height:1.5cqw;color:#806549}
+.cell.sp{background:#fff0bd;justify-content:center}.cell.sp .em{height:6.6cqw}.cell.sp .nm{font-size:1.75cqw;line-height:2cqw}
+.cell.own{outline:.4cqw solid var(--oc);outline-offset:-.4cqw}
+.cell .bd{position:absolute;right:-.2cqw;top:2.9cqw;width:3.9cqw;height:3.5cqw}.cell .bd .ic{width:100%;height:100%;filter:drop-shadow(0 0 .2cqw #fff) drop-shadow(0 0 .2cqw #fff) drop-shadow(0 .2cqw .2cqw #0005)}
+.cell .bl{position:absolute;bottom:0;left:0;right:0;background:var(--oc);color:#fff;font-size:1.4cqw;line-height:1.75cqw}
+.cell.pick{animation:pk .8s infinite alternate;cursor:pointer}@keyframes pk{to{box-shadow:inset 0 0 0 .8cqw #e8604c}}
+.tok{position:absolute;width:5cqw;height:6cqw;z-index:4;transform:translate(-50%,-62%);transition:left .18s,top .18s;pointer-events:none}
+.tok i{position:absolute;left:4%;right:4%;bottom:-.5cqw;height:2cqw;border-radius:50%;background:var(--c);border:.3cqw solid #fff;box-shadow:0 .3cqw .4cqw #0004}
+.tok .ic{position:absolute;inset:0;width:100%;height:100%;object-position:bottom;filter:drop-shadow(0 0 .15cqw #fff) drop-shadow(0 0 .15cqw #fff)}
+.tok.cur{z-index:5}.tok.cur .ic{animation:hop .5s infinite alternate ease-out}@keyframes hop{to{transform:translateY(-.7cqw)}}
+.tok.j .ic{animation:jmp .19s ease-out}@keyframes jmp{0%{transform:scale(1.1,.88)}50%{transform:translateY(-2.6cqw) scale(.94,1.08)}100%{transform:none}}
+#mid{grid-area:2/2/9/10;border-radius:18px;position:relative;overflow:hidden;background:#eaf0cf center/cover}
+#pan{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2cqw;overflow:auto;font-size:2.7cqw;line-height:1.4}
+#pan .box{background:#fffdf6;border:.5cqw solid #ecd3a0;border-radius:3.2cqw;box-shadow:0 .7cqw 0 #c9a56d;animation:pp .22s ease-out;padding:2.2cqw 2.4cqw;width:100%;max-height:100%;overflow:auto;margin:auto}
+#pan button{font-size:2.75cqw;padding:1.5cqw 2cqw;border-radius:2.4cqw}
+#pan .big{font-size:3.6cqw;padding:1.7cqw 4cqw}
+#pan .ti{font-size:3.6cqw;margin-bottom:.6cqw}
+#pan .ut{display:inline-block;color:#fff;border-radius:1.2cqw;padding:.2cqw 1.4cqw;font-size:2.3cqw;margin-bottom:1cqw}
+#pan .q{font-size:3.2cqw;line-height:1.35;margin-bottom:1.4cqw}
+#pan .op{display:grid;grid-template-columns:1fr 1fr;gap:1.2cqw}
+#pan .op button{min-height:8.4cqw;background:#e6f1d8;box-shadow:0 .5cqw 0 #bfd3a4;line-height:1.25}
+#pan .op button.my{background:#ffd76a}
+#pan .op button.ok{background:#5b9440;color:#fff;opacity:1}#pan .op button.no{background:#e8604c;color:#fff;opacity:1}
+#pan .ex{background:#fff3cf;border-radius:1.2cqw;padding:1cqw 1.4cqw;margin:1.2cqw 0;font-size:2.7cqw}
+#pan .sm{font-size:2.35cqw;color:#806549}
+#pan .rw{display:flex;gap:1.2cqw;justify-content:center;flex-wrap:wrap;margin-top:1.2cqw}
+#pan .em{font-size:7cqw;line-height:1.15}#pan .em .ic{height:15cqw;width:20cqw}
+@keyframes pp{from{transform:scale(.93)}}
+.tb{height:1.1cqw;background:#efe2c6;border-radius:1cqw;overflow:hidden;margin-bottom:1.1cqw}.tb i{display:block;height:100%;background:#e8604c}
+.dice{display:flex;gap:4cqw;justify-content:center;margin:1cqw 1cqw 2.4cqw}
+.die{width:12cqw;height:12cqw;position:relative;perspective:60cqw;--h:5cqw}
+.die .sd{position:absolute;left:8%;right:8%;bottom:-8%;height:22%;border-radius:50%;background:#4a3426;opacity:.35;filter:blur(.5cqw)}
+.jp,.tl,.cb{position:absolute;inset:0;transform-style:preserve-3d}.tl{transform:rotateX(-14deg) rotateY(14deg)}
+.fc{position:absolute;inset:1cqw;background:radial-gradient(circle at 35% 30%,#fff,#fff6e2);border:.35cqw solid #d9b783;border-radius:1.5cqw;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:1.1cqw;backface-visibility:hidden}
+.fc i{border-radius:50%;margin:.3cqw}.fc i.d{background:#4a3426}.f1 i.d{background:#e2664a;margin:-.1cqw}
+.f1{transform:translateZ(var(--h))}.f6{transform:rotateY(180deg) translateZ(var(--h))}.f3{transform:rotateY(90deg) translateZ(var(--h))}.f4{transform:rotateY(-90deg) translateZ(var(--h))}.f2{transform:rotateX(90deg) translateZ(var(--h))}.f5{transform:rotateX(-90deg) translateZ(var(--h))}
+#pan .box.sum{width:auto;margin:2cqw 0 1cqw;opacity:0;animation:none;font-size:3.4cqw}#pan .box.sum.on{opacity:1;animation:sm .35s cubic-bezier(.3,1.6,.5,1)}@keyframes sm{from{transform:scale(.4)}}.sum b{font-weight:400;color:#c24a2e}
+#side{width:224px;flex:none;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:7px}
+.pc{background:#fffdf6;border-radius:20px;padding:7px 10px;border:4px solid #ecd9b4;font-size:16px}
+.pc.cur{border-color:var(--c);background:#fff3cf}
+.pc.off{opacity:.5}
+.pc .t{display:flex;align-items:center;gap:6px;font-size:18px}.pc .t .e .ic{width:42px;height:42px;display:block}
+.pc .t b{font-weight:400;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc .dot{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.pc .r{display:flex;justify-content:space-between;gap:4px}
+.up{font-weight:400;color:#c24a2e}
+#sb{display:flex;gap:6px;align-items:center;font-size:16px}#sb span{flex:1}#sb button{font-size:15px;padding:7px 10px}
+@media(max-aspect-ratio:1/1),(max-width:760px){
+#game.on{flex-direction:column;justify-content:flex-start;overflow:auto}
+#bd{--b:min(100vw - 12px,(100vh - 230px)*10/9)}
+@supports(height:100dvh){#bd{--b:min(100vw - 12px,(100dvh - 230px)*10/9)}}
+#side{width:100%;display:grid;grid-template-columns:1fr 1fr;max-height:none}#sb{grid-column:1/3}.pc{font-size:14px;padding:5px 8px}.pc .t{font-size:16px}}
+@media(max-width:620px){
+#pan.mo{position:fixed;inset:0;background:#6b4a2bcc;z-index:20;font-size:17px;padding:12px}
+#pan.mo .box{border-radius:16px;padding:14px}#pan.mo button{font-size:17px;padding:11px 12px;border-radius:12px}#pan.mo .op button{min-height:54px}#pan.mo .ti{font-size:21px}#pan.mo .q{font-size:19px;margin-bottom:10px}#pan.mo .ut,#pan.mo .sm{font-size:14px;border-radius:8px;padding:2px 8px}#pan.mo .ex{font-size:16px;padding:8px 10px;margin:10px 0}#pan.mo .op,#pan.mo .rw{gap:8px}#pan.mo .em{font-size:40px}#pan.mo .tb{height:7px;margin-bottom:8px}
+#bd:has(#pan.mo){container-type:normal}
+.cell .pr,.cell:not(.sp) .nm{display:none}.cell:not(.sp) .em{height:6.4cqw}#pan.mo .em .ic{height:120px;width:170px}}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#2e3a33;color:#fff;padding:11px 18px;border-radius:14px;font-size:18px;opacity:0;transition:.25s;pointer-events:none;z-index:60;max-width:92vw;text-align:center}#toast.on{opacity:1}
+#pop{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}#pop.on{display:flex}
+#pop .card{max-width:420px;text-align:center;font-size:18px;line-height:1.5;margin:0}
+#lob .co{font-size:72px;letter-spacing:12px;text-align:center;color:#e8604c}
+.pl{display:flex;align-items:center;gap:10px;background:#f6ecd4;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:19px}.pl span:nth-child(2){flex:1}.pl button{font-size:15px;padding:6px 10px}
+table{width:100%;border-collapse:collapse;font-size:18px}td,th{padding:8px 5px;border-bottom:2px solid #e2eae4;text-align:center;font-weight:400}th{color:#806549;font-size:15px}
+.wr{background:#f6ecd4;border-radius:12px;padding:10px 12px;margin:7px 0;font-size:17px;line-height:1.5}.wr b{font-weight:400;color:#42702c}
+</style>
+</head>
+<body>
+<section id="home" class="scr on"><div class="wrap">
+<h1>🎲 대구 한 바퀴</h1><div class="sub">대구 9개 구·군을 돌며 땅도 키우고, 4학년 사회도 정복해요!</div>
+<div class="card"><h3>내 이름과 말</h3><input type="text" id="nm" maxlength="8" placeholder="이름 (8글자까지)" style="width:220px"><div class="avas" id="avas"></div></div>
+<div class="card"><h3>공부할 단원 <span class="muted">(혼자 하거나 방을 만들 때 적용돼요)</span></h3><div class="un" id="un"></div>
+<div class="opt">놀이 길이 <span class="seg" id="sT"></span> <span class="muted">길수록 시작 돈이 많고 통행료가 천천히 올라요</span></div></div>
+<div class="g2">
+<div class="card"><h3>🤖 혼자 하기</h3><div class="opt">컴퓨터 <span class="seg" id="sB"></span></div><div class="opt">실력 <span class="seg" id="sL"></span></div><button class="big grn" id="bSolo">혼자 시작!</button></div>
+<div class="card"><h3>👫 친구들과 하기 (최대 4명)</h3><div class="muted">한 명이 방을 만들고, 친구들은 코드 4자리로 들어와요.</div>
+<div style="margin:10px 0"><button class="big pri" id="bHost" disabled>방 만들기</button></div>
+<input type="text" id="code" inputmode="numeric" maxlength="4" placeholder="코드" style="width:120px;letter-spacing:5px;text-align:center"> <button class="big grn" id="bJoin" disabled>들어가기</button>
+<div class="muted" id="conn" style="margin-top:8px">연결 준비 중…</div></div></div>
+<div class="card"><h3>📏 놀이 방법</h3><ol class="ru">
+<li>주사위를 굴려 이동하면 그 땅의 단원 문제가 나와요. 땅은 모두 27곳이에요. <b>모두 함께</b> 풀어요.</li>
+<li>차례인 사람이 맞히면 땅값·건물값·통행료가 30% 싸져요. 다른 친구도 맞히면 3만 원을 받아요. 틀려도 땅은 살 수 있어요.</li>
+<li>건물을 지으려면 돈과 함께, <b>그 땅에서 나지 않는 상품</b>이 1개 필요해요. 교류 장터에서 바꿔 보세요!</li>
+<li>같은 구·군의 땅을 2곳 모으면 통행료가 1.5배, 3곳을 모두 모으면 2배가 돼요.</li>
+<li>차례가 거듭될수록 통행료가 점점 올라요. 돈이 모자라면 내 땅이 반값에 팔려요.</li>
+<li><b>통행료를 낼 돈도, 팔 땅도 없으면 파산!</b> 누군가 파산하면 바로 놀이가 끝나요.</li>
+<li>끝났을 때 <b>재산 + 지역 기여(1점 = 10만 원)</b>가 가장 많은 사람이 이겨요.</li></ol></div>
+</div></section>
+<section id="lob" class="scr"><div class="wrap" style="max-width:560px"><div class="card"><h3 style="text-align:center">참가 코드</h3><div class="co" id="lc"></div><div id="lp"></div><div id="lb" style="text-align:center;margin-top:12px"></div></div></div></section>
+<section id="game" class="scr"><div id="bd"></div><div id="side"></div></section>
+<section id="res" class="scr"><div class="wrap" id="rw"></div></section>
+<div id="toast"></div><div id="pop"></div>
+<script>
+/* 문제 은행: [문제, 정답, 오답, 오답, 오답, 설명]  — 정답은 항상 두 번째 칸에 씁니다(화면에서는 자동으로 섞여요). */
+const UNITS={
+1:{n:'지도로 만나는 우리 지역',e:'🗺️',c:'#3f8fd6'},
+2:{n:'우리 지역의 국가유산',e:'🏯',c:'#b5653a'},
+3:{n:'경제활동과 지역 간 교류',e:'🛒',c:'#d98a00'},
+4:{n:'민주주의와 자치',e:'🗳️',c:'#7a5cc9'},
+5:{n:'지역 문제를 해결하고 지역을 알리는 노력',e:'📣',c:'#d1497a'},
+6:{n:'다양한 환경과 삶의 모습',e:'🏞️',c:'#2f9a63'},
+7:{n:'안전 상황',e:'🚨',c:'#d63c3c'}};
+const BANK={
+1:[
+['지도에 방위표가 없을 때, 지도의 위쪽은 보통 어느 쪽일까요?','북쪽','남쪽','동쪽','서쪽','방위표가 없으면 위쪽을 북쪽으로 약속해요.'],
+['지도에서 산, 학교, 우체국 등을 간단한 모양으로 나타낸 것은 무엇일까요?','기호','축척','방위','등고선','기호를 쓰면 좁은 지도에도 많은 정보를 나타낼 수 있어요.'],
+['지도에 쓰인 기호와 그 뜻을 모아 놓은 것은 무엇일까요?','범례','방위표','축척','등고선','범례를 보면 기호가 무엇을 뜻하는지 알 수 있어요.'],
+['실제 거리를 지도에서 얼마나 줄였는지 나타낸 것은 무엇일까요?','축척','범례','방위','기호','축척을 이용하면 실제 거리를 알 수 있어요.'],
+['지도에서 높이가 같은 곳을 이어 땅의 높낮이를 나타낸 선은 무엇일까요?','등고선','철도선','경계선','해안선','등고선으로 땅의 높낮이와 경사를 알 수 있어요.'],
+['등고선의 간격이 좁은 곳은 어떤 곳일까요?','경사가 급한 곳','경사가 완만한 곳','물이 깊은 곳','사람이 많은 곳','간격이 좁을수록 가파르고, 넓을수록 완만해요.'],
+['땅의 높낮이를 색으로 나타낸 지도에서, 가장 높은 곳은 보통 어떤 색일까요?','갈색','초록색','노란색','파란색','높아질수록 초록색 → 노란색 → 갈색으로 나타내요.'],
+['동서남북 방위를 알고 있을 때, 북쪽을 보고 서면 오른쪽은 어느 쪽일까요?','동쪽','서쪽','남쪽','북쪽','북쪽을 보고 서면 오른쪽은 동쪽, 왼쪽은 서쪽이에요.'],
+['지도에서 1cm가 실제 1km를 나타낼 때, 지도에서 3cm 떨어진 두 곳의 실제 거리는 얼마일까요?','3km','1km','4km','30km','1cm가 1km이므로 3cm는 3km예요.'],
+['우리 동네의 골목길까지 자세히 보려면 어떤 지도가 알맞을까요?','실제를 조금 줄인 지도','실제를 많이 줄인 지도','세계 전체 지도','우리나라 전체 지도','조금 줄인 지도는 좁은 지역을 자세히 보여 줘요.'],
+['지도에 대한 설명으로 알맞은 것은 무엇일까요?','위에서 본 땅을 줄여 나타낸 것','앞에서 본 건물을 그린 것','상상한 마을을 꾸민 것','하늘의 별을 찍은 사진','지도는 위에서 내려다본 땅의 모습을 약속에 따라 줄여 나타낸 그림이에요.'],
+['대구광역시의 구와 군은 모두 몇 개일까요?','9개','7개','8개','10개','구 7개와 군 2개(달성군, 군위군)를 합해 9개예요.'],
+['2023년 7월에 대구광역시에 새로 들어온 곳은 어디일까요?','군위군','칠곡군','청도군','고령군','군위군은 경상북도에 속해 있다가 대구광역시가 되었어요.'],
+['대구광역시의 북쪽과 동쪽에 맞닿아 있는 도는 어디일까요?','경상북도','강원특별자치도','전라남도','충청남도','대구는 경상북도와 가장 많이 맞닿아 있어요.'],
+['대구의 중심부처럼 산으로 둘러싸인 낮고 평평한 땅을 무엇이라고 할까요?','분지','갯벌','반도','섬','대구의 중심부는 팔공산, 비슬산 등 산으로 둘러싸인 분지예요.'],
+['일정한 기간 동안 한곳에 내린 비나 눈 등의 양을 무엇이라고 할까요?','강수량','기온','습도','풍속','강수량은 비, 눈 등이 내린 양을 모두 물의 양으로 나타낸 거예요.']],
+2:[
+['국가유산은 어떤 것일까요?','보존할 가치가 큰, 전해 오는 유산','값이 비싸서 은행에 맡긴 새 물건','최근에 지은 높은 건물','외국에서 사 온 물건','국가유산은 조상에게서 이어받아 후손에게 물려줄 가치가 큰 것이에요.'],
+['판소리나 탈춤처럼 일정한 형태 없이 사람을 통해 이어지는 유산은 무엇일까요?','무형유산','자연유산','기념품','유적지','기술, 노래, 춤, 놀이 등은 사람을 통해 이어지는 무형유산이에요.'],
+['천연기념물처럼 동물, 식물, 지형 등 자연에서 보존할 가치가 큰 유산은 무엇일까요?','자연유산','무형유산','산업유산','생활용품','자연유산에는 천연기념물, 명승 등이 있어요.'],
+['다음 중 무형유산은 무엇일까요?','판소리','석탑','서원','도자기','석탑, 서원, 도자기는 형태가 있는 문화유산이에요.'],
+['다음 중 자연유산은 무엇일까요?','천연기념물로 정해진 은행나무','옛날 사람이 붓으로 쓴 두꺼운 책','돌로 쌓은 탑','임금이 살던 궁궐','천연기념물은 자연유산에 속해요.'],
+['궁금한 장소에 직접 찾아가서 보고 조사하는 것을 무엇이라고 할까요?','답사','면담','투표','광고','답사를 하면 국가유산을 실제로 보고 느낄 수 있어요.'],
+['국가유산을 답사하기 전에 가장 먼저 할 일은 무엇일까요?','장소와 조사할 내용 정하기','답사 보고서를 친구에게 발표하기','찍은 사진 정리하기','느낀 점 나누기','계획을 먼저 세우고, 답사한 뒤에 정리하고 발표해요.'],
+['국가유산을 답사할 때의 태도로 알맞은 것은 무엇일까요?','눈으로 보고 안내를 따른다','손으로 하나하나 만지며 확인한다','울타리 안으로 들어간다','기념으로 이름을 새긴다','소중한 유산이 상하지 않도록 안내를 잘 따라야 해요.'],
+['박물관에서 사진을 찍고 싶을 때 먼저 할 일은 무엇일까요?','찍어도 되는지 확인하기','플래시를 밝게 켜고 가까이 가기','유리 안쪽에 손 넣기','유물을 옮겨 놓기','빛 때문에 유물이 상할 수 있어 촬영을 막는 곳도 있어요.'],
+['박물관에서 하는 일은 무엇일까요?','유물을 모아 보관하고 전시한다','불이 난 곳에 출동해 사람을 구한다','지역의 규칙을 만든다','편지와 소포를 배달한다','박물관은 유물을 보관, 연구, 전시하는 곳이에요.'],
+['도동서원과 같은 서원은 어떤 곳이었을까요?','학문을 배우고 학자를 기리던 곳','왕과 왕비가 살던 곳','적의 침입을 막으려고 쌓은 성','물건을 사고팔던 시장','서원은 조선 시대에 공부를 하고 훌륭한 학자에게 제사를 지내던 곳이에요.'],
+['옛 무덤인 고분에서 나온 물건으로 주로 무엇을 알 수 있을까요?','옛날 사람들의 생활 모습','오늘의 날씨','미래에 쓰일 새로운 교통수단','요즘 유행하는 노래','무덤에서 나온 그릇, 장신구 등으로 옛사람들의 생활을 짐작할 수 있어요.'],
+['유네스코 세계유산에 오른 서원 가운데 대구에 있는 것은 무엇일까요?','도동서원','도산서원','소수서원','병산서원','도동서원은 달성군에 있어요. 나머지는 경상북도에 있어요.'],
+['우리가 할 수 있는 국가유산 보호 활동은 무엇일까요?','주변을 깨끗이 하고 소중함 알리기','유물을 몰래 집에 가져와 보관하기','낡은 곳을 직접 새로 칠하기','아무도 모르게 숨겨 두기','청소하기, 알리기, 지킴이 활동처럼 어린이도 할 수 있는 일이 많아요.'],
+['우리 지역의 역사를 알아보는 방법으로 알맞지 않은 것은 무엇일까요?','상상해서 마음대로 쓰기','옛 사진 살펴보기','어른들께 여쭈어보기','지역 박물관 찾아가기','사진, 기록, 이야기, 유물 같은 자료를 바탕으로 알아봐야 해요.']],
+3:[
+['경제활동에서 선택의 문제가 생기는 까닭은 무엇일까요?','원하는 것에 비해 돈과 자원이 부족해서','물건의 색깔이 다양해서','가게마다 문을 닫는 시간이 서로 달라서','물건이 모두 공짜여서','쓸 수 있는 돈과 자원은 정해져 있어서 원하는 것을 다 가질 수 없어요.'],
+['사람들이 원하는 것에 비해 돈이나 자원이 부족한 상태를 무엇이라고 할까요?','희소성','다양성','편리성','안전성','희소성 때문에 우리는 늘 선택을 해야 해요.'],
+['필요한 물건을 만들거나 생활을 편리하고 즐겁게 해 주는 활동을 무엇이라고 할까요?','생산','소비','저축','투표','빵 만들기뿐 아니라 머리 손질, 공연도 생산이에요.'],
+['생산한 것을 돈을 내고 쓰는 활동을 무엇이라고 할까요?','소비','생산','채집','선거','물건을 사거나 버스를 타는 것은 소비예요.'],
+['다음 중 소비 활동은 무엇일까요?','미용실에서 돈을 내고 머리 자르기','제과점에서 빵 굽기','밭에서 배추를 길러 시장에 내놓기','손님을 태우고 버스 운전하기','나머지는 모두 생산 활동이에요.'],
+['다음 중 자연에서 필요한 것을 얻는 생산 활동은 무엇일까요?','바다에서 물고기 잡기','공장에서 자동차 만들기','병원에서 환자 치료하기','무대에서 공연하기','농사, 고기잡이, 버섯 따기 등은 자연에서 얻는 활동이에요.'],
+['다음 중 생활에 필요한 물건을 만드는 생산 활동은 무엇일까요?','공장에서 과자 만들기','논에서 벼농사 짓기','집으로 택배 배달하기','학교에서 가르치기','과자 공장에서는 재료를 이용해 물건을 만들어요.'],
+['다음 중 생활을 편리하고 즐겁게 해 주는 생산 활동은 무엇일까요?','택배 배달하기','벼농사 짓기','신발 만들기','조개 캐기','물건을 만들지 않아도 사람들에게 도움을 주는 일은 생산이에요.'],
+['합리적인 선택은 어떤 선택일까요?','여러 조건을 비교해 만족이 큰 선택','언제나 가장 비싼 것을 고르는 선택','친구가 산 것을 따라 사는 선택','광고에 나온 것을 사는 선택','값, 품질, 필요한 정도 등을 비교해서 골라요.'],
+['물건을 사기 전에 가장 먼저 생각할 것은 무엇일까요?','꼭 필요한지와 가진 돈','포장지의 색깔','광고 모델의 이름','가게 간판의 크기','필요한 것과 가진 돈을 먼저 생각하면 낭비를 줄일 수 있어요.'],
+['지역 사이에 교류가 이루어지는 까닭은 무엇일까요?','지역마다 환경과 생산품이 달라서','모든 지역이 똑같은 물건을 만들어서','지역끼리 오갈 수 없어서','한 지역에서 모든 것이 나서','자연환경, 기술, 자원이 달라서 서로 필요한 것을 주고받아요.'],
+['지역 간 경제 교류의 좋은 점은 무엇일까요?','부족한 것을 얻고 함께 발전한다','우리 지역 물건이 안 팔린다','다른 지역 소식을 모르게 된다','물건의 종류가 줄어든다','교류를 하면 두 지역 모두에게 도움이 돼요.'],
+['상품이 어디에서 생산되었는지 알려면 무엇을 확인하면 될까요?','원산지 표시','가격표의 색깔','계산대의 위치','물건의 크기','포장지나 안내판의 원산지 표시에서 생산지를 알 수 있어요.'],
+['생산자와 소비자가 중간 상인 없이 직접 만나 사고파는 것은 무엇일까요?','직거래','저축','재활용','서명 운동','직거래를 하면 생산자는 제값을 받고 소비자는 싸게 살 수 있어요.'],
+['다음 중 지역 간 문화 교류의 예는 무엇일까요?','다른 지역 예술단을 초청해 공연하기','우리 집 화단에 꽃 심기','혼자 일기 쓰기','교실에서 청소하기','지역끼리는 물건뿐 아니라 문화, 기술, 관광도 교류해요.'],
+['광고만 보고 물건을 고르면 안 되는 까닭은 무엇일까요?','좋은 점만 강조할 수 있어서','물건의 이름이 나와서','광고는 모두 길어서','그림이 들어 있어서','상품 정보와 사용한 사람의 의견도 함께 살펴보는 것이 좋아요.']],
+4:[
+['민주주의의 뜻으로 알맞은 것은 무엇일까요?','모두가 주인으로서 함께 결정하는 것','힘이 가장 센 사람이 마음대로 정하는 것','나이가 많은 사람만 정하는 것','한 사람이 계속 다스리는 것','민주주의에서는 모든 사람이 주인으로서 권리를 가지고 함께 결정해요.'],
+['학급 회의에서 의견이 서로 다를 때 먼저 해야 할 일은 무엇일까요?','대화와 토론으로 의견 나누기','목소리가 가장 큰 친구의 말 따르기','회의를 그만두기','내 의견만 계속 말하기','까닭을 들어 이야기하고 서로 양보하며 의견을 맞춰 가요.'],
+['많은 사람이 찬성한 의견으로 결정하는 방법은 무엇일까요?','다수결','추첨','가위바위보','암기','다수결은 많은 사람이 찬성한 의견을 따르는 방법이에요.'],
+['다수결로 결정할 때 꼭 지켜야 할 태도는 무엇일까요?','소수의 의견도 존중한다','소수의 의견은 듣지 않는다','토론 없이 바로 정한다','결과를 따르지 않는다','많은 사람의 의견이 늘 옳은 것은 아니어서 소수 의견도 살펴야 해요.'],
+['우리를 대신해 일할 대표를 투표로 뽑는 일을 무엇이라고 할까요?','선거','답사','소비','면담','선거는 민주주의의 꽃이라고 불려요.'],
+['누구에게 투표했는지 다른 사람이 알 수 없게 하는 선거 원칙은 무엇일까요?','비밀 선거','보통 선거','평등 선거','직접 선거','비밀이 지켜져야 자기 뜻대로 투표할 수 있어요.'],
+['일정한 나이가 되면 누구나 투표할 수 있다는 선거 원칙은 무엇일까요?','보통 선거','비밀 선거','평등 선거','직접 선거','재산이나 성별 등에 상관없이 누구나 투표할 수 있어요.'],
+['누구나 한 표씩만 투표한다는 선거 원칙은 무엇일까요?','평등 선거','보통 선거','비밀 선거','직접 선거','한 사람의 표는 모두 똑같은 가치를 가져요.'],
+['다른 사람이 대신하지 않고 자기가 투표한다는 선거 원칙은 무엇일까요?','직접 선거','평등 선거','보통 선거','비밀 선거','투표할 권리가 있는 사람이 스스로 투표해야 해요.'],
+['지역의 일을 주민이 스스로 결정하고 처리하는 것을 무엇이라고 할까요?','주민 자치','지역 축제','경제 교류','국가유산 답사','주민 자치에는 주민의 관심과 참여가 꼭 필요해요.'],
+['시의회, 구의회 같은 지방 의회에서 하는 일은 무엇일까요?','조례를 만들고 예산을 살핀다','범인을 잡고 교통을 정리한다','불을 끈다','편지를 배달한다','지방 의회는 주민의 대표인 의원들이 모여 지역의 중요한 일을 결정해요.'],
+['시청이나 구청에서 하는 일은 무엇일까요?','지역의 살림을 맡아 한다','나라 전체의 법률을 만든다','재판을 한다','대통령을 뽑는다','시청과 구청은 주민의 생활에 필요한 여러 일을 맡아 해요.'],
+['대구광역시장은 누가 뽑을까요?','대구 시민이 선거로 뽑는다','대통령이 정한다','시의회 의장이 정한다','지난 시장이 물려준다','시장, 구청장, 군수, 지방 의회 의원은 주민이 선거로 뽑아요.'],
+['지방 의회가 만드는 그 지역의 규칙을 무엇이라고 할까요?','조례','헌법','범례','교칙','조례는 그 지역에서 지켜야 하는 규칙이에요.'],
+['학교에서 할 수 있는 자치 활동은 무엇일까요?','학생회에서 학교 일을 의논하기','학교의 모든 일을 선생님께 맡기기','친구 숙제를 대신 하기','혼자서 규칙 바꾸기','학급 회의와 학생회는 우리가 직접 참여하는 자치 활동이에요.'],
+['서로 다른 의견을 조금씩 양보하며 맞추는 것을 무엇이라고 할까요?','타협','명령','경쟁','무시','대화와 타협으로 모두가 받아들일 수 있는 방법을 찾아요.']],
+5:[
+['다음 중 여러 주민이 함께 겪는 지역 문제는 무엇일까요?','주차할 곳이 모자라 길이 막힌다','늦잠을 자서 숙제를 집에 두고 왔다','동생과 장난감으로 다투었다','용돈을 다 써 버렸다','지역 문제는 주민들이 함께 겪는 불편이나 어려움이에요.'],
+['지역 문제를 해결할 때 가장 먼저 할 일은 무엇일까요?','어떤 문제가 있는지 확인하기','정해진 해결 방안을 바로 실천하기','결과 발표하기','투표로 결정하기','문제 확인 → 원인 파악 → 방안 찾기 → 결정 → 실천 순서로 해결해요.'],
+['지역 문제를 확인한 다음에 할 일은 무엇일까요?','문제가 생긴 원인 알아보기','바로 잊어버리기','축하 잔치 열기','문제가 없는 다른 지역으로 이사 가기','원인을 알아야 알맞은 해결 방안을 찾을 수 있어요.'],
+['지역의 중요한 일을 결정하기 전에 주민과 전문가의 의견을 듣는 모임은 무엇일까요?','공청회','운동회','전시회','음악회','공청회에 참여해 지역의 일에 대한 의견을 말할 수 있어요.'],
+['같은 의견을 가진 사람들의 이름을 받아 뜻을 전하는 주민 참여 방법은 무엇일까요?','서명 운동','모금 운동','체험 학습','직거래','많은 사람의 서명을 모아 공공 기관에 의견을 전할 수 있어요.'],
+['우리 동네의 고장 난 가로등을 고치고 싶을 때 알맞은 방법은 무엇일까요?','구청 누리집에 의견 올리기','가로등에 직접 올라가 고쳐 보기','아무에게도 말하지 않기','다른 가로등도 끄기','공공 기관의 누리집이나 전화로 불편한 점을 알릴 수 있어요.'],
+['시민들이 스스로 모여 사회 문제를 해결하려고 활동하는 모임은 무엇일까요?','시민 단체','축구 동호회','가족 모임','전교 회의','시민 단체는 환경, 안전, 교통 등 여러 문제를 해결하려고 노력해요.'],
+['주민이 지역의 예산을 어디에 쓸지 의견을 내는 제도는 무엇일까요?','주민 참여 예산제','원산지 표시제','비밀 선거','학교 급식','주민이 필요하다고 생각하는 일에 지역의 돈을 쓰도록 제안할 수 있어요.'],
+['지역에서 캐릭터나 상징 그림을 만드는 까닭은 무엇일까요?','지역의 특징을 쉽게 알리려고','지역의 넓이를 재려고','물건값을 올리려고','지역의 이름을 새로 바꾸려고 해서','상징물에는 그 지역의 자연, 역사, 특산물 등이 담겨 있어요.'],
+['지역 축제를 여는 까닭으로 알맞은 것은 무엇일까요?','지역의 자랑거리를 알리려고','다른 지역 사람이 못 오게 막으려고','지역의 쓰레기를 늘리려고','학교 문을 닫으려고','축제는 지역을 알리고 지역 경제에도 도움을 줘요.'],
+['지역을 알리는 홍보 자료를 만들 때 먼저 할 일은 무엇일까요?','지역의 특징과 자랑거리 조사하기','완성한 자료를 사람들에게 나누어 주기','친구의 자료 그대로 베끼기','발표 순서 정하기','알릴 내용을 먼저 조사하고, 알맞은 방법으로 자료를 만들어요.'],
+['다음 중 대구에서 열리는 축제는 무엇일까요?','치맥 페스티벌','보령 머드 축제','화천 산천어 축제','진주 남강 유등 축제','치맥 페스티벌은 여름에 대구에서 열리는 축제예요.'],
+['동네에 쓰레기가 함부로 버려질 때 주민이 할 수 있는 일은 무엇일까요?','안내판을 만들고 함께 청소하기','밤에 몰래 버리기','못 본 척 지나가기','쓰레기를 옆 동네로 몰래 옮겨 놓기','주민이 함께 실천하면 문제를 줄일 수 있어요.'],
+['지역 문제의 해결 방안을 정하고 실천한 뒤에 할 일은 무엇일까요?','잘 해결되었는지 살펴보기','더 이상 관심을 갖지 않고 잊기','실천한 사람 탓하기','방안을 숨기기','결과를 살펴보고 부족한 점은 고쳐 나가요.'],
+['주민들이 지역 문제에 참여해야 하는 까닭은 무엇일까요?','지역을 잘 아는 주인이기 때문에','참여하면 숙제가 없어지기 때문에','공공 기관이 없기 때문에','혼자 결정할 수 있기 때문에','지역의 일은 그곳에 사는 주민이 가장 잘 알고 영향도 크게 받아요.']],
+6:[
+['다음 중 자연환경은 무엇일까요?','하천','도로','공장','아파트','산, 강, 바다, 기온, 강수량처럼 자연 그대로의 환경이 자연환경이에요.'],
+['다음 중 사람들이 만든 인문환경은 무엇일까요?','과수원','산','바다','눈과 비','논밭, 도로, 건물처럼 사람이 만든 환경이 인문환경이에요.'],
+['넓은 들과 하천이 있는 곳에 사는 사람들이 주로 하는 일은 무엇일까요?','논과 밭에서 농사짓기','바다에서 김 기르기','눈 쌓인 산에서 스키장 운영하기','배로 물고기 잡기','평평한 들과 물은 농사짓기에 좋아요.'],
+['바닷가 지역에서 볼 수 있는 생활 모습은 무엇일까요?','김과 미역 기르기','눈 쌓인 산비탈에 스키장 만들기','높은 산에서 배추 기르기','지하철로 출근하기','바닷가에서는 고기잡이와 양식을 많이 해요.'],
+['산이 많은 지역의 자연환경을 이용한 모습은 무엇일까요?','스키장과 휴양림 만들기','갯벌에서 조개 캐기','염전에서 소금 만들기','항구에서 배 타기','산비탈과 숲을 이용해 관광 시설을 만들기도 해요.'],
+['비탈진 땅을 계단처럼 깎아 만든 논은 무엇을 이용하려고 만든 것일까요?','경사진 산지','넓은 갯벌','깊은 바다','도시의 도로','평평한 땅이 부족한 곳에서는 비탈을 깎아 논을 만들었어요.'],
+['도시의 특징으로 알맞은 것은 무엇일까요?','사람이 많고 건물이 모여 있다','논과 밭이 땅의 대부분을 차지한다','사람이 거의 살지 않는다','교통 시설이 없다','도시에는 많은 사람이 모여 살고 회사, 상점, 교통 시설이 많아요.'],
+['많은 사람이 모여 사는 도시에서 생기기 쉬운 문제는 무엇일까요?','교통 혼잡과 주차난','농사를 지을 일손이 부족한 문제','물고기가 줄어드는 문제','산에 나무가 많은 문제','사람과 차가 많아 교통, 주택, 환경 문제가 생겨요.'],
+['도시의 교통 혼잡을 줄이는 방법은 무엇일까요?','버스와 도시철도 이용하기','한 사람이 한 대씩 자기 차 타기','길가에 차 세워 두기','신호 지키지 않기','대중교통을 이용하면 도로의 차가 줄어들어요.'],
+['도시의 주택 부족 문제를 해결하는 방법은 무엇일까요?','오래된 곳을 정비해 집 짓기','도로와 공원을 모두 없애기','공원에 쓰레기장 만들기','학교를 모두 닫기','낡은 주택 지역을 정비하거나 새 주택을 지어요.'],
+['대구처럼 여름에 더운 도시에서 더위를 줄이려는 노력은 무엇일까요?','나무를 심어 도시 숲 만들기','나무를 모두 베어 내기','가까운 곳도 모두 자동차로 다니기','건물 사이 바람길 막기','나무는 그늘을 만들고 도시의 온도를 낮추는 데 도움을 줘요.'],
+['산에 터널을 뚫으면 사람들의 생활은 어떻게 달라질까요?','이동 시간이 줄어든다','바다가 가까워진다','비가 오지 않는다','산이 더 높아진다','이동은 편리해지지만 자연이 훼손될 수 있어 잘 살펴야 해요.'],
+['환경을 개발할 때 함께 생각해야 할 것은 무엇일까요?','자연을 보호하는 방법','가장 빨리 끝내는 방법만','주민에게 숨기는 방법','나무를 모두 없애는 방법','개발의 좋은 점과 자연에 주는 영향을 함께 생각해야 해요.'],
+['농촌에 일할 사람이 부족할 때 도움이 되는 방법은 무엇일까요?','농기계를 이용하고 일손 돕기','논밭을 모두 없애고 도로 만들기','농산물을 먹지 않기','도로를 막기','농기계를 쓰거나 일손을 나누고, 귀촌하는 사람을 돕기도 해요.'],
+['농촌과 도시가 서로 돕는 모습은 무엇일까요?','농촌 체험과 직거래 장터 열기','서로 오가지 않기','도시에서 나온 쓰레기를 농촌에 버리기','농산물을 숨겨 두기','농촌은 소득을 얻고, 도시 사람은 신선한 농산물과 체험을 얻어요.']],
+7:[
+['교실에 있는데 지진으로 건물이 흔들려요! 가장 먼저 할 일은?','책상 아래로 들어가 머리 보호하기','창문 쪽으로 달려가 밖을 살펴보기','승강기를 타고 내려가기','책장 옆에 붙어 서기','흔들리는 동안에는 책상 아래에서 머리를 보호하고 책상 다리를 꼭 잡아요.'],
+['지진의 흔들림이 멈췄어요. 건물 밖으로 어떻게 나갈까요?','머리를 보호하며 계단으로 나가기','승강기를 타고 가장 빨리 나가기','창문으로 뛰어내리기','교실에서 짐을 모두 챙기기','승강기는 멈출 수 있어 위험해요. 계단으로 질서 있게 대피해요.'],
+['지진이 나서 밖으로 대피했어요. 어디로 가야 할까요?','운동장 같은 넓은 곳','높은 건물의 벽 바로 옆','담장 아래','자판기 옆','떨어지거나 넘어질 물건이 없는 넓은 곳이 안전해요.'],
+['복도에 연기가 가득해요! 어떻게 대피할까요?','코와 입을 막고 낮은 자세로 나가기','똑바로 서서 크게 숨을 쉬며 걸어 나가기','연기 속에서 친구 찾아다니기','승강기를 기다리기','연기는 위로 올라가므로 몸을 낮추고 젖은 천 등으로 코와 입을 막아요.'],
+['불이 난 것을 처음 발견했어요. 먼저 할 일은?','"불이야!" 외쳐 주변에 알리기','혼자 조용히 숨기','가방부터 챙기기','사진을 찍어 친구들에게 보내기','큰 소리로 알리고 비상벨을 누른 뒤, 안전한 곳으로 대피해 119에 신고해요.'],
+['불이 났을 때 문손잡이가 뜨거워요. 어떻게 할까요?','문을 열지 않고 다른 길 찾기','문을 활짝 열고 빨리 뛰어나가기','손잡이를 오래 잡고 있기','문에 기대어 앉기','문 너머에 불이 있을 수 있어요. 다른 출구를 찾거나 구조를 기다려요.'],
+['119에 신고할 때 꼭 말해야 할 것은?','어디에서 무슨 일이 났는지','오늘 먹은 급식','우리 반 친구들의 이름과 번호','내일 할 일','위치와 상황을 차분히 말하고, 먼저 끊지 않아요.'],
+['초록불이 켜졌어요. 횡단보도를 안전하게 건너는 방법은?','좌우를 살피고 차가 멈췄는지 확인하기','켜지자마자 바로 뛰어가기','휴대 전화를 보면서 천천히 걸어가기','자전거를 타고 빨리 건너기','서기, 보기, 걷기! 초록불이어도 차가 멈췄는지 꼭 확인해요.']]};
+/* 땅: 이름, 구·군, 그림, 값(만 원), 단원, 나는 상품, 한 줄 소개 */
+const GU={중구:'#f7a99a',동구:'#fbc784',서구:'#f3dc7a',남구:'#b9dc94',북구:'#97d8c4',수성구:'#a2cff0',달서구:'#b9bff3',달성군:'#d6b6ee',군위군:'#f5b4d2'};
+const GOODS=['🍎','🧵','⚙️','📚'],GOODN=['과일','옷감','기계','책'];
+const L=(n,g,e,p,u,d,t)=>({k:'land',n,g,e,p,u,d,t});
+const CELLS=[
+{k:'start',n:'출발',e:'🏁',t:'지나갈 때마다 돈을 받고, 내 땅에서 상품이 나와요.'},
+L('근대 골목','중구','🏘️',20,4,3,'옛 건물과 이야기가 남아 있는 골목이에요. 시인 이상화가 살던 집도 있어요.'),
+L('서문시장','중구','🧺',28,3,1,'조선 시대부터 이어져 온 대구의 큰 전통 시장이에요.'),
+L('경상감영공원','중구','🏮',26,2,3,'조선 시대에 경상도를 다스리던 관청인 경상감영이 있던 곳이에요.'),
+L('동화사','동구','🛕',24,6,0,'팔공산에 자리 잡은 오래된 절이에요.'),
+L('불로동 고분군','동구','⛰️',22,2,3,'삼국 시대의 옛 무덤 200여 기가 언덕에 모여 있어요.'),
+L('대구국제공항','동구','✈️',32,3,2,'비행기로 사람과 물건이 오가는 곳이에요. 다른 지역, 다른 나라와 교류해요.'),
+L('서대구역','서구','🚄',30,1,2,'2022년에 문을 연 기차역이에요. 다른 지역과 사람, 물건이 오가요.'),
+L('비산동 고분군','서구','🏺',20,4,1,'비산동과 내당동 일대에 옛 대구 사람들의 무덤이 모여 있었어요. 도시가 커지면서 대부분 사라졌어요.'),
+{k:'market',n:'교류 장터',e:'🤝',t:'친구와 상품을 바꾸거나 상점에서 상품을 살 수 있어요.'},
+L('달성토성마을','서구','🪴',22,4,0,'주민들이 집 앞에 화분을 내놓기 시작해 아름다운 골목 정원을 만들었어요.'),
+L('앞산','남구','🚡',28,1,0,'케이블카를 타고 올라가면 대구 시내가 한눈에 내려다보여요.'),
+L('안지랑 곱창골목','남구','🍲',24,3,2,'곱창 가게가 모여 있는 대구의 이름난 먹거리 골목이에요.'),
+{k:'key',n:'황금열쇠',e:'🔑',t:'지역 행사나 안전 상황 카드를 뽑아요.'},
+L('고산골 공룡공원','남구','🦕',26,6,3,'1억 년 전 공룡 발자국 화석이 발견된 골짜기에 만든 공원이에요.'),
+L('칠성시장','북구','🥬',28,3,0,'채소, 과일, 생활용품 등을 파는 대구의 큰 전통 시장이에요.'),
+L('구암동 고분군','북구','🪨',24,5,3,'함지산 능선에 삼국 시대 무덤 300여 기가 있는 사적이에요.'),
+{k:'metro',n:'도시철도',e:'🚇',t:'원하는 땅으로 이동할 수 있어요.'},
+L('하중도','북구','🌼',24,1,0,'금호강 한가운데에 있는 섬이에요. 봄에는 유채꽃, 가을에는 코스모스가 피어요.'),
+L('수성못','수성구','🦆',34,5,0,'농사에 쓸 물을 모으던 저수지예요. 지금은 시민의 쉼터가 되었어요.'),
+L('국립대구박물관','수성구','🏛️',32,4,3,'대구와 경상북도의 문화유산을 보관하고 전시하는 곳이에요.'),
+L('대구스타디움','수성구','🏟️',30,5,1,'2002년 월드컵 축구 경기와 2011년 세계육상선수권대회가 열린 경기장이에요.'),
+{k:'key',n:'황금열쇠',e:'🔑',t:'지역 행사나 안전 상황 카드를 뽑아요.'},
+L('83타워','달서구','🗼',36,5,2,'두류산에 우뚝 솟은 전망 탑이에요. 대구를 알리는 상징 가운데 하나예요.'),
+L('선사유적공원','달서구','🗿',24,6,1,'선돌 등 선사 시대 사람들의 흔적을 볼 수 있는 곳이에요.'),
+L('대구수목원','달서구','🌲',28,5,0,'쓰레기를 묻던 땅을 나무와 꽃이 가득한 수목원으로 바꾼 곳이에요.'),
+{k:'council',n:'주민 회의',e:'🗳️',t:'지역의 일을 다 함께 투표로 결정해요.'},
+L('도동서원','달성군','🏯',36,2,3,'조선의 학자 김굉필을 기리는 서원이에요. 유네스코 세계유산이에요.'),
+L('비슬산','달성군','🌸',30,1,0,'봄이면 참꽃(진달래)이 넓게 피는 산이에요.'),
+L('사문진 나루터','달성군','⛵',28,3,2,'배로 사람과 물건이 오가던 낙동강의 나루터예요. 1900년에 피아노도 이곳으로 들어왔어요.'),
+{k:'key',n:'황금열쇠',e:'🔑',t:'지역 행사나 안전 상황 카드를 뽑아요.'},
+L('삼존석굴','군위군','🪷',34,2,1,'절벽의 자연 동굴 안에 불상 세 분을 모신 국보예요.'),
+L('화본역','군위군','🚂',26,6,2,'증기 기관차에 물을 넣던 급수탑이 남아 있는 옛 기차역이에요.'),
+L('한밤마을','군위군','🧱',24,2,1,'오래된 집과 구불구불한 돌담길이 남아 있는 전통 마을이에요.')];
+/* 황금열쇠 행사 카드: 그림, 제목, 설명, 나의 돈, 나의 기여, 모두의 돈 */
+const EVENTS=[
+['🍗','지역 축제 성공!','축제에 손님이 많이 와서 내 가게도 바빠졌어요. 15만 원을 벌었어요.',15,0,0],
+['🧹','동네 청소 봉사','하천 주변을 함께 청소했어요. 지역 기여 +2',0,2,0],
+['🌳','도시 숲 만들기 기부','더위를 줄일 나무를 심도록 8만 원을 기부했어요. 지역 기여 +2',-8,2,0],
+['🏯','국가유산 지킴이','국가유산을 소개하는 안내지를 만들었어요. 지역 기여 +2',0,2,0],
+['🚌','관광객이 늘었어요','우리 지역을 잘 알린 덕분에 모두 8만 원씩 받아요.',0,0,8],
+['🛒','직거래 장터 열기','농산물을 직접 팔아서 12만 원을 벌었어요.',12,0,0],
+['📱','충동구매!','광고만 보고 필요 없는 물건을 샀어요. 10만 원을 썼어요.',-10,0,0],
+['✍️','서명 운동 참여','안전한 통학로를 만들자는 서명 운동에 참여했어요. 지역 기여 +2',0,2,0]];
+/* 주민 회의 안건: 안건, [선택, 까닭, 결과, 모두 돈, 모두 기여] ×2 */
+const AGENDA=[
+['마을의 빈터를 어떻게 쓸까요?',['🌳 공원','쉴 곳이 생기고 공기가 맑아져요','공원이 생겨 주민이 함께 어울려요.',0,2],['🅿️ 주차장','불법 주차가 줄고 가게에 손님이 와요','주차가 편해져 가게 손님이 늘었어요.',10,1]],
+['남은 마을 예산을 어디에 쓸까요?',['💡 밝은 가로등','밤길이 안전해져요','밤길이 안전해졌어요.',0,2],['🎪 마을 축제','우리 마을을 널리 알려요','축제로 관광객이 늘었어요.',10,1]],
+['쓰레기 문제를 어떻게 줄일까요?',['♻️ 분리배출 장소 늘리기','버릴 곳이 가까워져요','골목이 깨끗해졌어요.',0,2],['🪙 재활용품 보상하기','모으면 보상을 받아 많이 참여해요','재활용이 늘고 보상도 받았어요.',8,1]],
+['비어 있는 학교 건물을 무엇으로 바꿀까요?',['📚 마을 도서관','누구나 책을 읽고 배울 수 있어요','도서관에서 주민이 함께 배워요.',0,2],['🛍️ 청년 가게','새 일자리와 손님이 생겨요','새 가게 덕분에 동네가 활기차요.',10,1]],
+['여름 더위를 어떻게 줄일까요?',['🌲 나무 심기','시간은 걸리지만 오래 시원해요','그늘이 늘어 거리가 시원해졌어요.',0,2],['⛲ 물놀이터 만들기','바로 시원해지고 가족이 찾아와요','가족 손님이 많이 찾아왔어요.',8,1]],
+['전통 시장을 어떻게 살릴까요?',['🎨 벽화와 안내판','시장의 역사와 자랑을 알려요','시장의 이야기가 널리 알려졌어요.',5,2],['📦 온라인 배달','멀리서도 시장 물건을 살 수 있어요','주문이 늘어 시장이 바빠졌어요.',10,1]]];
+</script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const PICS=[...Array(27)].map((_,i)=>'p'+i).concat([...Array(12)].map((_,i)=>'a'+i),['start','market','metro','council','key','g0','g1','g2','g3','b1','b2','b3']);
+const IMG=window.IMG||{},src=k=>IMG[k]||'img/'+k+'.webp',ch=k=>String.fromCharCode(0xE000+PICS.indexOf(k)),rep=t=>t.replace(/[\uE000-\uE0FF]/g,c=>`<img class="ic" draggable="false" alt="" src="${src(PICS[c.charCodeAt(0)-0xE000])}">`);
+{let n=0;CELLS.forEach(c=>c.e=c.k==='land'?ch('p'+n++):ch(c.k));[0,1,2,3].forEach(i=>GOODS[i]=ch('g'+i))}
+PICS.forEach(k=>{new Image().src=src(k)});
+const AVAS=[...Array(12)].map((_,i)=>ch('a'+i)),COLS=['#d6402c','#2374c6','#2c8f5c','#8d4bbd'];
+const BOTN=['컴퓨터 팔공이','컴퓨터 비슬이','컴퓨터 금호'],LEN=[{start:100,lap:20,from:2,by:.5},{start:130,lap:30,from:3,by:.3},{start:200,lap:30,from:5,by:.2}],N=CELLS.length,ROLL=2300,LV=['땅',ch('b1')+' 가게',ch('b2')+' 문화관',ch('b3')+' 명소'],RATE=[.4,.9,1.5,2.2],CONT=10;
+const rnd=n=>Math.random()*n|0,shuf=a=>{a=a.slice();for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+const buildCost=i=>Math.round(CELLS[i].p*.6),off=(v,r)=>r?Math.round(v*.7):v;
+const guN=(own,i)=>own[i]?CELLS.filter((c,j)=>c.g===CELLS[i].g&&own[j]&&own[j].o===own[i].o).length:0;
+let TM=1;const toll=(own,i)=>Math.round(TM*CELLS[i].p*RATE[own[i].l]*[1,1,1.5,2][guN(own,i)]);
+const landVal=(own,id)=>Object.keys(own).reduce((s,i)=>own[i].o===id?s+CELLS[i].p+own[i].l*buildCost(i):s,0);
+const sellVal=(own,i)=>Math.round((CELLS[i].p+own[i].l*buildCost(i))/2);
+const total=(G,p)=>p.money+landVal(G.own,p.id)+p.ct*CONT;
+const buildable=(own,p)=>Object.keys(own).map(Number).filter(i=>own[i].o===p.id&&own[i].l<3&&p.goods.some((n,g)=>n>0&&g!==CELLS[i].d));
+const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-44032;return w+(c>=0&&c<11172&&c%28?a:b)};
+const toast=(t,ms=2200)=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),ms)};
+const show=id=>document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
+let mute=false,ac;const beep=(f,d=.12,w=0)=>{if(mute)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+w;o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}};
+
+/* ============ 진행(방장·혼자) ============ */
+let SV=null;const SPD=()=>window.__fast||1;
+function newSV(solo,opt){SV={solo,opt,ph:'lobby',seq:0,players:[],own:{},ti:0,round:1,dl:0,to:null,ban:new Set(),decks:{},dice:[1,1],mv:{n:0}};SV.timer=setInterval(tick,200)}
+function addP(name,ava,bot,conn){let id=1;while(SV.players.some(p=>p.id===id))id++;
+  const p={id,name,ava,bot:!!bot,conn:conn||null,on:true,pos:0,money:LEN[SV.opt.len].start,ct:0,goods:[0,0,0,0],turns:0,ok:0,n:0};SV.players.push(p);return p}
+const cur=()=>SV.players[SV.ti];
+function startGame(){const o=SV.opt;SV.players=shuf(SV.players);SV.players.forEach((p,i)=>{p.goods=[0,0,0,0];p.goods[i]=1;p.pos=0;p.money=LEN[SV.opt.len].start;p.ct=0;p.ok=p.n=0});
+  SV.own={};SV.bust=0;SV.ti=0;SV.round=1;SV.t0=Date.now();SV.decks={};SV.mv={n:SV.mv.n+1,pid:0,from:0,s:0};SV.gid=Date.now();beginTurn()}
+function draw(k,src){if(!SV.decks[k]||!SV.decks[k].length)SV.decks[k]=shuf(src);return SV.decks[k].pop()}
+function tick(){if(!SV||SV.ph==='lobby'||SV.ph==='end')return;if(Date.now()>=SV.dl&&SV.to){const f=SV.to;SV.to=null;f()}}
+function setP(ph,ms,to){SV.ph=ph;SV.seq++;const c=cur();
+  if(c&&!c.on&&['roll','buy','build','market','metro'].includes(ph))ms=Math.min(ms,2500);
+  SV.dl=Date.now()+ms/SPD();SV.to=to;push();bots()}
+function later(ms,f){const s=SV.seq,g=SV;setTimeout(()=>{if(SV===g&&SV.seq===s)f()},ms/SPD())}
+const T=ms=>SV.solo?ms*3:ms;
+function beginTurn(){{const L=LEN[SV.opt.len];TM=Math.round((1+Math.max(0,SV.round-L.from)*L.by)*10)/10}SV.right=false;SV.passed=false;SV.quiz=SV.card=SV.vote=SV.offer=null;SV.msg='';setP('roll',T(20000),doRoll)}
+function doRoll(){const p=cur(),d=window.__dice?window.__dice():[1+rnd(6),1+rnd(6)],s=d[0]+d[1];SV.dice=d;SV.mv={n:SV.mv.n+1,pid:p.id,from:p.pos,s};
+  SV.passed=p.pos+s>=N;p.pos=(p.pos+s)%N;setP('move',ROLL+s*200+600,land)}
+function land(){const p=cur(),c=CELLS[p.pos];
+  if(SV.passed&&!SV.paid){SV.paid=true;p.money+=LEN[SV.opt.len].lap;for(const i in SV.own)if(SV.own[i].o===p.id)p.goods[CELLS[i].d]=Math.min(3,p.goods[CELLS[i].d]+1);SV.msg='출발점을 지나 '+LEN[SV.opt.len].lap+'만 원과 내 땅의 상품을 받았어요!'}
+  if(c.k==='land')return ask(SV.opt.units.includes(c.u)?c.u:SV.opt.units[rnd(SV.opt.units.length)]);
+  if(c.k==='key'){if(SV.keyN=!SV.keyN)return ask(7);
+    const e=draw('ev',EVENTS);p.money=Math.max(0,p.money+e[3]);p.ct+=e[4];if(e[5])SV.players.forEach(q=>q.money+=e[5]);return info(e[0],e[1],e[2],6000)}
+  if(c.k==='market')return setP('market',T(35000),finish);
+  if(c.k==='metro')return setP('metro',T(25000),()=>go(firstFree()));
+  if(c.k==='council'){const a=draw('ag',AGENDA);SV.vote={q:a[0],o:a.slice(1).map(x=>x.slice(0,2)),a,v:{}};return setP('vote',T(30000),endVote)}
+  info(CELLS[0].e,'출발점 도착!','딱 맞게 도착해서 5만 원을 더 받아요.',3500);p.money+=5;push()}
+function firstFree(){const f=CELLS.map((c,i)=>i).filter(i=>CELLS[i].k==='land'&&!SV.own[i]);return f.length?f[rnd(f.length)]:CELLS.findIndex(c=>c.k==='land')}
+function go(i){const p=cur();if(!CELLS[i]||CELLS[i].k!=='land')return;const s=(i-p.pos+N)%N;SV.mv={n:SV.mv.n+1,pid:p.id,from:p.pos,s,metro:1};p.pos=i;setP('move',s*90+500,land)}
+function info(e,t,x,ms){SV.card={e,t,x};setP('info',T(ms||4000),finish)}
+function ask(u){const q=draw('u'+u,BANK[u]),o=shuf(q.slice(1,5));SV.quiz={u,q:q[0],o,a:o.indexOf(q[1]),x:q[5],p:{}};setP('quiz',T(u===7?25000:30000),endQuiz)}
+function endQuiz(){const z=SV.quiz,c=cur();z.gain={};
+  for(const p of SV.players){const r=z.p[p.id]===z.a;p.n++;if(r){p.ok++;if(p===c)SV.right=true;if(z.u===7){p.ct++;if(p===c)p.money+=5}else if(p!==c)p.money+=3}}
+  setP('reveal',SV.solo?60000:c.bot||!c.on?9000:14000,afterQ)}
+function afterQ(){const p=cur(),i=p.pos,o=SV.own[i];if(SV.quiz.u===7)return finish();
+  if(!o){const pr=off(CELLS[i].p,SV.right);if(p.money<pr)return info('💸','돈이 모자라요','이 땅을 사려면 '+pr+'만 원이 필요해요. 다음에 다시 와요!',3500);return setP('buy',T(20000),finish)}
+  if(o.o===p.id)return finish();
+  const t=off(toll(SV.own,i),SV.right),w=SV.players.find(q=>q.id===o.o),sold=[];
+  while(p.money<t){const L=Object.keys(SV.own).filter(k=>SV.own[k].o===p.id).map(k=>[+k,sellVal(SV.own,k)]).sort((a,b)=>a[1]-b[1]);if(!L.length)break;
+    const s=L.find(x=>x[1]>=t-p.money)||L[L.length-1];p.money+=s[1];delete SV.own[s[0]];sold.push(CELLS[s[0]].n)}
+  const pay=Math.min(t,p.money);p.money-=pay;w.money+=pay;
+  if(pay<t){SV.bust=p.id;SV.card={e:'💸',t:p.name+' 파산!',x:'통행료 '+t+'만 원을 낼 돈과 팔 땅이 없어요. 여기서 놀이를 끝내고 순위를 봐요!'};return setP('info',T(6000),endGame)}
+  info('🎫',CELLS[i].n+' 통행료',(sold.length?'돈이 모자라 '+jo(sold.join(', '),'을','를')+' 반값에 팔았어요. ':'')+w.name+'에게 통행료 '+pay+'만 원을 냈어요.'+(SV.right?' (문제를 맞혀 30% 할인!)':''),sold.length?7000:4500)}
+function finish(){const p=cur(),o=SV.own[p.pos];if((SV.passed||o&&o.o===p.id&&SV.justBought!==SV.mv.n)&&buildable(SV.own,p).some(i=>p.money>=off(buildCost(i),SV.right)))return setP('build',T(25000),endTurn);endTurn()}
+function endTurn(){SV.paid=false;cur().turns++;SV.ti++;if(SV.ti>=SV.players.length){SV.ti=0;SV.round++}beginTurn()}
+function endGame(){SV.to=null;SV.ph='end';SV.seq++;push()}
+function endVote(){const v=SV.vote,n=[0,0];for(const id in v.v)n[v.v[id]]++;const c=cur();let w=n[0]===n[1]?(v.v[c.id]??0):n[0]>n[1]?0:1;const r=v.a[w+1];
+  SV.players.forEach(p=>{p.money+=r[3];if(v.v[p.id]!=null)p.ct+=r[4]});
+  info(CELLS[26].e,n[0]+' 대 '+n[1]+' → '+r[0],r[2]+' 투표한 사람은 지역 기여 +'+r[4]+(r[3]?', 모두 '+r[3]+'만 원':'')+'! '+(n[0]===n[1]?'(표가 같아 차례인 사람의 뜻으로 정했어요)':n[1-w]?'다른 의견을 낸 친구의 까닭도 들어 보세요.':''),8000)}
+function act(id,d){if(!SV||d.s!==SV.seq)return;const p=SV.players.find(q=>q.id===id),c=cur(),me=p===c,v=d.v;if(!p)return;
+  switch(SV.ph){
+  case 'roll':if(me&&d.k==='roll')doRoll();break;
+  case 'quiz':if(d.k==='ans'&&SV.quiz.p[id]==null&&[0,1,2,3].includes(v)){SV.quiz.p[id]=v;SV.players.every(q=>SV.quiz.p[q.id]!=null||!q.on)?endQuiz():push()}break;
+  case 'reveal':if(d.k==='next'&&(me||c.bot)){SV.to=null;afterQ()}break;
+  case 'info':if(d.k==='next'&&(me||c.bot)&&SV.to){const f=SV.to;SV.to=null;f()}break;
+  case 'buy':if(me&&d.k==='buy'){const i=p.pos,pr=off(CELLS[i].p,SV.right);if(v&&p.money>=pr&&!SV.own[i]){p.money-=pr;SV.own[i]={o:id,l:0};SV.justBought=SV.mv.n;const g=CELLS[i].d;p.goods[g]=Math.min(3,p.goods[g]+1);
+      return info(CELLS[i].e,CELLS[i].n+'의 주인이 되었어요!','상품 '+GOODS[g]+' '+GOODN[g]+' 1개도 얻었어요.'+['','',' '+CELLS[i].g+' 땅 2곳을 모아 통행료가 1.5배예요!',' '+CELLS[i].g+' 땅을 모두 모아 통행료가 2배예요!'][guN(SV.own,i)],3500)}finish()}break;
+  case 'build':if(me&&d.k==='build'){if(v==null)return endTurn();const pr=off(buildCost(v),SV.right);if(!buildable(SV.own,p).includes(v)||p.money<pr)return;
+      let g=-1;p.goods.forEach((n,k)=>{if(n>0&&k!==CELLS[v].d&&(g<0||n>p.goods[g]))g=k});p.goods[g]--;p.money-=pr;SV.own[v].l++;SV.card={e:LV[SV.own[v].l][0],t:CELLS[v].n+'에 '+LV[SV.own[v].l].slice(2)+' 완성!',x:'다른 곳에서 온 '+GOODS[g]+' '+jo(GOODN[g],'을','를')+' 써서 지었어요. 통행료가 '+toll(SV.own,v)+'만 원이 되었어요.'};setP('info',T(4000),endTurn)}break;
+  case 'market':if(!me)break;if(d.k==='next')return finish();
+    if(d.k==='shop'&&p.money>=8&&p.goods[v]<3){p.money-=8;p.goods[v]++;return info('🏪','상점에서 상품을 샀어요',GOODS[v]+' '+GOODN[v]+' 1개를 8만 원에 샀어요.',3000)}
+    if(d.k==='offer'){const w=SV.players.find(q=>q.id===v.to);if(w&&w!==p&&v.g!==v.r&&p.goods[v.g]>0&&w.goods[v.r]>0){SV.offer={to:w.id,g:v.g,r:v.r};setP('offer',w.on?T(15000):1500,()=>reply(false))}}break;
+  case 'offer':if(id===SV.offer.to&&d.k==='rep')reply(!!v);break;
+  case 'metro':if(me&&d.k==='go'&&CELLS[v]&&CELLS[v].k==='land'){SV.to=null;go(v)}break;
+  case 'vote':if(d.k==='vote'&&SV.vote.v[id]==null&&(v===0||v===1)){SV.vote.v[id]=v;SV.players.every(q=>SV.vote.v[q.id]!=null||!q.on)?endVote():push()}break}
+}
+function reply(y){const o=SV.offer,p=cur(),w=SV.players.find(q=>q.id===o.to);
+  if(!y)return info('🙅','이번에는 교류하지 않았어요',w.name+'도 필요한 상품이 있대요. 교류는 둘 다 좋아야 이루어져요.',3500);
+  p.goods[o.g]--;p.goods[o.r]++;w.goods[o.r]--;w.goods[o.g]++;p.ct++;w.ct++;info(CELLS[9].e,'교류 성공!',p.name+' '+GOODS[o.g]+' ↔ '+GOODS[o.r]+' '+w.name+' · 두 사람 모두 지역 기여 +1',4500)}
+function bots(){const acc=[.4,.65,.88][SV.opt.lv],c=cur(),A=(p,k,v,ms)=>{later(ms,()=>act(p.id,{s:SV.seq,k,v}))};
+  if(SV.ph==='quiz')SV.players.forEach(p=>p.bot&&A(p,'ans',Math.random()<acc?SV.quiz.a:rnd(4),1500+rnd(3500)));
+  if(SV.ph==='vote')SV.players.forEach(p=>p.bot&&A(p,'vote',rnd(2),1500+rnd(2500)));
+  if(SV.ph==='offer'){const w=SV.players.find(q=>q.id===SV.offer.to);if(w.bot)A(w,'rep',w.goods[SV.offer.g]<=w.goods[SV.offer.r]||Math.random()<.4,1600)}
+  if(!c||!c.bot)return;
+  if(SV.ph==='roll')A(c,'roll',0,1000);
+  if(SV.ph==='buy')A(c,'buy',c.money-CELLS[c.pos].p>12||Math.random()<.3,1300);
+  if(SV.ph==='build'){const b=buildable(SV.own,c).filter(i=>c.money-off(buildCost(i),SV.right)>15).sort((x,y)=>toll(SV.own,y)-toll(SV.own,x));A(c,'build',b.length?b[0]:null,1400)}
+  if(SV.ph==='metro'){later(1500,()=>go(firstFree()))}
+  if(SV.ph==='market'){const g=c.goods.findIndex(n=>n>0),w=SV.players.filter(q=>q!==c&&q.goods.some((n,k)=>n>0&&k!==g&&!c.goods[k]));
+    if(g>=0&&w.length){const q=w[rnd(w.length)],r=q.goods.findIndex((n,k)=>n>0&&k!==g&&!c.goods[k]);A(c,'offer',{to:q.id,g,r},1600)}
+    else if(c.money>40)A(c,'shop',c.goods.indexOf(Math.min(...c.goods)),1600);else A(c,'next',0,1600)}}
+/* 상태 보내기 */
+function snap(){const z=SV.quiz,rv=SV.ph!=='quiz',v=SV.vote;return{t:'st',gid:SV.gid,ph:SV.ph,s:SV.seq,solo:SV.solo,code:SV.code,own:SV.own,dice:SV.dice,mv:SV.mv,round:SV.round,tm:TM,bust:SV.bust,left:Math.max(0,SV.dl-Date.now()),msg:SV.msg,right:SV.right,
+  cur:cur()?cur().id:0,host:SV.hostId,players:SV.players.map(p=>({id:p.id,name:p.name,ava:p.ava,bot:p.bot,on:p.on,pos:p.pos,money:p.money,ct:p.ct,goods:p.goods,ok:p.ok,n:p.n})),
+  quiz:z&&(SV.ph==='quiz'||SV.ph==='reveal')?{u:z.u,q:z.q,o:z.o,a:rv?z.a:-1,x:rv?z.x:'',d:Object.keys(z.p).map(Number),p:rv?z.p:0}:null,card:SV.ph==='info'?SV.card:null,offer:SV.offer,
+  vote:v&&SV.ph==='vote'?{q:v.q,o:v.o,d:Object.keys(v.v).map(Number)}:null}}
+function push(){if(!SV)return;const m=snap();for(const p of SV.players)if(p.conn&&p.on)try{p.conn.send(m)}catch(e){}recv(JSON.parse(JSON.stringify(m)))}
+
+/* ============ 연결 ============ */
+const PFX='daegu-hanbakwi-4tm-';let peer=null,conn=null,role='none',ME=0,up=()=>{};
+(function(){const U=['peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'],ld=i=>{const s=document.createElement('script');s.src=U[i];
+  s.onload=()=>{$('#conn').textContent='연결 준비 완료!';$('#bHost').disabled=$('#bJoin').disabled=false};s.onerror=()=>i+1<U.length?ld(i+1):($('#conn').textContent='인터넷 연결이 없어서 지금은 혼자 하기만 할 수 있어요.');document.head.append(s)};ld(0)})();
+function openHost(){const code=String(1000+rnd(9000));SV.code='····';peer=new window.Peer(PFX+code,{debug:0});
+  peer.on('open',()=>{if(SV){SV.code=code;push()}});
+  peer.on('error',e=>{if(e&&e.type==='unavailable-id'){try{peer.destroy()}catch(x){}if(SV)openHost()}else if(e&&/network|server|socket/.test(e.type))toast('연결이 불안정해요')});
+  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+  peer.on('connection',cn=>{cn.on('data',d=>{if(!SV||!d||typeof d!=='object')return;if(d.t==='hi'&&!cn._p)join(d,cn);else if(d.t==='a'&&cn._p)act(cn._p.id,d)});
+    const bye=()=>{const p=cn._p;if(!SV||!p||p.conn!==cn)return;p.on=false;p.conn=null;if(SV.ph==='lobby')SV.players=SV.players.filter(q=>q!==p);
+      else{if(SV.ph==='quiz'&&SV.players.every(q=>SV.quiz.p[q.id]!=null||!q.on))return endQuiz();if(p===cur()&&SV.ph!=='end')SV.dl=Math.min(SV.dl,Date.now()+3000)}push()};cn.on('close',bye);cn.on('error',bye)})}
+function join(d,cn){const name=String(d.name||'친구').slice(0,8),no=w=>{cn.send({t:'no',w});setTimeout(()=>cn.close(),400)};if(SV.ban.has(cn.peer))return no('이 방에는 들어갈 수 없어요');
+  let p=SV.players.find(q=>!q.bot&&q.name===name);
+  if(p){if(p.on)return no('같은 이름이 이미 있어요. 이름을 바꿔 주세요');p.on=true;p.conn=cn}
+  else{if(SV.ph!=='lobby')return no('이미 시작한 방이에요');if(SV.players.length>=4)return no('방이 꽉 찼어요 (최대 4명)');p=addP(name,(d.ava|0)%AVAS.length,false,cn)}
+  cn._p=p;cn.send({t:'me',id:p.id});push()}
+function openJoin(c){peer=new window.Peer({debug:0});peer.on('error',e=>{if(e&&e.type==='peer-unavailable'){toast('그 코드의 방을 찾을 수 없어요');home()}else toast('연결이 불안정해요')});
+  peer.on('open',()=>{conn=peer.connect(PFX+c,{reliable:true,serialization:'json'});conn.on('open',()=>conn.send({t:'hi',name:myName(),ava:ava}));conn.on('data',recv);
+    conn.on('close',()=>{if(role==='guest'&&!(G&&G.ph==='end')){toast('방과 연결이 끊겼어요. 같은 이름으로 다시 들어오면 이어서 할 수 있어요',4500);home()}})})}
+function home(){role='none';const p=peer;peer=conn=null;try{p&&p.destroy()}catch(e){}if(SV)clearInterval(SV.timer);SV=null;G=null;show('home')}
+$('#home').style.backgroundImage=$('#lob').style.backgroundImage=$('#res').style.backgroundImage=`linear-gradient(#fff8e8b0,#fff8e8b0),url(${src('bg')})`;
+
+/* ============ 화면 ============ */
+let G=null,lastMv=-1,anim=false,disp={},dlAt=0,mine=null,lastS=-1,wrong=[],stat={},gid=0,tr={g:null,r:null,to:null},boardOn=false;
+const myName=()=>$('#nm').value.trim()||'나',P=id=>G.players.find(p=>p.id===id),col=id=>COLS[G.players.findIndex(p=>p.id===id)]||'#888',send=(k,v)=>up({t:'a',s:G.s,k,v});
+function recv(m){if(!m||typeof m!=='object')return;if(m.t==='me'){ME=m.id;return}if(m.t==='no'){toast(m.w,3500);role='none';return home()}if(m.t!=='st')return;
+  G=m;TM=m.tm||1;dlAt=Date.now()+m.left;if(m.ph==='lobby')return lobby();
+  if(m.gid!==gid){gid=m.gid;wrong=[];stat={};disp={};lastMv=m.mv.n;m.players.forEach(p=>disp[p.id]=m.mv.pid===p.id&&m.ph==='move'?m.mv.from:p.pos);if(m.ph==='move')lastMv--}
+  if(m.s!==lastS){lastS=m.s;mine=null;tr={g:null,r:null,to:null};
+    if(m.ph==='roll'&&m.cur===ME){beep(784);beep(1047,.18,.12)}
+    if(m.ph==='reveal'&&P(ME)){const z=m.quiz,r=z.p[ME]===z.a;(stat[z.u]=stat[z.u]||[0,0])[1]++;if(r){stat[z.u][0]++;beep(880);beep(1319,.2,.1)}else{beep(220,.25);wrong.push({u:z.u,q:z.q,a:z.o[z.a],x:z.x})}}}
+  if(m.ph==='end')return result();
+  show('game');board();if(m.mv.n!==lastMv){lastMv=m.mv.n;if(m.mv.s)walk(m.mv)}else if(!anim)m.players.forEach(p=>disp[p.id]=p.pos);
+  tokens();side();panel()}
+function lobby(){show('lob');$('#lc').textContent=G.code||'····';const h=role==='host';
+  $('#lp').innerHTML=rep(G.players.map(p=>`<div class="pl"><span>${AVAS[p.ava]}</span><span>${esc(p.name)}</span>${h&&p.id!==ME?`<button data-kick="${p.id}">내보내기</button>`:''}</div>`).join('')+`<div class="muted" style="text-align:center">${G.players.length} / 4명</div>`);
+  $('#lb').innerHTML=(h?`<button data-l="bot" ${G.players.length>3?'disabled':''}>🤖 컴퓨터 넣기</button> <button class="big pri" data-l="go" ${G.players.length<2?'disabled':''}>시작!</button> `:'<div class="muted">방을 만든 친구가 시작하면 바로 열려요.</div>')+'<button data-l="out">나가기</button>'}
+const SHORT={'국립대구박물관':'대구박물관','고산골 공룡공원':'공룡공원','안지랑 곱창골목':'곱창골목'};
+const gp=i=>i<=9?[9,10-i]:i<=17?[18-i,1]:i<=26?[1,i-16]:[i-25,10];
+function board(){const b=$('#bd');if(!boardOn){boardOn=true;b.innerHTML=CELLS.map((c,i)=>{const[r,k]=gp(i);return`<div class="cell ${c.k==='land'?'':'sp'}" data-c="${i}" style="grid-area:${r}/${k}"></div>`}).join('')+`<div id="mid" style="background-image:url(${src('bg')})"><div id="pan"></div></div>`}
+  CELLS.forEach((c,i)=>{const e=b.children[i],o=G.own[i],h=c.k==='land'?`<div class="gu" style="background:${GU[c.g]}">${c.g} ${UNITS[c.u].e}</div><div class="em">${c.e}</div><div class="nm">${SHORT[c.n]||c.n}</div>`+(o?`${o.l?`<div class="bd">${ch('b'+o.l)}</div>`:''}<div class="bl">${toll(G.own,i)}만</div>`:`<div class="pr">${c.p}만</div>`):`<div class="em">${c.e}</div><div class="nm">${c.n}</div>`;
+    if(e._h!==h){e._h=h;e.innerHTML=rep(h)}e.classList.toggle('own',!!o);if(o)e.style.setProperty('--oc',col(o.o));e.classList.toggle('pick',G.ph==='metro'&&G.cur===ME&&c.k==='land')})}
+function tokens(){const b=$('#bd');G.players.forEach((p,n)=>{let t=$('#tk'+n);if(!t){t=document.createElement('div');t.id='tk'+n;b.append(t)}t.className='tok'+(p.id===G.cur?' cur':'');if(t._a!==p.ava){t._a=p.ava;t.innerHTML='<i></i>'+rep(AVAS[p.ava])}t.style.setProperty('--c',COLS[n]);
+  const[r,k]=gp(disp[p.id]??p.pos);t.style.left=(k-.5+[-.24,.24,-.24,.24][n])/10*100+'%';t.style.top=(r-.5+[-.05,-.05,.26,.26][n])/9*100+'%'});for(let n=G.players.length;n<4;n++){const t=$('#tk'+n);t&&t.remove()}}
+function walk(mv){anim=true;const g=gid,f=SPD();disp[mv.pid]=mv.from;let k=0;const step=()=>{if(!G||gid!==g||lastMv!==mv.n){anim=false;return}if(k>=mv.s){anim=false;if(G.ph!=='move')panel();return}k++;disp[mv.pid]=(mv.from+k)%N;tokens();{const t=$('#tk'+G.players.findIndex(p=>p.id===mv.pid));if(t){t.classList.remove('j');void t.offsetWidth;t.classList.add('j')}}beep(420+k*25,.05);setTimeout(step,(mv.metro?80:190)/f)};setTimeout(step,(mv.metro?50:ROLL)/f)}
+function side(){$('#side').innerHTML=rep(`<div id="sb"><span>${G.round}번째 차례${G.tm>1?`<br><b class="up">통행료 ${G.tm}배!</b>`:''}</span><button data-g="mute">${mute?'🔇':'🔊'}</button>${role!=='guest'?'<button data-g="end">끝내기</button>':'<button data-g="out">나가기</button>'}</div>`+
+  G.players.map((p,i)=>`<div class="pc ${p.id===G.cur?'cur':''} ${p.on?'':'off'}" style="--c:${COLS[i]}"><div class="t"><span class="e">${AVAS[p.ava]}</span><b>${esc(p.name)}${p.id===ME?' (나)':''}</b><span class="dot"></span></div><div class="r"><span>💰 ${p.money}만</span><span>🏡 ${landVal(G.own,p.id)}만</span><span>💚 ${p.ct}</span></div><div class="r"><span>${GOODS.map((g,k)=>g+p.goods[k]).join(' ')}</span></div></div>`).join(''))}
+const PIP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]},ROT={1:[0,0],6:[0,180],3:[0,-90],4:[0,90],2:[-90,0],5:[90,0]};
+const face=n=>`<div class="fc f${n}">${[...Array(9)].map((_,i)=>`<i class="${PIP[n].includes(i)?'d':''}"></i>`).join('')}</div>`;
+const die=n=>`<div class="die"><div class="sd"></div><div class="jp"><div class="tl"><div class="cb" style="transform:rotateX(${ROT[n][0]}deg) rotateY(${ROT[n][1]}deg)">${[1,2,3,4,5,6].map(face).join('')}</div></div></div></div>`;
+function rollDice(pan,f){const T=1650/f;pan.querySelectorAll('.die').forEach((d,k)=>{const [x,y]=ROT[G.dice[k]],s=k?-1:1,o={duration:T-(k?0:180/f),fill:'backwards'};
+    d.querySelector('.cb').animate([{transform:`rotateX(${x-1080-rnd(80)}deg) rotateY(${y+s*(720+rnd(80))}deg)`,easing:'cubic-bezier(.2,.55,.35,1)'},{transform:`rotateX(${x}deg) rotateY(${y}deg)`}],o);
+    const q=(a,b,r,e)=>({transform:`translate(${a*s}cqw,${b}cqw) rotate(${r*s}deg)`,easing:e?'ease-in':'ease-out'});
+    d.querySelector('.jp').animate([{...q(-20,6,-50),offset:0},{...q(-9,-15,-20,1),offset:.22},{...q(-5,0,0),offset:.42},{...q(-2,-8,12,1),offset:.58},{...q(-1,0,0),offset:.73},{...q(-.4,-2.6,-4,1),offset:.83},{...q(0,0,0),offset:.92},{...q(0,0,0),offset:1}],o);
+    d.querySelector('.sd').animate([{opacity:.1,transform:'scale(.6)',offset:0},{opacity:.15,transform:'scale(.6)',offset:.22},{opacity:.4,transform:'none',offset:.42},{opacity:.2,transform:'scale(.75)',offset:.58},{opacity:.4,transform:'none',offset:.73},{opacity:.4,transform:'none',offset:1}],o)});
+  [.42,.46,.73,.77,.92].forEach((t,i)=>beep(170+i%2*60,.06,t*T/1000));const n=G.mv.n;
+  setTimeout(()=>{if(G&&G.ph==='move'&&G.mv.n===n){const e=pan.querySelector('.sum');if(e){e.classList.add('on');beep(988,.12);beep(1319,.18,.1)}}},T)}
+const B=(k,v,t,c='',d='')=>`<button class="${c}" data-a="${k}" data-v='${JSON.stringify(v??null)}' ${d}>${t}</button>`;
+function panel(){if(G.ph==='move'&&panel.mv===G.mv.n)return;panel.mv=G.ph==='move'?G.mv.n:-1;const c=P(G.cur),me=G.cur===ME,nm=esc(c.name),i=c.pos,L=CELLS[i],pan=$('#pan');let h='',mo=true,bar=!['move','reveal','info','roll'].includes(G.ph);
+  switch(G.ph){
+  case 'roll':mo=false;bar=false;h=`<div class="dice">${die(G.dice[0])}${die(G.dice[1])}</div>`+(me?`<div class="rw">${B('roll',0,'🎲 주사위 굴리기','big pri')}</div>`:`<div class="box" style="width:auto;margin:1cqw 0"><span>${AVAS[c.ava]} ${nm} 차례예요</span></div>`);break;
+  case 'move':mo=false;h=G.mv.metro?`<div class="em">${CELLS[17].e}</div>`:`<div class="dice">${die(G.dice[0])}${die(G.dice[1])}</div><div class="box sum">${G.dice[0]} + ${G.dice[1]} = <b>${G.dice[0]+G.dice[1]}칸</b> 이동!</div>`;break;
+  case 'quiz':case 'reveal':{const z=G.quiz,rv=G.ph==='reveal',my=rv?z.p[ME]:mine,U=UNITS[z.u],don=z.d.includes(ME);
+    h=`<span class="ut" style="background:${U.c}">${U.e} ${U.n}</span>`+(z.u!==7&&!rv?`<div class="sm">${L.e} ${L.n} · ${L.t}</div>`:'')+`<div class="q">${z.q}</div><div class="op">${z.o.map((o,k)=>B('ans',k,o,rv?(k===z.a?'ok':k===my?'no':''):k===my?'my':'',rv||don||mine!=null?'disabled style="opacity:1"':'')).join('')}</div>`;
+    if(rv){const r=my===z.a;h+=`<div class="ex">${my==null?'시간이 지났어요.':r?'⭕ 맞았어요!'+(z.u===7?' 지역 기여 +1':me?' 30% 할인!':' +3만 원'):'❌ 아쉬워요.'} ${z.x}</div><div class="sm">${G.players.map(p=>AVAS[p.ava]+(z.p[p.id]===z.a?'⭕':'❌')).join('  ')}</div>`+(me||c.bot?`<div class="rw">${B('next',0,'다음','grn')}</div>`:'')}
+    else h+=`<div class="sm" style="margin-top:1cqw">${don||mine!=null?'친구들을 기다리고 있어요… ':''}${z.d.length}/${G.players.length}명 풀었어요</div>`;break}
+  case 'buy':{const o=CELLS[i],pr=off(o.p,G.right);h=`<div class="em">${L.e}</div><div class="ti">${L.g} ${L.n}</div><div>${L.t}</div><div>땅값 ${G.right?`<s>${L.p}</s> `:''}${pr}만 원 · 나는 상품 ${GOODS[L.d]} ${GOODN[L.d]}</div>`+(me?`<div class="rw">${B('buy',1,'이 땅 사기','grn')}${B('buy',0,'지나가기')}</div>`:`<div class="sm">${esc(jo(c.name,'이','가'))} 살지 생각하고 있어요…</div>`);break}
+  case 'build':{h=`<div class="em">🏗️</div><div class="ti">건물을 지을 기회!</div>`;if(me){h+=`<div class="sm">그 땅에서 나지 않는 상품이 1개 들어가요. 내 상품 ${GOODS.map((g,k)=>g+c.goods[k]).join(' ')}</div><div class="rw">${buildable(G.own,c).map(j=>{const pr=off(buildCost(j),G.right);return B('build',j,`${CELLS[j].e} ${CELLS[j].n}<br>${LV[G.own[j].l+1]} · ${pr}만`,'',c.money<pr?'disabled':'')}).join('')}</div><div class="rw">${B('build',null,'안 지을래요')}</div>`}else h+=`<div class="sm">${esc(jo(c.name,'이','가'))} 고르고 있어요…</div>`;break}
+  case 'market':{h=`<div class="ti">${CELLS[9].e} 교류 장터</div>`;if(!me){h+=`<div class="sm">${esc(jo(c.name,'이','가'))} 바꿀 상품을 고르고 있어요…</div>`;break}
+    h+=`<div>① 내가 줄 상품</div><div class="rw">${c.goods.map((n,k)=>n?`<button data-tg="${k}" class="${tr.g===k?'grn':''}">${GOODS[k]} ${GOODN[k]} ×${n}</button>`:'').join('')||'<span class="sm">아직 상품이 없어요. 상점에서 살 수 있어요.</span>'}</div>`;
+    if(tr.g!=null){const os=G.players.filter(p=>p.id!==ME).map(p=>p.goods.map((n,k)=>n&&k!==tr.g?B('offer',{to:p.id,g:tr.g,r:k},`${AVAS[p.ava]} ${esc(p.name)} ${GOODS[k]}`):'').join('')).join('');h+=`<div style="margin-top:1cqw">② 받고 싶은 상품</div><div class="rw">${os||'<span class="sm">바꿀 수 있는 친구가 없어요.</span>'}</div>`}
+    h+=`<div style="margin-top:1.4cqw">상점에서 사기 (8만 원)</div><div class="rw">${GOODS.map((g,k)=>B('shop',k,g,'',c.money<8||c.goods[k]>2?'disabled':'')).join('')}${B('next',0,'그냥 가기')}</div>`;break}
+  case 'offer':{const o=G.offer,w=P(o.to);h=`<div class="ti">🤝 교류 제안</div><div>${nm} <b>${GOODS[o.g]} ${GOODN[o.g]}</b> ↔ <b>${GOODS[o.r]} ${GOODN[o.r]}</b> ${esc(w.name)}</div>`+(o.to===ME?`<div class="sm">내가 ${jo(GOODN[o.r],'을','를')} 주고 ${jo(GOODN[o.g],'을','를')} 받아요. 성공하면 둘 다 기여 +1!</div><div class="rw">${B('rep',1,'좋아요','grn')}${B('rep',0,'다음에요')}</div>`:`<div class="sm">${esc(w.name)}의 대답을 기다려요…</div>`);break}
+  case 'metro':mo=false;h=`<div class="box" style="margin:0;width:auto"><div class="ti">${CELLS[17].e} 도시철도</div>${me?'가고 싶은 땅을 보드에서 눌러요!':esc(jo(c.name,'이','가'))+' 갈 곳을 고르고 있어요…'}</div>`;bar=false;break;
+  case 'vote':{const v=G.vote,don=v.d.includes(ME);h=`<div class="ti">${CELLS[26].e} 주민 회의</div><div class="q">${v.q}</div><div class="op">${v.o.map((o,k)=>B('vote',k,`${o[0]}<br><span class="sm">${o[1]}</span>`,mine===k?'my':'',don||mine!=null?'disabled style="opacity:1"':'')).join('')}</div><div class="sm" style="margin-top:1cqw">까닭을 서로 이야기해 보고 투표해요 · ${v.d.length}/${G.players.length}명 투표</div>`;break}
+  case 'info':{const k=G.card;h=`<div class="em">${k.e}</div><div class="ti">${esc(k.t)}</div><div>${esc(k.x)}</div>`+(me||c.bot?`<div class="rw">${B('next',0,'다음','grn')}</div>`:'');break}}
+  if(anim&&G.ph!=='move')return;
+  const tb=bar?'<div class="tb"><i></i></div>':'';pan.className=mo?'mo':'';pan.innerHTML=rep(mo?`<div class="box">${tb}${G.msg&&G.ph==='quiz'?`<div class="sm">${G.msg}</div>`:''}${h}</div>`:h);if(G.ph==='move'&&!G.mv.metro&&anim)rollDice(pan,SPD());bars()}
+function bars(){const e=$('#pan .tb i');if(e&&G){if(panel.s!==G.s){panel.s=G.s;panel.m=G.left||1}e.style.width=Math.max(0,Math.min(100,(dlAt-Date.now())/panel.m*100))+'%'}}setInterval(bars,250);
+function result(){show('res');const r=G.players.slice().sort((a,b)=>(a.id===G.bust)-(b.id===G.bust)||total(G,b)-total(G,a));beep(660);beep(880,.15,.15);beep(1175,.3,.3);
+  $('#rw').innerHTML=rep(`<h1><span class="win">${AVAS[r[0].ava]}</span><br>🏆 ${esc(r[0].name)} 승리!</h1>${G.bust&&P(G.bust)?`<div class="sub">${esc(jo(P(G.bust).name,'이','가'))} 파산해서 놀이가 끝났어요. 모두 ${G.round}번째 차례까지 잘 버텼어요!</div>`:''}<div class="card"><table><tr><th></th><th>이름</th><th>돈</th><th>땅·건물</th><th>지역 기여</th><th>합계</th><th>맞힌 문제</th></tr>${r.map((p,i)=>`<tr><td>${'🥇🥈🥉'.match(/./gu)[i]||4}</td><td>${AVAS[p.ava]} ${esc(p.name)}${p.id===G.bust?' 💸':''}</td><td>${p.money}만</td><td>${landVal(G.own,p.id)}만</td><td>${p.ct}점</td><td>${total(G,p)}만</td><td>${p.ok}/${p.n}</td></tr>`).join('')}</table></div>
+  <div class="card"><h3>나의 단원별 결과</h3>${Object.keys(stat).map(u=>`<div class="opt">${UNITS[u].e} ${UNITS[u].n} · ${stat[u][0]}/${stat[u][1]}</div>`).join('')||'<div class="muted">푼 문제가 없어요.</div>'}</div>
+  <div class="card"><h3>다시 보기</h3>${wrong.map(w=>`<div class="wr">${UNITS[w.u].e} ${w.q}<br><b>정답: ${w.a}</b><br>${w.x}</div>`).join('')||'<div class="muted">모두 맞혔어요! 정말 대단해요.</div>'}</div>
+  <div style="text-align:center">${role!=='guest'?'<button class="big pri" data-l="again">한 판 더!</button> ':''}<button class="big" data-l="out">처음으로</button></div>`);$('#res').scrollTop=0}
+
+/* ============ 첫 화면·누르기 ============ */
+let ava=rnd(AVAS.length);const O={len:1,bots:2,lv:1,units:[1,2,3,4,5,6]};
+try{const s=JSON.parse(localStorage.getItem('dghb')||'{}');if(s.n)$('#nm').value=s.n;if(s.a!=null)ava=s.a}catch(e){}
+const seg=(id,k,a)=>{const d=()=>$(id).innerHTML=a.map(([v,t])=>`<button class="${O[k]===v?'on':''}" data-x="${v}">${t}</button>`).join('');d();$(id).onclick=e=>{const b=e.target.closest('button');if(b){O[k]=+b.dataset.x;d()}}};
+seg('#sT','len',[[0,'짧게'],[1,'보통'],[2,'길게']]);seg('#sB','bots',[[1,'1명'],[2,'2명'],[3,'3명']]);seg('#sL','lv',[[0,'쉬움'],[1,'보통'],[2,'어려움']]);
+const un=()=>$('#un').innerHTML=[1,2,3,4,5,6].map(u=>`<button data-u="${u}" class="${O.units.includes(u)?'on':''}">${UNITS[u].e} ${UNITS[u].n}</button>`).join('');un();
+$('#un').onclick=e=>{const b=e.target.closest('button');if(!b)return;const u=+b.dataset.u;if(O.units.includes(u)){if(O.units.length<2)return toast('단원은 하나 이상 골라 주세요');O.units=O.units.filter(x=>x!==u)}else O.units.push(u);un()};
+const av=()=>$('#avas').innerHTML=rep(AVAS.map((a,i)=>`<button data-i="${i}" class="${i===ava?'on':''}">${a}</button>`).join(''));av();$('#avas').onclick=e=>{const b=e.target.closest('button');if(b){ava=+b.dataset.i;av()}};
+const save=()=>{try{localStorage.setItem('dghb',JSON.stringify({n:$('#nm').value.trim(),a:ava}))}catch(e){}},opt=()=>({len:O.len,lv:O.lv,units:O.units.slice()});
+const addBot=()=>addP(BOTN.find(n=>!SV.players.some(p=>p.name===n)),AVAS.findIndex((a,i)=>!SV.players.some(p=>p.ava===i)),true);
+const needName=()=>$('#nm').value.trim()?(save(),true):(toast('이름을 먼저 써 주세요'),$('#nm').focus(),false);
+$('#bSolo').onclick=()=>{save();role='solo';newSV(true,opt());ME=addP(myName(),ava).id;for(let i=0;i<O.bots;i++)addBot();up=d=>act(ME,d);startGame()};
+$('#bHost').onclick=()=>{if(!needName())return;role='host';newSV(false,opt());ME=SV.hostId=addP(myName(),ava).id;up=d=>act(ME,d);openHost();push()};
+$('#bJoin').onclick=()=>{const c=$('#code').value.trim();if(!/^\d{4}$/.test(c))return toast('코드 4자리를 넣어 주세요');if(!needName())return;role='guest';up=d=>{try{conn.send(d)}catch(e){}};toast('방을 찾고 있어요…');openJoin(c)};
+let endT=0;
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-c]');if(!b){if(e.target.id==='pop')$('#pop').classList.remove('on');return}const D=b.dataset;
+  if(D.p)return $('#pop').classList.remove('on');
+  if(D.tg!=null){tr.g=+D.tg;return panel()}
+  if(D.a){const v=JSON.parse(D.v);if(D.a==='ans'||D.a==='vote'){if(mine!=null)return;mine=v;panel()}return send(D.a,D.a==='buy'||D.a==='rep'?!!v:v)}
+  if(D.kick){const p=SV.players.find(q=>q.id===+D.kick);if(p.conn){SV.ban.add(p.conn.peer);p.conn.send({t:'no',w:'방에서 나왔어요'});const c=p.conn;setTimeout(()=>c.close(),400)}SV.players=SV.players.filter(q=>q!==p);return push()}
+  if(D.l==='bot'){addBot();return push()}if(D.l==='go')return startGame();if(D.l==='out')return home();
+  if(D.l==='again'){if(!SV)return home();SV.players=SV.players.filter(p=>p.on);return SV.players.length>1?startGame():home()}
+  if(D.g==='mute'){mute=!mute;return side()}
+  if(D.g==='end'||D.g==='out'){if(Date.now()-endT<2500){endT=0;return D.g==='end'?endGame():home()}endT=Date.now();return toast('한 번 더 누르면 '+(D.g==='end'?'지금 끝내고 순위를 봐요':'방에서 나가요'))}
+  if(D.c!=null&&G){const i=+D.c,c=CELLS[i],o=G.own[i];if(G.ph==='metro'&&G.cur===ME&&c.k==='land')return send('go',i);
+    $('#pop').innerHTML=rep(`<div class="card"><div class="ph">${c.e}</div><h3>${c.g?c.g+' ':''}${c.n}</h3><div>${c.t}</div>${c.k==='land'?`<div class="muted">${UNITS[c.u].e} ${UNITS[c.u].n}<br>땅값 ${c.p}만 · 건물값 ${buildCost(i)}만 · 나는 상품 ${GOODS[c.d]} ${GOODN[c.d]}<br>${o?'주인 '+esc(P(o.o).name)+' · 통행료 '+toll(G.own,i)+'만':'아직 주인이 없어요'}</div>`:''}<div style="margin-top:10px"><button data-p="1">닫기</button></div></div>`);$('#pop').classList.add('on')}});
+</script>
+</body></html>
