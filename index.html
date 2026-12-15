@@ -151,6 +151,8 @@ const SITE={
      tags:['4학년 꺾은선그래프','혼자·레이스'],how:'점 찍기 → 부스터 놓기<br>→ 달리기!',color:'#1f8fd6',art:'line'},
     {folder:'polyland',cat:'math',title:'다각형 땅따먹기',desc:'돌을 튕겨 다각형을 그리고 내 땅으로 돌아오면 땅을 차지해요!',
      tags:['4학년 다각형','최대 4명','봇과 연습'],how:'방향을 정하고<br>꾹 눌러 힘 조절!',color:'#d64a7a',art:'poly'},
+    {folder:'story-relay',cat:'kor',title:'문장 무덤 릴레이',desc:'모둠 친구들과 차례로 문장을 골라 원인과 결과가 이어지는 이야기를 완성해요!',
+     tags:['4학년 국어','원인과 결과','모둠 릴레이'],how:'선생님: 방 만들기<br>모둠별로 코드 넣고 참가',color:'#e0703a',art:'relay'},
     {folder:'daegu-marble/daegu',cat:'soc',title:'대구 한 바퀴',desc:'대구 9개 구·군을 돌며 땅을 사고 건물을 지어요. 사회 문제를 맞히면 땅값이 할인돼요!',
      tags:['4학년 사회','최대 4명','대구 마블'],how:'혼자: 컴퓨터와 하기<br>함께: 방 만들고 코드로 참가',color:'#2f9e8f',art:'daegu'},
     {folder:'snowball',cat:'multi',title:'눈싸움 대작전',desc:'귀여운 동물 친구가 되어 눈덩이를 던져요. 아웃되면 문제를 맞혀야 다시 나가요!',
@@ -261,6 +263,14 @@ ${(()=>{const c=['#ff8a8a','#ffc864','#8fd18f','#7fc4ff','#c7a2f2','#ffb0d0'];le
 <g transform="translate(268 70) rotate(12)"><rect x="-24" y="-24" width="48" height="48" rx="9" fill="#fff" stroke="#3a2a2a" stroke-width="3"/>${[[-12,-12],[12,-12],[0,0],[-12,12],[12,12]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#3a2a2a"/>`).join('')}</g>
 <g transform="translate(272 140) rotate(-10)"><rect x="-20" y="-20" width="40" height="40" rx="8" fill="#fff" stroke="#3a2a2a" stroke-width="3"/><circle cx="-9" cy="-9" r="4" fill="#ff4f6a"/><circle cx="9" cy="9" r="4" fill="#ff4f6a"/></g>
 <text x="270" y="190" text-anchor="middle" font-family="Jua" font-size="14" fill="#2f9e8f">7 나왔다!</text></svg>`,
+relay:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#fdeee2"/>
+<g transform="translate(26 52) rotate(-4)"><rect width="88" height="58" rx="8" fill="#ff6b6b" stroke="#c23345" stroke-width="3"/><text x="44" y="26" text-anchor="middle" font-family="Jua" font-size="14" fill="#fff">시작 문장</text><path d="M14 40h60" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/></g>
+<g transform="translate(120 62) rotate(3)"><rect width="88" height="58" rx="8" fill="#fff" stroke="#e0b48a" stroke-width="3"/><text x="44" y="24" text-anchor="middle" font-family="Jua" font-size="13" fill="#e0703a">왜냐하면</text><path d="M14 36h60M14 46h40" stroke="#d9c7a8" stroke-width="3" stroke-linecap="round"/></g>
+<g transform="translate(218 96) rotate(-3)"><rect width="88" height="58" rx="8" fill="#fff" stroke="#e0b48a" stroke-width="3"/><text x="44" y="24" text-anchor="middle" font-family="Jua" font-size="13" fill="#3d7bff">그래서</text><path d="M14 36h60M14 46h46" stroke="#d9c7a8" stroke-width="3" stroke-linecap="round"/></g>
+<path d="M110 96q8 0 12 -2M202 112q14 2 18 10" fill="none" stroke="#e0703a" stroke-width="3" stroke-linecap="round" marker-end="url(#ar)"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e0703a"/></marker></defs>
+<g transform="translate(140 162) rotate(-18)"><rect x="-34" y="-7" width="68" height="14" rx="7" fill="#ffd23f" stroke="#c99a00" stroke-width="2.5"/><path d="M-12 -7v14M12 -7v14" stroke="#c99a00" stroke-width="2"/></g>
+<text x="250" y="186" text-anchor="middle" font-family="Jua" font-size="15" fill="#e0703a">바통 받아!</text></svg>`,
 poly:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#f6f0e4"/><g stroke="#e2d8c4" stroke-width="1.5">${Array.from({length:17},(_,i)=>`<line x1="${i*20}" y1="0" x2="${i*20}" y2="200"/>`).join('')}${Array.from({length:11},(_,i)=>`<line x1="0" y1="${i*20}" x2="320" y2="${i*20}"/>`).join('')}</g>
 <rect x="20" y="120" width="60" height="60" fill="#ff8fb1" opacity=".55" stroke="#d64a7a" stroke-width="3"/><polygon points="80,120 140,80 180,130 120,180 80,180" fill="#ff8fb1" opacity=".4" stroke="#d64a7a" stroke-width="3"/>
 <rect x="240" y="20" width="60" height="60" fill="#8fc8ff" opacity=".55" stroke="#2a6fd0" stroke-width="3"/><polygon points="240,80 200,60 200,100" fill="#8fc8ff" opacity=".45" stroke="#2a6fd0" stroke-width="3"/>
@@ -268,7 +278,7 @@ poly:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="20
 <circle cx="180" cy="130" r="10" fill="#fff" stroke="#3a2a2a" stroke-width="3"/>
 <g transform="translate(70 24)"><rect width="110" height="16" rx="8" fill="#fff" stroke="#3a2a2a" stroke-width="2"/><rect x="3" y="3" width="70" height="10" rx="5" fill="#ff8a3d"/><text x="55" y="34" text-anchor="middle" font-family="Jua" font-size="14" fill="#8a7a62">힘 조절!</text></g></svg>`};
 const rot=[-1.6,1.2,-.6,1.8,-1.2];const pins=['#e5484d','#3d7bff','#2fb36b','#f2a516','#a35bd6'];
-const SECS={math:{t:'수학',i:'📐',c:'#3d7bff',d:'4학년 수학 단원을 놀면서 익혀요',g:'learn'},soc:{t:'사회',i:'🗺️',c:'#2f9e8f',d:'우리 지역과 사회를 배워요',g:'learn'},
+const SECS={math:{t:'수학',i:'📐',c:'#3d7bff',d:'4학년 수학 단원을 놀면서 익혀요',g:'learn'},kor:{t:'국어',i:'📖',c:'#e0703a',d:'문장과 이야기를 함께 만들어요',g:'learn'},soc:{t:'사회',i:'🗺️',c:'#2f9e8f',d:'우리 지역과 사회를 배워요',g:'learn'},
  multi:{t:'여러 교과',i:'🧠',c:'#a35bd6',d:'학년·학기·교과를 골라서 문제를 풀어요',g:'learn'},play:{t:'놀이 게임',i:'🎲',c:'#f2a516',d:'친구들과 함께 신나게 놀아요',g:'play'}};
 const GROUPS={learn:'📚 학습 게임',play:'🎲 놀이 게임'};
 let ci=0;
@@ -278,7 +288,7 @@ function mkCard(g){const i=ci++,el=document.createElement('article');el.classNam
   <h2>${esc(g.title)}</h2><p>${esc(g.desc)}</p><div class="tags">${(g.tags||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
   ${g.how?`<div class="how">${g.how}</div>`:''}<a class="go" style="--gc:${esc(g.color||'#3d7bff')}" href="${href}">게임 하러 가기 ▶</a>`;return el}
 const secsBox=$('secs'),groupEls={},secEls={},grids={};
-const GSUB={learn:'수학·사회·여러 교과를 놀면서 익혀요',play:'친구들과 함께 신나게 놀아요'};
+const GSUB={learn:'수학·국어·사회·여러 교과를 놀면서 익혀요',play:'친구들과 함께 신나게 놀아요'};
 for(const gk of ['learn','play']){const ge=document.createElement('div');ge.className='group';ge.dataset.g=gk;
   ge.innerHTML=`<h2 class="gtitle">${GROUPS[gk]}</h2><span class="gsub">${GSUB[gk]}</span><div class="grid"></div>`;secsBox.append(ge);groupEls[gk]=ge;grids[gk]=ge.querySelector('.grid')}
 for(const[k,v]of Object.entries(SECS)){const list=SITE.games.filter(g=>(g.cat||'play')===k);if(!list.length)continue;secEls[k]=[];
