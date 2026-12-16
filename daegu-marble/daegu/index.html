@@ -114,7 +114,7 @@ table{width:100%;border-collapse:collapse;font-size:18px}td,th{padding:8px 5px;b
 <body>
 <section id="home" class="scr on"><div class="wrap">
 <h1>🎲 대구 한 바퀴</h1><div class="sub">대구 9개 구·군을 돌며 땅도 키우고, 4학년 사회도 정복해요!</div>
-<div class="card"><h3>내 이름과 말</h3><input type="text" id="nm" maxlength="8" placeholder="이름 (8글자까지)" style="width:220px"><div class="avas" id="avas"></div></div>
+<div class="card"><h3>내 별명과 말</h3><input type="text" id="nm" maxlength="8" placeholder="별명 (8글자까지)" style="width:220px"><div class="avas" id="avas"></div></div>
 <div class="card"><h3>공부할 단원 <span class="muted">(혼자 하거나 방을 만들 때 적용돼요)</span></h3><div class="un" id="un"></div>
 <div class="opt">놀이 길이 <span class="seg" id="sT"></span> <span class="muted">길수록 시작 돈이 많고 통행료가 천천히 올라요</span></div></div>
 <div class="g2">
@@ -122,7 +122,7 @@ table{width:100%;border-collapse:collapse;font-size:18px}td,th{padding:8px 5px;b
 <div class="card"><h3>👫 친구들과 하기 (최대 4명)</h3><div class="muted">한 명이 방을 만들고, 친구들은 코드 4자리로 들어와요.</div>
 <div style="margin:10px 0"><button class="big pri" id="bHost" disabled>방 만들기</button></div>
 <input type="text" id="code" inputmode="numeric" maxlength="4" placeholder="코드" style="width:120px;letter-spacing:5px;text-align:center"> <button class="big grn" id="bJoin" disabled>들어가기</button>
-<div class="muted" id="conn" style="margin-top:8px">연결 준비 중…</div></div></div>
+<div style="margin-top:10px"><button id="bChk" disabled style="font-size:16px;padding:8px 14px">📶 연결 점검</button></div><div class="muted" id="conn" style="margin-top:8px">연결 준비 중…</div><div class="muted" style="font-size:13px">버전 12.16</div></div></div>
 <div class="card"><h3>📏 놀이 방법</h3><ol class="ru">
 <li>주사위를 굴려 이동하면 그 땅의 단원 문제가 나와요. 땅은 모두 27곳이에요. <b>모두 함께</b> 풀어요.</li>
 <li>차례인 사람이 맞히면 땅값·건물값·통행료가 30% 싸져요. 다른 친구도 맞히면 3만 원을 받아요. 틀려도 땅은 살 수 있어요.</li>
@@ -136,6 +136,7 @@ table{width:100%;border-collapse:collapse;font-size:18px}td,th{padding:8px 5px;b
 <section id="game" class="scr"><div id="bd"></div><div id="side"></div></section>
 <section id="res" class="scr"><div class="wrap" id="rw"></div></section>
 <div id="toast"></div><div id="pop"></div>
+<script src="fb.js"></script>
 <script>
 /* 문제 은행: [문제, 정답, 오답, 오답, 오답, 설명]  — 정답은 항상 두 번째 칸에 씁니다(화면에서는 자동으로 섞여요). */
 const UNITS={
@@ -420,28 +421,68 @@ function snap(){const z=SV.quiz,rv=SV.ph!=='quiz',v=SV.vote;return{t:'st',gid:SV
   cur:cur()?cur().id:0,host:SV.hostId,players:SV.players.map(p=>({id:p.id,name:p.name,ava:p.ava,bot:p.bot,on:p.on,pos:p.pos,money:p.money,ct:p.ct,goods:p.goods,ok:p.ok,n:p.n})),
   quiz:z&&(SV.ph==='quiz'||SV.ph==='reveal')?{u:z.u,q:z.q,o:z.o,a:rv?z.a:-1,x:rv?z.x:'',d:Object.keys(z.p).map(Number),p:rv?z.p:0}:null,card:SV.ph==='info'?SV.card:null,offer:SV.offer,
   vote:v&&SV.ph==='vote'?{q:v.q,o:v.o,d:Object.keys(v.v).map(Number)}:null}}
-function push(){if(!SV)return;const m=snap();for(const p of SV.players)if(p.conn&&p.on)try{p.conn.send(m)}catch(e){}recv(JSON.parse(JSON.stringify(m)))}
+function push(){if(!SV)return;const m=snap();const t=JSON.stringify(m);if(NET&&NET.st)NET.st(t);recv(JSON.parse(t))}
 
-/* ============ 연결 ============ */
-const PFX='daegu-hanbakwi-4tm-';let peer=null,conn=null,role='none',ME=0,up=()=>{};
-(function(){const U=['peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'],ld=i=>{const s=document.createElement('script');s.src=U[i];
-  s.onload=()=>{$('#conn').textContent='연결 준비 완료!';$('#bHost').disabled=$('#bJoin').disabled=false};s.onerror=()=>i+1<U.length?ld(i+1):($('#conn').textContent='인터넷 연결이 없어서 지금은 혼자 하기만 할 수 있어요.');document.head.append(s)};ld(0)})();
-function openHost(){const code=String(1000+rnd(9000));SV.code='····';peer=new window.Peer(PFX+code,{debug:0});
-  peer.on('open',()=>{if(SV){SV.code=code;push()}});
-  peer.on('error',e=>{if(e&&e.type==='unavailable-id'){try{peer.destroy()}catch(x){}if(SV)openHost()}else if(e&&/network|server|socket/.test(e.type))toast('연결이 불안정해요')});
-  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
-  peer.on('connection',cn=>{cn.on('data',d=>{if(!SV||!d||typeof d!=='object')return;if(d.t==='hi'&&!cn._p)join(d,cn);else if(d.t==='a'&&cn._p)act(cn._p.id,d)});
-    const bye=()=>{const p=cn._p;if(!SV||!p||p.conn!==cn)return;p.on=false;p.conn=null;if(SV.ph==='lobby')SV.players=SV.players.filter(q=>q!==p);
-      else{if(SV.ph==='quiz'&&SV.players.every(q=>SV.quiz.p[q.id]!=null||!q.on))return endQuiz();if(p===cur()&&SV.ph!=='end')SV.dl=Math.min(SV.dl,Date.now()+3000)}push()};cn.on('close',bye);cn.on('error',bye)})}
-function join(d,cn){const name=String(d.name||'친구').slice(0,8),no=w=>{cn.send({t:'no',w});setTimeout(()=>cn.close(),400)};if(SV.ban.has(cn.peer))return no('이 방에는 들어갈 수 없어요');
+/* ============ 연결 (Firebase 서버를 거침) ============ */
+const DBURL=window.__db||'https://class-games-f8f6f-default-rtdb.asia-southeast1.firebasedatabase.app',VER='1216';
+let role='none',ME=0,up=()=>{},db=null,offs=[],NET=null;
+const FB=()=>typeof firebase!=='undefined';
+function dbOn(){if(!db){firebase.initializeApp({databaseURL:DBURL});db=firebase.database()}db.goOnline()}
+const now_=()=>firebase.database.ServerValue.TIMESTAMP,room=c=>db.ref('rooms/daegu/'+c);
+function sub(r,ev,f){r.on(ev,f,()=>toast('서버가 허락하지 않았어요. 선생님께 알려 주세요 (규칙 확인)',4500));offs.push(()=>r.off(ev,f))}
+function firstOn(ok,bad){let done=false;const t=setTimeout(()=>{if(!done){done=true;bad()}},12000),r=db.ref('.info/connected'),f=s=>{if(s.val()&&!done){done=true;clearTimeout(t);r.off('value',f);ok()}};r.on('value',f);offs.push(()=>{done=true;clearTimeout(t);r.off('value',f)})}
+const NOSRV='서버에 연결하지 못했어요. 이 태블릿의 인터넷을 확인해 주세요';
+function openHost(){const sv=SV;SV.code='····';dbOn();firstOn(()=>pick(0),()=>{toast(NOSRV,5000);home()});
+  function pick(n){const code=String(1000+rnd(9000)),R=room(code);R.child('host').once('value').then(s=>{if(SV!==sv)return;if(s.exists()&&n<20)return pick(n+1);begin(code,R)}).catch(()=>{if(SV===sv){toast('방을 만들지 못했어요. 선생님께 알려 주세요 (서버 규칙 확인)',5000);home()}})}
+  function begin(code,R){const CN={};
+    const claim=()=>{R.onDisconnect().remove();R.child('host').set({v:VER,t:now_()});push()};
+    NET={st:t=>R.child('st').set(t),end:()=>{R.onDisconnect().cancel();R.remove()}};
+    R.remove();SV.code=code;claim();let first=true;
+    sub(db.ref('.info/connected'),'value',s=>{if(s.val()){if(!first)claim();first=false}else if(!first)toast('인터넷이 잠깐 끊겼어요. 다시 잇는 중이에요…',4000)});
+    sub(R.child('host'),'value',s=>{if(!s.exists()&&NET)setTimeout(()=>{if(SV===sv&&NET)claim()},50)});
+    const hi=s=>{const g=s.key,v=s.val();let c=CN[g];if(!SV||!v)return;
+      if(c){clearTimeout(c.off);c.off=0;if(c._p&&c._p.on&&c._p.conn===c&&SV.players.includes(c._p)){c.send({t:'me',id:c._p.id});return push()}}
+      else c=CN[g]={peer:g,send:m=>R.child('down/'+g).set(JSON.stringify(Object.assign({k:Math.random()},m))),close(){}};
+      if(v.v!==VER){c.send({t:'no',w:'게임 버전이 서로 달라요. 모두 새로고침한 뒤 다시 해 주세요'});return}
+      join({name:v.n,ava:v.a},c)};
+    sub(R.child('g'),'child_added',hi);sub(R.child('g'),'child_changed',hi);
+    sub(R.child('g'),'child_removed',s=>{const c=CN[s.key];if(c){clearTimeout(c.off);c.off=setTimeout(()=>{if(SV===sv)bye(c)},4000)}});
+    sub(R.child('up'),'child_added',s=>{const v=s.val(),c=v&&CN[v.g];s.ref.remove();if(!c||!c._p||c._p.conn!==c)return;try{act(c._p.id,JSON.parse(v.d))}catch(e){}})}}
+function bye(c){const p=c._p;if(!SV||!p||p.conn!==c)return;p.on=false;p.conn=null;if(SV.ph==='lobby')SV.players=SV.players.filter(q=>q!==p);
+  else if(SV.ph==='quiz'&&SV.players.every(q=>SV.quiz.p[q.id]!=null||!q.on))return endQuiz();
+  else if(SV.ph==='vote'&&SV.players.every(q=>SV.vote.v[q.id]!=null||!q.on))return endVote();
+  else if(p===cur()&&SV.ph!=='end')SV.dl=Math.min(SV.dl,Date.now()+3000);push()}
+function join(d,cn){const name=String(d.name||'친구').slice(0,8),no=w=>cn.send({t:'no',w});if(SV.ban.has(cn.peer))return no('이 방에는 들어갈 수 없어요');
   let p=SV.players.find(q=>!q.bot&&q.name===name);
   if(p){if(p.on)return no('같은 이름이 이미 있어요. 이름을 바꿔 주세요');p.on=true;p.conn=cn}
   else{if(SV.ph!=='lobby')return no('이미 시작한 방이에요');if(SV.players.length>=4)return no('방이 꽉 찼어요 (최대 4명)');p=addP(name,(d.ava|0)%AVAS.length,false,cn)}
   cn._p=p;cn.send({t:'me',id:p.id});push()}
-function openJoin(c){peer=new window.Peer({debug:0});peer.on('error',e=>{if(e&&e.type==='peer-unavailable'){toast('그 코드의 방을 찾을 수 없어요');home()}else toast('연결이 불안정해요')});
-  peer.on('open',()=>{conn=peer.connect(PFX+c,{reliable:true,serialization:'json'});conn.on('open',()=>conn.send({t:'hi',name:myName(),ava:ava}));conn.on('data',recv);
-    conn.on('close',()=>{if(role==='guest'&&!(G&&G.ph==='end')){toast('방과 연결이 끊겼어요. 같은 이름으로 다시 들어오면 이어서 할 수 있어요',4500);home()}})})}
-function home(){role='none';const p=peer;peer=conn=null;try{p&&p.destroy()}catch(e){}if(SV)clearInterval(SV.timer);SV=null;G=null;show('home')}
+function openJoin(c){dbOn();let gid='';try{gid=sessionStorage.getItem('dghbg')||''}catch(e){}if(!gid){gid=Math.random().toString(36).slice(2,10)+Date.now().toString(36);try{sessionStorage.setItem('dghbg',gid)}catch(e){}}
+  const R=room(c),g=R.child('g/'+gid),me={},fail=(w,ms)=>{toast(w,ms||5000);role='none';home()};NET=me;
+  firstOn(()=>{R.child('host').once('value').then(s=>{if(NET!==me)return;if(!s.exists())return fail('그 코드의 방을 찾을 수 없어요. 코드를 다시 확인해 주세요');
+      if(s.val().v!==VER)return fail('방장과 게임 버전이 달라요. 모두 새로고침한 뒤 다시 해 주세요');go_()}).catch(()=>{if(NET===me)fail('서버가 허락하지 않았어요. 선생님께 알려 주세요 (규칙 확인)')})},()=>fail(NOSRV));
+  function go_(){let got=false,last=null,on=true,gone=0;const name=myName();
+    const hi=()=>{g.onDisconnect().remove();g.set({n:name,a:ava,v:VER,t:now_()})};
+    const wait=setTimeout(()=>{if(NET===me&&!got)fail('방장 태블릿이 대답하지 않아요. 방장 화면이 켜져 있는지 확인해 주세요')},12000);offs.push(()=>{clearTimeout(wait);clearTimeout(gone)});
+    me.end=()=>{g.onDisconnect().cancel();g.remove();R.child('down/'+gid).remove()};up=d=>R.child('up').push({g:gid,d:JSON.stringify(d)});
+    R.child('down/'+gid).remove();
+    sub(R.child('down/'+gid),'value',s=>{if(!s.exists())return;const m=JSON.parse(s.val());recv(m);if(m.t==='me'&&NET===me){got=true;clearTimeout(wait);if(last)recv(JSON.parse(last))}});
+    sub(R.child('st'),'value',s=>{if(!s.exists())return;last=s.val();if(got)recv(JSON.parse(last))});
+    hi();let seen=false;
+    sub(g,'value',s=>{if(s.exists())seen=true;else if(seen&&on)setTimeout(()=>{if(NET===me)hi()},50)});
+    sub(R.child('host'),'value',s=>{if(s.exists()){if(gone){clearTimeout(gone);gone=0;hi()}}else if(!gone&&!(G&&G.ph==='end')){toast('방장의 연결이 끊겼어요. 잠깐 기다려 주세요…',6000);gone=setTimeout(()=>{if(NET===me&&!(G&&G.ph==='end'))fail('방장이 나가서 놀이가 끝났어요')},25000)}});
+    let f1=true;sub(db.ref('.info/connected'),'value',s=>{on=!!s.val();if(on){if(!f1)hi()}else toast('인터넷이 잠깐 끊겼어요. 다시 잇는 중이에요…',4000);f1=false})}}
+function home(){role='none';offs.forEach(f=>f());offs=[];const n=NET;NET=null;if(n&&n.end)try{n.end()}catch(e){}up=()=>{};if(db)setTimeout(()=>{if(role==='none'&&!NET)db.goOffline()},1000);if(SV)clearInterval(SV.timer);SV=null;G=null;show('home')}
+/* 연결 점검 */
+function check(){const o=$('#conn'),t0=Date.now(),sec=()=>((Date.now()-t0)/1000).toFixed(1)+'초';if(role!=='none')return;role='check';o.textContent='점검하고 있어요…';const fin=h=>{o.innerHTML=h;home()};
+  dbOn();firstOn(()=>{const a='✅ 서버에 연결됐어요 ('+sec()+')<br>',r=room('0000').push(),t=setTimeout(()=>fin(a+'❌ 보내고 받기가 안 돼요. 잠시 뒤 다시 해 주세요.'),9000);offs.push(()=>clearTimeout(t));
+    r.set(now_()).then(()=>r.once('value')).then(()=>r.remove()).then(()=>fin(a+'✅ 보내고 받기도 잘 돼요. 멀티를 할 수 있어요!')).catch(()=>fin(a+'❌ 서버 규칙 때문에 막혔어요. 선생님께 이 화면을 보여 주세요.'))},
+    ()=>fin('❌ 서버에 연결하지 못했어요. 이 태블릿의 와이파이와 인터넷을 확인해 주세요.'))}
+/* 놀이하는 동안 화면이 꺼지지 않게 */
+let wl=null;async function awake(){try{if(role!=='none'&&role!=='check'&&document.visibilityState==='visible'&&(!wl||wl.released)&&navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',awake);document.addEventListener('click',()=>setTimeout(awake,300));
+if(FB()){$('#conn').textContent='연결 준비 완료!';$('#bHost').disabled=$('#bJoin').disabled=$('#bChk').disabled=false}else $('#conn').textContent='연결 파일(fb.js)을 불러오지 못했어요. 새로고침해 주세요. 혼자 하기는 할 수 있어요.';
+
 $('#home').style.backgroundImage=$('#lob').style.backgroundImage=$('#res').style.backgroundImage=`linear-gradient(#fff8e8b0,#fff8e8b0),url(${src('bg')})`;
 
 /* ============ 화면 ============ */
@@ -517,16 +558,17 @@ $('#un').onclick=e=>{const b=e.target.closest('button');if(!b)return;const u=+b.
 const av=()=>$('#avas').innerHTML=rep(AVAS.map((a,i)=>`<button data-i="${i}" class="${i===ava?'on':''}">${a}</button>`).join(''));av();$('#avas').onclick=e=>{const b=e.target.closest('button');if(b){ava=+b.dataset.i;av()}};
 const save=()=>{try{localStorage.setItem('dghb',JSON.stringify({n:$('#nm').value.trim(),a:ava}))}catch(e){}},opt=()=>({len:O.len,lv:O.lv,units:O.units.slice()});
 const addBot=()=>addP(BOTN.find(n=>!SV.players.some(p=>p.name===n)),AVAS.findIndex((a,i)=>!SV.players.some(p=>p.ava===i)),true);
-const needName=()=>$('#nm').value.trim()?(save(),true):(toast('이름을 먼저 써 주세요'),$('#nm').focus(),false);
+const needName=()=>$('#nm').value.trim()?(save(),true):(toast('별명을 먼저 써 주세요'),$('#nm').focus(),false);
 $('#bSolo').onclick=()=>{save();role='solo';newSV(true,opt());ME=addP(myName(),ava).id;for(let i=0;i<O.bots;i++)addBot();up=d=>act(ME,d);startGame()};
 $('#bHost').onclick=()=>{if(!needName())return;role='host';newSV(false,opt());ME=SV.hostId=addP(myName(),ava).id;up=d=>act(ME,d);openHost();push()};
-$('#bJoin').onclick=()=>{const c=$('#code').value.trim();if(!/^\d{4}$/.test(c))return toast('코드 4자리를 넣어 주세요');if(!needName())return;role='guest';up=d=>{try{conn.send(d)}catch(e){}};toast('방을 찾고 있어요…');openJoin(c)};
+$('#bChk').onclick=check;
+$('#bJoin').onclick=()=>{const c=$('#code').value.trim();if(!/^\d{4}$/.test(c))return toast('코드 4자리를 넣어 주세요');if(!needName())return;role='guest';toast('방을 찾고 있어요…');openJoin(c)};
 let endT=0;
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-c]');if(!b){if(e.target.id==='pop')$('#pop').classList.remove('on');return}const D=b.dataset;
   if(D.p)return $('#pop').classList.remove('on');
   if(D.tg!=null){tr.g=+D.tg;return panel()}
   if(D.a){const v=JSON.parse(D.v);if(D.a==='ans'||D.a==='vote'){if(mine!=null)return;mine=v;panel()}return send(D.a,D.a==='buy'||D.a==='rep'?!!v:v)}
-  if(D.kick){const p=SV.players.find(q=>q.id===+D.kick);if(p.conn){SV.ban.add(p.conn.peer);p.conn.send({t:'no',w:'방에서 나왔어요'});const c=p.conn;setTimeout(()=>c.close(),400)}SV.players=SV.players.filter(q=>q!==p);return push()}
+  if(D.kick){const p=SV.players.find(q=>q.id===+D.kick);if(p.conn){SV.ban.add(p.conn.peer);p.conn.send({t:'no',w:'방에서 나왔어요'});}SV.players=SV.players.filter(q=>q!==p);return push()}
   if(D.l==='bot'){addBot();return push()}if(D.l==='go')return startGame();if(D.l==='out')return home();
   if(D.l==='again'){if(!SV)return home();SV.players=SV.players.filter(p=>p.on);return SV.players.length>1?startGame():home()}
   if(D.g==='mute'){mute=!mute;return side()}
