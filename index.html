@@ -29,6 +29,9 @@ a{color:inherit}
 .chalk h1 span{color:#ffe58a}
 .notice{display:flex;gap:12px;align-items:flex-start;font:400 clamp(21px,2.8vw,30px)/1.35 Gaegu,cursive;max-width:880px}
 .notice b{flex:none;color:#ffb3c1;font-weight:700}
+.visits{position:absolute;left:clamp(18px,4vw,48px);bottom:clamp(16px,2.4vw,26px);margin:0;display:flex;align-items:center;gap:8px;font:700 clamp(18px,2vw,22px) Gaegu,cursive;color:#f4f1e8}
+.visits[hidden]{display:none}.visits img{height:24px;width:auto;border-radius:4px;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+@media(max-width:700px){.visits{position:static;margin-top:12px}}
 .sign{position:absolute;right:clamp(210px,22vw,260px);bottom:clamp(16px,2.4vw,26px);margin:0;font:700 clamp(20px,2.4vw,28px) Gaegu,cursive;color:#ffe58a;transform:rotate(-3deg)}
 .sign::before{content:'';display:inline-block;width:1.6em;height:2px;background:#ffe58a;vertical-align:middle;margin-right:.4em;opacity:.8}
 @media(max-width:700px){.sign{position:static;margin-top:12px;text-align:right}}
@@ -46,6 +49,7 @@ a{color:inherit}
     <h1 id="title">배움 놀이터</h1>
     <p class="notice"><b>오늘의 공지</b><span id="notice"></span></p>
     <p class="sign" id="sign"></p>
+    <p class="visits" id="visits" hidden><span>👀 방문한 친구</span><img id="vImg" alt="오늘과 전체 방문 수" height="22"></p>
   </div>
 </header>
 
@@ -139,6 +143,8 @@ const SITE={
   name:'배움 놀이터',
   cls:'4학년 3반',
   teacher:'김은상',
+  /* 방문자 수 세기: 이 주소 이름으로 hits.sh에서 셉니다. 비워 두면 방문자 수가 나오지 않아요. */
+  hits:'ainoia.github.io/games',
   notice:'선생님이 경기장을 열면, 화면에 나온 참가 코드 4자리를 넣고 들어와요!',
   games:[
     {folder:'angle-racing',cat:'math',title:'각도 레이싱',desc:'카트를 몰고 달리며 각도 문제를 맞히면 부스터가 팡! 친구들과 함께 레이스해요.',
@@ -173,6 +179,9 @@ const SITE={
 /* ============================== */
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.title=SITE.name;$('title').textContent=SITE.name;$('notice').textContent=SITE.notice;
+if(SITE.hits&&/^https?:$/.test(location.protocol)&&/github\.io$/.test(location.hostname)){const v=$('visits'),im=$('vImg');
+  im.src='https://hits.sh/'+SITE.hits.replace(/^https?:\/\//,'').replace(/\/+$/,'')+'.svg?view=today-total&style=flat&label='+encodeURIComponent('오늘 / 전체')+'&color=%23e0703a&labelColor=%23284f43';
+  im.onload=()=>{v.hidden=false};im.onerror=()=>{v.hidden=true}}
 if(SITE.teacher){$('sign').textContent=`담임 ${SITE.teacher} 선생님`;$('made').textContent=`🎮 ${SITE.name}의 모든 게임은 ${SITE.teacher} 선생님이 우리 반을 위해 만들었어요.`}
 const d=new Date(),W='일월화수목금토';$('date').textContent=(SITE.cls?SITE.cls+' · ':'')+`${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일`;
 const ART={
