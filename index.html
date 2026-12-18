@@ -67,7 +67,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px soli
     </div>
     <div class="small" id="tMsg"></div>
   </div>
-  <div class="ver" id="verTag">버전 12.18-8</div>
+  <div class="ver" id="verTag">버전 12.18-9</div>
 </section>
 
 <style>
@@ -700,10 +700,9 @@ function choose(i){
   btns[i].classList.add(ok?'right':'wrong');
   S.st[q.u][1]++;
   if(ok){
-    S.st[q.u][0]++;S.m[q.u].e++;B.combo++;snd('ok');
+    S.st[q.u][0]++;MR(B.me).e++;B.combo++;snd('ok');
     if(B.mode==='review')S.w.splice(B.qi,1);
     if(B.phase==='capture'){saveLocal();return capture(true)}
-    if(B.me>=12)MR(B.me).e++;
     netSend({t:'ok'});
     const ft=B.mode==='review'?TY(q.u):TY(B.fid),m=eff(TY(B.me),ft);let dmg=m===2?4:m===.5?1:2;const bonus=[];
     if(m===2)bonus.push(`효과가 굉장해요! (${TY(B.me)} → ${ft})`);if(m===.5)bonus.push(`효과가 별로예요… (${TY(B.me)} → ${ft})`);
@@ -747,7 +746,7 @@ function finish(res){
     else{m.e+=B.gold?3:2;if(B.gold)m.g=1;h=`<h2>또 만났네요!</h2><div class="mons">${MON(u,stg(u),{gold:B.gold})}</div><p>이미 도감에 있어서 경험치를 ${B.gold?3:2} 더 받았어요.</p>`}}
   if(res==='escape'){h=`<h2>칠성몬이 도망갔어요</h2><div class="mons">${MON(fid,1,{gold:B.gold})}</div><p>틀린 문제는 복습에 모였어요. 다시 도전해요!</p>`}
   if(res==='lose'){h=`<h2>${jo(nameOf(B.me),'이','가')} 지쳤어요</h2><div class="mons">${MON(B.me,stg(B.me))}</div><p>괜찮아요! 틀린 문제를 복습하고 다시 와요.</p>`}
-  if(res==='gymwin'){snd('win');const first=!S.b[u];S.b[u]=1;m.e+=3;h=`<h2>${U[u].n} 관장을 이겼어요!</h2><div class="mons">${MON(u,3)}</div><p>${first?'★ 배지를 받았어요!':'다시 이겼어요!'} 경험치 +3</p>`}
+  if(res==='gymwin'){snd('win');const first=!S.b[u];S.b[u]=1;MR(B.me).e+=3;h=`<h2>${U[u].n} 관장을 이겼어요!</h2><div class="mons">${MON(B.me,stg(B.me),{gold:MR(B.me).g})}</div><p>${first?'★ 배지를 받았어요!':'다시 이겼어요!'} ${nameOf(B.me)} 경험치 +3</p>`}
   if(res==='reviewwin'){snd('win');h=`<h2>복습 완료!</h2><div class="mons">${BALL.replace('<svg','<svg width="110"')}</div><p>틀렸던 문제를 다시 맞혔어요. 남은 복습 ${S.w.length}문제</p>`}
   saveLocal();
   const evo=ALL.find(i=>MR(i).c&&stg(i)>B.before[i]);
@@ -1215,7 +1214,7 @@ function raidAnswer(i){
   if(RS.lock||!RS.q||!RS.st||RS.st.phase!=='fight')return;RS.lock=true;
   const q=RS.q,ok=q.ch[i]===q.a,bs=[...document.querySelectorAll('#rChoices button')];bs[i].classList.add(ok?'right':'wrong');
   S.st[q.u][1]++;
-  if(ok){S.st[q.u][0]++;S.m[q.u].e++;RS.combo++;const dm=RS.combo>=3?2:1;RS.dmg+=dm;if(RS.rid)netSend({t:'hit',d:dm});else try{RS.conn.send({t:'hit',d:dm})}catch(e){}
+  if(ok){S.st[q.u][0]++;MR(S.comp).e++;RS.combo++;const dm=RS.combo>=3?2:1;RS.dmg+=dm;if(RS.rid)netSend({t:'hit',d:dm});else try{RS.conn.send({t:'hit',d:dm})}catch(e){}
     snd('ok');$('#rMsg').textContent=`정답! 보스에게 ${dm}만큼 공격${dm>1?' (콤보!)':''}`;$('#rMsg').className='msg ok';saveLocal();drawRaidTop();setTimeout(raidQ,700)}
   else{RS.combo=0;snd('no');bs.forEach(b=>{if(q.ch[+b.dataset.rch]===q.a)b.classList.add('right')});
     if(!S.w.some(x=>x.q===q.q)){S.w.push(q);if(S.w.length>30)S.w.shift()}saveLocal();
@@ -1429,7 +1428,7 @@ function duelQ(){const d=DU;d.q=seeded(d.seed*31+d.i,()=>makeQ(d.u));d.answered=
     if(!NET.info.has(d.opId)){if(Date.now()-d.seen>8000)duelEnd('gone')}else d.seen=Date.now()},500)}
 function duelAnswer(i){const d=DU;if(!d||d.answered||d.i<0)return;d.answered=true;const q=d.q,ok=i>=0&&q.ch[i]===q.a,btns=[...document.querySelectorAll('#choices button')];
   if(i>=0)btns[i].classList.add(ok?'right':'wrong');btns.forEach(b=>{if(q.ch[+b.dataset.ch]===q.a)b.classList.add('right')});
-  S.st[q.u][1]++;if(ok){S.st[q.u][0]++;S.m[q.u].e++;snd('ok')}else snd('no');saveLocal();
+  S.st[q.u][1]++;if(ok){S.st[q.u][0]++;snd('ok')}else snd('no');saveLocal();
   d.mine=(d.mine||0)+(ok?1:0);d.ref.child('r/'+d.i+'/'+d.side).set(ok?1:0);
   $('#msg').textContent=(ok?'정답! ':i<0?'시간이 끝났어요. ':'아쉬워요! ')+`${d.opName}${bat(d.opName)?'이':'가'} 푸는 걸 기다려요…`;$('#msg').className='msg '+(ok?'ok':'no');duelCheck()}
 function duelCheck(){const d=DU;if(!d||d.resolving)return;const a=(d.ans[d.i]||{});if(a[d.side]==null||a[d.op]==null)return;d.resolving=true;
