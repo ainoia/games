@@ -163,6 +163,8 @@ const SITE={
      tags:['4학년 국어','원인과 결과','모둠 릴레이'],how:'선생님: 방 만들기<br>모둠별로 코드 넣고 참가',color:'#e0703a',art:'relay'},
     {folder:'daegu-marble/daegu',cat:'soc',title:'대구 한 바퀴',desc:'대구 9개 구·군을 돌며 땅을 사고 건물을 지어요. 사회 문제를 맞히면 땅값이 할인돼요!',
      tags:['4학년 사회','최대 4명','대구 마블'],how:'혼자: 컴퓨터와 하기<br>함께: 방 만들고 코드로 참가',color:'#2f9e8f',art:'daegu'},
+    {folder:'pair-cards',cat:'multi',title:'마법사의 짝꿍 카드',desc:'카드를 두 장씩 뒤집어 문제와 답의 짝을 찾아요. 마법 주문 카드가 나오면 판이 뒤집혀요!',
+     tags:['수학·영어·국어·사회·과학·한자','혼자·2~4명','반 전체 달리기'],how:'번호와 별명을 적고 시작!<br>달리기는 선생님이 열면 들어가요',color:'#54357a',art:'pair'},
     {folder:'snowball',cat:'multi',title:'눈싸움 대작전',desc:'귀여운 동물 친구가 되어 눈덩이를 던져요. 아웃되면 문제를 맞혀야 다시 나가요!',
      tags:['단체전·개인전','최대 30명','동물 30종'],how:'선생님: 「경기장 열기」<br>친구들: 코드 4자리 넣고 「참가하기」',color:'#3d7bff',art:'snow'},
     {folder:'rune-forest',cat:'multi',title:'룬의 숲 서바이벌',desc:'몰려오는 몬스터를 피해 살아남아요. 레벨업할 때 문제를 맞히면 능력을 2개나 얻어요!',
@@ -193,6 +195,7 @@ if(SITE.counter&&/^https?:$/.test(location.protocol)&&/github\.io$/.test(locatio
 if(SITE.teacher){$('sign').textContent=`담임 ${SITE.teacher} 선생님`;$('made').textContent=`🎮 ${SITE.name}의 모든 게임은 ${SITE.teacher} 선생님이 우리 반을 위해 만들었어요.`}
 const d=new Date(),W='일월화수목금토';$('date').textContent=(SITE.cls?SITE.cls+' · ':'')+`${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일`;
 const ART={
+pair:`<img src="./pair-cards/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 byeol:`<img src="./byeolharang/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 snow:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#dff0fb"/><path d="M0 130q80-30 160 0t160 0v70H0z" fill="#fff"/>
 <circle cx="40" cy="30" r="3" fill="#fff"/><circle cx="120" cy="20" r="2.5" fill="#fff"/><circle cx="210" cy="40" r="3" fill="#fff"/><circle cx="290" cy="22" r="2.5" fill="#fff"/><circle cx="260" cy="70" r="2" fill="#fff"/>
