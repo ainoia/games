@@ -67,7 +67,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px soli
     </div>
     <div class="small" id="tMsg"></div>
   </div>
-  <div class="ver" id="verTag">버전 12.18-3</div>
+  <div class="ver" id="verTag">버전 12.18-4</div>
 </section>
 
 <style>
@@ -653,7 +653,7 @@ function startBattle(mode,u){
   closeModal();
   if(mode==='review'&&!S.w.length)return;
   B={mode,u,combo:0,phase:'fight',before:ALL.map(stg),rare:-1};
-  if(mode==='wild'){const same=NEW.map((x,i)=>x.t===TYU[u]?20+i:-1).filter(i=>i>=0);if(Math.random()<.06){B.rare=pick(RAREPOOL);B.gold=false;B.fmax=4;B.tag='✦ 희귀 칠성몬! ✦'}else if(same.length&&Math.random()<.45){B.rare=pick(same);B.gold=false;B.fmax=3;B.tag='야생 칠성몬'}else{B.gold=Math.random()<1/7;B.fmax=B.gold?4:3;B.tag=B.gold?'반짝이는 칠성몬!':'야생 칠성몬'}B.fs=1;B.mmax=5}
+  if(mode==='wild'){const same=NEW.map((x,i)=>x.t===TYU[u]?20+i:-1).filter(i=>i>=0);if(Math.random()<.06){B.rare=pick(RAREPOOL);B.gold=false;B.fmax=4;B.tag='✦ 희귀 칠성몬! ✦'}else if(same.length&&(B.k=pick([u,...same]))!==u){B.rare=B.k;B.gold=false;B.fmax=3;B.tag='야생 칠성몬'}else{B.gold=Math.random()<1/7;B.fmax=B.gold?4:3;B.tag=B.gold?'반짝이는 칠성몬!':'야생 칠성몬'}B.fs=1;B.mmax=5}
   if(mode==='gym'){B.fs=3;B.fmax=6;B.mmax=3;B.tag=`${U[u].n} 관장`}
   if(mode==='review'){B.fs=1;B.fmax=Math.min(5,S.w.length);B.mmax=5;B.tag='도망친 문제 몬스터'}
   if(mode==='wild')B.fmax*=2;if(mode==='gym')B.fmax=12;if(mode==='review')B.fmax*=2;
@@ -1562,7 +1562,7 @@ drawSky();
 try{$('#roomTitle').value=getRoom()}catch(e){}
 const sv=loadLocal();if(sv&&sv.name){const bc=$('#btnCont'),bn=$('#btnNew');bc.hidden=false;bc.classList.remove('ghost');bc.textContent=`${sv.name}(으)로 이어서 하기 ▶`;bn.parentNode.insertBefore(bc,bn);bn.classList.add('ghost');bn.textContent='다른 이름으로 새로 시작';$('#nameIn').placeholder='새로 시작할 때만 이름을 써요'}
 try{const b=localStorage.getItem(BAK),o=b&&JSON.parse(b);if(o&&o.name){$('#btnBak').hidden=false;$('#btnBak').textContent=`지난 기록 되살리기 (${o.name})`}}catch(e){}
-window.__T={G,U,MON,RS,P,map,mini,NET,b:()=>B,s:()=>S,du:()=>DU,trd:()=>TRD};
+window.__T={G,U,MON,RS,P,map,mini,NET,b:()=>B,s:()=>S,du:()=>DU,trd:()=>TRD,startWild:u=>startBattle("wild",u),SPN};
 }
 </script>
 </body>
