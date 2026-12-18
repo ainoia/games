@@ -67,7 +67,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px soli
     </div>
     <div class="small" id="tMsg"></div>
   </div>
-  <div class="ver" id="verTag">버전 12.18-9</div>
+  <div class="ver" id="verTag">버전 12.18-10</div>
 </section>
 
 <style>
@@ -352,18 +352,18 @@ const jo=(w,a,b)=>w+(bat(w)?a:b);
 
 /* ---------- 단원과 칠성몬 ---------- */
 const U=[
-{n:'큰 수',s:1,c:'#b0773f',m:['자갈곰','바위곰','절벽대곰'],y:'만'},
-{n:'각도',s:1,c:'#4fb3e8',m:['서리여우','빙하여우','눈보라구미호'],y:'∠'},
-{n:'곱셈과 나눗셈',s:1,c:'#8d99ae',m:['톱니돌이','증기골렘','메카타이탄'],y:'×'},
-{n:'평면도형의 이동',s:1,c:'#2ec4a6',m:['산들사슴','돌풍사슴','폭풍엘크'],y:'↻'},
-{n:'막대그래프',s:1,c:'#5cb85c',m:['새싹강아지','가시늑대','덤불사냥개'],y:'▮'},
-{n:'규칙 찾기',s:1,c:'#b07cff',m:['실애벌레','고치번데기','달빛여왕나방'],y:'…'},
-{n:'분수의 덧셈과 뺄셈',s:2,c:'#ff7f3f',m:['불씨쥐','화염페럿','불꽃족제비'],y:'½'},
-{n:'삼각형',s:2,c:'#e63946',m:['아기용','꼬마드레이크','최강드래코'],y:'△'},
-{n:'소수의 덧셈과 뺄셈',s:2,c:'#2f9fe0',m:['물방울올챙이','급류개구리','폭포두꺼비'],y:'.1'},
-{n:'사각형',s:2,c:'#8a7f73',m:['수정거북','정동거북','다이아베히모스'],y:'□'},
-{n:'꺾은선그래프',s:2,c:'#f2b705',m:['번쩍병아리','전기매','천둥독수리'],y:'↗'},
-{n:'다각형',s:2,c:'#7b5ea7',m:['별해파리','성운가오리','우주리바이어던'],y:'7'}
+{n:'큰 수',s:1,no:1,c:'#b0773f',m:['자갈곰','바위곰','절벽대곰'],y:'만'},
+{n:'각도',s:1,no:2,c:'#4fb3e8',m:['서리여우','빙하여우','눈보라구미호'],y:'∠'},
+{n:'곱셈과 나눗셈',s:1,no:3,c:'#8d99ae',m:['톱니돌이','증기골렘','메카타이탄'],y:'×'},
+{n:'평면도형의 이동',s:2,no:6,c:'#2ec4a6',m:['산들사슴','돌풍사슴','폭풍엘크'],y:'↻'},
+{n:'막대그래프',s:1,no:5,c:'#5cb85c',m:['새싹강아지','가시늑대','덤불사냥개'],y:'▮'},
+{n:'관계와 규칙',s:1,no:6,c:'#b07cff',m:['실애벌레','고치번데기','달빛여왕나방'],y:'…'},
+{n:'분수의 덧셈과 뺄셈',s:2,no:1,c:'#ff7f3f',m:['불씨쥐','화염페럿','불꽃족제비'],y:'½'},
+{n:'삼각형',s:1,no:4,c:'#e63946',m:['아기용','꼬마드레이크','최강드래코'],y:'△'},
+{n:'소수의 덧셈과 뺄셈',s:2,no:3,c:'#2f9fe0',m:['물방울올챙이','급류개구리','폭포두꺼비'],y:'.1'},
+{n:'사각형',s:2,no:2,c:'#8a7f73',m:['수정거북','정동거북','다이아베히모스'],y:'□'},
+{n:'꺾은선그래프',s:2,no:5,c:'#f2b705',m:['번쩍병아리','전기매','천둥독수리'],y:'↗'},
+{n:'다각형',s:2,no:4,c:'#7b5ea7',m:['별해파리','성운가오리','우주리바이어던'],y:'7'}
 ];
 
 const shade=(h,p)=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;const m=x=>Math.max(0,Math.min(255,Math.round(p<0?x*(1+p):x+(255-x)*p)));return `rgb(${m(r)},${m(g)},${m(b)})`};
@@ -593,7 +593,7 @@ function bar(){const caught=S.m.filter(m=>m.c).length,badges=S.b.filter(Boolean)
 
 function renderDex(){
   $('#dexBar').innerHTML=bar();
-  const where=t=>{const k=TYU.indexOf(t);return k>=0?`${U[k].s}-${k%6+1} ${BIO[k].n}<br>${U[k].n}`:`희귀 · ${t}`};
+  const where=t=>{const k=TYU.indexOf(t);return k>=0?`${U[k].s}-${U[k].no} ${BIO[k].n}<br>${U[k].n}`:`희귀 · ${t}`};
   const gb=id=>S.pvp.c>0&&MR(id).c&&!MR(id).g?`<button data-gold="${id}" style="background:#ffd23f">✨ 반짝</button>`:'';
   const H=t=>`<h2 class="ttl" style="grid-column:1/-1;font-size:30px;margin-top:18px">${t}</h2>`;
   const cU=u=>{const x=U[u],m=S.m[u],[r,t]=S.st[u],st=stg(u),nx=st===1?8:st===2?20:null,pct=nx?Math.min(100,Math.round(m.e/nx*100)):100;
@@ -611,7 +611,7 @@ function renderDex(){
     <div class="row"><span>맞힌 문제 ${m.e}</span>${gb(id)}${S.comp===id?'<span>함께하는 중</span>':`<button data-pal="${id}">함께하기</button>`}</div></div>`};
   const byT=t=>NEW.map((x,i)=>x.t===t?20+i:-1).filter(i=>i>=0);
   const cnt=ids=>ids.filter(id=>MR(id).c).length;
-  const baseIds=[...Array(12).keys()].flatMap(u=>[u,...byT(TYU[u])]);
+  const baseIds=ORD.flatMap(u=>[u,...byT(TYU[u])]);
   const rareIds=RARE.flatMap((x,j)=>[12+j,...byT(x.t)]);
   const pv=S.pvp,ttl=titleOf(pv.w);
   $('#dexBody').innerHTML=`<div class="pvpbox"><b style="font-size:22px">⚔ 친구 대결</b><span>${ttl?`🏆 ${ttl}`:'아직 칭호가 없어요'}</span><span>${pv.w}승 ${pv.d}무 ${pv.l}패</span><span>✨ 반짝 쿠폰 ${pv.c}장${pv.c?' (아래 칠성몬 카드에서 써요)':''}</span><span class="small">3승마다 쿠폰 · 1승 도전자 · 5승 승부사 · 10승 챔피언 · 20승 칠성 마스터</span><div class="stamps">대결 도장 ${pv.st.length}/${Object.keys(TC).length}: ${Object.keys(TC).map(t=>pv.st.includes(t)?tp(t):tp(t).replace('class="tp"','class="tp off"')).join('')}</div></div>`+H(`지역 칠성몬 <span class="small">각 지역 풀숲에서 만나요 · ${cnt(baseIds)}/${baseIds.length}</span>`)
@@ -690,7 +690,7 @@ function nextQ(){
   drawArena();
   const q=B.q;let head='';
   if(B.phase==='capture')head='<b style="color:var(--pink)">칠성볼 문제!</b> 맞히면 잡을 수 있어요.<br>';
-  else if(B.mode==='review')head=`<span class="small">${U[q.u].s}-${q.u%6+1} ${U[q.u].n}</span><br>`;
+  else if(B.mode==='review')head=`<span class="small">${U[q.u].s}-${U[q.u].no} ${U[q.u].n}</span><br>`;
   $('#qText').innerHTML=head+q.q;$('#qFig').innerHTML=q.fig||'';
   $('#choices').innerHTML=q.ch.map((c,i)=>`<button data-ch="${i}"><span class="k">${i+1}</span><span>${c}</span></button>`).join('');
 }
@@ -827,14 +827,14 @@ function tryStep(dir){
 }
 function interact(x,y){
   const k=x+','+y;
-  if(sign[k]!==undefined){const u=sign[k],m=S.m[u],nm=m.c?nameOf(u):'???';toast(`<img class="ti" src="${ENV[u]}" alt=""><b>${U[u].s}-${u%6+1} ${U[u].n} · ${BIO[u].n}</b><br>풀숲에 ${jo(nm,'이','가')} 살아요 · 관장 배지 ${S.b[u]?'★ 받음':'아직'}`)}
+  if(sign[k]!==undefined){const u=sign[k],m=S.m[u],nm=m.c?nameOf(u):'???';toast(`<img class="ti" src="${ENV[u]}" alt=""><b>${U[u].s}-${U[u].no} ${U[u].n} · ${BIO[u].n}</b><br>풀숲에 ${jo(nm,'이','가')} 살아요 · 관장 배지 ${S.b[u]?'★ 받음':'아직'}`)}
   else if(map[y][x]===TL.BX){if(S.w.length)startBattle('review',0);else toast('복습할 문제가 없어요. 아주 잘하고 있어요!')}
 }
 function arrive(){
   S.pos={x:P.x,y:P.y,v:2};saveLocal();
   const z=zoneOf[P.y][P.x],side=P.x<36?1:2;
   if(side!==curSide){curSide=side;toast(side===1?'1학기 햇살섬':'2학기 달빛섬')}
-  if(z!==curZone){curZone=z;if(z>=0)toast(`<img class="ti" src="${ENV[z]}" alt="">${U[z].s}-${z%6+1} <b>${U[z].n}</b> · ${BIO[z].n}`)}
+  if(z!==curZone){curZone=z;if(z>=0)toast(`<img class="ti" src="${ENV[z]}" alt="">${U[z].s}-${U[z].no} <b>${U[z].n}</b> · ${BIO[z].n}`)}
   const t=map[P.y][P.x];
   if(t===TL.DR){const u=door[P.x+','+P.y];P.path=[];held=null;
     if(S.m[u].c)startBattle('gym',u);
@@ -962,7 +962,7 @@ function tileOld(x,y,px,py,ts,noG){
   else if(t===TL.WL||t===TL.DR){ground(x,y,px,py,b);g.fillStyle='#fff1d0';g.fillRect(px-1,py,s+2,s*.95);g.fillStyle='#e8d3a8';g.fillRect(px-1,py+s*.86,s+2,s*.09);
     if(t===TL.WL){rr(px+s*.28,py+s*.22,s*.44,s*.36,4);g.fillStyle='#8fd3ff';g.fill();g.strokeStyle='#24304d';g.lineWidth=2;g.stroke()}
     else{rr(px+s*.24,py+s*.18,s*.52,s*.8,s*.22);g.fillStyle='#a0622d';g.fill();g.strokeStyle='#24304d';g.lineWidth=2;g.stroke();circ(px+s*.66,py+s*.6,s*.045,'#ffd23f')}}
-  else if(t===TL.SG){if(!noG)ground(x,y,px,py,b);g.fillStyle='#8b5a2b';g.fillRect(cx-s*.05,py+s*.5,s*.1,s*.42);rr(px+s*.06,py+s*.12,s*.88,s*.46,6);g.fillStyle='#f0c48a';g.fill();g.strokeStyle='#8b5a2b';g.lineWidth=2.5;g.stroke();g.fillStyle='#5a3713';g.font=FONT(s*.3);g.textAlign='center';g.textBaseline='middle';g.fillText(`${U[u].s}-${u%6+1}`,cx,py+s*.36)}
+  else if(t===TL.SG){if(!noG)ground(x,y,px,py,b);g.fillStyle='#8b5a2b';g.fillRect(cx-s*.05,py+s*.5,s*.1,s*.42);rr(px+s*.06,py+s*.12,s*.88,s*.46,6);g.fillStyle='#f0c48a';g.fill();g.strokeStyle='#8b5a2b';g.lineWidth=2.5;g.stroke();g.fillStyle='#5a3713';g.font=FONT(s*.3);g.textAlign='center';g.textBaseline='middle';g.fillText(`${U[u].s}-${U[u].no}`,cx,py+s*.36)}
   else if(t===TL.BX){if(!noG)ground(x,y,px,py,b);g.fillStyle='#8b5a2b';g.fillRect(cx-s*.05,py+s*.6,s*.1,s*.34);rr(px+s*.16,py+s*.14,s*.68,s*.5,s*.14);g.fillStyle='#ff7aa8';g.fill();g.strokeStyle='#24304d';g.lineWidth=2.5;g.stroke();g.fillStyle='#fff';g.font=FONT(s*.2);g.textAlign='center';g.textBaseline='middle';g.fillText('복습',cx,py+s*.4);
     if(S.w.length){circ(px+s*.84,py+s*.16,s*.16,'#ef476f');g.fillStyle='#fff';g.font=FONT(s*.2);g.fillText(S.w.length,px+s*.84,py+s*.17)}}
 }
@@ -1074,7 +1074,8 @@ function showMap(){closeModal();B=null;$('#mapBar').innerHTML=bar();show('scrMap
 const TEAMC=['#ff6b6b','#ffa62b','#f2c500','#2ec4b6','#4d96ff','#b07cff'];
 const RID=c=>'chilsungmon-raid-'+c;
 function loadPeer(){return new Promise((res,rej)=>{if(window.Peer)return res();const s=document.createElement('script');s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
-const UNITSETS=[...U.map((x,i)=>({k:'u'+i,t:`${x.s}-${i%6+1} ${x.n}`,u:[i]})),{k:'s1',t:'1학기 전체',u:[0,1,2,3,4,5]},{k:'s2',t:'2학기 전체',u:[6,7,8,9,10,11]},{k:'all',t:'1·2학기 전체',u:U.map((_,i)=>i)}];
+const ORD=U.map((_,i)=>i).sort((a,b)=>U[a].s-U[b].s||U[a].no-U[b].no);
+const UNITSETS=[...ORD.map(i=>({k:'u'+i,t:`${U[i].s}-${U[i].no} ${U[i].n}`,u:[i]})),{k:'s1',t:'1학기 전체',u:ORD.filter(i=>U[i].s===1)},{k:'s2',t:'2학기 전체',u:ORD.filter(i=>U[i].s===2)},{k:'all',t:'1·2학기 전체',u:ORD.slice()}];
 
 /* 선생님(방장) */
 const RH={bk:-1,peer:null,code:'',conns:new Map(),pl:new Map(),phase:'lobby',hp:0,max:0,set:'u0',dur:300,diff:10,end:0,boss:0,feed:[],tick:null};
@@ -1207,7 +1208,7 @@ function raidQ(){
   if(!RS.st||RS.st.phase!=='fight')return;
   padClear();RS.lock=false;const us=RS.st.units||[0];RS.q=makeQ(pick(us));
   $('#rMsg').textContent='';$('#rMsg').className='msg';
-  $('#rqText').innerHTML=`<span class="small">${U[RS.q.u].s}-${RS.q.u%6+1} ${U[RS.q.u].n}</span><br>`+RS.q.q;$('#rqFig').innerHTML=RS.q.fig||'';
+  $('#rqText').innerHTML=`<span class="small">${U[RS.q.u].s}-${U[RS.q.u].no} ${U[RS.q.u].n}</span><br>`+RS.q.q;$('#rqFig').innerHTML=RS.q.fig||'';
   $('#rChoices').innerHTML=RS.q.ch.map((c,i)=>`<button data-rch="${i}"><span class="k">${i+1}</span><span>${c}</span></button>`).join('');
 }
 function raidAnswer(i){
@@ -1393,7 +1394,7 @@ function invite(to,k){if(busy())return;const p=NET.info.get(to);if(!p)return toa
 function gotInvite(v){const ref=NET.ref.child((v.k==='duel'?'duel/':'tr/')+v.x);
   if(busy()||(!$('#modal').hidden&&$('#mbox').textContent.includes('대답을 기다려요'))){ref.child('acc').set(2);return}
   ref.once('value').then(s=>{const base=s.val();if(!base||base.b!==NET.id)return;
-    modal(`<h2>${esc(base.an)}의 ${v.k==='duel'?'⚔ 대결':'🔁 교환'} 신청!</h2><p>${v.k==='duel'?`${base.u>=0?`${U[base.u].s}-${base.u%6+1} ${U[base.u].n} 문제로 `:''}대결해요. 같은 문제를 풀고 맞힌 만큼 공격해요.`:'서로 없는 칠성몬을 하나씩 바꿔요.'}</p><div class="btns"><button id="invYes">좋아요!</button><button id="invNo" style="background:#fff">다음에</button></div>`);
+    modal(`<h2>${esc(base.an)}의 ${v.k==='duel'?'⚔ 대결':'🔁 교환'} 신청!</h2><p>${v.k==='duel'?`${base.u>=0?`${U[base.u].s}-${U[base.u].no} ${U[base.u].n} 문제로 `:''}대결해요. 같은 문제를 풀고 맞힌 만큼 공격해요.`:'서로 없는 칠성몬을 하나씩 바꿔요.'}</p><div class="btns"><button id="invYes">좋아요!</button><button id="invNo" style="background:#fff">다음에</button></div>`);
     const tm=setTimeout(()=>{if($('#mbox').textContent.includes('신청!'))closeModal()},19000);
     $('#invYes').onclick=()=>{clearTimeout(tm);ref.child('acc').set(1);if(v.k==='duel')duelOpen(v.x,'b',base);else tradeOpen(v.x,'b',base)};
     $('#invNo').onclick=()=>{clearTimeout(tm);ref.child('acc').set(0);closeModal()}})}
@@ -1498,7 +1499,7 @@ function heroPick(){
   modal(`<h2>내 주인공을 골라요</h2><div class="pickg" style="grid-template-columns:repeat(2,minmax(0,1fr))">${[['kai','카이'],['rin','린']].map(([k,n])=>`<button data-hero="${k}"><img src="${HERO[k].f[0]}" alt="${n}" style="height:min(42vh,300px);width:auto"><span style="font-size:22px">${n}</span></button>`).join('')}</div>`);
 }
 function starterPick(){
-  modal(`<h2>함께 모험할 첫 칠성몬을 골라요</h2><p class="small">칠성몬마다 속성이 있어요. 나중에 여러 칠성몬을 모아 상대에 맞게 골라 싸워요!</p><div class="pickg">${[0,1,6].map(u=>`<button data-starter="${u}">${MON(u,1)}<span>${U[u].m[0]}</span><small>${U[u].s}-${u%6+1} ${U[u].n}</small></button>`).join('')}</div>`);
+  modal(`<h2>함께 모험할 첫 칠성몬을 골라요</h2><p class="small">칠성몬마다 속성이 있어요. 나중에 여러 칠성몬을 모아 상대에 맞게 골라 싸워요!</p><div class="pickg">${[0,1,6].map(u=>`<button data-starter="${u}">${MON(u,1)}<span>${U[u].m[0]}</span><small>${U[u].s}-${U[u].no} ${U[u].n}</small></button>`).join('')}</div>`);
 }
 function enter(){closeModal();placePlayer();showMap();const rt=($('#roomTitle').value||'').trim();if(/^\d{4}$/.test(rt))setRoom(rt);else if(rt==='')setRoom('');const r=rt||getRoom();if(r&&!NET.on)netStart(r)}
 function showSave(){
