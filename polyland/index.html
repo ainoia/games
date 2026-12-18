@@ -300,19 +300,37 @@ function svQuizDone(p,ok){if(!SV.quizFor)return;SV.quizFor=0;SV.diag=true;
   if(ok&&!SV.bonusTurn){setMsg('정답! 한 번 더 해요 🎁','ok');push();setTimeout(()=>giveBonus(p),1800)}
   else{if(ok)setMsg('정답!','ok');push();setTimeout(nextTurn,1600)}}
 /* bots */
-function botTurn(p){if(!SV||SV.phase!=='play'||cur()!==p)return;const n=SV.mission,h=p.home,c=homeC(h);let best=null;
-  for(let t=0;t<60;t++){const ang=Math.atan2(...outDir(h).slice().reverse())+(Math.random()-.5)*1.4,o=[Math.cos(ang),Math.sin(ang)],pp=[-o[1],o[0]];
-    const base=[c[0]+o[0]*.4,c[1]+o[1]*.4],w=.45,S=[base[0]+pp[0]*w,base[1]+pp[1]*w],R=[base[0]-pp[0]*w,base[1]-pp[1]*w];
-    const rad=Math.max(1.3,Math.sqrt(1.5*SV.maxGain/Math.PI)*(.8+Math.random()*.3)),V=[];
-    for(let j=1;j<=n-2;j++){const f=Math.PI*j/(n-1);V.push([base[0]+rad*(Math.cos(f)*pp[0]+Math.sin(f)*o[0]),base[1]+rad*(Math.cos(f)*pp[1]+Math.sin(f)*o[1])])}
-    if(at(SV.board,S)!==p.id||at(SV.board,R)!==p.id)continue;
-    if(V.every(v=>v[0]>.5&&v[1]>.5&&v[0]<BW-.5&&v[1]<BH-.5&&at(SV.board,v)===0)){best={S,V,R};break}
-    if(!best)best={S,V,R}}
-  if(!best){best={S:SV.stone,V:[],R:c}}
+function ringCount(pt,r,test){let c=0;for(let k=0;k<8;k++){const a=k*Math.PI/4;if(test(at(SV.board,[pt[0]+Math.cos(a)*r,pt[1]+Math.sin(a)*r])))c++}return c}
+function botPlan(p,strict){const n=SV.mission,id=p.id,own=[];
+  for(let y=.125;y<BH;y+=.25)for(let x=.125;x<BW;x+=.25)if(at(SV.board,[x,y])===id)own.push([x,y]);
+  if(!own.length)return null;
+  const isOwn=v=>v===id,isEmpty=v=>v===0,L=[[8,7,1],[6,5,.5],[4,4,.25]][strict],needE=L[0],needO=L[1],gmin=L[2];
+  const rmax=Math.sqrt(2*SV.maxGain/Math.PI)*1.05;let best=null;
+  for(let t=0;t<1500;t++){
+    const S=own[Math.random()*own.length|0];if(ringCount(S,.3,isOwn)<5)continue;
+    const ang=Math.random()*Math.PI*2,o=[Math.cos(ang),Math.sin(ang)];
+    if(at(SV.board,[S[0]+o[0]*1.2,S[1]+o[1]*1.2])!==0)continue;           // 바깥쪽이 빈 땅이어야 함
+    const sg=Math.random()<.5?1:-1,pp=[-o[1]*sg,o[0]*sg],w=.6+Math.random()*1.3;
+    const R=[S[0]+pp[0]*w-o[0]*.45,S[1]+pp[1]*w-o[1]*.45];                // 도착점: 옆으로 조금, 안쪽으로 조금
+    if(at(SV.board,R)!==id||ringCount(R,.4,isOwn)<needO)continue;          // 도착점 주변이 넉넉히 내 땅
+    const base=[(S[0]+R[0])/2,(S[1]+R[1])/2],rad=1.1+Math.random()*Math.max(.2,rmax-1.1),V=[];
+    for(let j=1;j<=n-2;j++){const f=Math.PI*j/(n-1);V.push([base[0]+rad*(-Math.cos(f)*pp[0]+Math.sin(f)*o[0]),base[1]+rad*(-Math.cos(f)*pp[1]+Math.sin(f)*o[1])])}
+    let ok=true;for(const v of V){if(!(v[0]>.6&&v[1]>.6&&v[0]<BW-.6&&v[1]<BH-.6)||at(SV.board,v)!==0||ringCount(v,.75,isEmpty)<needE){ok=false;break}}
+    if(!ok)continue;
+    const poly=[S,...V,R];let crossed=false;
+    for(let i=1;i<poly.length-2&&!crossed;i++)if(segCross(poly[i],poly[i+1],poly[poly.length-1],poly[0]))crossed=true;
+    for(let i=0;i<poly.length-1&&!crossed;i++)for(let j=i+2;j<poly.length-1;j++)if(segCross(poly[i],poly[i+1],poly[j],poly[j+1])){crossed=true;break}
+    if(crossed)continue;
+    const g=raster(SV.board,poly,0,false)/S2;if(g<gmin||g>SV.maxGain*.8)continue;
+    const score=g+Math.random()*1.5;if(!best||score>best.score)best={S,V,R,score}}
+  return best}
+function botTurn(p){if(!SV||SV.phase!=='play'||cur()!==p)return;
+  let best=botPlan(p,0)||botPlan(p,1)||botPlan(p,2);
+  if(!best){const c=homeC(p.home),o=outDir(p.home);best={S:SV.stone,V:[],R:c}}
   p.plan=best;SV.stone=[r2(best.S[0]),r2(best.S[1])];push();setTimeout(()=>botShot(p),900)}
 function botShot(p){if(!SV||SV.phase!=='play'||cur()!==p||SV.busy)return;const pl=p.plan,k=SV.k;
   const T=k<pl.V.length?pl.V[k]:pl.R,from=SV.stone;const dx=T[0]-from[0],dy=T[1]-from[1];
-  const nz={e:[.13,.15],m:[.07,.08],h:[.035,.04]}[SV.lv]||[.07,.08];
+  const nz={e:[.3,.3],m:[.11,.13],h:[.045,.05]}[SV.lv]||[.11,.13];
   const a=Math.atan2(dy,dx)+gauss()*nz[0],d=Math.hypot(dx,dy)*(1+gauss()*nz[1]),pw=Math.max(0,Math.min(1,(d-MIND)/MAXD));
   svBcast({t:'aim',a,id:p.id});setTimeout(()=>{if(SV&&cur()===p&&!SV.busy)svShoot(p,a,pw)},900)}
 
