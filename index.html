@@ -157,6 +157,8 @@ const SITE={
      tags:['4학년 꺾은선그래프','혼자·레이스'],how:'점 찍기 → 부스터 놓기<br>→ 달리기!',color:'#1f8fd6',art:'line'},
     {folder:'polyland',cat:'math',title:'다각형 땅따먹기',desc:'돌을 튕겨 다각형을 그리고 내 땅으로 돌아오면 땅을 차지해요!',
      tags:['4학년 다각형','최대 4명','봇과 연습'],how:'방향을 정하고<br>꾹 눌러 힘 조절!',color:'#d64a7a',art:'poly'},
+    {folder:'byeolharang',cat:'math',title:'별하랑과 천 년의 거울',desc:'신라 고분에 갇혔어요! 문양을 밀고 뒤집고 돌려 봉인하며, 쓰러질 때마다 강해져서 탈출해요.',
+     tags:['4학년 평면도형의 이동','모험·성장','반 기록판'],how:'난이도를 고르고 탐험 출발!<br>선생님 반 코드를 넣으면 기록판에 올라가요',color:'#b8402c',art:'byeol'},
     {folder:'story-relay',cat:'kor',title:'문장 무덤 릴레이',desc:'모둠 친구들과 차례로 문장을 골라 원인과 결과가 이어지는 이야기를 완성해요!',
      tags:['4학년 국어','원인과 결과','모둠 릴레이'],how:'선생님: 방 만들기<br>모둠별로 코드 넣고 참가',color:'#e0703a',art:'relay'},
     {folder:'daegu-marble/daegu',cat:'soc',title:'대구 한 바퀴',desc:'대구 9개 구·군을 돌며 땅을 사고 건물을 지어요. 사회 문제를 맞히면 땅값이 할인돼요!',
@@ -191,6 +193,7 @@ if(SITE.counter&&/^https?:$/.test(location.protocol)&&/github\.io$/.test(locatio
 if(SITE.teacher){$('sign').textContent=`담임 ${SITE.teacher} 선생님`;$('made').textContent=`🎮 ${SITE.name}의 모든 게임은 ${SITE.teacher} 선생님이 우리 반을 위해 만들었어요.`}
 const d=new Date(),W='일월화수목금토';$('date').textContent=(SITE.cls?SITE.cls+' · ':'')+`${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일`;
 const ART={
+byeol:`<img src="./byeolharang/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 snow:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#dff0fb"/><path d="M0 130q80-30 160 0t160 0v70H0z" fill="#fff"/>
 <circle cx="40" cy="30" r="3" fill="#fff"/><circle cx="120" cy="20" r="2.5" fill="#fff"/><circle cx="210" cy="40" r="3" fill="#fff"/><circle cx="290" cy="22" r="2.5" fill="#fff"/><circle cx="260" cy="70" r="2" fill="#fff"/>
 <g transform="translate(78 120)"><ellipse cy="40" rx="30" ry="7" fill="#b9d3e6"/><ellipse cy="22" rx="18" ry="17" fill="#ff5a6a" stroke="#c23345" stroke-width="3"/><ellipse cy="-8" rx="28" ry="25" fill="#fffafd" stroke="#dcb3c6" stroke-width="3"/>
