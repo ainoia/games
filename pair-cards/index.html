@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8">
+<html lang="ko"><head><meta charset="utf-8"><script src="../menu.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>마법사의 짝꿍 카드</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -402,7 +402,7 @@ function vsAct(g,a,now){g=JSON.parse(JSON.stringify(g));if(g.ph==='end'||a.q!==g
   else if(a.k==='to'){if(g.ph==='show'||now<g.dl&&a.on[me])return;const same=a.on[me];pass();g.ev={k:'to',by:me,off:!same}}
   else return;
   g.q++;return g}
-const VS={id:null,pl:{},g:null,
+window.__baeumMulti=()=>!!(VS.id||RC.id);const VS={id:null,pl:{},g:null,
   /* 기다리는 탁자 목록 */
   lobby(){show('lobby');$('#lbL').innerHTML='<p class="hint">탁자를 찾는 중이에요…</p>';this.lobOff();const r=NET.ref('lob'),f=s=>{const v=s.val()||{},L=Object.entries(v).filter(([,x])=>x&&x.by&&NET.now()-x.t<36e5);
       $('#lbL').innerHTML=L.length?L.map(([id,x])=>`<div class="rw"><div><b>${esc(x.by)}의 탁자</b><small>${esc(x.sn)} · ${DIF[x.d].n} · ${x.c}/4명</small></div><button class="btn sm y" data-j="${esc(id)}" ${x.c>=4?'disabled':''}>${x.c>=4?'꽉 찼어요':'앉기'}</button></div>`).join(''):'<p class="hint" style="text-align:center;padding:26px 0">아직 기다리는 탁자가 없어요. 새 탁자를 만들어 친구를 불러 보세요!</p>'};r.on('value',f);this.lo=()=>r.off('value',f)},

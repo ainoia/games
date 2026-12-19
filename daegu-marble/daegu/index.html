@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="../../menu.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>대구 한 바퀴</title>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
@@ -425,7 +425,7 @@ function push(){if(!SV)return;const m=snap();const t=JSON.stringify(m);if(NET&&N
 
 /* ============ 연결 (Firebase 서버를 거침) ============ */
 const DBURL=window.__db||'https://class-games-f8f6f-default-rtdb.asia-southeast1.firebasedatabase.app',VER='1216';
-let role='none',ME=0,up=()=>{},db=null,offs=[],NET=null;
+window.__baeumMulti=()=>role==='host'||role==='guest';let role='none',ME=0,up=()=>{},db=null,offs=[],NET=null;
 const FB=()=>typeof firebase!=='undefined';
 function dbOn(){if(!db){firebase.initializeApp({databaseURL:DBURL});db=firebase.database()}db.goOnline()}
 const now_=()=>firebase.database.ServerValue.TIMESTAMP,room=c=>db.ref('rooms/daegu/'+c);

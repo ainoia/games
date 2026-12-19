@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="../menu.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>눈싸움 대작전</title>
 <meta name="claude:search" content="빨강 팀과 파랑 팀이 태블릿으로 함께 하는 귀여운 2D 눈싸움 게임. 이글루와 눈 블록 요새, 소나무, 얼음 연못, 큰 눈사람이 있는 눈 마을을 뛰어다니며 눈덩이를 던지고, 체력이 0이 되면 아웃됐다가 기지에서 부활한다. 스피드·멀티샷·파워·회복 아이템, 팀 점수판, 3분 타이머, 미니맵, 순위표가 있고 토끼·곰·고양이·펭귄·강아지·병아리 캐릭터를 고르고 개인전과 단체전을 할 수 있으며, 혼자일 때는 컴퓨터 친구들과 연습한다. 아웃되면 3~6학년 수학·영어·사회·과학 문제를 맞혀야 부활한다. 로그인 없이 참가 코드로 함께 할 수 있다.">
@@ -1800,7 +1800,7 @@ function updateChip(){const c=$('chip');
   if(netMode==='code'&&$('net')&&!$('net').hidden){c.classList.remove('on');$('chipT').textContent='경기장을 열거나 코드로 참가하세요';return}
   if(!room){c.classList.remove('on');$('chipT').textContent='혼자 연습 모드 · 컴퓨터 친구들과 대결해요';return}
   c.classList.add('on');$('chipT').textContent=remotes.size?`같이 하는 중 · ${remotes.size+(me.joined?1:0)}명 참가`:'온라인 · 친구를 기다리는 동안 컴퓨터 친구들과 연습해요'}
-const netMode=window.claude&&claude.use?'room':'code';let isHost=false,netCode='',hostApi=null,hostAuto=true,autoTeam=null;
+const netMode=window.claude&&claude.use?'room':'code';window.__baeumMulti=()=>isHost||!!netCode;let isHost=false,netCode='',hostApi=null,hostAuto=true,autoTeam=null;
 function setAutoTeam(t){autoTeam=t==='r'||t==='b'?t:null;if(autoTeam){const ch=me.team!==autoTeam;me.team=autoTeam;pickTeam(autoTeam);
   if(ch&&me.joined&&mode==='team'){spawnAt(me);me.inv=now()+INV;send(true);toast(TEAM[autoTeam].n+' 팀이 되었어요!',TEAM[autoTeam].c)}}applyMode()}
 if(netMode==='room'){(async()=>{try{room=await claude.use('room')}catch(e){room=null}

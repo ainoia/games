@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="../menu.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>칠성몬 go</title>
 <meta name="claude:search" content="칠성몬 go는 초등학교 4학년 수학 1학기·2학기 12단원 문제를 풀며 몬스터를 잡고 키우는 학습 게임입니다. 단원별 지역을 탐험해 문제 배틀을 하고, 칠성볼로 몬스터를 잡아 도감을 채우고, 문제를 많이 맞히면 진화하며 관장전에서 배지를 모읍니다. 밤하늘의 북두칠성과 귀여운 둥근 글씨의 포켓몬풍 수집형 퀴즈 게임입니다.">
@@ -1259,7 +1259,7 @@ $('#pad .ptools').addEventListener('click',e=>{const b=e.target.closest('[data-p
 /* ---------- 같은 지도 함께하기 + 자동 레이드 ---------- */
 /* ---------- 함께하기 (Firebase 서버를 거쳐요 · 선생님 기기 없이도 돼요) ---------- */
 const DBURL=window.__db||'https://class-games-f8f6f-default-rtdb.asia-southeast1.firebasedatabase.app';
-const NET={on:false,teacher:false,room:'',id:'',db:null,ref:null,subs:[],info:new Map(),others:new Map(),n:0,gauge:0,gmax:10,per:6,r:null,top:[],pending:false,conn:false,off:0,lastInfo:'',lastPos:'',lastPosT:0,rid:0};
+window.__baeumMulti=()=>NET.on;const NET={on:false,teacher:false,room:'',id:'',db:null,ref:null,subs:[],info:new Map(),others:new Map(),n:0,gauge:0,gmax:10,per:6,r:null,top:[],pending:false,conn:false,off:0,lastInfo:'',lastPos:'',lastPosT:0,rid:0};
 const ROOMKEY='chilsungmon-room';
 const getRoom=()=>{try{return localStorage.getItem(ROOMKEY)||''}catch(e){return ''}};
 const setRoom=r=>{try{localStorage.setItem(ROOMKEY,r)}catch(e){}};

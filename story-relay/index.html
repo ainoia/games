@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="../menu.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>문장 무덤 릴레이</title>
 <meta name="claude:search" content="초등 4학년 국어 원인과 결과 릴레이 이야기 만들기 게임. 모둠이 빨간 시작 문장을 뽑고, 한 명씩 문장 무덤에서 이어질 문장을 골라 다섯 문장 이야기를 완성한 뒤 발표하고 서로 평가한다. 달밤 언덕과 비석, 종이 문장 조각이 흩어진 흙밭 그림.">
@@ -240,7 +240,7 @@ const awake=async()=>{try{await navigator.wakeLock.request('screen')}catch{}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('home').hidden)awake()});
 
 // ===================== 진행 엔진 (선생님 기기 또는 혼자 하기) =====================
-let S=null,solo=false,peer=null;const conns=new Map();
+window.__baeumMulti=()=>!!peer;let S=null,solo=false,peer=null;const conns=new Map();
 const cfg=Object.assign({G:6,rt:120,et:180},JSON.parse(ls.get('srCfg')||'{}'));
 const newS=code=>({code,phase:'lobby',r:0,end:0,pause:null,cfg:{...cfg},starts:[],cards:[],dv:0,draws:[],groups:[],players:{},pres:null,votes:{},at:Date.now()});
 const mem=g=>Object.keys(S.players).filter(p=>S.players[p].g===g);

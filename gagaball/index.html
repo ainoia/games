@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="../menu.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>가가볼 대작전</title>
 <meta name="claude:search" content="초등학생 캐릭터들이 팔각형 경기장에서 하는 여러 대의 태블릿이 한 방에 모여 실시간으로 함께 하는 귀여운 가가볼(피구 변형) 웹 게임. 머리 모양이 다른 학생 캐릭터를 골라 조이스틱으로 움직이고 '치기' 버튼으로 공을 쳐서 친구 발에 맞히면 아웃, 마지막까지 남으면 우승. 진행자 화면에서 경기를 시작하고 로봇을 추가할 수 있으며 혼자 연습 모드도 있다. 파스텔 색 사탕 울타리와 물방울 무늬 바닥의 팔각 경기장이 그려진다.">
@@ -164,7 +164,7 @@ let curMe=null,shakeT=0;const swings=[],floats=[];
 const NS=[...Array(8)].map((_,k)=>[Math.cos(k*Math.PI/4),Math.sin(k*Math.PI/4)]),CHG=900,COOL=1000;let coolUntil=0;
 const ROOMS=[['all','반 전체'],['1','1모둠'],['2','2모둠'],['3','3모둠'],['4','4모둠'],['5','5모둠'],['6','6모둠'],['t','선생님']];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-let NET=null,roomNS=null,nroom=null,mode=null,myPeer=null,myName='',myCh=0,roomKey='all',code='';
+window.__baeumMulti=()=>!!mode&&mode!=='solo';let NET=null,roomNS=null,nroom=null,mode=null,myPeer=null,myName='',myCh=0,roomKey='all',code='';
 let peer=null,conn=null;const conns=new Map(),pins=new Map();
 const inp={jx:0,jy:0,h:0,hp:0,cg:0};let chg=null;
 

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="../menu.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>다각형 땅따먹기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -358,7 +358,7 @@ function openClient(c){peer=new window.Peer({debug:0});
 function goHome(){try{peer&&peer.destroy()}catch(e){}peer=conn=null;if(SV)clearInterval(SV.timer);SV=null;CL.role='none';G=null;show('home')}
 
 /* ================= CLIENT ================= */
-const CL={role:'none',board:null,gid:-1,n:0};
+window.__baeumMulti=()=>CL.role==='host'||CL.role==='guest';const CL={role:'none',board:null,gid:-1,n:0};
 let G=null,ME=0,myName='',myAva=0,sendUp=()=>{},lastMsg=-1,lastTurn=-1,shownQ=-1,aimA=0,otherAim=null,anim=null,charging=false,chargeT0=0,tlLeft=TURN_SEC;
 const P=id=>G&&G.players.find(p=>p[0]===id);
 const pName=p=>p[1],pAva=p=>AVAS[p[2]],pCol=p=>p[3],pScore=p=>p[6];

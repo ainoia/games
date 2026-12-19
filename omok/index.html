@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
+<meta charset="UTF-8"><script src="../menu.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>오목 대작전</title>
 <meta name="claude:search" content="교실에서 태블릿으로 하는 오목 게임. 봇과 대결, 한 기기 2인 대결, 4자리 코드로 들어오는 온라인 방에서 자유 1대1 도전, 리그전 순위, 토너먼트 대진표 우승 모드를 지원한다. 기다리는 동안 봇 연습과 친구 경기 관전이 가능하다. 나무 바둑판과 귀여운 둥근 글씨체.">
@@ -431,7 +431,7 @@ function showResult(){if(!CTX||!$('modal').classList.contains('hidden'))return;c
 /* ======================================================
    온라인 (PeerJS · 로그인 없이 4자리 코드)
    ====================================================== */
-let NET={role:null}, L=null, MC={};
+window.__baeumMulti=()=>!!NET.role;let NET={role:null}, L=null, MC={};
 function loadPeer(cb){if(window.Peer)return cb(true);
   const urls=['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];let i=0;
   const go=()=>{const s=document.createElement('script');s.src=urls[i];s.onload=()=>cb(true);s.onerror=()=>{i++;i<urls.length?go():cb(false);};document.head.appendChild(s);};go();}

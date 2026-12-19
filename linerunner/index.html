@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
+<meta charset="UTF-8"><script src="../menu.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>꺾은선 러너</title>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
@@ -915,7 +915,7 @@ function loop(now){
    멀티플레이 레이스 (PeerJS, 로그인 없이 4자리 코드)
    ===================================================== */
 const PFX='linerunner-43-';
-let peer=null, conn=null, myId=null, RACE=null, H=null;
+window.__baeumMulti=()=>!!(RACE||H);let peer=null, conn=null, myId=null, RACE=null, H=null;
 function loadPeer(cb){
   if(window.Peer) return cb(true);
   const urls=['https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'];
