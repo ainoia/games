@@ -168,6 +168,8 @@ const SITE={
      tags:['4학년 지도','오픈월드 탐험','이어서 하기'],how:'내 번호를 고르고<br>비밀 그림 3개로 들어가요',color:'#cf5440',art:'dongne'},
     {folder:'kkoma-museum',cat:'soc',title:'나는야 꼬마 관장: 대구 국가유산 박물관',desc:'대구의 국가유산을 조사하고 전시해 나만의 박물관을 키워요. 친구 박물관에 놀러 가 방명록도 남겨요!',
      tags:['4학년 국가유산','박물관 키우기','이어서 하기'],how:'내 번호를 누르고<br>비밀 그림 3개로 들어가요',color:'#c0533a',art:'kkoma'},
+    {folder:'paldo',cat:'soc',title:'팔도 장터',desc:'한정된 돈으로 고르고, 만들고, 다른 지역과 바꿔요! 여섯 지역이 주고받으며 주민 주문을 완성해요.',
+     tags:['4학년 사회','경제활동과 지역 간 교류','혼자 연습'],how:'혼자: 지역을 뽑고 네 역할 모두 맡기<br>수업 모드는 곧 열려요',color:'#c0392b',art:'paldo'},
     {folder:'drop-kingdom',cat:'sci',title:'변신! 물방울 왕국',desc:'얼리고, 녹이고, 말리고, 끓이고, 식혀요! 손님의 부탁을 들어주며 얼어붙은 왕국의 마법을 되살려요.',
      tags:['4학년 물의 상태 변화','왕국 키우기','이어서 하기'],how:'반 코드와 내 번호를 넣고<br>비밀 그림 3개로 들어가요',color:'#2f9fe0',art:'dropk'},
     {folder:'eco-guardian',cat:'sci',title:'생태계 수호자: 생명의 카드',desc:'숲·강·바다·갯벌 카드를 모아 생산자부터 분해자까지 한 구역의 생태계를 먼저 완성하면 이겨요!',
@@ -206,6 +208,11 @@ if(SITE.counter&&/^https?:$/.test(location.protocol)&&/github\.io$/.test(locatio
 if(SITE.teacher){$('sign').textContent=`담임 ${SITE.teacher} 선생님`;$('made').textContent=`🎮 ${SITE.name}의 모든 게임은 ${SITE.teacher} 선생님이 우리 반을 위해 만들었어요.`}
 const d=new Date(),W='일월화수목금토';$('date').textContent=(SITE.cls?SITE.cls+' · ':'')+`${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일`;
 const ART={
+paldo:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#fdf1dc"/><path d="M0 150h320v50H0z" fill="#e9d3a8"/>
+${[['#e0533d',20],['#f08a24',120],['#3f9b5b',220]].map(([c,x])=>`<g transform="translate(${x} 70)"><path d="M0 30L40 0L80 30z" fill="${c}"/><path d="M0 30h80" stroke="#fff" stroke-width="3" stroke-dasharray="8 6"/><rect x="8" y="30" width="64" height="48" fill="#fffaf0" stroke="#c9a36a" stroke-width="2"/><rect x="14" y="58" width="52" height="16" rx="3" fill="#f2a541"/></g>`).join('')}
+<text x="60" y="140" text-anchor="middle" font-size="16">🍎🧵</text><text x="160" y="140" text-anchor="middle" font-size="16">🍊🍯</text><text x="260" y="140" text-anchor="middle" font-size="16">🥬🥔</text>
+<path d="M75 170Q160 140 245 170" fill="none" stroke="#7b3f1d" stroke-width="3" stroke-dasharray="6 5"/><text x="160" y="186" text-anchor="middle" font-size="20">🚚</text>
+<text x="160" y="48" text-anchor="middle" font-family="Jua" font-size="34" fill="#c0392b" stroke="#fff" stroke-width="5" paint-order="stroke">🏮 팔도 장터</text></svg>`,
 eco:`<svg viewBox="0 0 320 200" aria-hidden="true"><defs><linearGradient id="ecoBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3f4d7"/><stop offset="1" stop-color="#cfe9bd"/></linearGradient></defs>
 <rect width="320" height="200" fill="url(#ecoBg)"/><g fill="#a9d68f"><circle cx="30" cy="190" r="40"/><circle cx="300" cy="195" r="45"/></g>
 ${[['🌿','생산자','#6fbf4a',18,-8],['🐰','1차','#f2b84b',78,6],['🦊','2차','#ee8a3a',138,-6],['🦅','최종','#c9584a',198,6],['🍄','분해자','#9b6bd6',258,-6]].map(([e,t,c,x,r],i)=>`<g transform="translate(${x} 64) rotate(${r} 22 34)"><rect width="46" height="70" rx="7" fill="#fffdf4" stroke="${c}" stroke-width="3.5"/><rect x="4" y="4" width="38" height="40" rx="4" fill="${c}" opacity=".18"/><text x="23" y="34" text-anchor="middle" font-size="24">${e}</text><rect x="5" y="50" width="36" height="14" rx="7" fill="${c}"/><text x="23" y="61" text-anchor="middle" font-family="Jua" font-size="10" fill="#fff">${t}</text></g>`).join('')}
