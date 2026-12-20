@@ -85,6 +85,10 @@ a{color:inherit}
 .tags span{font:13px Jua,sans-serif;background:#f1ead8;border-radius:999px;padding:2px 10px;white-space:nowrap}
 .how{margin-top:auto;font:400 18px/1.3 Gaegu,cursive;background:#fff6b8;border-radius:3px;padding:8px 12px;margin-bottom:14px;transform:rotate(.6deg)}
 .go{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:14px;background:var(--gc,#3d7bff);color:#fff;text-decoration:none;font:20px Jua,sans-serif;box-shadow:0 5px 0 rgba(0,0,0,.22)}
+.row{display:flex;gap:8px;align-items:stretch}.row .go{flex:1;white-space:nowrap;font-size:clamp(16px,1.3vw,20px);padding:0 6px}
+.cqr{flex:none;width:54px;padding:4px;border:2px solid #e3d7bd;border-radius:10px;background:#fff;cursor:zoom-in;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.cqr img,.cqr canvas{display:block;width:100%!important;height:auto!important}
+.cqr:focus-visible{outline:4px solid #ffe58a;outline-offset:2px}.cqr:active{transform:translateY(2px)}
 .go:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
 .go:focus-visible{outline:4px solid #ffe58a;outline-offset:3px}
 .wish{background:repeating-linear-gradient(#fffdf6 0 31px,#d9e7f5 31px 32px);text-align:center}
@@ -168,8 +172,6 @@ const SITE={
      tags:['4학년 지도','오픈월드 탐험','이어서 하기'],how:'내 번호를 고르고<br>비밀 그림 3개로 들어가요',color:'#cf5440',art:'dongne'},
     {folder:'kkoma-museum',cat:'soc',title:'나는야 꼬마 관장: 대구 국가유산 박물관',desc:'대구의 국가유산을 조사하고 전시해 나만의 박물관을 키워요. 친구 박물관에 놀러 가 방명록도 남겨요!',
      tags:['4학년 국가유산','박물관 키우기','이어서 하기'],how:'내 번호를 누르고<br>비밀 그림 3개로 들어가요',color:'#c0533a',art:'kkoma'},
-    {folder:'paldo',cat:'soc',title:'팔도 장터',desc:'한정된 돈으로 고르고, 만들고, 다른 지역과 바꿔요! 여섯 지역이 주고받으며 주민 주문을 완성해요.',
-     tags:['4학년 사회','경제활동과 지역 간 교류','혼자 연습'],how:'혼자: 지역을 뽑고 네 역할 모두 맡기<br>수업 모드는 곧 열려요',color:'#c0392b',art:'paldo'},
     {folder:'drop-kingdom',cat:'sci',title:'변신! 물방울 왕국',desc:'얼리고, 녹이고, 말리고, 끓이고, 식혀요! 손님의 부탁을 들어주며 얼어붙은 왕국의 마법을 되살려요.',
      tags:['4학년 물의 상태 변화','왕국 키우기','이어서 하기'],how:'반 코드와 내 번호를 넣고<br>비밀 그림 3개로 들어가요',color:'#2f9fe0',art:'dropk'},
     {folder:'eco-guardian',cat:'sci',title:'생태계 수호자: 생명의 카드',desc:'숲·강·바다·갯벌 카드를 모아 생산자부터 분해자까지 한 구역의 생태계를 먼저 완성하면 이겨요!',
@@ -208,11 +210,6 @@ if(SITE.counter&&/^https?:$/.test(location.protocol)&&/github\.io$/.test(locatio
 if(SITE.teacher){$('sign').textContent=`담임 ${SITE.teacher} 선생님`;$('made').textContent=`🎮 ${SITE.name}의 모든 게임은 ${SITE.teacher} 선생님이 우리 반을 위해 만들었어요.`}
 const d=new Date(),W='일월화수목금토';$('date').textContent=(SITE.cls?SITE.cls+' · ':'')+`${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일`;
 const ART={
-paldo:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#fdf1dc"/><path d="M0 150h320v50H0z" fill="#e9d3a8"/>
-${[['#e0533d',20],['#f08a24',120],['#3f9b5b',220]].map(([c,x])=>`<g transform="translate(${x} 70)"><path d="M0 30L40 0L80 30z" fill="${c}"/><path d="M0 30h80" stroke="#fff" stroke-width="3" stroke-dasharray="8 6"/><rect x="8" y="30" width="64" height="48" fill="#fffaf0" stroke="#c9a36a" stroke-width="2"/><rect x="14" y="58" width="52" height="16" rx="3" fill="#f2a541"/></g>`).join('')}
-<text x="60" y="140" text-anchor="middle" font-size="16">🍎🧵</text><text x="160" y="140" text-anchor="middle" font-size="16">🍊🍯</text><text x="260" y="140" text-anchor="middle" font-size="16">🥬🥔</text>
-<path d="M75 170Q160 140 245 170" fill="none" stroke="#7b3f1d" stroke-width="3" stroke-dasharray="6 5"/><text x="160" y="186" text-anchor="middle" font-size="20">🚚</text>
-<text x="160" y="48" text-anchor="middle" font-family="Jua" font-size="34" fill="#c0392b" stroke="#fff" stroke-width="5" paint-order="stroke">🏮 팔도 장터</text></svg>`,
 eco:`<svg viewBox="0 0 320 200" aria-hidden="true"><defs><linearGradient id="ecoBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3f4d7"/><stop offset="1" stop-color="#cfe9bd"/></linearGradient></defs>
 <rect width="320" height="200" fill="url(#ecoBg)"/><g fill="#a9d68f"><circle cx="30" cy="190" r="40"/><circle cx="300" cy="195" r="45"/></g>
 ${[['🌿','생산자','#6fbf4a',18,-8],['🐰','1차','#f2b84b',78,6],['🦊','2차','#ee8a3a',138,-6],['🦅','최종','#c9584a',198,6],['🍄','분해자','#9b6bd6',258,-6]].map(([e,t,c,x,r],i)=>`<g transform="translate(${x} 64) rotate(${r} 22 34)"><rect width="46" height="70" rx="7" fill="#fffdf4" stroke="${c}" stroke-width="3.5"/><rect x="4" y="4" width="38" height="40" rx="4" fill="${c}" opacity=".18"/><text x="23" y="34" text-anchor="middle" font-size="24">${e}</text><rect x="5" y="50" width="36" height="14" rx="7" fill="${c}"/><text x="23" y="61" text-anchor="middle" font-family="Jua" font-size="10" fill="#fff">${t}</text></g>`).join('')}
@@ -338,7 +335,10 @@ function mkCard(g){const i=ci++,el=document.createElement('article');el.classNam
   const href='./'+String(g.folder).split('/').map(encodeURIComponent).join('/')+'/';
   el.innerHTML=`<span class="pin"></span><a class="art" href="${href}" tabindex="-1" aria-hidden="true">${ART[g.art]||`<svg viewBox="0 0 320 200"><rect width="320" height="200" fill="#eef4fb"/><text x="160" y="115" text-anchor="middle" font-family="Jua" font-size="40" fill="#9db4cc">${esc(g.title)}</text></svg>`}</a>
   <h2>${esc(g.title)}</h2><p>${esc(g.desc)}</p><div class="tags">${(g.tags||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
-  ${g.how?`<div class="how">${g.how}</div>`:''}<a class="go" style="--gc:${esc(g.color||'#3d7bff')}" href="${href}">게임 하러 가기 ▶</a>`;return el}
+  ${g.how?`<div class="how">${g.how}</div>`:''}<div class="row"><a class="go" style="--gc:${esc(g.color||'#3d7bff')}" href="${href}">게임 하러 가기 ▶</a><button class="cqr" type="button" aria-label="${esc(g.title)} QR 코드 크게 보기" title="QR 코드 크게 보기"></button></div>`;
+  const full=new URL(href,location.href).href.split('#')[0],qb=el.querySelector('.cqr');
+  if(/^https?:/.test(location.protocol)&&window.QRCode){try{new QRCode(qb,{text:full,width:120,height:120,colorDark:'#2d2a26',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){}}else qb.textContent='QR';
+  qb.addEventListener('click',()=>openBig(full,'📱 「'+g.title+'」 찍고 바로 들어가요!'));return el}
 const secsBox=$('secs'),groupEls={},secEls={},grids={};
 const GSUB={learn:'수학·국어·사회·과학·여러 교과를 놀면서 익혀요',play:'친구들과 함께 신나게 놀아요'};
 for(const gk of ['learn','play']){const ge=document.createElement('div');ge.className='group';ge.dataset.g=gk;
@@ -372,11 +372,12 @@ if(isWeb&&window.QRCode){try{new QRCode(qr.querySelector('#qrbox'),{text:url,wid
 const big=document.createElement('div');big.className='big';big.setAttribute('role','dialog');big.setAttribute('aria-label','QR 코드 크게 보기');
 big.innerHTML='<button class="x" type="button" aria-label="닫기">✕</button><div class="in"><h2></h2><div class="qbig"></div><p></p></div>';document.body.append(big);
 big.querySelector('h2').textContent='📱 카메라로 찍고 '+SITE.name+'에 들어와요!';big.querySelector('p').textContent=isWeb?url:'인터넷 주소에 올리면 QR 코드가 생겨요';
-let made=false;
-function openBig(){if(isWeb&&window.QRCode&&!made){try{new QRCode(big.querySelector('.qbig'),{text:url,width:620,height:620,colorDark:'#2d2a26',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});made=true}catch(e){}}
+function openBig(u,ttl){u=u||url;const box=big.querySelector('.qbig');box.innerHTML='';
+  big.querySelector('h2').textContent=ttl||('📱 카메라로 찍고 '+SITE.name+'에 들어와요!');big.querySelector('p').textContent=isWeb?u:'인터넷 주소에 올리면 QR 코드가 생겨요';
+  if(isWeb&&window.QRCode){try{new QRCode(box,{text:u,width:620,height:620,colorDark:'#2d2a26',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){}}
   big.classList.add('on');try{const p=big.requestFullscreen&&big.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}big.querySelector('.x').focus()}
 function closeBig(){big.classList.remove('on');try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
-const qb=qr.querySelector('#qrbox');qb.addEventListener('click',openBig);qb.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openBig()}});
+const qb=qr.querySelector('#qrbox');qb.addEventListener('click',()=>openBig());qb.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openBig()}});
 big.addEventListener('click',closeBig);addEventListener('keydown',e=>{if(e.key==='Escape')closeBig()});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)big.classList.remove('on')});
 }
