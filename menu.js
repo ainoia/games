@@ -45,6 +45,7 @@
    'angle-racing':{bg:'#fff6e0',bd:'5px solid #3d3654',ink:'#3d3654',tt:'#ee6f8c',p:'background:#ff9fb2;border:4px solid #3d3654;color:#3d3654',b:'background:#fff;border:4px solid #3d3654',ic:'#3d3654',r:18},
    'byeolharang':{bg:'#f6e3bd',bd:'5px solid #6b3323',ink:'#3b1d17',tt:'#b8402c',p:'background:#b8402c;color:#fff6e0;border:0',b:'background:#fff6dd;border:3px solid #a67a4c',ic:'#b8402c',r:16},
    'catchmind':{bg:'#fff',bd:'0',ink:'#6b4a55',tt:'#ff7fa6',p:'background:#ffbdd2;color:#7a2c48;border:0;box-shadow:0 5px 0 #f09ab6',b:'background:#e3f7ee;border:0;color:#2f6b52;box-shadow:0 5px 0 #bfe6d4',ic:'#3f9a74',r:26},
+   'eco-guardian':{bg:'#fffaec',bd:'2px solid #b98f3f',ink:'#3a2c1c',tt:'#2c5236',p:'background:#4a8a45;color:#fff;border:0;box-shadow:0 3px 0 #2f6130',b:'background:#fff;border:2px solid #cdb27a',ic:'#4a8a45',r:18,v:'rgba(64,48,24,.5)',f:'"Gowun Batang","Noto Serif KR",serif'},
    'chilsungmon':{bg:'#202b5e',bd:'4px solid #ffd23f',ink:'#fff',tt:'#ffd23f',p:'background:#ffd23f;color:#1d2552;border:0',b:'background:#8fe3ff;color:#1d2552;border:0',ic:'#1d2552',r:20,v:'rgba(8,12,40,.66)'},
    'daegu':{bg:'#fffaf0',bd:'4px solid #7fa05f',ink:'#4a3524',tt:'#3f7d3a',p:'background:#d9533b;color:#fff;border:0;box-shadow:0 5px 0 #a93824',b:'background:#f3ead2;border:2px solid #d9c79c',ic:'#3f7d3a',r:18},
    'fraction-pizza':{bg:'#fdf3e1',bd:'0',ink:'#5a2e1c',tt:'#d9482f',p:'background:#e2533a;color:#fff;border:0;box-shadow:0 5px 0 #b23a25',b:'background:#fff;border:0;box-shadow:0 5px 0 #ead6b8',ic:'#2f9a55',r:22},

@@ -159,6 +159,8 @@ const SITE={
      tags:['4학년 다각형','최대 4명','봇과 연습'],how:'방향을 정하고<br>꾹 눌러 힘 조절!',color:'#d64a7a',art:'poly'},
     {folder:'byeolharang',cat:'math',title:'별하랑과 천 년의 거울',desc:'신라 고분에 갇혔어요! 문양을 밀고 뒤집고 돌려 봉인하며, 쓰러질 때마다 강해져서 탈출해요.',
      tags:['4학년 평면도형의 이동','모험·성장','반 기록판'],how:'난이도를 고르고 탐험 출발!<br>선생님 반 코드를 넣으면 기록판에 올라가요',color:'#b8402c',art:'byeol'},
+    {folder:'eco-guardian',cat:'sci',title:'생태계 수호자',desc:'숲·강·바다·갯벌 생물 카드를 모아요. 먹이 사슬을 이어 한 구역의 생태계를 먼저 완성하면 이겨요!',
+     tags:['4학년 생물과 환경','1대1 카드 대결','혼자 연습'],how:'번호를 넣고 들어가서<br>배우기 3판부터 시작!',color:'#3f8f46',art:'eco'},
     {folder:'story-relay',cat:'kor',title:'문장 무덤 릴레이',desc:'모둠 친구들과 차례로 문장을 골라 원인과 결과가 이어지는 이야기를 완성해요!',
      tags:['4학년 국어','원인과 결과','모둠 릴레이'],how:'선생님: 방 만들기<br>모둠별로 코드 넣고 참가',color:'#e0703a',art:'relay'},
     {folder:'daegu-marble/daegu',cat:'soc',title:'대구 한 바퀴',desc:'대구 9개 구·군을 돌며 땅을 사고 건물을 지어요. 사회 문제를 맞히면 땅값이 할인돼요!',
@@ -197,6 +199,7 @@ if(SITE.counter&&/^https?:$/.test(location.protocol)&&/github\.io$/.test(locatio
 if(SITE.teacher){$('sign').textContent=`담임 ${SITE.teacher} 선생님`;$('made').textContent=`🎮 ${SITE.name}의 모든 게임은 ${SITE.teacher} 선생님이 우리 반을 위해 만들었어요.`}
 const d=new Date(),W='일월화수목금토';$('date').textContent=(SITE.cls?SITE.cls+' · ':'')+`${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일`;
 const ART={
+eco:`<img src="./eco-guardian/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 pair:`<img src="./pair-cards/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 byeol:`<img src="./byeolharang/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 snow:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#dff0fb"/><path d="M0 130q80-30 160 0t160 0v70H0z" fill="#fff"/>
@@ -306,7 +309,7 @@ poly:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="20
 <g transform="translate(70 24)"><rect width="110" height="16" rx="8" fill="#fff" stroke="#3a2a2a" stroke-width="2"/><rect x="3" y="3" width="70" height="10" rx="5" fill="#ff8a3d"/><text x="55" y="34" text-anchor="middle" font-family="Jua" font-size="14" fill="#8a7a62">힘 조절!</text></g></svg>`};
 const rot=[-1.6,1.2,-.6,1.8,-1.2];const pins=['#e5484d','#3d7bff','#2fb36b','#f2a516','#a35bd6'];
 const SECS={math:{t:'수학',i:'📐',c:'#3d7bff',d:'4학년 수학 단원을 놀면서 익혀요',g:'learn'},kor:{t:'국어',i:'📖',c:'#e0703a',d:'문장과 이야기를 함께 만들어요',g:'learn'},soc:{t:'사회',i:'🗺️',c:'#2f9e8f',d:'우리 지역과 사회를 배워요',g:'learn'},
- multi:{t:'여러 교과',i:'🧠',c:'#a35bd6',d:'학년·학기·교과를 골라서 문제를 풀어요',g:'learn'},play:{t:'놀이 게임',i:'🎲',c:'#f2a516',d:'친구들과 함께 신나게 놀아요',g:'play'}};
+ sci:{t:'과학',i:'🔬',c:'#3f8f46',d:'자연과 생물을 놀면서 배워요',g:'learn'}, multi:{t:'여러 교과',i:'🧠',c:'#a35bd6',d:'학년·학기·교과를 골라서 문제를 풀어요',g:'learn'},play:{t:'놀이 게임',i:'🎲',c:'#f2a516',d:'친구들과 함께 신나게 놀아요',g:'play'}};
 const GROUPS={learn:'📚 학습 게임',play:'🎲 놀이 게임'};
 let ci=0;
 function mkCard(g){const i=ci++,el=document.createElement('article');el.className='card';el.style.setProperty('--r',rot[i%rot.length]+'deg');el.style.setProperty('--pc',pins[i%pins.length]);
@@ -315,7 +318,7 @@ function mkCard(g){const i=ci++,el=document.createElement('article');el.classNam
   <h2>${esc(g.title)}</h2><p>${esc(g.desc)}</p><div class="tags">${(g.tags||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
   ${g.how?`<div class="how">${g.how}</div>`:''}<a class="go" style="--gc:${esc(g.color||'#3d7bff')}" href="${href}">게임 하러 가기 ▶</a>`;return el}
 const secsBox=$('secs'),groupEls={},secEls={},grids={};
-const GSUB={learn:'수학·국어·사회·여러 교과를 놀면서 익혀요',play:'친구들과 함께 신나게 놀아요'};
+const GSUB={learn:'수학·국어·사회·과학·여러 교과를 놀면서 익혀요',play:'친구들과 함께 신나게 놀아요'};
 for(const gk of ['learn','play']){const ge=document.createElement('div');ge.className='group';ge.dataset.g=gk;
   ge.innerHTML=`<h2 class="gtitle">${GROUPS[gk]}</h2><span class="gsub">${GSUB[gk]}</span><div class="grid"></div>`;secsBox.append(ge);groupEls[gk]=ge;grids[gk]=ge.querySelector('.grid')}
 for(const[k,v]of Object.entries(SECS)){const list=SITE.games.filter(g=>(g.cat||'play')===k);if(!list.length)continue;secEls[k]=[];
