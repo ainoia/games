@@ -49,12 +49,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .acts .host{background:#7c9bff;box-shadow:0 5px 0 #5873d6}
 .acts .solo{background:#ffd36e;color:var(--ol);box-shadow:0 5px 0 #e0ae3d}
 #conn{font-size:15px;margin:14px 0 0;opacity:.85}
-.revbox{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:3px dashed var(--line);border-radius:18px;padding:10px 14px;margin:0 0 16px}
-.revsw{display:flex;gap:8px;align-items:center;font-size:19px;font-family:Jua,sans-serif;flex:1;min-width:12em}
-.revsw input{width:24px;height:24px;accent-color:var(--pink)}
-.revbox select{font:inherit;font-family:Jua,sans-serif;font-size:18px;min-height:44px;padding:0 12px;border-radius:14px;border:3px solid var(--line);background:var(--card);color:var(--cink)}
-.revbox select:disabled{opacity:.45}
-.revhint{margin:0;width:100%;font-size:14px;opacity:.75}
 .codein{font-size:30px!important;letter-spacing:10px;text-align:center;font-family:Jua,sans-serif!important}
 .rules{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:4px;font-size:16px}
 .rules li::before{content:"♥";color:var(--pink);margin-right:8px}
@@ -72,7 +66,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
       <li>공이 세 번 튀며 "가! 가! 볼!" 하면 시작</li>
       <li>치기 버튼을 꾹 누르면 기가 모이고, 떼면 세게 쳐요</li>
       <li>3초 동안 가만히 서 있으면 아웃 — 계속 움직여요!</li>
-      <li>부활을 켜면 아웃 5초 뒤 다시 들어와요 (2초 동안 무적)</li>
+      <li>진행 메뉴에서 부활을 켜면 아웃 5초 뒤 다시 들어와요 (2초 동안 무적)</li>
       <li>한 번 치면 1초 동안 쉬어야 다시 칠 수 있어요</li>
     </ul>
   </div>
@@ -81,11 +75,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
     <div class="chars" id="chars"></div>
     <label for="nm">내 이름</label>
     <input id="nm" maxlength="6" placeholder="이름 (6글자까지)" autocomplete="off">
-    <div class="revbox">
-      <label class="revsw"><input type="checkbox" id="oRev"> 아웃되면 부활하기</label>
-      <select id="oRevN" aria-label="부활 횟수"><option value="1">1번</option><option value="2" selected>2번</option><option value="3">3번</option><option value="5">5번</option></select>
-      <p class="revhint">경기장을 여는 기기(진행자·혼자 연습)의 설정으로 경기해요</p>
-    </div>
     <div id="roomBox"><label>방 고르기</label><div class="rooms" id="rooms"></div></div>
     <div id="codeBox" hidden><label for="code">참가 코드 (진행 화면의 숫자 4개)</label><input id="code" class="codein" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off"></div>
     <div class="acts">
@@ -132,6 +121,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #plist li{display:flex;gap:8px;align-items:center;min-height:34px}
 #plist .kick{margin-left:6px;min-height:30px;padding:0 10px;font-size:13px;border-radius:12px;background:#f1e6ec;color:#5b3a4a;box-shadow:none;flex:none}
 #plist .kick.sure{background:#ff5a5a;color:#fff}
+#side .revn{padding-left:30px}
+#side select{font:inherit;font-size:15px;min-height:38px;padding:0 10px;border-radius:12px;border:2px solid #f3d3e2;background:#fff;color:#5b3a4a}
+#side select:disabled{opacity:.45}
 #side .cnt{font-size:14px;opacity:.75;margin:0}
 #plist .dot{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid var(--ol)}
 #plist .st{margin-left:auto;opacity:.7;font-size:13px}
@@ -153,6 +145,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
     <div class="row"><button id="bBotP">로봇 +1</button><button id="bBotM">로봇 −1</button></div>
     <label><input type="checkbox" id="cSelf" checked> 이 기기로도 같이 하기</label>
     <label><input type="checkbox" id="cDbl" checked> 연속 두 번 치기 아웃</label>
+    <label><input type="checkbox" id="oRev"> 아웃되면 부활하기</label>
+    <label class="revn">부활 횟수 <select id="oRevN" aria-label="부활 횟수"><option value="1">1번</option><option value="2" selected>2번</option><option value="3">3번</option><option value="5">5번</option></select></label>
+    <p class="cnt">부활 설정은 다음 경기부터 적용돼요</p>
     <label><input type="checkbox" id="cIdle" checked> 3초 멈추면 아웃</label>
     <label><input type="checkbox" id="cShrink" checked> 5명 이하면 경기장 줄이기</label>
     <label><input type="checkbox" id="cLock"> 새 참가 막기 (방 잠그기)</label>
