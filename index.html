@@ -200,8 +200,6 @@ const SITE={
   games:[
     {folder:'angle-racing',sem:1,unit:2,cat:'math',title:'각도 레이싱',desc:'카트를 몰고 달리며 각도 문제를 맞히면 부스터가 팡! 친구들과 함께 레이스해요.',
      tags:['4학년 각도','3D 레이싱','코드로 참가'],how:'혼자: 기록 도전<br>함께: 선생님 방에 코드로 참가',color:'#ff4f6a',art:'race'},
-    {folder:'graph-truck',sem:1,unit:5,cat:'math',title:'막대그래프 푸드트럭',desc:'손님을 조사해 막대그래프로 나타내고, 그래프를 읽어 재료를 준비해요. 다섯 곳을 돌며 최고의 푸드트럭이 되어 봐요!',
-     tags:['4학년 막대그래프','가게 경영','반 매출 순위'],how:'내 번호를 쓰고<br>가게 이름을 지으면 출발!',color:'#d8432f',art:'gtruck'},
     {folder:'chilsungmon',cat:'math',title:'칠성몬 go',desc:'지도를 돌아다니다 만난 귀여운 몬스터와 수학 문제로 대결해요. 반 친구들과 함께 레이드도 할 수 있어요!',
      tags:['4학년 수학','몬스터 수집','반 전체 레이드'],how:'지역을 골라 탐험 출발!<br>문제를 맞혀 몬스터를 잡아요',color:'#a35bd6',art:'mon'},
     {folder:'fraction-pizza',sem:2,unit:1,cat:'math',title:'분수 피자 가게',desc:'손님 주문에 맞게 피자 조각을 더하고 빼요. 분수의 덧셈과 뺄셈 요리사가 되어 봐요!',
@@ -266,13 +264,7 @@ if(SITE.counter&&/^https?:$/.test(location.protocol)&&/github\.io$/.test(locatio
 if(SITE.teacher){$('sign').textContent=`담임 ${SITE.teacher} 선생님`;$('made').textContent=`🎮 ${SITE.name}의 모든 게임은 ${SITE.teacher} 선생님이 우리 반을 위해 만들었어요.`}
 const d=new Date(),W='일월화수목금토';$('date').textContent=(SITE.cls?SITE.cls+' · ':'')+`${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일`;
 const ART={
-eco:`<svg viewBox="0 0 320 200" aria-hidden="true"><defs><linearGradient id="ecoBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3f4d7"/><stop offset="1" stop-color="#cfe9bd"/></linearGradient></defs>
-<rect width="320" height="200" fill="url(#ecoBg)"/><g fill="#a9d68f"><circle cx="30" cy="190" r="40"/><circle cx="300" cy="195" r="45"/></g>
-${[['🌿','생산자','#6fbf4a',18,-8],['🐰','1차','#f2b84b',78,6],['🦊','2차','#ee8a3a',138,-6],['🦅','최종','#c9584a',198,6],['🍄','분해자','#9b6bd6',258,-6]].map(([e,t,c,x,r],i)=>`<g transform="translate(${x} 64) rotate(${r} 22 34)"><rect width="46" height="70" rx="7" fill="#fffdf4" stroke="${c}" stroke-width="3.5"/><rect x="4" y="4" width="38" height="40" rx="4" fill="${c}" opacity=".18"/><text x="23" y="34" text-anchor="middle" font-size="24">${e}</text><rect x="5" y="50" width="36" height="14" rx="7" fill="${c}"/><text x="23" y="61" text-anchor="middle" font-family="Jua" font-size="10" fill="#fff">${t}</text></g>`).join('')}
-${[64,124,184,244].map(x=>`<path d="M${x} 98h12" stroke="#3a9a5b" stroke-width="3" stroke-linecap="round"/><path d="M${x+12} 94l5 4-5 4z" fill="#3a9a5b"/>`).join('')}
-<path d="M280 140q-130 40-258 0" fill="none" stroke="#9b6bd6" stroke-width="2.5" stroke-dasharray="5 6"/><path d="M26 136l-6 6 8 2z" fill="#9b6bd6"/>
-<text x="160" y="186" text-anchor="middle" font-family="Jua" font-size="16" fill="#2f7a45">생태계 완성!</text></svg>`,
-gtruck:`<img src="./graph-truck/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
+eco:`<img src="./eco-guardian/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 dotfish:`<img src="./decimal-fishing/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 townm:`<img src="./town-meeting/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 gyoryu:`<img src="./gyoryu/assets/port-busan.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
