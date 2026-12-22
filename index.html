@@ -200,6 +200,8 @@ const SITE={
   games:[
     {folder:'angle-racing',sem:1,unit:2,cat:'math',title:'각도 레이싱',desc:'카트를 몰고 달리며 각도 문제를 맞히면 부스터가 팡! 친구들과 함께 레이스해요.',
      tags:['4학년 각도','3D 레이싱','코드로 참가'],how:'혼자: 기록 도전<br>함께: 선생님 방에 코드로 참가',color:'#ff4f6a',art:'race'},
+    {folder:'graph-truck',sem:1,unit:5,cat:'math',title:'막대그래프 푸드트럭',desc:'손님을 조사해 막대그래프로 나타내고, 그래프를 읽어 재료를 준비해요. 다섯 곳을 돌며 최고의 푸드트럭이 되어 봐요!',
+     tags:['4학년 막대그래프','가게 경영','반 매출 순위'],how:'내 번호를 쓰고<br>가게 이름을 지으면 출발!',color:'#d8432f',art:'gtruck'},
     {folder:'chilsungmon',cat:'math',title:'칠성몬 go',desc:'지도를 돌아다니다 만난 귀여운 몬스터와 수학 문제로 대결해요. 반 친구들과 함께 레이드도 할 수 있어요!',
      tags:['4학년 수학','몬스터 수집','반 전체 레이드'],how:'지역을 골라 탐험 출발!<br>문제를 맞혀 몬스터를 잡아요',color:'#a35bd6',art:'mon'},
     {folder:'fraction-pizza',sem:2,unit:1,cat:'math',title:'분수 피자 가게',desc:'손님 주문에 맞게 피자 조각을 더하고 빼요. 분수의 덧셈과 뺄셈 요리사가 되어 봐요!',
@@ -265,6 +267,7 @@ if(SITE.teacher){$('sign').textContent=`담임 ${SITE.teacher} 선생님`;$('mad
 const d=new Date(),W='일월화수목금토';$('date').textContent=(SITE.cls?SITE.cls+' · ':'')+`${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일`;
 const ART={
 eco:`<img src="./eco-guardian/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
+gtruck:`<img src="./graph-truck/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 dotfish:`<img src="./decimal-fishing/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 townm:`<img src="./town-meeting/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 gyoryu:`<img src="./gyoryu/assets/port-busan.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
