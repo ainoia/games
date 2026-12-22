@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>꿈틀꿈틀 마법의 섬</title>
+<meta name="claude:search" content="4학년 과학 '땅의 변화' 학습 게임. 꼬마 마법사가 되어 3D 블록 섬에 물을 흘려 땅이 깎이고 쌓이는 모습을 예상하고 확인한다. 강 상류와 하류 비교, 모래밭 만들기, 섬 꾸미기가 있는 밝은 장난감 블록 느낌의 지형 만들기 게임.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700&display=swap">
+<style>
+:root{--ink:#17324d;--paper:#fffdf5;--sun:#ffc933;--red:#e8503f;--sea:#1899b4;--leaf:#4fae3d;--line:#17324d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:linear-gradient(#6fcbf5,#d6f4ff 60%,#8fe0e4);color:var(--ink);font:500 18px/1.5 "Noto Sans KR","Noto Sans CJK KR",sans-serif;user-select:none;-webkit-user-select:none;word-break:keep-all}
+h1,h2,button,.jua{font-family:Jua,"Noto Sans KR","Noto Sans CJK KR",sans-serif;font-weight:400}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button,a.btn{min-height:52px;padding:8px 20px;border:3px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);font-size:20px;line-height:1.25;cursor:pointer;box-shadow:0 4px 0 var(--line);text-decoration:none}
+a.btn{font-family:Jua,"Noto Sans KR","Noto Sans CJK KR",sans-serif;display:block;text-align:center}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+button.go{background:var(--sun)}button.on{background:#bfe9ff}button:disabled{opacity:.5}
+button:focus-visible{outline:4px solid #fff}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<style>
+#labels div{position:fixed;left:0;top:0;padding:3px 12px;border-radius:12px;background:var(--ink);color:#fff;font:400 20px Jua,"Noto Sans CJK KR",sans-serif;white-space:nowrap;pointer-events:none}
+#labels .r{background:var(--red)}#labels .y{background:var(--sun);color:var(--ink)}
+#top{position:fixed;top:12px;left:12px;right:12px;display:flex;gap:10px;align-items:flex-start;pointer-events:none}
+#top>*{pointer-events:auto}#ttl{background:var(--ink);color:#fff;border-radius:16px;padding:10px 18px;font-size:20px;margin-right:auto}
+#top button{width:52px;padding:0;display:grid;place-items:center}
+#top svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#goal{position:fixed;top:78px;left:12px;background:var(--paper);border:3px solid var(--line);border-radius:16px;padding:8px 16px;font-size:18px}
+#goal b{font:400 26px Jua,"Noto Sans CJK KR",sans-serif}
+</style>
+<div id="labels"></div>
+<div id="top"><div id="ttl" class="jua">꿈틀꿈틀 마법의 섬</div>
+<button id="bSnd" aria-label="소리 켜기"></button>
+<button id="bFull" aria-label="전체 화면"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+<button id="bPause" aria-label="일시정지"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+<div id="goal" hidden></div>
+<style>
+#dock{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(900px,calc(100% - 24px));display:flex;align-items:flex-end;gap:10px}
+#dock .face{flex:none;width:96px;height:112px}
+#box{flex:1;min-width:0;background:var(--paper);border:3px solid var(--line);border-radius:22px;padding:14px 18px;max-height:58vh;overflow:auto}
+#say{margin:0;font-size:20px;line-height:1.45}#say b{color:#b3321f}
+#extra:not(:empty){margin-top:10px}#acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}#acts:empty{display:none}
+#acts.col{flex-direction:column}#acts.col button{text-align:left;font-size:19px}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px 10px;align-items:center;font-size:19px}
+.q button{min-width:64px}.q .res{font-size:17px}
+table{border-collapse:collapse;width:100%;font-size:18px}td,th{border-bottom:2px solid #cfd9e0;padding:5px 8px;text-align:left}th{font-weight:700}
+@media(max-width:620px),(max-height:520px){#dock .face{display:none}#say{font-size:17px}#ttl{font-size:16px;padding:12px}button{font-size:17px;padding:6px 12px;min-height:46px}#box{padding:10px 12px}#goal{font-size:15px}}
+</style>
+<div id="dock" hidden>
+<svg class="face" viewBox="0 0 96 112" aria-hidden="true"><path d="M20 112V92q0-14 28-14t28 14v20z" fill="#5b4bc4" stroke="#17324d" stroke-width="3"/><rect x="22" y="40" width="52" height="44" rx="14" fill="#ffd9b8" stroke="#17324d" stroke-width="3"/><path d="M8 44q40-14 80 0q-6 8-40 8T8 44z" fill="#5b4bc4" stroke="#17324d" stroke-width="3"/><path d="M24 40L56 4q6 2 4 10l12 26q-24-7-48 0z" fill="#6d5ce0" stroke="#17324d" stroke-width="3" stroke-linejoin="round"/><path d="M46 20l3 6 6 1-5 4 1 7-5-4-6 3 2-6-4-5h6z" fill="#ffc933"/><circle cx="38" cy="62" r="4" fill="#17324d"/><circle cx="58" cy="62" r="4" fill="#17324d"/><path d="M41 72q7 6 14 0" fill="none" stroke="#17324d" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="70" r="4" fill="#ff9c86"/><circle cx="66" cy="70" r="4" fill="#ff9c86"/></svg>
+<div id="box"><p id="say" aria-live="polite"></p><div id="extra"></div><div id="acts"></div></div></div>
+<style>
+#home{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:9vh 16px 6vh;text-align:center;pointer-events:none}
+#home>*{pointer-events:auto}
+#home h1{margin:0;font-size:clamp(42px,8vw,84px);line-height:1.05;color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill}
+#home p{margin:10px 0 0;font-size:20px;font-weight:700}
+#home button{font-size:30px;padding:14px 54px}
+.sheet{position:fixed;inset:0;display:grid;place-items:center;background:#17324d88;padding:12px}
+.sheet>div{background:var(--paper);border:3px solid var(--line);border-radius:26px;padding:20px 24px;width:min(720px,100%);max-height:94vh;overflow:auto}
+.sheet h2{margin:0 0 4px;font-size:28px}.sheet p{margin:0 0 12px}
+#ms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#ms button{text-align:left;min-height:84px;font-size:20px}#ms small{display:block;font:500 15px/1.4 "Noto Sans KR","Noto Sans CJK KR",sans-serif}
+#tabs{display:flex;gap:10px;margin-bottom:14px}#tabs button{flex:1;font-size:19px;padding:6px 8px}.q3{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,auto);gap:7px 8px;align-items:center;font-size:19px}.q3 button{min-width:60px;min-height:46px;padding:4px 12px}.rk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.rk canvas{position:static;height:auto;border:3px solid var(--line);border-radius:14px}.rk figure{margin:0;text-align:center}
+#ms .done{background:#dff5cf}.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.row>*{flex:1 1 180px}.soon{margin-top:14px!important;font-size:16px}
+#pause .row{flex-direction:column}#pause .row>*{flex:none}#pause>div{width:min(380px,100%)}
+#home .hb{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center}#home #bOther{font-size:19px;padding:10px 18px}
+#top{z-index:2}#login,#teach{z-index:4}#pause{z-index:5}
+#home #bTeach{position:fixed;right:14px;bottom:14px;font-size:16px;padding:6px 14px;min-height:44px}
+#net{position:fixed;left:50%;top:74px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:8px 16px;font-size:16px;max-width:92vw;z-index:3}
+#nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}#nums button{padding:6px 4px;min-height:62px;font-size:22px}#nums small{display:block;font:500 14px/1.3 "Noto Sans KR","Noto Sans CJK KR",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:340px;margin:14px auto 0}#kp button{font-size:24px;min-height:58px;padding:4px}
+#kpD{display:flex;gap:16px;justify-content:center;margin:8px 0}#kpD i{width:26px;height:26px;border:3px solid var(--line);border-radius:50%}#kpD i.f{background:var(--sun)}
+.sheet input{width:100%;font:500 20px "Noto Sans KR","Noto Sans CJK KR",sans-serif;padding:12px 14px;border:3px solid var(--line);border-radius:14px;margin:4px 0 8px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
+#teach>div{width:min(1080px,100%)}#teach h3{font:400 22px Jua,"Noto Sans CJK KR",sans-serif;margin:20px 0 8px}#teach small{font:500 14px "Noto Sans KR","Noto Sans CJK KR",sans-serif}#teach .row{margin-top:8px}#teach .row button{font-size:18px}
+.scr{overflow-x:auto}.bd{font-size:15px;min-width:760px}.bd td,.bd th{padding:7px 6px;text-align:center;white-space:nowrap}.bd tr[data-n]{cursor:pointer}.bd .ok{background:#dff5cf}.bd .now{background:#bfe9ff}.bd .slow{background:#ffc58a;font-weight:700}.bd .sel td{border-top:3px solid var(--line);border-bottom:3px solid var(--line)}
+.hint{font-size:15px;margin:6px 0 0!important}#tMg{margin-top:12px;border:3px solid var(--line);border-radius:16px;padding:12px 14px}
+.bar{display:grid;grid-template-columns:minmax(0,270px) 1fr 104px;gap:10px;align-items:center;font-size:16px;margin:5px 0}.bar i{height:18px;background:#e3e8ec;border-radius:9px;overflow:hidden}.bar b{display:block;height:100%;background:var(--sea)}.bar em{font-style:normal}
+@media(max-width:560px){.bar{grid-template-columns:1fr 90px}.bar span{grid-column:1/-1}}
+#skip{min-height:44px;font-size:16px;margin-top:14px}
+@media(max-width:560px){#ms{grid-template-columns:minmax(0,1fr)}#ms button{min-height:0}}
+</style>
+<div id="home"><div><h1>꿈틀꿈틀<br>마법의 섬</h1><p>4학년 과학 · 땅의 변화</p></div><div class="hb"><button class="go" id="bStart" disabled>섬을 부르는 중…</button><button id="bOther" hidden>다른 번호로</button></div><button id="bTeach">선생님</button></div>
+<div id="net" hidden role="status"></div>
+<div class="sheet" id="login" hidden><div></div></div>
+<div class="sheet" id="teach" hidden><div></div></div>
+<div class="sheet" id="hub" hidden><div><p id="rank"></p><div id="tabs"></div><div id="ms"></div>
+<div class="row"><button id="bDeco">내 섬 꾸미기</button><button id="bFree">자유 실험</button><button id="bFriends">친구 섬 구경</button></div>
+<button id="skip">시험판: 모든 임무 열기</button></div></div>
+<div class="sheet" id="pause" hidden><div><h2>잠깐 멈췄어요</h2><div class="row"><button class="go" id="pGo">계속하기</button><button id="pHub">임무 고르기</button><button id="pHome">게임 첫 화면</button><button id="pCalm"></button><a class="btn" href="https://ainoia.github.io/games/">배움 놀이터로</a></div></div></div>
+<script src="three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"><\/script>')</script>
+<script>
+{
+'use strict';
+const $=i=>document.getElementById(i);
+/* ───────── 저장 ───────── */
+let save={done:{},pred:{},deco:[],h:null,all:false};
+let store=()=>{};
+
+let calmT=()=>{};
+/* ───────── 소리 (처음에는 꺼짐) ───────── */
+let AC=null,sndOn=false,waterGain=null,noiseF=null;
+const sndIcon=()=>{$('bSnd').innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/>'+(sndOn?'<path d="M17 9q2 3 0 6M20 6q4 6 0 12"/>':'<path d="M17 9l5 6M22 9l-5 6"/>')+'</svg>';$('bSnd').setAttribute('aria-label',sndOn?'소리 끄기':'소리 켜기')};
+sndIcon();
+function initAudio(){
+  if(AC)return;AC=new (window.AudioContext||window.webkitAudioContext)();
+  const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);let l=0;
+  for(let i=0;i<d.length;i++){l=l*.94+(Math.random()*2-1)*.06;d[i]=l*4}
+  const s=AC.createBufferSource();s.buffer=b;s.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=900;noiseF=f;
+  waterGain=AC.createGain();waterGain.gain.value=0;s.connect(f).connect(waterGain).connect(AC.destination);s.start();
+}
+function tone(fr,t=0,len=.18,v=.12,type='triangle'){
+  if(!sndOn||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+t;
+  o.type=type;o.frequency.value=fr;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+len);
+  o.connect(g).connect(AC.destination);o.start(n);o.stop(n+len);
+}
+const sfx={tap:()=>tone(520,0,.08),ok:()=>[523,659,784].forEach((f,i)=>tone(f,i*.09)),no:()=>tone(220,0,.25),win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.13,.3))};
+$('bSnd').onclick=()=>{sndOn=!sndOn;if(sndOn){try{initAudio();AC.resume()}catch(e){}}sndIcon();sfx.tap()};
+
+/* ───────── 지형 ───────── */
+const N=26,BH=.5,SEA=3.5,ID=(x,z)=>z*N+x;           // SEA보다 낮은 칸은 바다
+let h=new Float32Array(N*N),h0=new Float32Array(N*N),wet=new Float32Array(N*N);
+let riv=new Uint8Array(N*N),sandy=new Uint8Array(N*N),rocky=new Uint8Array(N*N),old=new Uint8Array(N*N),lav=new Float32Array(N*N),road=new Uint8Array(N*N),crk=new Uint8Array(N*N);let town=false,fault=0,quaking=false,ashOn=false,danger=null;   // old: 옛 용암 자리, lav: 1~2면 식는 중
+const cl=(v,a,b)=>v<a?a:v>b?b:v,ss=(a,b,v)=>{v=cl((v-a)/(b-a),0,1);return v*v*(3-2*v)};
+const wob=(x,z)=>Math.sin(x*.9+z*.4)*.5+Math.sin(z*.8-x*.3)*.5;
+const inG=(x,z)=>x>=0&&z>=0&&x<N&&z<N;
+const pathX=z=>12.5+2.6*Math.sin((z-3)/17*5.2);
+const bed=z=>z<11?13.4-(z-3)*.95:cl(5.8-(z-11)*.17,3,6);   // 상류는 가파르고 하류는 완만
+const halfW=z=>z<10?.55:.55+(z-10)*.17;
+const CX=12,CZ=11,VENT=[[-.72,.69],[.93,.37]];let cut=false,coolA=0,coolB=0;
+const rc=i=>Math.hypot(i%N-CX,(i/N|0)-CZ);
+function volcanoH(x,z,i){
+  const dx=x-CX,dz=z-CZ,r=Math.hypot(dx,dz);let v=4.7+11.5*Math.pow(Math.max(0,1-r/9.5),1.35)+.3*wob(x,z);
+  if(r<1.3)v=9.4;
+  for(const [a,b] of VENT){const al=dx*a+dz*b,off=Math.abs(dx*b-dz*a);if(al>0&&off<(al>7?1.7:1)){v=Math.min(v,r<3?9.3-r*.45:v-1.1);if(al>2)old[i]=1}}
+  if(r>1.2&&v>8)rocky[i]=1;return v}
+function makeTerrain(kind){
+  riv.fill(0);sandy.fill(0);rocky.fill(0);wet.fill(0);old.fill(0);lav.fill(0);road.fill(0);crk.fill(0);cut=false;fault=0;
+  for(let z=0;z<N;z++)for(let x=0;x<N;x++){
+    const i=ID(x,z),r=Math.hypot(x-12.5,(z-12.5)*1.02)+wob(x,z)*.5;
+    const shore=ss(12.6,10,r);let v;
+    if(kind==='plain')v=5.6;
+    else if(kind==='town'){v=5.2+(z<7?Math.min(6,(7-z)*1.9)+.3*wob(x,z):0);if(z>=8&&((x===12||x===13)||(z===13||z===14))&&r<11.6)road[i]=1;if(x>=16&&x<=21&&z>=16&&z<=20)sandy[i]=1;if(z<5)rocky[i]=1}
+    else if(kind==='volcano')v=volcanoH(x,z,i);
+    else if(kind==='hill'){
+      const up=1-ss(3,16,z),dx=Math.abs(x-12.5);          // 가운데가 살짝 낮은 비탈, 아래는 거의 평평
+      v=4.3+8.2*up+Math.min(dx,6)*(.12+.3*up)-Math.max(0,dx-7)*.5*up+Math.max(0,20-z)*.05;
+    }else{
+      const d=Math.abs(x-pathX(z)),w=halfW(z);
+      const steep=z<11?1.0:.42;
+      if(d<=w&&z>=3){v=bed(z);if(r<12)riv[i]=1}
+      else{v=bed(Math.max(z,3))+1+Math.min((d-w)*steep*.8,z<11?2.4:1.4)-Math.max(0,d-5)*(z<11?.75:.12);
+        if(z>=13&&d<w+1.6)sandy[i]=1}
+      if(z<3)v=Math.min(v,13);
+      if(x>=16&&z>=9&&d>w+2)v=Math.min(v,10.6-(z-9)*.72+Math.abs(x-19)*.22+Math.max(0,x-20)*.9);   // 만으로 기울어진 비탈
+      if(x>=17&&z>=16&&r<13.5)v=Math.min(v,3+ss(18.5,16.5,z)*2);   // 도전 임무의 얕은 바다
+    }
+    h[i]=r>13?0:Math.max(0,shore<1?v*shore+ (1-shore)*1.2:v);
+    if(h[i]<SEA)riv[i]=0;
+    if(kind==='river'&&h[i]>10.6)rocky[i]=1;
+  }
+  h0.set(h);
+}
+/* 용암: 낮은 곳으로 흐르며 굳어서 땅을 조금씩 높인다 */
+function stepLava(d){const i=ID(d.x,d.z);d.n++;lav[i]=2;
+  if(h[i]<SEA){h[i]+=.3;return false}
+  let best=-1,bv=1e9;for(let k=0;k<8;k++){const x=d.x+NB[k][0],z=d.z+NB[k][1];if(!inG(x,z))continue;const j=ID(x,z),v=h[j]+Math.random()*.45+(k>3?.12:0)+(j===d.p?3:0);if(v<bv){bv=v;best=j}}
+  if(best<0||d.n>42)return false;
+  if(h[best]>h[i]+.9){h[i]+=.12;return false}
+  h[i]+=.012;d.p=i;d.x=best%N;d.z=best/N|0;return true}
+/* 너무 가파른 벽은 무너져 옆 칸으로 흙이 옮겨 간다 */
+function slump(i,lim){const x=i%N,z=i/N|0;for(let k=0;k<4;k++){const a=x+NB[k][0],b=z+NB[k][1];if(!inG(a,b))continue;const j=ID(a,b),q=h[j]-h[i];
+  if(q>lim&&h[j]>=SEA){const m=(q-lim)*.25;h[j]-=m;h[i]+=m}else if(-q>lim){const m=(-q-lim)*.25;h[i]-=m;h[j]+=m}}}
+/* 물방울 하나가 한 칸 움직이며 땅을 깎고, 나르고, 쌓는다 */
+const NB=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+function stepDrop(d){
+  const i=ID(d.x,d.z);d.n++;
+  let best=-1,bv=1e9;
+  for(let k=0;k<8;k++){const x=d.x+NB[k][0],z=d.z+NB[k][1];if(!inG(x,z))continue;const j=ID(x,z);
+    const v=h[j]+Math.random()*.5+(k>3?.12:0)+(j===d.p?2:0);if(v<bv){bv=v;best=j}}
+  if(best<0){return false}
+  if(h[i]<SEA){                                      // 바다에 닿으면 느려져서 내려놓음
+    const a=Math.min(d.s,.12+d.s*.5);h[i]+=a;d.s-=a;slump(i,1);d.sea=(d.sea||0)+1;
+    if(d.s<.03||d.sea>5)return false;
+  }else{
+    const dh=h[i]-h[best];wet[i]=Math.min(wet[i]+1,400);
+    d.v=d.v*.55+Math.max(0,dh)*.45;
+    const cap=cl(d.v*.55-.1,0,.6);
+    if(d.s<cap){let e=Math.min((cap-d.s)*.3,Math.max(0,dh)*.45,.09);e=Math.min(e,Math.max(0,h[i]-Math.max(4,h0[i]-4)));h[i]-=e;d.s+=e;slump(i,2)}
+    else{const a=(d.s-cap)*.3;h[i]+=a;d.s-=a;slump(i,1.2)}
+    if(dh<-.3){const a=Math.min(d.s,-dh*.6);h[i]+=a;d.s-=a}
+  }
+  if(d.n>70)return false;
+  d.p=i;d.x=best%N;d.z=(best/N)|0;return true;
+}
+
+/* ───────── 3D 화면 ───────── */
+const T=THREE,cv=$('cv');
+const ren=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true,powerPreference:'high-performance'});
+ren.setPixelRatio(Math.min(devicePixelRatio||1,1.6));
+ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;
+const sc=new T.Scene();sc.fog=new T.Fog(0xb5ecf2,48,95);
+const cam=new T.PerspectiveCamera(34,1,.5,160);
+sc.add(new T.HemisphereLight(0xffffff,0xa89a78,2.0));
+const sun=new T.DirectionalLight(0xfff0cf,2.3);sun.position.set(-14,26,14);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-19,right:19,top:19,bottom:-19,near:4,far:60});sun.shadow.bias=-.002;sun.shadow.normalBias=.05;sc.add(sun);
+const L=(c,o)=>new T.MeshLambertMaterial(Object.assign({color:c},o||{}));
+const wx=x=>x-12.5,wz=z=>z-12.5;
+
+// 모서리를 깎은 블록
+function bevelBox(w,hh,d,b){
+  const s=new T.Shape(),a=w/2-b,c=d/2-b;
+  s.moveTo(-a,-c-b);s.lineTo(a,-c-b);s.lineTo(a+b,-c);s.lineTo(a+b,c);s.lineTo(a,c+b);s.lineTo(-a,c+b);s.lineTo(-a-b,c);s.lineTo(-a-b,-c);s.closePath();
+  const g=new T.ExtrudeGeometry(s,{depth:hh-b,bevelEnabled:true,bevelThickness:b,bevelSize:0,bevelOffset:0,bevelSegments:1,curveSegments:1});
+  g.dispose();
+  // 위쪽만 살짝 좁은 상자
+  const box=new T.BoxGeometry(w,hh,d,1,2,1).toNonIndexed(),p=box.attributes.position;
+  for(let i=0;i<p.count;i++){let y=p.getY(i);if(Math.abs(y)<1e-6)p.setY(i,hh/2-b);else if(y>0){p.setX(i,p.getX(i)*(1-2*b/w));p.setZ(i,p.getZ(i)*(1-2*b/d))}}
+  box.translate(0,hh/2,0);box.computeVertexNormals();return box;
+}
+const MAXB=5200;
+const blocks=new T.InstancedMesh(bevelBox(1,BH,1,.07),L(0xffffff),MAXB);
+blocks.castShadow=blocks.receiveShadow=true;blocks.frustumCulled=false;sc.add(blocks);
+const cellOf=new Int32Array(MAXB);
+const waterMat=L(0x35b8ee,{transparent:true,opacity:.86});
+const water=new T.InstancedMesh(new T.BoxGeometry(1,.16,1),waterMat,N*N);water.frustumCulled=false;water.receiveShadow=true;sc.add(water);
+const seaM=new T.Mesh(new T.CircleGeometry(110,48),L(0x27b3c6,{transparent:true,opacity:.8}));seaM.rotation.x=-Math.PI/2;seaM.position.y=SEA*BH-.06;seaM.receiveShadow=true;sc.add(seaM);
+const deep=new T.Mesh(new T.CircleGeometry(110,48),new T.MeshBasicMaterial({color:0x1a93ab}));deep.rotation.x=-Math.PI/2;deep.position.y=-.02;sc.add(deep);
+const zoneM=new T.InstancedMesh(new T.BoxGeometry(.86,.1,.86),new T.MeshBasicMaterial({color:0xffa21a,transparent:true,opacity:.8}),60);zoneM.frustumCulled=false;zoneM.count=0;sc.add(zoneM);
+const M4=new T.Matrix4(),Q=new T.Quaternion(),V=new T.Vector3(),S1=new T.Vector3(1,1,1),C=new T.Color();
+const COL={grass:[0x7ccb4a,0x71c044,0x86d355],soil:[0xb0733f,0xa66a38,0xb87c47],rock:[0x9aa3ab,0x8d969f,0xa7afb6],sand:[0xf6d983,0xf0cf72,0xfbe194],bed:[0xc9ad74,0xc0a469,0xd2b780],basalt:[0x4b4f58,0x42464f,0x555a63],road:[0x767e8a,0x6f7783,0x7d8591],lava:[0xff7a1a,0xff5a14,0xffa02b],granite:[0xe6ddd6,0xd9c2b8,0xc4c2c4],deepr:[0x8a7462,0x7d6857,0x968070]};
+const CLA=new T.Color(),CLB=new T.Color();
+function sect(x,y,t){                               // 단면의 한 칸
+  if(town){const off=x>=14+Math.floor((y+13)*.12)?fault:0,L=(y+off+26)%8;if(fault&&x===14+Math.floor((y+13)*.12))return ['basalt'];return [y>=t-1?'grass':L<2?'deepr':L<4?'sand':L<6?'soil':'rock']}
+  const e=((x-CX)/5.2)**2+((y+8)/3.2)**2;
+  if(e<1)return ['lava','granite',coolA];
+  if(Math.abs(x-CX)<1&&y<t)return ['lava','granite',y<-3?coolA:0];
+  if(x>=16&&x<=20&&y>=t-2)return ['lava','basalt',coolB];
+  return [y>=t-2?'soil':(y+20)%4<2?'deepr':'rock']}
+const top=i=>Math.round(h[i]);
+let showDiff=false,zone=null,dirty=true;
+const isRiver=i=>(riv[i]&&h[i]-h0[i]<.5)||(!showDiff&&wet[i]>9);
+function rebuild(){
+  dirty=false;let n=0,w=0;
+  for(let z=0;z<N;z++)for(let x=0;x<N;x++){
+    if(cut&&z>CZ)continue;const i=ID(x,z),t=top(i),sl=cut&&z===CZ;if(t<=0&&!sl)continue;
+    let lo=t-1;for(let k=0;k<4;k++){const a=x+NB[k][0],b=z+NB[k][1];lo=Math.min(lo,inG(a,b)?top(ID(a,b)):0)}
+    lo=sl?-13:Math.max(0,lo-1);const df=h[i]-h0[i],b0=Math.round(h0[i]);
+    for(let y=lo;y<t&&n<MAXB;y++){
+      M4.makeTranslation(wx(x),y*BH,wz(z));blocks.setMatrixAt(n,M4);
+      let m,isTop=y===t-1;
+      if(sl&&!(isTop&&(x<16||x>20)&&x!==CX)){const [p,q,c]=sect(x,y,t),k=(x*7+y*5+999)%3;C.setHex(COL[p][k]);if(q)C.lerp(CLB.setHex(COL[q][k]),c);blocks.setColorAt(n,C);cellOf[n]=i;n++;continue}
+      if(lav[i]&&y>=t-1){m='basalt'}
+      else if(isTop&&crk[i])m='basalt';
+      else if(y>=b0&&df>.3)m=town?'soil':'sand';
+      else if(isTop){
+        if(t<=3)m='bed';else if(road[i])m='road';else if(df<=-.5||isRiver(i))m=rocky[i]?'rock':riv[i]?'bed':'soil';
+        else if(!old[i]&&(sandy[i]||t===4&&nearSea(x,z)))m='sand';else m=old[i]?'basalt':rocky[i]?'rock':'grass';
+      }else m=rocky[i]&&y>5||y<2?'rock':'soil';
+      C.setHex(COL[m][(x*7+z*13+y*5)%3]);
+      if(lav[i]>1&&isTop)C.lerp(CLA.setHex(COL.lava[(x+z)%3]),Math.min(1,(lav[i]-1)*1.5));
+      if(danger&&isTop&&danger[i]&&h[i]>4)C.lerp(CLA.setHex(0xff8a1f),.65);
+      if(erupting&&isTop&&rc(i)<1.3)C.setHex(COL.lava[(x+z)%3]);
+      if(showDiff&&isTop){if(df<=-.5)C.setHex(0xf0604d);else if(df>=.5)C.setHex(0xffd21f)}
+      blocks.setColorAt(n,C);cellOf[n]=i;n++;
+    }
+    if(t>3&&isRiver(i)){M4.makeTranslation(wx(x),t*BH+.05,wz(z));water.setMatrixAt(w++,M4)}
+  }
+  blocks.count=n;blocks.instanceMatrix.needsUpdate=true;blocks.instanceColor.needsUpdate=true;blocks.boundingSphere=null;
+  let q=0;if(zone)for(let z=0;z<N;z++)for(let x=0;x<N;x++)if(zone(x,z)&&top(ID(x,z))<4&&q<60){M4.makeTranslation(wx(x),SEA*BH,wz(z));zoneM.setMatrixAt(q++,M4)}
+  zoneM.count=q;zoneM.instanceMatrix.needsUpdate=true;
+  water.count=w;water.instanceMatrix.needsUpdate=true;
+  for(const t of trees){const i=t.i;t.g.visible=treesOn&&Math.abs(h[i]-h0[i])<.6&&!riv[i]&&wet[i]<5&&h[i]>4.4&&!save_decoAt(i)&&!lav[i]&&!old[i]&&!(volc&&rc(i)<6)&&!(town&&(i/N|0)>8)&&!(cut&&(i/N|0)>=CZ);t.g.position.y=top(i)*BH}
+  for(const p of pins)if(p.i!=null)p.g.position.y=surf(p.i);
+  ren.shadowMap.needsUpdate=true;
+}
+const nearSea=(x,z)=>NB.some(([a,b])=>inG(x+a,z+b)&&h[ID(x+a,z+b)]<SEA);
+const surf=i=>Math.max(top(i)*BH,SEA*BH-.06);
+
+/* 물건들 */
+const mesh=(g,m,x=0,y=0,z=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;return o};
+const box=(a,b,c)=>new T.BoxGeometry(a,b,c);
+const G={trunk:box(.22,.6,.22),l1:box(.95,.5,.95),l2:box(.65,.45,.65),l3:box(.35,.35,.35)};
+const mt={trunk:L(0x8a5a33),leaf:L(0x3f9e46),leaf2:L(0x55b552),white:L(0xffffff),red:L(0xe8503f),yel:L(0xffc933),ink:L(0x17324d),wood:L(0xc78a4b),pur:L(0x6d5ce0),skin:L(0xffd9b8),grey:L(0x8d969f),dgrey:L(0x747e88),sand:L(0xf6d983),blue:L(0x4aa8ff),pink:L(0xff8fb0),org:new T.MeshBasicMaterial({color:0xff7a1a}),org2:L(0xff8a1f),brick:L(0xc9694a),brick2:L(0xa9533a),blue2:L(0xbfe3f5),bas:L(0x4b4f58),bas2:L(0x5c616b),gran:L(0xe0d2c8)};
+const grp=(...a)=>{const g=new T.Group();a.forEach(o=>g.add(o));return g};
+const flagObj=m=>{const f=mesh(box(.9,.55,.06),m,.48,2.0,0);return grp(mesh(box(.1,2.3,.1),mt.white,0,1.15,0),f)};
+const boulder=(s,m,x,z,r=0)=>{const o=mesh(new T.DodecahedronGeometry(s,0),m||mt.grey,x,s*.62,z);o.rotation.set(r,r*2,r);o.scale.y=.85;return o};
+const MAKE={
+  tree:()=>grp(mesh(G.trunk,mt.trunk,0,.3,0),mesh(G.l1,mt.leaf,0,.8,0),mesh(G.l2,mt.leaf2,0,1.25,0),mesh(G.l3,mt.leaf,0,1.62,0)),
+  flower:()=>grp(...[[-.25,.1,mt.pink],[.2,-.2,mt.yel],[.15,.27,mt.white]].flatMap(([x,z,m])=>[mesh(box(.06,.35,.06),mt.leaf,x,.17,z),mesh(box(.24,.16,.24),m,x,.42,z)])),
+  tent:()=>{const c=mesh(new T.ConeGeometry(.72,1.0,4),mt.red,0,.5,0);c.rotation.y=Math.PI/4;return grp(c,mesh(box(.26,.42,.06),mt.ink,0,.21,.44))},
+  bridge:()=>grp(mesh(box(1.1,.14,.9),mt.wood,0,.36,0),mesh(box(1.1,.1,.1),mt.trunk,0,.68,.42),mesh(box(1.1,.1,.1),mt.trunk,0,.68,-.42),...[-.45,.45].flatMap(x=>[mesh(box(.1,.35,.1),mt.trunk,x,.5,.42),mesh(box(.1,.35,.1),mt.trunk,x,.5,-.42)])),
+  parasol:()=>grp(mesh(box(.08,1.3,.08),mt.white,0,.65,0),mesh(new T.ConeGeometry(.75,.4,8),mt.red,0,1.35,0),mesh(box(.35,.08,.75),mt.blue,.42,.06,0)),
+  duck:()=>grp(mesh(box(.7,.35,.5),mt.yel,0,.22,0),mesh(box(.34,.36,.34),mt.yel,.25,.55,0),mesh(box(.18,.1,.2),mt.red,.5,.52,0),mesh(box(.05,.07,.36),mt.ink,.33,.63,0)),
+  light:()=>grp(mesh(new T.CylinderGeometry(.42,.52,.8,10),mt.white,0,.4,0),mesh(new T.CylinderGeometry(.35,.42,.7,10),mt.red,0,1.15,0),mesh(new T.CylinderGeometry(.29,.35,.7,10),mt.white,0,1.85,0),mesh(new T.CylinderGeometry(.3,.3,.35,10),mt.yel,0,2.37,0),mesh(new T.ConeGeometry(.42,.4,10),mt.red,0,2.75,0)),
+  rock:()=>grp(boulder(.62,mt.grey,0,0,.5),boulder(.4,mt.dgrey,.55,.3,1.1)),
+  sandp:()=>grp(...[...Array(9)].map((_,i)=>mesh(box(.3,.16+.05*(i%3),.3),mt.sand,(i%3-1)*.32,.08,((i/3|0)-1)*.32))),
+  house:()=>{const f=mesh(new T.ConeGeometry(.78,.55,4),mt.red,0,.92,0);f.rotation.y=Math.PI/4;return grp(mesh(box(.85,.65,.85),mt.white,0,.33,0),f,mesh(box(.22,.4,.05),mt.wood,0,.2,.44))},
+  field:()=>grp(mesh(box(.95,.12,.95),mt.trunk,0,.06,0),...[-.3,0,.3].flatMap(x=>[-.3,0,.3].map(z=>mesh(box(.14,.26,.14),mt.leaf2,x,.24,z)))),
+  spa:()=>grp(mesh(new T.CylinderGeometry(.52,.56,.26,10),mt.grey,0,.13,0),mesh(new T.CylinderGeometry(.4,.4,.06,10),mt.blue,0,.26,0),mesh(box(.2,.2,.2),mt.white,-.1,.75,0),mesh(box(.28,.28,.28),mt.white,.12,1.1,.05)),
+  tower:()=>grp(...[-.3,.3].flatMap(x=>[-.3,.3].map(z=>mesh(box(.1,1.3,.1),mt.wood,x,.65,z))),mesh(box(.95,.12,.95),mt.wood,0,1.3,0),mesh(box(.95,.1,.95),mt.blue,0,2.05,0),...[-.4,.4].map(x=>mesh(box(.08,.7,.08),mt.white,x,1.7,0))),
+  minivol:()=>grp(mesh(new T.CylinderGeometry(.24,.7,.95,8),mt.dgrey,0,.47,0),mesh(new T.CylinderGeometry(.2,.2,.08,8),mt.org,0,.95,0),mesh(box(.12,.7,.08),mt.org,.1,.62,.42),mesh(box(.3,.3,.3),mt.white,.1,1.35,0),mesh(box(.2,.2,.2),mt.white,-.12,1.65,0)),
+  wall:()=>grp(...[-.32,0,.32].flatMap((x,k)=>[mesh(box(.34,.3,.36),k%2?mt.bas:mt.bas2,x,.15,0),mesh(box(.3,.26,.32),k%2?mt.bas2:mt.bas,x+.05,.42,0)])),
+  cairn:()=>grp(boulder(.45,mt.gran,0,0,.4),mesh(box(.55,.3,.5),mt.gran,0,.8,0),mesh(box(.38,.26,.36),mt.gran,.02,1.08,0),mesh(box(.22,.2,.22),mt.gran,0,1.31,0)),
+  plane:()=>grp(mesh(box(1.6,.32,.34),mt.white,0,2.6,0),mesh(box(.4,.08,1.7),mt.blue,0,2.6,0),mesh(box(.2,.45,.08),mt.red,-.7,2.9,0)),
+  power:()=>grp(mesh(box(.9,.6,.7),mt.white,0,.3,0),mesh(new T.CylinderGeometry(.16,.24,1,8),mt.grey,-.2,.9,0),mesh(box(.3,.3,.3),mt.white,-.15,1.65,0),mesh(box(.12,.3,.05),mt.yel,.25,.35,.37)),
+  ashf:()=>grp(MAKE.field(),mesh(box(.85,.1,.85),mt.dgrey,0,.36,0),mesh(box(.5,.1,.5),mt.grey,.05,.44,.05)),
+  fire:()=>grp(MAKE.tree(),mesh(new T.ConeGeometry(.3,.7,5),mt.org,.35,.5,.3),mesh(new T.ConeGeometry(.25,.6,5),mt.yel,-.3,.6,.35)),
+  brickB:()=>bld(mt.brick,0),frameB:()=>bld(mt.white,1),
+  bldS:()=>{const g=bld(mt.blue2,1);g.scale.setScalar(.62);return g},weakS:()=>{const g=bld(mt.brick,0);g.scale.setScalar(.62);return g},
+  homeS:()=>fl1(MAKE.house(),1.25),
+  school:()=>fl1(grp(mesh(box(2.4,1.1,1.1),mt.white,0,.55,0),mesh(box(.7,.6,1.14),mt.red,0,1.35,0),mesh(box(.4,.6,.06),mt.wood,0,.3,.56),...[-.85,-.45,.45,.85].flatMap(x=>[mesh(box(.24,.24,.06),mt.blue,x,.75,.56)]),mesh(box(.05,.9,.05),mt.grey,1.05,1.5,0),mesh(box(.4,.26,.04),mt.yel,1.26,1.8,0)),1),
+  fence:()=>{const a=mesh(box(.42,.5,1),mt.brick,0,.25,0),b=mesh(box(.4,.45,.96),mt.brick2,0,.2,0),g1=grp(a),g2=grp(b);g2.position.y=.48;const g=grp(g1,g2);g.userData.fl=[{o:g1,y:0},{o:g2,y:.48}];return g},
+  kid:m=>grp(mesh(box(.34,.42,.26),m,0,.36,0),mesh(box(.32,.3,.3),mt.skin,0,.72,0),mesh(box(.44,.14,.4),mt.yel,0,.94,0),mesh(box(.12,.18,.14),mt.ink,-.09,.08,0),mesh(box(.12,.18,.14),mt.ink,.09,.08,0)),
+  shelter:()=>sign('대피소'),
+  rainbow:()=>grp(...[[1.5,mt.red],[1.33,mt.org],[1.16,mt.yel],[.99,mt.leaf2],[.82,mt.blue],[.65,mt.pur]].map(([q,m])=>mesh(new T.TorusGeometry(q,.09,6,20,Math.PI),m,0,0,0))),
+  signE:()=>sign('침식'),signD:()=>sign('퇴적')
+};
+const fl1=(g,s)=>{const o=grp(g);o.userData.fl=[{o:g,y:0}];o.scale.setScalar(s);return o};
+function bld(m,strong){const fl=[0,1,2].map(k=>{const f=grp(mesh(box(2.1,1.18,1.7),m,0,.6,0),mesh(box(2.24,.1,1.84),strong?mt.grey:mt.brick2,0,1.2,0),...[-.55,.55].map(x=>mesh(box(.46,.46,.06),mt.blue,x,.65,.86)));
+    if(strong){[-1.02,1.02].forEach(x=>f.add(mesh(box(.2,1.2,.2),mt.dgrey,x,.6,.86)));[1,-1].forEach(q=>{const b=mesh(box(2.2,.1,.08),mt.org2,0,.6,.93);b.rotation.z=.5*q;f.add(b)})}
+    f.position.y=k*1.24;return f}),g=grp(...fl);g.userData.fl=fl.map((o,k)=>({o,y:k*1.24}));return g}
+function sign(t){const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');g.fillStyle='#fffdf5';g.fillRect(0,0,256,128);g.strokeStyle='#17324d';g.lineWidth=12;g.strokeRect(6,6,244,116);g.fillStyle='#17324d';g.font='76px Jua,"Noto Sans CJK KR",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,128,68);
+  const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c)}));s.material.map.colorSpace=T.SRGBColorSpace;s.scale.set(1.9,.95,1);s.position.y=1.6;return grp(mesh(box(.12,1.2,.12),mt.wood,0,.6,0),s)}
+const trees=[];let treesOn=true;
+[[6,9],[5,12],[7,14],[5,15],[8,17],[19,9],[20,12],[19,14],[4,10],[8,19],[21,10],[18,12],[7,7],[18,7],[20,15],[6,17]].forEach(([x,z],k)=>{const g=MAKE.tree();g.position.set(wx(x),0,wz(z));g.scale.setScalar(.85+(k%3)*.14);g.rotation.y=k;sc.add(g);trees.push({g,i:ID(x,z)})});
+let pins=[];                                       // 임무 중에 놓는 물건
+function pin(g,i){g.position.set(wx(i%N),surf(i),wz(i/N|0));sc.add(g);const p={g,i};pins.push(p);ren.shadowMap.needsUpdate=true;return p}
+function unpin(p){sc.remove(p.g);pins=pins.filter(q=>q!==p);ren.shadowMap.needsUpdate=true}
+const ringG=new T.TorusGeometry(.62,.09,6,20);ringG.rotateX(Math.PI/2);
+const ring=(i,c)=>{const p=pin(grp(new T.Mesh(ringG,new T.MeshBasicMaterial({color:c}))),i);p.ring=true;p.g.children[0].position.y=.3;return p};
+// 구름
+const clouds=[...Array(5)].map((_,k)=>{const g=grp(...[[0,0,2.6,.7,1.3],[.8,.45,1.4,.7,1.1],[-.7,.35,1.2,.6,1]].map(([x,y,a,b,c])=>{const m=mesh(box(a,b,c),mt.white,x,y,0);m.castShadow=false;return m}));g.position.set(-22+k*11,9+k%3*1.3,-13-(k%2)*5);sc.add(g);return g});
+// 구름을 탄 마법사
+const mage=grp(mesh(box(1.7,.4,1.2),mt.white,0,-.2,0),mesh(box(.8,.35,1.5),mt.white,.4,-.1,0),mesh(box(.7,.8,.5),mt.pur,0,.4,0),mesh(box(.62,.52,.55),mt.skin,0,1.05,0),mesh(box(1,.1,.9),mt.pur,0,1.36,0),mesh(new T.ConeGeometry(.36,.85,6),mt.pur,0,1.82,0),mesh(box(.08,.1,.04),mt.ink,-.14,1.08,.29),mesh(box(.08,.1,.04),mt.ink,.14,1.08,.29));
+const wand=grp(mesh(box(.07,.9,.07),mt.wood,0,.45,0),mesh(new T.OctahedronGeometry(.18),mt.yel,0,.98,0));wand.position.set(.5,.35,.15);mage.add(wand);mage.traverse(o=>o.castShadow=false);sc.add(mage);
+const mageTo=new T.Vector3(-8,9,-3);mage.position.copy(mageTo);let cast=0;
+
+/* 물방울 */
+const ND=150,dropM=new T.InstancedMesh(new T.IcosahedronGeometry(.17,1),L(0x5fd0ff,{emissive:0x0c5f8c}),ND+40);dropM.frustumCulled=false;dropM.count=0;sc.add(dropM);
+const lavaM=new T.InstancedMesh(new T.IcosahedronGeometry(.24,1),new T.MeshBasicMaterial({color:0xffb02e}),ND);lavaM.frustumCulled=false;lavaM.count=0;sc.add(lavaM);
+const NP=190,puffM=new T.InstancedMesh(new T.BoxGeometry(1,1,1),L(0xffffff),NP);puffM.frustumCulled=false;puffM.count=0;sc.add(puffM);
+let puffs=[],erupting=false,volc=false,shake=0,erT=0;
+const PC={gas:0xffffff,ash:0x5b5f68,rock:0x6b4a3a};
+function puffTick(dt){
+  if(erupting){erT+=dt;while(erT>.028&&puffs.length<NP){erT-=.028;const q=Math.random(),k=q<.42?'gas':q<.8?'ash':'rock',a=Math.random()*6.3,s=k==='rock'?2.2+Math.random()*2.6:.5+Math.random()*.9;
+      puffs.push({k,x:wx(CX),y:9.6*BH,z:wz(CZ),vx:Math.cos(a)*s+(k==='ash'?1.1:0),vz:Math.sin(a)*s,vy:k==='rock'?8+Math.random()*4:k==='gas'?4+Math.random()*2:3+Math.random()*2,t:0,r:a})}
+    erT=Math.min(erT,.1)}
+  if(ashOn&&puffs.length<120&&Math.random()<.6)puffs.push({k:'ash',x:Math.random()*24-12,y:9,z:Math.random()*24-12,vx:.5,vz:0,vy:-1.2,t:0,r:Math.random()*6});
+  let n=0;puffs=puffs.filter(p=>{p.t+=dt;p.vy-=dt*(p.k==='rock'?13:p.k==='ash'?1.5:.7);p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;
+    const i=ID(cl(Math.round(p.x+12.5),0,N-1),cl(Math.round(p.z+12.5),0,N-1));return p.t<(p.k==='gas'?3:6)&&p.y>surf(i)});
+  for(const p of puffs){const s=p.k==='rock'?.36:p.k==='gas'?.4+p.t*.5:.28+p.t*.1,f=p.k==='gas'?Math.min(1,(3-p.t)*1.2):1;V.set(p.x,p.y,p.z);S.setScalar(s*f);Q.setFromAxisAngle(UPV,p.r+p.t);M4.compose(V,Q,S);puffM.setMatrixAt(n,M4);puffM.setColorAt(n,C.setHex(PC[p.k]));n++}
+  puffM.count=n;puffM.instanceMatrix.needsUpdate=true;if(puffM.instanceColor)puffM.instanceColor.needsUpdate=true;Q.identity()}
+const UPV=new T.Vector3(0,1,0),S=new T.Vector3();
+const vents=()=>VENT.map(([a,b])=>ID(Math.round(CX+a*1.6),Math.round(CZ+b*1.6)));
+function erupt(n,done){erupting=true;cast=1;shake=1;spawn={vs:vents(),left:n,done:()=>{erupting=false;shake=0;done&&done()}}}
+const eruptP=n=>{const r=run;return new Promise(res=>erupt(n,()=>r===run&&res()))};
+let drops=[],spawn=null,simAcc=0;
+function pour(i,count,done){spawn={x:i%N,z:i/N|0,left:count,done};cast=1;mageTo.set(wx(i%N)-1.6,top(i)*BH+3.6,wz(i/N|0)-.6)}
+function simTick(){                                 // 1초에 14번
+  if(spawn&&spawn.vs)for(let k=0;k<3&&spawn.left>0;k++){spawn.left--;const i=spawn.vs[spawn.left%2],x=i%N,z=i/N|0;drops.push({x,z,p:ID(CX,CZ),lava:1,n:0,ox:CX,oz:CZ,oy:10*BH,j:Math.random()*.4-.2})}
+  else if(spawn&&spawn.left>0)for(let k=0;k<5&&spawn.left>0;k++){spawn.left--;const x=cl(spawn.x+(Math.random()*3-1|0),0,N-1);drops.push({x,z:spawn.z,p:-1,s:0,v:0,n:0,ox:x,oz:spawn.z,oy:top(ID(x,spawn.z))*BH+2.6,j:Math.random()*.5-.25})}
+  drops=drops.filter(d=>{d.ox=d.x;d.oz=d.z;if(d.n)d.oy=surf(ID(d.x,d.z));return d.lava?stepLava(d):stepDrop(d)});
+  dirty=true;
+  if(spawn&&spawn.left<=0&&!drops.length){const f=spawn.done;spawn=null;cast=0;for(let i=0;i<N*N;i++)wet[i]=0;f&&f()}
+}
+const FOAM=26,foam=[...Array(FOAM)].map((_,i)=>({z:3+i/FOAM*17,o:Math.random()*2-1}));let foamOn=false;
+function drawDrops(dt){
+  let n=0,m=0;const f=cl(simAcc*14,0,1);
+  for(const d of drops){if(n>=ND||m>=ND)break;const y=surf(ID(d.x,d.z))+.25;V.set(wx(d.ox+(d.x-d.ox)*f)+d.j,d.oy+(y-d.oy)*f+.1,wz(d.oz+(d.z-d.oz)*f)+d.j);M4.compose(V,Q.identity(),S1);d.lava?lavaM.setMatrixAt(m++,M4):dropM.setMatrixAt(n++,M4)}
+  lavaM.count=m;lavaM.instanceMatrix.needsUpdate=true;
+  if(foamOn)for(const p of foam){p.z+=dt*(p.z<11?3.6:1.1);if(p.z>21)p.z=3;const x=pathX(p.z)+p.o*halfW(p.z)*.8,i=ID(cl(Math.round(x),0,N-1),Math.min(N-1,Math.round(p.z)));if(!isRiver(i))continue;V.set(wx(x),surf(i)+.17,wz(p.z));S.setScalar(.7);M4.compose(V,Q.identity(),S);dropM.setMatrixAt(n++,M4)}
+  dropM.count=n;dropM.instanceMatrix.needsUpdate=true;
+}
+
+/* 카메라: 한 손가락 돌리기, 두 손가락 확대 */
+const view={a:.5,p:.86,d:44,t:new T.Vector3(0,1.5,0)},goal={a:.5,p:.86,d:44,t:new T.Vector3(0,1.5,0)};
+const look=(a,p,d,x=0,y=1.5,z=0)=>{goal.a=a;goal.p=p;goal.d=d;goal.t.set(x,y,z)};
+const HOME=()=>volc?look(.5,.72,44):look(.5,.86,44);
+let W=1,H=1;
+function size(){W=innerWidth;H=innerHeight;ren.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+const pt=new Map();let moved=0,pinch=0;
+cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){ }pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===1)moved=0;else moved=99;pinch=0});
+cv.addEventListener('pointermove',e=>{const p=pt.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];
+  if(pt.size===1){moved+=Math.abs(dx)+Math.abs(dy);if(moved>10){goal.a-=dx*.007;goal.p=cl(goal.p-dy*.005,.35,1.25)}}
+  p[0]=e.clientX;p[1]=e.clientY;
+  if(pt.size===2){const [a,b]=[...pt.values()],q=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)goal.d=cl(goal.d*pinch/q,14,62);pinch=q}});
+const up=e=>{const had=pt.delete(e.pointerId);if(had&&e.type==='pointerup'&&moved<=10&&!pt.size)tap(e.clientX,e.clientY)};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();goal.d=cl(goal.d*(1+e.deltaY*.001),14,62)},{passive:false});
+const ray=new T.Raycaster(),mv=new T.Vector2();let onTap=null;
+function pick(px,py){mv.set(px/W*2-1,1-py/H*2);ray.setFromCamera(mv,cam);
+  const hit=ray.intersectObject(blocks)[0],k=(SEA*BH-ray.ray.origin.y)/ray.ray.direction.y;
+  if(hit&&hit.distance<=k+.01)return cellOf[hit.instanceId];
+  const x=Math.round(ray.ray.origin.x+ray.ray.direction.x*k+12.5),z=Math.round(ray.ray.origin.z+ray.ray.direction.z*k+12.5);
+  return inG(x,z)?ID(x,z):-1}
+function tap(px,py){if(!onTap||paused)return;const i=pick(px,py);if(i>=0)onTap(i,px,py)}
+/* 이름표 */
+let labels=[];
+function label(t,i,cls='',dy=2.4){const e=document.createElement('div');e.textContent=t;e.className=cls;$('labels').append(e);const l={e,i,dy};labels.push(l);return l}
+const clearLabels=()=>{labels.forEach(l=>l.e.remove());labels=[]};
+/* 반복 */
+let last=performance.now(),paused=false,clock=0,rbT=0,coolT=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;if(!paused)update(dt);
+  ren.render(sc,cam);if(!window.__hold)requestAnimationFrame(frame);
+}
+function update(dt){
+  clock+=dt;
+  if(spawn||drops.length){simAcc+=dt;while(simAcc>=1/14){simAcc-=1/14;simTick()}}
+  rbT+=dt;if(dirty&&(rbT>.11||!spawn)){rbT=0;rebuild()}
+  const k=1-Math.exp(-dt*6);view.a+=(goal.a-view.a)*k;view.p+=(goal.p-view.p)*k;view.d+=(goal.d-view.d)*k;view.t.lerp(goal.t,k);
+  const d=view.d*Math.max(1,1.12/cam.aspect)*($('dock').hidden?1:1+$('dock').offsetHeight/H*.45),sp=Math.sin(view.p);
+  sc.fog.near=d+8;sc.fog.far=d+60;
+  cam.position.set(view.t.x+Math.sin(view.a)*sp*d,view.t.y+Math.cos(view.p)*d,view.t.z+Math.cos(view.a)*sp*d);cam.lookAt(view.t);
+  if(shake&&!save.calm){cam.position.x+=Math.sin(clock*47)*.09*shake;cam.position.y+=Math.sin(clock*39)*.09*shake}
+  const dk=$('dock').hidden?0:$('dock').offsetHeight;
+  if(dk)cam.setViewOffset(W,H,0,Math.min(dk*.42,H*.2),W,H);else cam.clearViewOffset();
+  cam.updateMatrixWorld();
+  clouds.forEach((c,i)=>{c.position.x+=dt*(.25+i*.05);if(c.position.x>30)c.position.x=-30});
+  mage.position.lerp(mageTo,1-Math.exp(-dt*3));mage.position.y+=Math.sin(clock*2)*.006;mage.rotation.y=view.a*.8;
+  wand.rotation.z=cast?Math.sin(clock*9)*.6-.4:-.3;
+  if(!$('home').hidden)goal.a+=dt*.12;
+  pins.forEach(p=>{const F=p.g.userData.fl;if(F&&(shake||p.f!==p.ft)){p.f=(p.f||0)+((p.ft||0)-(p.f||0))*(1-Math.exp(-dt*3));if(Math.abs(p.f-(p.ft||0))<.004)p.f=p.ft||0;const q=p.f;
+      F.forEach((o,k)=>{o.o.position.x=shake*(p.sw||1)*Math.sin(clock*13+(p.i||0))*.075*(k+1)*(1-q*.8)+q*(k%2?.34:-.26)*(k+1);o.o.position.y=o.y*(1-q*.72);o.o.rotation.z=q*(k%2?.42:-.3)});ren.shadowMap.needsUpdate=true}
+    if(p.ring)p.g.scale.setScalar(1+Math.sin(clock*5)*.12);
+    if(p.to){p.g.position.lerp(p.to,1-Math.exp(-dt*2.2));ren.shadowMap.needsUpdate=true}});
+  ticks=ticks.filter(k=>{if(k.r!==run)return false;k.t+=dt;k.f(Math.min(1,k.t/k.sec));if(k.t>=k.sec){k.res();return false}return true});
+  drawDrops(dt);puffTick(dt);
+  coolT+=dt;if(coolT>.25){coolT=0;for(let i=0;i<N*N;i++)if(lav[i]>1){lav[i]=Math.max(1,lav[i]-.03);dirty=true}}
+  seaM.visible=deep.visible=!cut;
+  if(waterGain&&AC)waterGain.gain.value=sndOn&&!paused?(spawn||quaking?.35:foamOn?.06:0):0;if(noiseF)noiseF.frequency.value=erupting||quaking?130:900;
+  for(const l of labels){V.set(wx(l.i%N),l.y!=null?l.y:surf(l.i)+l.dy,wz(l.i/N|0)).project(cam);l.e.style.transform=`translate(${(V.x+1)/2*W}px,${(1-V.y)/2*H}px) translate(-50%,-50%)`}
+}
+
+/* ───────── 화면 도우미 ───────── */
+let run=0;                                         // 임무를 나가면 번호가 바뀌어 이전 진행이 멈춘다
+const say=(t,extra='')=>{$('say').innerHTML=t;$('extra').innerHTML=extra;$('acts').innerHTML='';$('acts').className='';$('box').scrollTop=0};
+function ask(list,col){const r=run;$('acts').className=col?'col':'';$('acts').innerHTML='';
+  return new Promise(res=>list.forEach(([t,v,c],k)=>{const b=document.createElement('button');b.textContent=t;b.className=c||(k===0&&!col?'go':'');b.onclick=()=>{if(r===run){sfx.tap();res(v)}};$('acts').append(b)}))}
+const later=ms=>{const r=run;return new Promise(res=>setTimeout(()=>r===run&&res(),ms))};
+const pourP=(i,n)=>{const r=run;return new Promise(res=>pour(i,n,()=>r===run&&res()))};
+async function quiz(q,right,wrongs,why){
+  say(q);const o=[[right,1],...wrongs.map(w=>[w,0])].sort(()=>Math.random()-.5);
+  for(let n=0;;n++){const v=await ask(o,true);
+    if(v){sfx.ok();return n===0}
+    sfx.no();say(q+'<br><b>'+why+'</b>')}
+}
+function reset(){
+  run++;spawn=null;drops=[];cast=0;simAcc=0;onTap=null;showDiff=false;zone=null;pins.slice().forEach(unpin);clearLabels();$('goal').hidden=true;foamOn=false;treesOn=true;mageTo.set(-8,9,-3);dirty=true;erupting=false;volc=false;shake=0;puffs=[];cut=false;town=false;fault=0;quaking=false;ashOn=false;danger=null;coolA=coolB=0;
+  decoG.forEach(g=>sc.remove(g));decoG=[];decoShown=false;
+}
+function enter(title){reset();$('hub').hidden=$('home').hidden=$('pause').hidden=true;paused=false;$('dock').hidden=false;$('ttl').textContent=title;HOME()}
+
+/* ───────── 임무 ───────── */
+const REW={1:'나무와 꽃',2:'다리와 오리',3:'파라솔과 텐트',4:'등대',5:'꼬마 화산',6:'현무암 돌담과 화강암 돌탑',7:'온천',8:'전망대',9:'집',10:'학교',11:'대피소 팻말',12:'무지개'};
+const MIS=[[1,'임무 1. 깎이고 쌓이고','비탈에 물을 부어 땅의 변화를 살펴봐요'],[2,'임무 2. 강의 위와 아래','강 상류와 하류의 모습을 비교해요'],[3,'임무 3. 강가를 되돌려라','바위와 모래를 알맞은 곳에 놓아요'],[4,'도전. 모래밭을 만들어라','물길을 바꿔 바닷가에 모래를 쌓아요'],
+[5,'임무 1. 화산이 뿜어낸 것','화산에서 무엇이 나오는지 살펴봐요'],[6,'임무 2. 천천히, 빨리','마그마를 식혀 암석을 만들어요'],[7,'임무 3. 이로울까, 해로울까','화산이 우리 생활에 주는 영향을 알아봐요'],[8,'도전. 안전한 화산 마을','용암이 닿지 않는 마을을 만들어요'],
+[9,'임무 1. 흔들흔들 마을','지진이 나면 무엇이 달라지는지 살펴봐요'],[10,'임무 2. 튼튼한 건물의 비밀','지진에 잘 버티는 건물을 지어요'],[11,'임무 3. 어디에서든 안전하게','장소마다 알맞은 행동을 익혀요'],[12,'도전. 모두 운동장으로!','안전한 길을 찾아 모두를 대피시켜요']];
+async function finish(k,html){
+  const first=!save.done[k];save.done[k]=1;store();sfx.win();
+  say(html+`<br><b>${first?'새 꾸미기 재료를 받았어요: ':'받은 재료: '}${REW[k]}</b>`);
+  const v=await ask(k%4?[[k%4===3?'도전 임무 하기':'다음 임무',1],['임무 고르기',0]]:[['내 섬 꾸미기',2],['임무 고르기',0]]);
+  if(v===1)PLAY[k+1]();else if(v===2)decorate();else hub();
+}
+const near=(i,f,r=2)=>{const x=i%N,z=i/N|0;for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++)if(inG(x+a,z+b)&&f(ID(x+a,z+b)))return true;return false};
+const centre=f=>{let X=0,Z=0,w=0;for(let i=0;i<N*N;i++){const q=f(i);if(q>0){X+=i%N*q;Z+=(i/N|0)*q;w+=q}}return w?ID(Math.round(X/w),Math.round(Z/w)):-1};
+const PLAY={
+async 1(){save.zone=1;
+  enter('임무 1. 깎이고 쌓이고');makeTerrain('hill');const r=run;
+  say('풀로 덮인 <b>비탈</b>이에요. 산 위에서 물을 부으면 땅이 어떻게 달라질까요?');
+  await ask([['예상해 볼게요',1]]);
+  const fl={};let cur='e';const ph=()=>{
+    say(fl.e&&fl.d?'예상한 곳이 맞나요? 깃발을 골라 다시 꽂을 수도 있어요.':cur==='e'?'먼저 땅이 <b>깎일 것 같은 곳</b>을 눌러 빨간 깃발을 꽂아요.':'이번에는 흙이 <b>쌓일 것 같은 곳</b>을 눌러 노란 깃발을 꽂아요.');
+    ask([['빨간 깃발: 깎일 곳','e',cur==='e'?'on':' '],['노란 깃발: 쌓일 곳','d',cur==='d'?'on':' '],...(fl.e&&fl.d?[['예상 끝!','ok','go']]:[])]).then(v=>{if(v==='ok')okR();else{cur=v;ph()}})};
+  let okR;const ready=new Promise(s=>okR=s);ph();
+  onTap=i=>{if(h[i]<2.5){return}if(fl[cur])unpin(fl[cur]);fl[cur]=pin(flagObj(cur==='e'?mt.red:mt.yel),i);sfx.tap();if(cur==='e'&&!fl.d)cur='d';ph()};
+  await ready;if(r!==run)return;
+  const rg=ring(ID(12,4),0xffffff);
+  for(let n=0;n<2;n++){
+    say(n?'한 번 더 부어서 변화를 크게 만들어 봐요. <b>산 위</b>를 눌러요.':'이제 마법을 쓸 차례! 하얀 고리가 있는 <b>산 위</b>를 눌러 물을 부어요.');
+    const c=await new Promise(s=>{onTap=i=>{if(h0[i]<9.2){say('물은 높은 곳에서 낮은 곳으로 흘러요. <b>더 높은 곳</b>을 눌러 보세요.');sfx.no();return}onTap=null;s(i)}});
+    if(!n)unpin(rg);say('물이 흘러요! 땅이 어디에서 낮아지고 어디에서 높아지는지 잘 보세요.');
+    await pourP(c,330);
+  }
+  showDiff=true;dirty=true;const E=i=>h[i]-h0[i]<=-.5?h0[i]-h[i]:0,D=i=>h[i]-h0[i]>=.5?h[i]-h0[i]:0;
+  label('깎인 곳',centre(E),'r');label('쌓인 곳',centre(D),'y');
+  const a=near(fl.e.i,E),b=near(fl.d.i,D,3);save.pred[1]=save.pred[1]||{e:a,d:b};store();
+  const t=ok=>ok?'예상한 곳 가까이에서 일어났어요!':'예상과 다른 곳에서 일어났네요.';
+  say('빨간색은 <b>깎인 곳</b>, 노란색은 <b>쌓인 곳</b>이에요. 섬을 돌려 가며 살펴보세요.',`<table><tr><th>깎인 곳</th><td>${t(a)}</td></tr><tr><th>쌓인 곳</th><td>${t(b)}</td></tr></table>`);
+  await ask([['까닭 생각하기',1]]);
+  await quiz('비탈 위쪽은 깎이고 아래쪽에는 흙이 쌓였어요. 왜 그럴까요?','흐르는 물이 위쪽 흙을 깎아 아래쪽으로 옮겨 쌓았기 때문이에요',['아래쪽 흙이 스스로 솟아올랐기 때문이에요','위쪽 흙이 물에 녹아 모두 사라졌기 때문이에요'],'노란 흙은 어디에서 왔을까요? 물방울이 지나간 길을 떠올려 보세요.');
+  finish(1,'맞아요! 흐르는 물이 땅을 깎는 것을 <b>침식 작용</b>, 깎인 흙을 옮기는 것을 <b>운반 작용</b>, 옮긴 흙을 쌓는 것을 <b>퇴적 작용</b>이라고 해요.');
+},
+async 2(){
+  enter('임무 2. 강의 위와 아래');makeTerrain('river');foamOn=true;
+  const A=ID(Math.round(pathX(7)),7),B=ID(Math.round(pathX(17)),17);
+  label('가',A,'',3);label('나',B,'y',2.6);
+  say('아주 오랜 시간이 흘러 섬에 <b>강</b>이 생겼어요. 산에 가까운 곳이 <b>가</b>, 바다에 가까운 곳이 <b>나</b>예요.');
+  await ask([['예상해 볼게요',1]]);
+  const Q3=[['강폭이 더 넓은 곳은?','b'],['땅이 더 가파른 곳은?','a'],['큰 바위가 많은 곳은?','a']],an=[];
+  await new Promise(res=>{const dr=()=>{say('가와 나는 어떻게 다를까요? 예상한 쪽을 눌러요.','<div class="q">'+Q3.map(([q],k)=>`<span>${q}</span>`+['a','b'].map(v=>`<button data-k="${k}" data-v="${v}" class="${an[k]===v?'on':''}">${v==='a'?'가':'나'}</button>`).join('')).join('')+'</div>');
+    $('extra').querySelectorAll('button').forEach(b=>b.onclick=()=>{an[b.dataset.k]=b.dataset.v;sfx.tap();dr()});
+    if(an.filter(Boolean).length===3)ask([['관찰하러 가기',1]]).then(res)};dr()});stones();
+  const wd=z=>{let n=0;for(let x=0;x<N;x++)n+=riv[ID(x,z)];return n},dp=z=>Math.round(bed(z-2))-Math.round(bed(z+2));
+  look(.35,.95,19,wx(pathX(7)),4.5,wz(7));
+  say(`<b>가</b>에 왔어요. 강폭은 <b>${wd(7)}칸</b>, 네 칸 가는 동안 <b>${dp(7)}칸</b>이나 낮아져요. 물살이 빠르고 큰 바위가 보여요.`);
+  await ask([['나로 가기',1]]);
+  look(.35,.8,19,wx(pathX(17)),1.5,wz(17));
+  say(`<b>나</b>에 왔어요. 강폭은 <b>${wd(17)}칸</b>, 네 칸 가는 동안 <b>${dp(17)}칸</b> 낮아져요. 물살이 느리고 모래와 작은 돌이 많아요.`);
+  await ask([['비교하기',1]]);HOME();
+  clearLabels();label('상류',A,'',3);label('하류',B,'y',2.6);
+  save.pred[2]=save.pred[2]||an.map((v,k)=>v===Q3[k][1]);store();
+  const mk=k=>an[k]===Q3[k][1]?'예상대로예요':'예상과 달라요';
+  say('산에 가까운 가를 강 <b>상류</b>, 바다에 가까운 나를 강 <b>하류</b>라고 해요.',`<table><tr><th></th><th>상류</th><th>하류</th><th>내 예상</th></tr><tr><th>강폭</th><td>좁다</td><td>넓다</td><td>${mk(0)}</td></tr><tr><th>경사</th><td>가파르다</td><td>완만하다</td><td>${mk(1)}</td></tr><tr><th>돌</th><td>큰 바위</td><td>모래, 작은 돌</td><td>${mk(2)}</td></tr></table>`);
+  await ask([['까닭 생각하기',1]]);
+  await quiz('강 하류에는 왜 모래가 많을까요?','물이 느려지면서 옮겨 온 모래와 흙이 쌓이기 때문이에요',['바닷물이 바위를 모두 녹이기 때문이에요','하류의 물살이 가장 빨라 땅을 많이 깎기 때문이에요'],'하류는 경사가 완만해서 물이 천천히 흘렀어요. 그러면 옮기던 모래는 어떻게 될까요?');
+  finish(2,'맞아요! 상류에서는 <b>침식 작용</b>이, 하류에서는 <b>퇴적 작용</b>이 활발하게 일어나요.');
+},
+async 3(){
+  enter('임무 3. 강가를 되돌려라');makeTerrain('river');foamOn=true;
+  const at=(z,s)=>ID(Math.round(pathX(z)+s*(halfW(z)+1.1)),z);
+  const slots=[at(6,1),at(8,-1),at(10,1),at(14,-1),at(16,1),at(18,-1)].map((i,k)=>({i,up:k<3,rg:ring(i,0xffffff),it:null}));
+  label('상류',ID(Math.round(pathX(4)),4),'',3);label('하류',ID(Math.round(pathX(20)),20),'y',2.4);
+  const items=[['큰 바위','rock',1],['고운 모래','sandp',0],['팻말: 침식 작용이 활발','signE',1],['큰 바위','rock',1],['고운 모래','sandp',0],['팻말: 퇴적 작용이 활발','signD',0]].map(([n,k,u])=>({n,k,u,slot:null}));
+  say('장난꾸러기 구름이 강가의 바위와 모래, 팻말을 몽땅 가져갔어요. 재료를 고르고 <b>하얀 고리</b>를 눌러 제자리에 돌려놓아요.');
+  await ask([['시작!',1]]);
+  let cur=items[0],msg='재료를 고르고 하얀 고리를 눌러요. 놓은 것을 누르면 다시 들 수 있어요.',tries=0,okR;const ready=new Promise(s=>okR=s);
+  const ui=()=>{const left=items.filter(t=>!t.slot);if(!left.includes(cur))cur=left[0];
+    say(msg);if(left.length)ask(left.map(t=>[t.n,t,t===cur?'on':' '])).then(t=>{cur=t;ui()});else ask([['강물을 흘려 확인하기',1]]).then(check)};
+  const lift=s=>{unpin(s.p);s.it.slot=null;s.it=null;s.p=null;s.rg.g.visible=true};
+  const tapper=i=>{const s=slots.map(s=>[Math.hypot(s.i%N-i%N,(s.i/N|0)-(i/N|0)),s]).sort((a,b)=>a[0]-b[0])[0];if(s[0]>1.7)return;const t=s[1];sfx.tap();
+    if(t.it){cur=t.it;lift(t)}else if(cur){t.it=cur;cur.slot=t;t.p=pin(MAKE[cur.k](),t.i);t.rg.g.visible=false}ui()};
+  async function check(){onTap=null;tries++;say('강물이 세차게 흘러요…');cast=1;await later(700);
+    const bad=slots.filter(s=>s.it.u!==(s.up?1:0));if(tries===1){save.pred[3]=save.pred[3]||6-bad.length;store()}
+    if(!bad.length){cast=0;sfx.ok();okR();return}
+    bad.forEach(s=>{const k=s.it.k;s.p.i=null;s.p.to=k==='sandp'?new T.Vector3(wx(pathX(20)),SEA*BH,wz(21)):s.p.g.position.clone().add(new T.Vector3(0,9,0))});
+    sfx.no();await later(2200);cast=0;const ks=new Set(bad.map(s=>s.it.k));bad.forEach(lift);
+    msg=(ks.has('sandp')?'상류는 물살이 빨라 <b>모래</b>가 떠내려갔어요. ':'')+(ks.has('rock')?'하류의 느린 물은 <b>큰 바위</b>를 옮겨 오기 어려워요. ':'')+(ks.has('signE')||ks.has('signD')?'<b>팻말</b>도 다시 생각해 봐요. 땅이 많이 깎이는 곳은 물살이 빠른 곳이에요.':'');
+    onTap=tapper;ui()}
+  onTap=tapper;ui();await ready;
+  await quiz('강가가 제 모습을 찾았어요! 강 상류와 하류의 모습이 다른 까닭은 무엇일까요?','상류는 침식 작용이, 하류는 퇴적 작용이 더 활발하기 때문이에요',['상류에는 비가 오고 하류에는 비가 오지 않기 때문이에요','사람들이 바위를 모두 상류로 옮겨 놓았기 때문이에요'],'내가 꽂은 팻말을 다시 살펴보세요.');
+  finish(3,'훌륭해요! 흐르는 물은 오랜 시간 동안 조금씩 <b>강 주변의 땅 모습</b>을 바꾸어 놓아요.');
+},
+async 4(){
+  enter('도전. 모래밭을 만들어라');makeTerrain('river');foamOn=true;
+  zone=(x,z)=>x>=17&&x<=22&&z>=16&&z<=21&&h0[ID(x,z)]<SEA&&h0[ID(x,z)]>1.5;dirty=true;
+  const NEED=10;let pours=4,digs=10,tool='w',busy=false,okR;const ready=new Promise(s=>okR=s);
+  const cnt=()=>{let n=0;for(let z=0;z<N;z++)for(let x=0;x<N;x++)if(zone(x,z)&&top(ID(x,z))>=4)n++;return n};
+  const g=()=>{$('goal').hidden=false;$('goal').innerHTML=`모래밭 <b>${Math.min(cnt(),NEED)} / ${NEED}</b>칸`};g();
+  look(-.5+1.2,.8,42);label('모래밭 만들 곳',ID(19,19),'y',3.2);
+  say(`바닷가의 <b>주황색 얕은 바다</b>에 모래밭 ${NEED}칸을 만들어요. 물이 어디로 흘러야 모래가 그곳에 쌓일까요? 땅을 파서 물길을 바꿀 수도 있어요.`);
+  await ask([['도전!',1]]);
+  let msg='물을 부을 곳을 눌러요. 물은 높은 곳에서 낮은 곳으로 흐르며 흙을 날라요.';
+  const undo=()=>{h.set(h0);wet.fill(0);pours=4;digs=10;tool='w';dirty=true;msg='섬을 처음 모습으로 되돌렸어요. 다른 곳에 부어 볼까요?';g()};
+  const ui=()=>{say(msg);ask([[`물 붓기 (${pours}번)`,'w',tool==='w'?'on':' '],[`땅 파기 (${digs}번)`,'d',tool==='d'?'on':' '],['처음부터','r',' '],['다음에 하기','x',' ']]).then(v=>{if(busy)return;if(v==='r')undo();else if(v==='x'){hub();return}else{tool=v;msg=v==='w'?'물을 부을 곳을 눌러요.':'물길을 내고 싶은 곳을 눌러요. 한 번에 한 층씩 낮아져요.'}ui()})};
+  onTap=async i=>{if(busy)return;
+    if(h[i]<SEA){msg='그곳은 바다예요. <b>땅</b>을 눌러 보세요.';ui();return}
+    if(tool==='d'){if(!digs){msg='땅 파기를 모두 썼어요.';ui();return}if(h[i]<4.6){msg='더 파면 바닷물이 들어와요. 다른 곳을 골라요.';ui();return}digs--;h[i]-=1;dirty=true;sfx.tap();ui();return}
+    if(!pours)return;busy=true;pours--;const b=cnt();say('물이 흙을 나르고 있어요…');await pourP(i,90);busy=false;g();const n=cnt();
+    if(n>=NEED){okR();return}
+    if(!pours){msg=`모래밭 ${n}칸을 만들고 물을 다 썼어요. <b>처음부터</b>를 눌러 다른 물길을 찾아봐요.`;sfx.no()}
+    else msg=n>b?'모래가 쌓이고 있어요! 계속해 봐요.':n?'이번에는 모래가 늘지 않았어요. 물 부을 곳을 조금 <b>옮겨</b> 보세요.':'모래가 다른 곳으로 갔어요. 주황색 바다보다 <b>위쪽 비탈</b>을 찾아보세요.';
+    ui()};
+  ui();await ready;onTap=null;zone=null;showDiff=true;dirty=true;sfx.ok();
+  save.h=Array.from(h,v=>Math.round(v*1000)/1000);save.deco=[];store();
+  await quiz('모래밭 완성! 이 모래는 어떻게 이곳에 왔을까요?','비탈에서 깎인 흙이 물에 실려 와 쌓였어요',['바다 밑에서 모래가 자라났어요','하늘에서 모래비가 내렸어요'],'빨간색으로 표시된 곳을 보세요. 그곳의 흙은 어디로 갔을까요?');showDiff=false;dirty=true;
+  finish(4,'도전 성공! <b>침식, 운반, 퇴적</b>을 모두 이용해 새 땅을 만들었어요. 이 모래밭은 내 섬에 남아요.');
+},
+async 5(){
+  enter('임무 1. 화산이 뿜어낸 것');makeTerrain('volcano');volc=true;save.zone=2;HOME();
+  say('이 섬에는 <b>화산</b>이 있어요. 꼭대기의 움푹 파인 곳은 <b>분화구</b>예요. 화산이 분출하면 무엇이 나올까요?');
+  await ask([['예상해 볼게요',1]]);
+  const IT=[['화산 가스',0],['용암',1],['화산재',2],['화산 암석 조각',2]],ST=['기체','액체','고체'],an=[];
+  await new Promise(res=>{const dr=()=>{say('화산에서 나오는 네 가지예요. 기체, 액체, 고체 가운데 무엇일까요? 예상한 것을 눌러요.','<div class="q3">'+IT.map(([t],k)=>`<span>${t}</span>`+ST.map((q,v)=>`<button data-k="${k}" data-v="${v}" class="${an[k]===v?'on':''}">${q}</button>`).join('')).join('')+'</div>');
+    $('extra').querySelectorAll('button').forEach(b=>b.onclick=()=>{an[+b.dataset.k]=+b.dataset.v;sfx.tap();dr()});
+    if(an.filter(v=>v!=null).length===4)ask([['분출시키러 가기',1]]).then(res)};dr()});
+  save.pred[5]=save.pred[5]||an.map((v,k)=>v===IT[k][1]);store();
+  const rg=ring(ID(CX,CZ),0xffffff);say('마법으로 화산을 깨워요. 하얀 고리가 있는 <b>분화구</b>를 눌러요.');
+  await new Promise(s=>{onTap=i=>{if(rc(i)>3.2){say('조금 더 위쪽, 산꼭대기의 <b>분화구</b>를 눌러 보세요.');sfx.no();return}onTap=null;s()}});unpin(rg);
+  look(.5,1.02,50,0,3.5,0);label('화산 가스',ID(CX,CZ),'').y=12.2;label('화산재',ID(CX+6,CZ),'').y=8.6;label('화산 암석 조각',ID(CX-6,CZ),'').y=7.6;label('용암',ID(Math.round(CX+VENT[0][0]*6),Math.round(CZ+VENT[0][1]*6)),'r',1.6);
+  say('화산이 분출해요! 위로 오르는 것, 떨어지는 것, 흘러내리는 것을 찾아보세요.');
+  await eruptP(260);
+  const D=['눈에 잘 보이지 않는 여러 가지 기체예요. 대부분 수증기예요.','붉고 뜨겁고, 비탈을 따라 흘러내려요.','아주 작은 돌가루예요. 바람을 타고 멀리 날아가요.','크기가 여러 가지인 돌 조각이에요.'];
+  say('화산이 분출할 때 나오는 물질을 <b>화산 분출물</b>이라고 해요.','<table>'+IT.map(([t,v],k)=>`<tr><th>${t}</th><td><b>${ST[v]}</b></td><td>${D[k]}</td><td>${an[k]===v?'예상대로':'예상과 달라요'}</td></tr>`).join('')+'</table>');
+  await ask([['땅속 들여다보기',1]]);
+  clearLabels();setCut(true);label('마그마',ID(CX,CZ),'r').y=-3.6;
+  say('섬을 반으로 잘랐어요! 땅속 깊은 곳에서 암석이 녹은 것이 <b>마그마</b>예요.');await ask([['까닭 생각하기',1]]);
+  await quiz('산비탈을 흘러내린 용암은 어디에서 왔을까요?','땅속의 마그마가 땅 위로 나오면서 기체가 빠져나간 것이에요',['산꼭대기의 흙이 햇빛에 녹은 것이에요','바닷물이 뜨거워져서 산 위로 올라온 것이에요'],'잘린 섬을 보세요. 붉은 길이 어디에서 어디로 이어져 있나요?');
+  finish(5,'맞아요! 화산 분출물에는 기체인 <b>화산 가스</b>, 액체인 <b>용암</b>, 고체인 <b>화산재</b>와 <b>화산 암석 조각</b>이 있어요.');
+},
+async 6(){
+  enter('임무 2. 천천히, 빨리');makeTerrain('volcano');volc=true;save.zone=2;setCut(true);
+  label('가',ID(CX-3,CZ),'').y=-4.2;label('나',ID(18,CZ),'y',1);
+  say('반으로 자른 화산이에요. <b>가</b>는 땅속 깊은 곳의 마그마, <b>나</b>는 땅 위로 나온 용암이에요. 식으면 단단한 암석이 돼요.');
+  await ask([['예상해 볼게요',1]]);
+  const Q3=[['더 천천히 식는 곳은?','a'],['알갱이가 더 큰 암석이 되는 곳은?','a'],['색이 더 어두운 암석이 되는 곳은?','b']],an=[];
+  await new Promise(res=>{const dr=()=>{say('가와 나는 어떻게 다를까요? 예상한 쪽을 눌러요.','<div class="q">'+Q3.map(([q],k)=>`<span>${q}</span>`+['a','b'].map(v=>`<button data-k="${k}" data-v="${v}" class="${an[k]===v?'on':''}">${v==='a'?'가':'나'}</button>`).join('')).join('')+'</div>');
+    $('extra').querySelectorAll('button').forEach(b=>b.onclick=()=>{an[b.dataset.k]=b.dataset.v;sfx.tap();dr()});
+    if(an.filter(Boolean).length===3)ask([['식혀 보기',1]]).then(res)};dr()});
+  save.pred[6]=save.pred[6]||an.map((v,k)=>v===Q3[k][1]);store();
+  say('시간을 빨리 돌리는 마법을 써요. 어느 쪽이 먼저 굳는지 보세요.');cast=1;
+  await tick(1.6,k=>{coolB=k;dirty=true});say('땅 위의 <b>나</b>는 벌써 굳었어요! 땅속 깊은 <b>가</b>는 아직 뜨거워요…');sfx.tap();
+  await tick(6,k=>{coolA=k;dirty=true});cast=0;sfx.ok();
+  clearLabels();label('화강암',ID(CX-3,CZ),'').y=-4.2;label('현무암',ID(18,CZ),'y',1);
+  say('이제 <b>가</b>도 굳었어요. 돋보기로 두 암석을 살펴보세요.','<div class="rk"><figure><canvas id="rk1" width="300" height="130"></canvas><b>화강암</b> (가)</figure><figure><canvas id="rk2" width="300" height="130"></canvas><b>현무암</b> (나)</figure></div>');
+  rockPic($('rk1'),1);rockPic($('rk2'),0);await ask([['비교하기',1]]);
+  const mk=k=>an[k]===Q3[k][1]?'예상대로예요':'예상과 달라요';
+  say('두 암석을 비교해 봐요. 마그마의 활동으로 만들어진 암석을 <b>화성암</b>이라고 해요.',`<table><tr><th></th><th>화강암 (가)</th><th>현무암 (나)</th><th>내 예상</th></tr><tr><th>식는 빠르기</th><td>천천히</td><td>빨리</td><td>${mk(0)}</td></tr><tr><th>알갱이</th><td>크다</td><td>아주 작다</td><td>${mk(1)}</td></tr><tr><th>색깔</th><td>대체로 밝다</td><td>어둡다</td><td>${mk(2)}</td></tr></table>`);
+  await ask([['까닭 생각하기',1]]);
+  await quiz('화강암의 알갱이가 현무암보다 큰 까닭은 무엇일까요?','땅속 깊은 곳에서 천천히 식어 알갱이가 크게 자랐기 때문이에요',['땅 위에서 바람을 맞아 빨리 식었기 때문이에요','바닷물 속에서 다른 돌과 뭉쳤기 때문이에요'],'가와 나 가운데 어느 쪽이 더 오래 걸려서 굳었나요?');
+  finish(6,'맞아요! 깊은 땅속에서 천천히 식으면 <b>화강암</b>, 지표 가까이에서 빨리 식으면 <b>현무암</b>이 돼요. 현무암에는 가스가 빠져나간 구멍이 있는 것도 있어요.');
+},
+async 7(){
+  enter('임무 3. 이로울까, 해로울까');makeTerrain('volcano');volc=true;save.zone=2;HOME();
+  const P=[[7,18,'ashf','화산재가 논밭을 덮어 농작물이 잘 자라지 못해요.',0],[18,16,'fire','뜨거운 용암이 흘러 산불이 났어요.',0],[20,8,'plane','하늘에 퍼진 화산재 때문에 비행기가 다니기 어려워요.',0],[12,20,'field','화산재가 쌓이고 오랜 시간이 지나 땅이 기름져졌어요.',1],[5,12,'spa','땅속의 열로 데워진 물을 온천으로 이용해요.',1],[17,19,'power','땅속의 열을 이용해 전기를 만들어요.',1]].sort(()=>Math.random()-.5).map(([x,z,k,t,g])=>({i:ID(x,z),k,t,g}));
+  P.forEach(p=>{pin(MAKE[p.k](),p.i);p.rg=ring(p.i,0xffffff)});
+  say('화산이 있는 섬에는 여러 일이 생겨요. <b>하얀 고리</b>를 하나씩 눌러 우리에게 이로운지, 해로운지 가려내요.');await ask([['시작!',1]]);
+  const g=()=>{$('goal').hidden=false;$('goal').innerHTML=`가려낸 일 <b>${P.filter(p=>p.ok).length} / 6</b>`};g();let first=0;
+  while(P.some(p=>!p.ok)){
+    say('하얀 고리를 눌러 무슨 일인지 살펴봐요.');
+    const p=await new Promise(s=>{onTap=i=>{const q=P.filter(p=>!p.ok).map(p=>[Math.hypot(p.i%N-i%N,(p.i/N|0)-(i/N|0)),p]).sort((a,b)=>a[0]-b[0])[0];if(q[0]<=2){onTap=null;sfx.tap();s(q[1])}}});
+    look(goal.a,.9,24,wx(p.i%N)*.8,surf(p.i),wz(p.i/N|0)*.8);say(p.t);let v=await ask([['이로운 점',1,' '],['해로운 점',0,' ']]);
+    if(v===p.g)first++;else{sfx.no();say(p.t+`<br><b>다시 생각해 봐요. 이 일이 생기면 사람들의 생활이 편리해질까요, 어려워질까요?</b>`);while((v=await ask([['이로운 점',1,' '],['해로운 점',0,' ']]))!==p.g)sfx.no()}
+    sfx.ok();p.ok=1;unpin(p.rg);label(p.g?'이로운 점':'해로운 점',p.i,p.g?'y':'r',p.k==='plane'?3.8:2.4);g();HOME();
+  }
+  save.pred[7]=save.pred[7]||first;store();
+  await quiz('화산재에 대한 설명으로 알맞은 것은 무엇일까요?','처음에는 농작물에 피해를 주지만, 오랜 시간이 지나면 땅을 기름지게 해요',['언제나 이로워서 많이 쌓일수록 바로 농사가 잘돼요','언제나 해로워서 시간이 지나도 도움이 되지 않아요'],'논밭에 있던 두 가지 일을 떠올려 보세요. 화산재가 두 번 나왔어요.');
+  finish(7,'훌륭해요! 화산 활동은 피해를 주기도 하지만, <b>온천, 지열 발전, 관광지, 기름진 땅</b>처럼 이롭게 이용되기도 해요.');
+},
+async 8(){
+  enter('도전. 안전한 화산 마을');makeTerrain('volcano');volc=true;save.zone=2;HOME();treesOn=false;
+  const flat=i=>top(i)<=8,IT=[['집','house'],['집','house'],['집','house'],['밭','field'],['온천','spa'],['전망대','tower']].map(([n,k])=>({n,k,i:null,p:null}));
+  const RULE={house:[flat,'집을 짓기에는 너무 가팔라요. 더 낮은 곳을 찾아봐요.'],field:[i=>flat(i)&&rc(i)>=6,'밭은 산에서 떨어진 평평한 땅이 좋아요.'],spa:[i=>rc(i)<=8,'온천은 땅속의 열로 물이 데워지는 <b>화산 가까이</b>에 만들어요.'],tower:[i=>rc(i)>=6,'전망대가 분화구와 너무 가까워요. 떨어져서 안전하게 구경해요.']};
+  let cur=IT[0],tool='put',dam=6,dig=6,msg='',okR,busy=false;const ready=new Promise(s=>okR=s);
+  say('화산 마을을 세워요. <b>집 3채, 밭, 온천, 전망대</b>를 놓은 뒤 화산을 분출시켜 용암이 닿지 않는지 확인해요.<br>검은 땅은 <b>옛날에 용암이 흐른 자리</b>예요.');
+  await ask([['도전!',1]]);msg='놓을 것을 고르고 땅을 눌러요. 용암이 어디로 흐를지 생각해 보세요.';
+  const ui=()=>{const left=IT.filter(t=>t.i==null);if(tool==='put'&&!left.includes(cur))cur=left[0];const seen=new Set(),bs=[];
+    left.forEach(t=>{if(seen.has(t.k))return;seen.add(t.k);const c=left.filter(q=>q.k===t.k).length;bs.push([t.n+(c>1?` ${c}채`:''),t,tool==='put'&&cur&&cur.k===t.k?'on':' '])});
+    if(!left.length)bs.push(['화산 분출 시험!','go','go']);
+    say(msg);ask([...bs,[`돌둑 쌓기 (${dam})`,'dam',tool==='dam'?'on':' '],[`땅 파기 (${dig})`,'dig',tool==='dig'?'on':' '],['다음에 하기','x',' ']]).then(v=>{if(busy)return;
+      if(v==='x'){hub();return}if(v==='go'){test();return}
+      if(v==='dam'||v==='dig'){tool=v;msg=v==='dam'?'돌둑을 쌓을 곳을 눌러요. 한 층씩 높아져 용암을 막아요.':'파낼 곳을 눌러요. 한 층씩 낮아져 용암이 흐를 길이 돼요.'}else{tool='put';cur=v;msg=`${v.n} 놓을 곳을 눌러요. 놓은 것을 누르면 다시 들 수 있어요.`}ui()})};
+  const tapper=i=>{if(busy)return;const at=IT.find(t=>t.i===i);
+    if(at){unpin(at.p);at.i=null;cur=at;tool='put';msg='다시 들었어요. 새 자리를 골라요.';ui();return}
+    if(h[i]<SEA){msg='그곳은 바다예요. <b>땅</b>을 눌러 보세요.';ui();return}
+    if(tool!=='put'){if(rc(i)<3){msg='분화구와 너무 가까워 위험해요.'}
+      else if(tool==='dam'){if(!dam)msg='돌둑을 모두 썼어요.';else{dam--;h[i]+=1;h0[i]+=1;rocky[i]=1;old[i]=0;dirty=true;sfx.tap()}}
+      else if(!dig)msg='땅 파기를 모두 썼어요.';else if(h[i]<5)msg='더 파면 바닷물이 들어와요.';else{dig--;h[i]-=1;h0[i]-=1;dirty=true;sfx.tap()}ui();return}
+    if(!cur){msg='모두 놓았어요. 화산 분출 시험을 눌러 보세요!';ui();return}
+    if(!RULE[cur.k][0](i)){msg=RULE[cur.k][1];sfx.no();ui();return}
+    cur.i=i;cur.p=pin(MAKE[cur.k](),i);msg='좋아요! 다음 것을 놓아요.';sfx.tap();ui()};
+  async function test(){busy=true;onTap=null;const H=h.slice();say('주민들은 모두 안전한 곳으로 대피했어요. 용암이 어디로 흐르는지 보세요!');await eruptP(230);
+    const bad=IT.filter(t=>lav[t.i]);if(!bad.length){busy=false;okR();return}
+    sfx.no();bad.forEach(t=>label('용암이 닿았어요',t.i,'r',2.4));
+    say(`건물 ${bad.length}개에 용암이 닿았어요. 용암이 흐른 길을 잘 보고 자리를 옮기거나, 돌둑을 쌓아 길을 바꿔 봐요.`);await ask([['다시 준비하기',1]]);
+    clearLabels();h.set(H);lav.fill(0);bad.forEach(t=>{unpin(t.p);t.i=null});dirty=true;busy=false;tool='put';msg='용암이 닿았던 것을 새 자리에 놓아요.';onTap=tapper;ui()}
+  onTap=tapper;ui();await ready;sfx.ok();
+  await quiz('마을이 안전해요! 화산 마을을 지을 때 옛날에 용암이 흐른 자리를 살펴본 까닭은 무엇일까요?','용암은 낮은 곳을 따라 흘러서, 비슷한 길로 다시 흐를 수 있기 때문이에요',['검은 땅에는 물이 없어서 집을 지을 수 없기 때문이에요','용암은 언제나 산 위쪽으로 거슬러 흐르기 때문이에요'],'이번에 용암이 흐른 길과 검은 땅의 자리를 견주어 보세요.');
+  finish(8,'도전 성공! 위험은 피하고 <b>온천과 관광</b>은 이롭게 이용하는 마을을 만들었어요.');
+},
+async 9(){
+  enter('임무 1. 흔들흔들 마을');save.zone=3;townSet();HOME();
+  say('섬에 <b>마을</b>이 생겼어요. 만약 지진이 일어나면 어디가 크게 달라질까요?');await ask([['예상해 볼게요',1]]);
+  let fl=[];await new Promise(res=>{const ui=()=>{say(fl.length<2?`크게 달라질 것 같은 곳에 깃발을 꽂아요. (${fl.length} / 2)`:'예상한 곳이 맞나요? 다시 누르면 깃발을 옮길 수 있어요.');if(fl.length===2)ask([['예상 끝!',1]]).then(res)};
+    onTap=i=>{if(h[i]<SEA)return;if(fl.length===2)unpin(fl.shift());fl.push(pin(flagObj(mt.yel),i));sfx.tap();ui()};ui()});onTap=null;
+  say('마을 사람들은 모두 안전한 곳에 있어요. 마법으로 땅을 흔들어 볼까요?');await ask([['땅 흔들기',1]]);
+  say('땅이 흔들려요! 무엇이 어떻게 달라지는지 보세요.');await quakeTown();
+  const S=[[ID(10,14),'도로가 갈라지고 땅이 내려앉았어요. 차가 다니기 어려워요.','도로'],[ID(7,8),'산비탈의 흙과 돌이 무너져 내렸어요. 이것을 <b>산사태</b>라고 해요.','산비탈'],[ID(14,17),'담장이 무너졌어요. 담장 가까이에 있으면 위험해요.','담장'],[ID(9,10),'약하게 지은 건물이 무너졌어요. 건물 가까이에도 물건이 떨어질 수 있어요.','건물']].map(([i,t,n])=>({i,t,n,rg:ring(i,0xffffff)}));
+  const g=()=>{$('goal').hidden=false;$('goal').innerHTML=`살펴본 곳 <b>${S.filter(s=>s.ok).length} / 4</b>`};g();
+  let msg='<b>하얀 고리</b>를 눌러 달라진 곳을 살펴보세요.';
+  while(S.some(s=>!s.ok)){say(msg);const s=await new Promise(res=>{onTap=i=>{const q=S.filter(s=>!s.ok).map(s=>[gap(s.i,i),s]).sort((a,b)=>a[0]-b[0])[0];if(q[0]<=2){onTap=null;res(q[1])}}});s.ok=1;unpin(s.rg);label(s.n,s.i,'r',2.2);sfx.ok();msg=s.t+(S.some(s=>!s.ok)?'<br>다른 고리도 눌러 보세요.':'');g()}
+  const hit=fl.filter(f=>S.some(s=>gap(s.i,f.i)<=3)).length;save.pred[9]=save.pred[9]||hit;store();
+  say(msg+`<br>예상 깃발 2개 가운데 <b>${hit}개</b>가 크게 달라진 곳 가까이에 있어요.`);await ask([['땅속 들여다보기',1]]);
+  $('goal').hidden=true;reset();$('goal').hidden=true;town=true;makeTerrain('plain');treesOn=false;setCut(true);
+  say('땅을 반으로 잘랐어요. 땅은 지구 안에서 생기는 <b>큰 힘</b>을 오랫동안 받아요.');await ask([['힘 주기',1]]);
+  say('땅이 힘을 받고 있어요. 조금씩 버티다가…');await tick(2.2,k=>{shake=k*.3});
+  fault=2;for(let z=0;z<=CZ;z++)for(let x=14;x<N;x++){const i=ID(x,z);if(h[i]>SEA){h[i]-=2;h0[i]-=2}}dirty=true;shake=1.4;quaking=true;label('끊어진 곳',ID(13,CZ),'r',1.4);
+  say('끊어졌어요! 이때 땅이 흔들리는 것이 <b>지진</b>이에요.');await tick(2.4,k=>{shake=1.4*(1-k)});quaking=false;shake=0;await ask([['까닭 생각하기',1]]);
+  await quiz('지진은 왜 일어날까요?','땅이 오랫동안 큰 힘을 받아 끊어지면서 흔들리기 때문이에요',['바람이 세게 불어 땅을 밀기 때문이에요','사람들이 한꺼번에 뛰어다니기 때문이에요'],'반으로 자른 땅에서 무엇이 끊어졌는지 떠올려 보세요.');
+  finish(9,'맞아요! 지진이 일어나면 <b>도로와 건물이 무너지고, 산사태</b>가 나기도 해요.');
+},
+async 10(){
+  enter('임무 2. 튼튼한 건물의 비밀');save.zone=3;makeTerrain('plain');town=true;treesOn=false;
+  const A=pin(MAKE.brickB(),ID(8,15)),B=pin(MAKE.frameB(),ID(17,15));A.sw=1.5;B.sw=.6;
+  const cam10=()=>look(.12,1.12,27,0,3.4,2);cam10();label('가',A.i,'',4.9);label('나',B.i,'y',4.9);
+  say('똑같이 높은 건물 두 채예요. <b>가 건물</b>은 벽돌만 쌓았고, <b>나 건물</b>은 기둥과 대각선 받침을 덧대었어요. 세게 흔들리면 어느 쪽이 더 잘 버틸까요?');
+  const v=await ask([['가','a',' '],['나','b',' ']]);save.pred[10]=save.pred[10]||{ok:v==='b'};store();
+  const LV=[['약한 지진',.5,2.2],['강한 지진',1.1,2.6],['아주 강한 지진',1.8,3]],R=['두 건물 모두 흔들렸지만 괜찮아요.','<b>가 건물</b>이 기울고 벽이 틀어졌어요. <b>나 건물</b>은 버티고 있어요.','<b>가 건물</b>이 무너졌어요. <b>나 건물</b>은 많이 흔들렸지만 서 있어요.'];
+  let msg='지진의 세기는 <b>규모</b>로 나타내요. 숫자가 클수록 강한 지진이에요. 약한 지진부터 일으켜 봐요.';
+  for(let k=0;k<3;k++){say(msg);await ask([[LV[k][0]+' 일으키기',1]]);say(LV[k][0]+'!');quaking=true;await tick(LV[k][2],q=>{shake=LV[k][1]*Math.sin(Math.PI*Math.min(1,q*1.1+.05));if(q>.6)A.ft=[0,.22,1][k]});quaking=false;shake=0;sfx.tap();msg=R[k]}
+  say(msg+`<br>${v==='b'?'예상대로 <b>나 건물</b>이 더 잘 버텼어요!':'예상과 달리 <b>나 건물</b>이 더 잘 버텼네요.'}`);await ask([['가 건물 고쳐 짓기',1]]);
+  const O=[['대각선 받침 대기',1],['튼튼한 기둥 세우기',1],['지붕에 무거운 물탱크 올리기',0],['벽에 예쁜 그림 그리기',0]];let sel=[],hint='이제 여러분이 건축가예요. 지진에 잘 버티는 방법을 <b>두 가지</b> 골라 가 건물을 다시 지어요.';
+  for(;;){unpin(A);A.f=A.ft=0;Object.assign(A,pin(MAKE.brickB(),A.i),{f:0,ft:0});pins.pop();pins.push(A);sel=[];
+    await new Promise(res=>{const ui=()=>{say(hint);ask([...O.map(o=>[o[0],o,sel.includes(o)?'on':' ']),...(sel.length===2?[['지진으로 시험하기','go','go']]:[])]).then(o=>{if(o==='go'){res();return}sel=sel.includes(o)?sel.filter(q=>q!==o):[...sel,o].slice(-2);ui()})};ui()});
+    const good=sel.filter(o=>o[1]).length;unpin(A);const np=pin(good===2?MAKE.frameB():MAKE.brickB(),A.i);Object.assign(A,np,{f:0,ft:0,sw:good===2?.6:1.7});pins.pop();pins.push(A);
+    say('아주 강한 지진! 새로 지은 건물이 버틸까요?');quaking=true;await tick(3,q=>{shake=1.8*Math.sin(Math.PI*Math.min(1,q*1.1+.05));if(q>.6)A.ft=good===2?0:good?.3:1});quaking=false;shake=0;
+    if(good===2)break;sfx.no();hint=(sel.some(o=>o===O[2])?'위쪽이 무거우면 더 크게 흔들려요. ':'')+(sel.some(o=>o===O[3])?'그림은 예쁘지만 건물을 붙잡아 주지는 못해요. ':'')+'<b>나</b> 건물을 다시 살펴보고 골라 봐요.'}
+  sfx.ok();
+  await quiz('세기가 비슷한 지진인데도 피해가 다를 수 있는 까닭은 무엇일까요?','건물을 튼튼하게 짓고 미리 대비한 정도가 다르기 때문이에요',['지진은 튼튼한 건물을 피해서 일어나기 때문이에요','높은 건물은 지진이 나도 흔들리지 않기 때문이에요'],'가와 나는 똑같이 흔들렸어요. 무엇이 달랐나요?');
+  finish(10,'맞아요! 지진을 막을 수는 없지만, <b>미리 대비하면 피해를 줄일 수</b> 있어요.');
+},
+async 11(){
+  enter('임무 3. 어디에서든 안전하게');save.zone=3;townSet();HOME();
+  const Q3=[[ID(5,10),'집','집에 있는데 땅이 <b>흔들리고 있어요</b>. 가장 먼저 어떻게 할까요?','튼튼한 탁자 아래로 들어가 머리와 몸을 보호해요',['바로 밖으로 뛰어나가요','창문 옆에서 밖을 살펴봐요'],'흔들리는 동안 움직이면 넘어지거나 떨어지는 물건에 다칠 수 있어요. 유리창 옆도 위험해요.','탁자 다리도 꼭 잡아요.'],
+    [ID(9,10),'집(멈춘 뒤)','집에서 <b>흔들림이 멈췄어요</b>. 이제 어떻게 할까요?','어른과 함께 가스와 전기를 끄고, 문을 열어 나갈 길을 만들어요',['텔레비전을 켜고 그대로 쉬어요','창문으로 뛰어내려요'],'흔들림이 멈춘 뒤에는 불이 날 수 있고, 문이 틀어져 열리지 않을 수도 있어요.','그다음 계단으로 나가요.'],
+    [ID(17,10),'학교','교실에서 공부하는데 땅이 <b>흔들려요</b>. 어떻게 할까요?','책상 아래로 들어가 책상 다리를 꼭 잡아요',['친구들과 한꺼번에 복도로 뛰어가요','무거운 책장 옆에 붙어 서요'],'한꺼번에 뛰면 넘어질 수 있고, 책장은 쓰러질 수 있어요.','흔들림이 멈추면 선생님 말씀에 따라 질서를 지키며 운동장으로 대피해요.'],
+    [ID(20,10),'승강기','<b>승강기 안</b>에 있는데 땅이 흔들려요. 어떻게 할까요?','모든 층의 버튼을 눌러 가장 먼저 열리는 층에서 내려요',['1층에 닿을 때까지 그대로 타고 있어요','승강기 안에서 힘껏 뛰어요'],'승강기는 멈추어 갇힐 수 있어요. 되도록 빨리 내려야 해요.','내린 뒤에는 계단을 이용해요.'],
+    [ID(13,18),'거리','<b>건물 밖</b> 거리에 있는데 땅이 흔들려요. 어떻게 할까요?','가방이나 손으로 머리를 보호하고, 건물과 담장에서 떨어져 넓은 곳으로 가요',['담장에 바짝 붙어 서요','가까운 건물의 승강기를 타요'],'간판이나 유리창이 떨어지고 담장이 무너질 수 있어요.','운동장이나 공원 같은 넓은 곳이 좋아요.'],
+    [ID(4,17),'화산재','멀리 있는 화산이 분출해 <b>화산재</b>가 날아와요. 어떻게 할까요?','집이나 건물 안으로 들어가 문과 창문을 닫고, 틈을 젖은 수건으로 막아요',['밖에 나가 화산재를 맞으며 놀아요','창문을 활짝 열어 바람이 통하게 해요'],'화산재는 아주 작은 돌가루예요. 숨 쉴 때 들어오면 몸에 해로워요.','밖에 나가야 한다면 마스크를 써요.']].map(([i,n,q,r,w,why,plus])=>({i,n,q,r,w,why,plus,rg:ring(i,0xffffff)}));
+  say('지진이나 화산 활동은 언제 어디에서 만날지 몰라요. <b>하얀 고리</b>를 눌러 장소마다 알맞은 행동을 익혀요.');await ask([['시작!',1]]);
+  const g=()=>{$('goal').hidden=false;$('goal').innerHTML=`익힌 행동 <b>${Q3.filter(s=>s.ok).length} / 6</b>`};g();let first=0;
+  while(Q3.some(s=>!s.ok)){say('하얀 고리를 눌러요.');const s=await new Promise(res=>{onTap=i=>{const q=Q3.filter(s=>!s.ok).map(s=>[gap(s.i,i),s]).sort((a,b)=>a[0]-b[0])[0];if(q[0]<=2){onTap=null;sfx.tap();res(q[1])}}});
+    look(goal.a,.9,25,wx(s.i%N)*.8,2.5,wz(s.i/N|0)*.8);const ash=s.n==='화산재';if(ash)ashOn=true;else{shake=s.q.includes('멈췄')?0:.35;quaking=!!shake}
+    if(await quiz(s.q,s.r,s.w,s.why))first++;shake=0;quaking=false;s.ok=1;unpin(s.rg);label(s.n,s.i,'y',2.8);g();say('<b>맞아요!</b> '+s.r+'. '+s.plus);await ask([['알겠어요',1]]);ashOn=false;HOME()}
+  save.pred[11]=save.pred[11]||first;store();
+  finish(11,'훌륭해요! 흔들릴 때는 <b>머리와 몸을 보호</b>하고, 멈추면 <b>계단</b>으로 나가 <b>넓은 곳</b>으로 대피해요.');
+},
+async 12(){
+  enter('도전. 모두 운동장으로!');save.zone=3;townSet();HOME();look(.35,.62,43);label('운동장',ID(18,19),'y',1.6);
+  say('마을에 지진이 일어났어요! 여러분이 <b>안전 대장</b>이 되어 세 모둠을 운동장까지 안내해요.');await ask([['도전!',1]]);
+  shake=.5;quaking=true;await quiz('지금 땅이 흔들리고 있어요! 건물 안에 있는 사람들에게 무엇이라고 알릴까요?','책상이나 탁자 아래로 들어가 머리를 보호하세요!',['지금 당장 밖으로 뛰어나오세요!','승강기를 타고 내려오세요!'],'흔들리는 동안에는 먼저 몸을 보호해야 해요.');
+  shake=0;say('모두 몸을 보호했어요. 조금만 더 기다려요…');await quakeTown();
+  say('흔들림이 멈췄어요. 이제 <b>계단</b>으로 건물 밖에 나왔어요. 길을 한 번에 조금씩 눌러 안내해요. <b>건물과 담장, 갈라진 땅</b>에서 떨어져 걸어야 해요.');await ask([['안내 시작',1]]);
+  const block=new Set(pins.filter(p=>p.b).map(p=>p.i));for(let i=0;i<N*N;i++)if(crk[i])block.add(i);
+  const isGoal=i=>{const x=i%N,z=i/N|0;return x>=16&&x<=21&&z>=16&&z<=20};
+  const dang=new Uint8Array(N*N);block.forEach(b=>{for(let c=-1;c<=1;c++)for(let a=-1;a<=1;a++){const x=b%N+a,z=(b/N|0)+c;if(inG(x,z))dang[ID(x,z)]=1}});for(let i=0;i<N*N;i++)if(isGoal(i)&&i%N>16)dang[i]=0;
+  const G=[['학교 모둠',ID(17,11),mt.blue],['집 모둠',ID(5,11),mt.red],['가게 모둠',ID(8,18),mt.pur]];let done=0,after=false;
+  const goalT=()=>{$('goal').hidden=false;$('goal').innerHTML=`대피한 모둠 <b>${done} / 3</b>`};goalT();
+  const route=(s,t,st)=>{const D=new Float32Array(N*N).fill(1e9),P=new Int32Array(N*N).fill(-1),Q=[s];D[s]=0;while(Q.length){let m=0;for(let k=1;k<Q.length;k++)if(D[Q[k]]<D[Q[m]])m=k;const c=Q.splice(m,1)[0];if(c===t)break;for(let k=0;k<4;k++){const x=c%N+NB[k][0],z=(c/N|0)+NB[k][1];if(!inG(x,z))continue;const j=ID(x,z);if(block.has(j)||h[j]<4||h[j]>6.6)continue;const n=D[c]+1+(dang[j]&&gap(j,st)>1.5?3:0);if(n<D[j]){D[j]=n;P[j]=c;Q.push(j)}}}
+    if(P[t]<0)return null;const o=[];for(let c=t;c!==s;c=P[c])o.unshift(c);return o};
+  for(const [name,st,col] of G){
+    const kids=[0,1,2].map(k=>{const g=MAKE.kid(col);g.scale.setScalar(1.5);sc.add(g);const p={g,i:null};pins.push(p);return g}),tr=[st,st,st];let hops=0;
+    const place=s=>kids.forEach((g,k)=>{const u=Math.max(0,s-k*.75),a=Math.floor(u),b=Math.min(tr.length-1,a+1),f=u-a,A=tr[a],B=tr[b];g.position.set(wx(A%N+(B%N-A%N)*f),(surf(A)+(surf(B)-surf(A))*f)+Math.abs(Math.sin(u*6))*.12,wz((A/N|0)+((B/N|0)-(A/N|0))*f))});
+    place(2);const rg=ring(st,0xffffff);let msg=`<b>${name}</b>이 기다려요. 갈 곳을 눌러 운동장까지 안내해 주세요.`;
+    while(!isGoal(tr[tr.length-1])){
+      say(msg);const cur=tr[tr.length-1],t=await new Promise(res=>{onTap=i=>{onTap=null;res(i)}});
+      if(t===cur){continue}
+      if(block.has(t)||h[t]<4||h[t]>6.6){msg='그곳으로는 갈 수 없어요. <b>걸을 수 있는 땅</b>을 눌러요.';sfx.no();continue}
+      if(gap(t,cur)>8){msg='너무 멀어요. 길을 살피며 <b>조금씩</b> 안내해요.';sfx.no();continue}
+      const w=route(cur,t,st);if(!w){msg='길이 막혔어요. 다른 쪽으로 돌아가요.';sfx.no();continue}
+      const bad=w.findIndex(i=>dang[i]&&gap(i,st)>1.5);
+      if(bad>=0){danger=dang;dirty=true;sfx.no();const b=w[bad],n=[...block].sort((p,q)=>gap(p,b)-gap(q,b))[0];
+        msg=(crk[n]?'갈라진 땅은 더 무너질 수 있어요.':'건물이나 담장 가까이는 유리창이나 벽돌이 떨어질 수 있어요.')+' <b>주황색으로 표시된 위험한 곳</b>을 피해 가요.';continue}
+      rg.g.visible=false;sfx.tap();say('머리를 보호하며 걸어가요…');const s0=tr.length-1;tr.push(...w);await tick(w.length*.2,k=>{place(s0+k*w.length);ren.shadowMap.needsUpdate=true});hops++;msg='좋아요! 계속 안내해 주세요.';
+      if(done===1&&!after&&!isGoal(t)){after=true;shake=.9;quaking=true;await quiz('다시 흔들려요! 큰 지진 뒤에 이어지는 <b>여진</b>이에요. 어떻게 할까요?','머리를 보호하고, 건물에서 떨어진 넓은 곳에서 잠시 멈춰요',['가까운 건물 안으로 뛰어 들어가요','담장 옆에 붙어 숨어요'],'이미 약해진 건물과 담장은 여진에 무너지기 쉬워요.');shake=0;quaking=false;msg='여진이 멈췄어요. 다시 조심해서 안내해요.'}
+    }
+    unpin(rg);done++;goalT();sfx.ok();const k0=done;kids.forEach((g,k)=>g.position.set(wx(16.8+k0),surf(ID(17,18)),wz(17+k)));danger=null;dirty=true;ren.shadowMap.needsUpdate=true;
+    if(done<3){say(`<b>${name}</b>이 안전하게 도착했어요!`);await ask([['다음 모둠 안내하기',1]])}
+  }
+  await quiz('모두 안전하게 도착했어요! 운동장에 모인 뒤에는 어떻게 해야 할까요?','안내 방송이나 선생님처럼 믿을 수 있는 사람의 말에 따라 행동해요',['두고 온 물건을 찾으러 건물로 돌아가요','확인되지 않은 소문을 친구들에게 퍼뜨려요'],'여진이 또 올 수 있어요. 올바른 정보를 듣고 움직여야 해요.');
+  finish(12,'도전 성공! 여러분은 우리 마을의 <b>안전 대장</b>이에요. 실제 대피 훈련에서도 오늘 익힌 행동을 떠올려요.');
+}
+};
+const gap=(a,b)=>Math.hypot(a%N-b%N,(a/N|0)-(b/N|0));
+/* 지진이 일어나는 마을 */
+function townSet(){makeTerrain('town');town=true;[[5,10,'homeS'],[9,10,'weakS'],[17,10,'school'],[20,10,'bldS'],[8,17,'homeS'],[4,17,'homeS'],[14,17,'fence'],[14,18,'fence'],[14,19,'fence'],[14,20,'fence']].forEach(([x,z,k])=>{const p=pin(MAKE[k](),ID(x,z));p.b=k;p.f=p.ft=0});
+  [[3,13],[10,20],[22,14],[7,21],[2,11],[11,21]].forEach(([x,z])=>pin(MAKE.tree(),ID(x,z)));dirty=true}
+async function quakeTown(){quaking=true;let d=0;await tick(3.6,k=>{shake=1.5*Math.sin(Math.PI*Math.min(1,k+.04));if(k>.45&&!d){d=1;
+    [[9,15],[9,14],[10,14],[10,13],[11,13],[11,12]].forEach(([x,z])=>{const i=ID(x,z);crk[i]=1;h[i]-=1});
+    for(let x=4;x<=10;x++){h[ID(x,5)]-=2.6;h[ID(x,6)]-=1.2;h[ID(x,7)]+=2.2;h[ID(x,8)]+=x>5&&x<9?1.2:.2}
+    pins.forEach(p=>{if(p.b==='fence'||p.b==='weakS')p.ft=1});dirty=true}});quaking=false;shake=0}
+function setCut(v){cut=v;dirty=true;if(v)look(0,1.22,47,0,-1,0);else HOME()}
+/* 정해진 시간 동안 0→1로 변하는 값을 알려 준다 */
+let ticks=[];const tick=(sec,f)=>{const r=run;return new Promise(res=>ticks.push({t:0,sec,f,r,res}))};
+/* 돋보기로 본 암석 */
+function rockPic(c,gran){const g=c.getContext('2d'),w=c.width,q=c.height,im=g.createImageData(w,q),R=Math.random,n=gran?95:0,p=[...Array(n)].map(()=>[R()*w,R()*q,[[240,236,228],[232,200,186],[176,176,180],[52,50,56],[245,240,232],[205,196,190]][R()*6|0]]);
+  for(let y=0;y<q;y++)for(let x=0;x<w;x++){let k;if(gran){let b=1e9,b2=1e9,t=p[0];for(const o of p){const d=(o[0]-x)**2+(o[1]-y)**2;if(d<b){b2=b;b=d;t=o}else if(d<b2)b2=d}const e=Math.sqrt(b2)-Math.sqrt(b)<1.3?.72:1;k=t[2].map(v=>v*e+R()*8)}else{const v=62+R()*20;k=[v,v+2,v+8]}
+    im.data.set([k[0],k[1],k[2],255],(y*w+x)*4)}
+  g.putImageData(im,0,0);if(!gran)for(let i=0;i<30;i++){const x=R()*w,y=R()*q,a=2+R()*8;g.fillStyle='#24262c';g.beginPath();g.ellipse(x,y,a,a*.75,R()*3,0,7);g.fill();g.strokeStyle='#7d828c';g.lineWidth=1;g.stroke()}}
+function stones(){
+  [[5,-1.7,.55],[6,1.6,.7],[7,-1.6,.75],[8,1.7,.6],[9,-1.7,.55]].forEach(([z,o,s],k)=>pin(grp(boulder(s,k%2?mt.grey:mt.dgrey,0,0,k),boulder(s*.6,mt.dgrey,.5,.4,k+1)),ID(Math.round(pathX(z)+o),z)));
+  [[14,1],[15,-1],[16,1],[17,-1],[18,1],[18,-1]].forEach(([z,s],k)=>{const g=grp(...[...Array(5)].map((_,j)=>mesh(box(.16,.1,.16),j%2?mt.grey:mt.white,Math.sin(j*2.4+k)*.35,.05,Math.cos(j*2.4+k)*.35)));pin(g,ID(Math.round(pathX(z)+s*(halfW(z)+1)),z))});
+}
+
+/* ───────── 내 섬 꾸미기 ───────── */
+let decoG=[],decoShown=false;
+const save_decoAt=i=>decoShown&&shown.deco.some(d=>d[1]===i);
+const grassAt=i=>h[i]>4&&!isRiver(i)&&!sandAt(i)&&!rocky[i];
+function sandAt(i){return h[i]>=SEA&&!isRiver(i)&&(h[i]-h0[i]>=.5||sandy[i]||top(i)===4&&nearSea(i%N,i/N|0))}
+const DECO=[['homeS','집',9,i=>grassAt(i)&&!near(i,isRiver,1),'집은 강가에서 떨어진 풀밭에 지어요.'],['school','학교',10,i=>grassAt(i)&&!near(i,isRiver,1),'학교는 강가에서 떨어진 평평한 풀밭에 지어요.'],['shelter','대피소 팻말',11,i=>h[i]>=SEA&&!isRiver(i)&&!save.deco.some(d=>['homeS','school','light','tower'].includes(d[0])&&gap(d[1],i)<=1.5),'지진 대피소는 건물에서 떨어진 넓은 곳이어야 해요.'],['rainbow','무지개',12,()=>true,''],['minivol','꼬마 화산',5,i=>!!rocky[i]&&!isRiver(i),'꼬마 화산은 회색 돌산 위에 놓아요.'],['wall','현무암 돌담',6,i=>h[i]>=SEA&&!isRiver(i),'돌담은 땅 위에 쌓아요.'],['cairn','화강암 돌탑',6,i=>h[i]>=SEA&&!isRiver(i),'돌탑은 땅 위에 쌓아요.'],['spa','온천',7,i=>h[i]>=SEA&&!isRiver(i)&&save.deco.some(d=>d[0]==='minivol'&&Math.hypot(d[1]%N-i%N,(d[1]/N|0)-(i/N|0))<=5),'온천은 화산 가까이에 만들어요. 땅속의 열이 물을 데워 주거든요. 먼저 꼬마 화산을 놓아 보세요.'],['tower','전망대',8,i=>h[i]>4&&!isRiver(i),'전망대는 땅 위에 세워요.'],
+['tree','나무',1,grassAt,'나무는 풀밭에 심어요.'],['flower','꽃',1,grassAt,'꽃은 풀밭에 심어요.'],['bridge','다리',2,i=>isRiver(i)&&h[i]>SEA,'다리는 강 위에 놓아요.'],['duck','오리',2,i=>isRiver(i)&&(i/N|0)>=12||h[i]<SEA,'오리는 물살이 느린 하류나 바다를 좋아해요.'],['parasol','파라솔',3,sandAt,'파라솔은 모래가 쌓인 곳에 놓아요.'],['tent','텐트',3,i=>grassAt(i)&&!near(i,isRiver,1),'텐트는 강가에서 떨어진 풀밭에 쳐요. 비가 오면 강물이 불어날 수 있어요.'],['light','등대',4,i=>h[i]>=SEA&&nearSea(i%N,i/N|0),'등대는 바다 바로 옆 땅에 세워요.']];
+let shown=null;                                       // 지금 보여 주는 섬 (내 섬 또는 친구 섬)
+function myIsland(d){shown=d||save;makeTerrain('river');if(shown.h&&shown.h.length===N*N)h.set(shown.h);foamOn=true;decoShown=true;drawDeco();dirty=true}
+function drawDeco(){decoG.forEach(g=>sc.remove(g));decoG=(shown.deco||[]).filter(d=>MAKE[d[0]]&&d[1]>=0&&d[1]<N*N).map(([k,i],n)=>{const g=MAKE[k]();g.position.set(wx(i%N),surf(i)+(isRiver(i)&&k==='duck'?.1:0),wz(i/N|0));if(k==='tree'||k==='duck')g.rotation.y=n;sc.add(g);return g});dirty=true}
+function decorate(){
+  enter('내 섬 꾸미기');myIsland();let cur=null,msg='장식을 고르고 섬을 눌러 놓아요. 알맞은 곳에만 놓을 수 있어요.';
+  const ui=()=>{const have=DECO.filter(d=>save.done[d[2]]);if(cur===null)cur=have[0]?have[0][0]:'del';
+    say(msg);ask([...have.map(d=>[d[1],d[0],cur===d[0]?'on':' ']),['지우기','del',cur==='del'?'on':' '],['다 했어요 (친구들에게 공개)','x','go']]).then(v=>{if(v==='x'){shareIsland();hub();return}cur=v;msg=v==='del'?'지우고 싶은 장식을 눌러요.':'놓을 곳을 눌러요.';ui()})};
+  onTap=i=>{const at=save.deco.findIndex(d=>d[1]===i);
+    if(cur==='del'){if(at>=0){save.deco.splice(at,1);sfx.tap()}}
+    else{const d=DECO.find(d=>d[0]===cur);if(at>=0)msg='그 자리에는 이미 장식이 있어요.';else if(save.deco.length>=60)msg='섬이 가득 찼어요. 먼저 몇 개를 지워 주세요.';else if(!d[3](i)){msg=d[4];sfx.no()}else{save.deco.push([cur,i]);msg='좋아요! 또 어디에 놓을까요?';sfx.tap()}}
+    store();drawDeco();ui()};
+  ui();
+}
+/* ───────── 자유 실험 ───────── */
+function free(){
+  enter('자유 실험');makeTerrain('hill');let t='w',busy=false,msg='마음껏 실험해요. 여기에서 바꾼 땅은 저장되지 않아요.';
+  const ui=()=>{say(msg);ask([['물 붓기','w',t==='w'?'on':' '],['땅 파기','d',t==='d'?'on':' '],['흙 쌓기','u',t==='u'?'on':' '],[showDiff?'변화 숨기기':'변화 보기','s',' '],['비탈 섬','h',' '],['강 섬','r',' '],['화산 섬','v',' '],...(volc?[['분출!','e','go'],[cut?'섬 붙이기':'반으로 자르기','c',' ']]:[]),['그만하기','x',' ']]).then(v=>{
+    if(v==='x'){hub();return}if(busy){ui();return}if(v==='s'){showDiff=!showDiff;msg=showDiff?'빨간색은 깎인 곳, 노란색은 쌓인 곳이에요.':'변화 표시를 숨겼어요.';dirty=true}
+    else if('hrv'.includes(v)){makeTerrain({h:'hill',r:'river',v:'volcano'}[v]);foamOn=v==='r';volc=v==='v';dirty=true;HOME();msg='새 섬이 나왔어요!'}
+    else if(v==='c'){setCut(!cut);msg=cut?'땅속에 마그마가 있어요.':'섬을 다시 붙였어요.'}
+    else if(v==='e'){if(cut)setCut(false);busy=true;msg='화산이 분출해요! 용암이 낮은 곳을 따라 흘러요.';eruptP(170).then(()=>{busy=false})}else t=v;ui()})};
+  onTap=async i=>{if(busy||cut)return;const x=i%N,z=i/N|0;
+    if(t==='w'){if(h[i]<SEA)return;busy=true;await pourP(i,200);busy=false}
+    else{if(x<1||z<1||x>N-2||z>N-2)return;h[i]=cl(h[i]+(t==='u'?1:-1),1,15);dirty=true;sfx.tap()}};
+  ui();
+}
+
+/* ───────── 인터넷 저장 (배움 놀이터 Firebase) ───────── */
+const CLASS='4303',MAXNUM=30;                       // 반 코드, 번호 개수
+const DBURL=(window.__db||'https://class-games-f8f6f-default-rtdb.asia-southeast1.firebasedatabase.app')+'/rooms/magicisland/'+CLASS;
+const DEMO=!window.__db&&!/(github\.io|localhost)$/.test(location.hostname);   // 미리 보기에서는 인터넷에 저장하지 않는다
+const demoDB=(()=>{let d;try{d=JSON.parse(localStorage.getItem('magicIsland.demo'))}catch(e){}
+  if(!d){d={acc:{31:{n:'구름빵(예시)',id:'a'},32:{n:'돌고래(예시)',id:'b'}},isl:{31:{j:JSON.stringify({deco:[['tree',ID(8,15)],['parasol',ID(9,20)],['bridge',ID(13,14)],['duck',ID(11,18)],['rainbow',ID(12,8)]]})},32:{j:JSON.stringify({deco:[['minivol',ID(9,5)],['spa',ID(8,9)],['homeS',ID(18,13)],['school',ID(20,14)],['light',ID(9,21)]]})}},
+    save:{31:{rev:1,id:'a',j:JSON.stringify({done:{1:1,2:1,3:1,5:1},pred:{1:{e:true,d:false},2:[true,true,false],3:4,5:[true,true,false,true]}})},32:{rev:1,id:'b',j:JSON.stringify({done:{1:1,2:1},pred:{1:{e:true,d:true},2:[false,true,true]}})}}}}
+  const sv=v=>v&&typeof v==='object'?v['.sv']?Date.now():Array.isArray(v)?v.map(sv):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,sv(x)]).filter(e=>e[1]!=null)):v;
+  return async(m,path,body)=>{const ks=path.split('/').filter(Boolean),lk=ks.pop();let o=d;for(const k of ks){if(o[k]==null){if(m==='GET'||m==='DELETE')return null;o[k]={}}o=o[k]}
+    if(m==='GET')return o[lk]==null?null:JSON.parse(JSON.stringify(o[lk]));
+    if(m==='DELETE')delete o[lk];else if(m==='PATCH')o[lk]=sv(Object.assign({},o[lk],body));else o[lk]=sv(body);
+    try{localStorage.setItem('magicIsland.demo',JSON.stringify(d))}catch(e){}return m==='DELETE'?null:o[lk]}})();
+async function api(m,path,body,keep){
+  if(DEMO)return demoDB(m,path.split('?')[0],body);
+  const [p,q]=path.split('?'),c=new AbortController(),t=setTimeout(()=>c.abort(),9000);
+  try{const r=await fetch(`${DBURL}/${p}.json${q?'?'+q:''}`,{method:m,cache:'no-store',signal:c.signal,keepalive:!!keep,body:body===undefined?undefined:JSON.stringify(body)});
+    if(!r.ok)throw new Error('db '+r.status);return await r.json()}finally{clearTimeout(t)}}
+const list=o=>Array.isArray(o)?o.map((v,k)=>[k,v]).filter(e=>e[1]!=null):Object.entries(o||{}).map(([k,v])=>[+k,v]);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* 비밀 숫자는 그대로 저장하지 않고 섞어서 저장한다. 장난을 막는 정도의 간단한 잠금이다. */
+const mix=(s,salt)=>{let a=2166136261,b=5381;const t=salt+'|'+s;for(let r=0;r<400;r++)for(let i=0;i<t.length;i++){a=Math.imul(a^t.charCodeAt(i)^r,16777619);b=Math.imul(b,33)^t.charCodeAt(i)^(a>>>7)}return (a>>>0).toString(36)+(b>>>0).toString(36)};
+let me=null,open={1:true},likes=0,pushT=0,pushing=false,dirtySave=false;
+const lkey=n=>'magicIsland.v2.'+CLASS+'.'+n;
+const local=n=>{try{return JSON.parse(localStorage.getItem(lkey(n)))}catch(e){return null}};
+const net=t=>{$('net').textContent=t;$('net').hidden=!t};
+store=()=>{if(!me)return;save.rev=(save.rev||0)+1;try{localStorage.setItem(lkey(me.num),JSON.stringify({id:me.id,p:me.p,n:me.n,save}))}catch(e){}dirtySave=true;clearTimeout(pushT);pushT=setTimeout(push,1200)};
+async function push(keep){if(!me||!dirtySave||pushing)return;const m=me;pushing=true;dirtySave=false;clearTimeout(pushT);
+  try{await api('PUT','save/'+m.num,{rev:save.rev,id:m.id,j:JSON.stringify(save)},keep===true);net('')}
+  catch(e){dirtySave=true;net('인터넷 연결을 기다려요. 기록은 이 태블릿에 저장했어요.');pushT=setTimeout(push,9000)}
+  pushing=false;if(dirtySave&&me===m&&!pushT)pushT=setTimeout(push,1200)}
+addEventListener('pagehide',()=>push(true));addEventListener('online',()=>push());
+const live=k=>{if(me)api('PUT','live/'+me.num,k?{k,t:{'.sv':'timestamp'}}:{k:0}).catch(()=>{})};
+for(const k of Object.keys(PLAY)){const f=PLAY[k];PLAY[k]=()=>{live(+k);return f()}}
+const shareIsland=()=>{if(me&&save.deco.length)api('PUT','isl/'+me.num,{j:JSON.stringify({h:save.h,deco:save.deco})}).catch(()=>net('섬을 공개하지 못했어요. 인터넷 연결을 확인하고 꾸미기를 다시 마쳐 주세요.'))};
+async function sync(){                              // 선생님이 연 구역과 받은 스티커 확인
+  if(!me)return;const n=me.num;try{const [o,l]=await Promise.all([api('GET','cfg/open'),api('GET','like/'+n)]);if(!me||me.num!==n)return;
+    const now=DEMO&&!o?{1:true,2:true,3:true}:Object.assign({1:true},Object.fromEntries(list(o)));const ch=JSON.stringify(now)!==JSON.stringify(open),lk=list(l).length;open=now;
+    if((ch||lk!==likes)&&!$('hub').hidden){likes=lk;drawHub()}likes=lk}catch(e){}}
+setInterval(()=>{if(!$('hub').hidden)sync()},15000);
+
+/* 입장 */
+const sheet=(id,html)=>{$(id).firstElementChild.innerHTML=html;$(id).hidden=false;$(id).firstElementChild.scrollTop=0};
+function keypad(title,sub,done,back,len=4){let v='';
+  sheet('login',`<h2>${title}</h2><p id="kpS">${sub}</p><div id="kpD" aria-live="polite"></div><div id="kp">${[1,2,3,4,5,6,7,8,9,'뒤로',0,'지우기'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div>`);
+  const dr=()=>$('kpD').innerHTML=[...Array(len)].map((_,i)=>`<i class="${i<v.length?'f':''}"></i>`).join('');dr();
+  $('kp').onclick=async e=>{const k=e.target.dataset.k;if(k==null)return;sfx.tap();if(k==='뒤로'){back();return}if(k==='지우기')v=v.slice(0,-1);else if(v.length<len)v+=k;dr();
+    if(v.length===len){const s=v;v='';const m=await done(s);if(m&&$('kpS')){$('kpS').innerHTML=m;dr()}}}}
+async function login(){
+  $('home').hidden=true;sheet('login','<h2>번호 고르기</h2><p>섬을 부르고 있어요…</p>');let acc;
+  try{acc=Object.fromEntries(list(await api('GET','acc')))}catch(e){
+    const off=[...Array(MAXNUM)].map((_,i)=>[i+1,local(i+1)]).filter(e=>e[1]);
+    sheet('login',`<h2>인터넷에 연결되지 않았어요</h2><p>${off.length?'이 태블릿에서 하던 섬으로 이어 할 수 있어요. 기록은 연결되면 저장돼요.':'연결을 확인하고 다시 눌러 주세요.'}</p><div class="row"><button class="go" id="lgR">다시 연결하기</button>${off.map(([n,l])=>`<button data-off="${n}">${n}번 ${esc(l.n)}</button>`).join('')}<button id="lgB">처음으로</button></div>`);
+    $('lgR').onclick=login;$('lgB').onclick=home;$('login').querySelectorAll('[data-off]').forEach(b=>b.onclick=()=>{const n=+b.dataset.off,l=local(n);keypad(`${n}번 ${esc(l.n)}`,'비밀 숫자 4개를 눌러요.',async s=>{if(mix(s,l.id)!==l.p){sfx.no();return '비밀 숫자가 달라요. 다시 눌러 보세요.'}enterAs({num:n,n:l.n,id:l.id,p:l.p},l.save);dirtySave=true;push()},login)});return}
+  let lastN=0;try{lastN=+localStorage.getItem('magicIsland.last')||0}catch(e){}
+  sheet('login',`<h2>내 번호를 눌러요</h2><p>${lastN&&acc[lastN]?`이 태블릿에서는 <b>${lastN}번</b>이 마지막으로 했어요.`:'처음이면 별명과 비밀 숫자를 정해요.'}</p><div id="nums">${[...Array(MAXNUM)].map((_,i)=>{const n=i+1,a=acc[n];return `<button data-n="${n}" class="${n===lastN?'go':a?'on':''}">${n}<small>${a?esc(a.n):'새로 시작'}</small></button>`}).join('')}</div><div class="row"><button id="lgB">처음으로</button></div>`);
+  $('lgB').onclick=home;$('nums').onclick=e=>{const b=e.target.closest('button');if(!b)return;sfx.tap();const n=+b.dataset.n,a=acc[n];if(!a)join(n);else if(!a.p)newPin(n,a);else checkPin(n,a)}}
+let tries=0,lockT=0;
+function checkPin(n,a){tries=0;keypad(`${n}번 ${esc(a.n)}`,'비밀 숫자 4개를 눌러요.',async s=>{
+  if(Date.now()<lockT)return '잠시 쉬었다가 다시 눌러 주세요.';
+  if(mix(s,a.id)!==a.p){sfx.no();if(++tries>=5){tries=0;lockT=Date.now()+20000;return '여러 번 틀렸어요. 20초 뒤에 다시 해 보세요. 잊었다면 선생님께 말씀드려요.'}return '비밀 숫자가 달라요. 다시 눌러 보세요.'}
+  return loadIn({num:n,n:a.n,id:a.id,p:a.p})},login)}
+async function loadIn(m){try{const r=await api('GET','save/'+m.num),l=local(m.num);let s=r&&r.id===m.id?JSON.parse(r.j):null,mine=false;if(l&&l.id===m.id&&l.save&&(!s||(l.save.rev||0)>(s.rev||0))){s=l.save;mine=true}
+    enterAs(m,s);if(mine){dirtySave=true;push()}}catch(e){return '섬을 불러오지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'}}
+function enterAs(m,s){me=m;save=Object.assign({done:{},pred:{},deco:[],h:null,zone:1},s||{});if(!save.deco)save.deco=[];calmT();try{localStorage.setItem('magicIsland.last',m.num)}catch(e){}$('login').hidden=true;hub();sync()}
+function join(n){sheet('login',`<h2>${n}번, 처음 왔군요!</h2><p>친구들에게 보일 <b>별명</b>을 지어요. 진짜 이름은 쓰지 않아요. (8글자까지)</p><input id="nick" maxlength="8" autocomplete="off" placeholder="예: 파도타는 고래"><p id="nkM"></p><div class="row"><button class="go" id="nkO">다음</button><button id="nkB">뒤로</button></div>`);
+  $('nkB').onclick=login;$('nkO').onclick=()=>{const v=$('nick').value.trim().replace(/\s+/g,' ').slice(0,8);if(v.length<1){$('nkM').textContent='별명을 써 주세요.';return}newPin(n,{n:v,id:Math.random().toString(36).slice(2,10)},true)}}
+function newPin(n,a,fresh){keypad('비밀 숫자 정하기','잊지 않을 숫자 4개를 눌러요. 다른 곳에서 쓰는 비밀번호는 쓰지 않아요.',async s=>{setTimeout(()=>keypad('한 번 더!','같은 숫자 4개를 다시 눌러요.',async s2=>{
+    if(s!==s2){sfx.no();setTimeout(()=>newPin(n,a,fresh),900);return '두 숫자가 달라요. 처음부터 다시 정해요.'}
+    try{const p=mix(s,a.id);if(fresh){const c=await api('GET','acc/'+n);if(c){setTimeout(login,1500);return '방금 다른 친구가 이 번호로 들어왔어요. 번호를 다시 확인해요.'}await api('PUT','acc/'+n,{n:a.n,id:a.id,p})}else await api('PATCH','acc/'+n,{p});
+      return loadIn({num:n,n:a.n,id:a.id,p})}catch(e){return '저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'}},()=>newPin(n,a,fresh)),150)},fresh?()=>join(n):login)}
+
+/* 친구 섬 구경 */
+const STK=['땅을 멋지게 바꿨어요','꾸미기가 돋보여요','아이디어가 새로워요','살고 싶은 섬이에요'];
+async function friends(){
+  $('hub').hidden=true;sheet('login','<h2>친구 섬 구경</h2><p>섬을 찾고 있어요…</p>');let a,k;
+  try{[a,k]=await Promise.all([api('GET','acc'),api('GET','isl?shallow=true')])}catch(e){sheet('login','<h2>친구 섬 구경</h2><p>인터넷에 연결되지 않았어요.</p><div class="row"><button id="frB">돌아가기</button></div>');$('frB').onclick=hub;return}
+  const has=new Set(list(k).map(e=>e[0])),L=list(a).filter(([n,v])=>n!==me.num&&has.has(n)&&!v.hide);
+  sheet('login',`<h2>친구 섬 구경</h2><p>${L.length?'구경하고 싶은 섬을 눌러요.':'아직 공개된 친구 섬이 없어요. 꾸미기를 마친 섬이 이곳에 나와요.'}</p><div id="nums">${L.map(([n,v])=>`<button data-n="${n}">${esc(v.n)}<small>${n>MAXNUM?'예시':n+'번'}</small></button>`).join('')}</div><div class="row"><button id="frB">돌아가기</button></div>`);
+  $('frB').onclick=hub;$('nums').onclick=e=>{const b=e.target.closest('button');if(b){sfx.tap();visit(+b.dataset.n,L.find(x=>x[0]===+b.dataset.n)[1].n)}}}
+async function visit(n,name){
+  let d,l;try{[d,l]=await Promise.all([api('GET','isl/'+n),api('GET','like/'+n)]);d=JSON.parse(d.j)}catch(e){friends();return}
+  $('login').hidden=true;enter(name+'의 섬');myIsland(d);l=Object.fromEntries(list(l));
+  const ui=m=>{const c=STK.map((_,k)=>Object.values(l).filter(v=>v===k).length),mine=l[me.num];
+    say(m||`<b>${esc(name)}</b>의 섬이에요. 돌려 보며 구경하고, 어울리는 <b>칭찬 스티커</b>를 하나 붙여요.`);
+    ask([...STK.map((t,k)=>[t+(c[k]?` ${c[k]}`:''),k,mine===k?'on':' ']),['다른 섬 보기','x','go'],['돌아가기','h',' ']]).then(async v=>{if(v==='x'){friends();return}if(v==='h'){hub();return}
+      try{await api('PUT',`like/${n}/${me.num}`,v);l[me.num]=v;ui('칭찬 스티커를 붙였어요!');sfx.ok()}catch(e){ui('스티커를 붙이지 못했어요. 인터넷을 확인해 주세요.')}})};ui()}
+
+/* 선생님 화면 */
+let tKey=false,tT=0;
+async function teacher(){
+  $('home').hidden=true;sheet('teach','<h2>선생님 화면</h2><p>확인하고 있어요…</p>');let tp;
+  try{tp=await api('GET','cfg/tp')}catch(e){sheet('teach','<h2>선생님 화면</h2><p>인터넷에 연결되지 않았어요.</p><div class="row"><button id="tB">처음으로</button></div>');$('tB').onclick=home;return}
+  if(tKey){board();return}
+  sheet('teach',`<h2>선생님 화면</h2><p>${tp?'선생님 비밀번호를 입력해 주세요.':'처음 여셨습니다. 앞으로 쓸 선생님 비밀번호를 정해 주세요. (4글자 이상)'}</p><input id="tPw" type="password" autocomplete="off">${tp?'':'<input id="tPw2" type="password" autocomplete="off" placeholder="한 번 더 입력">'}<p id="tM"></p><div class="row"><button class="go" id="tO">들어가기</button><button id="tB">처음으로</button></div>`);
+  $('tB').onclick=home;const go=async()=>{const v=$('tPw').value;
+    if(tp){if(Date.now()<lockT){$('tM').textContent='잠시 뒤에 다시 시도해 주세요.';return}if(mix(v,'t'+CLASS)!==tp){if(++tries>=5){tries=0;lockT=Date.now()+30000}$('tM').textContent='비밀번호가 다릅니다.';return}}
+    else{if(v.length<4){$('tM').textContent='4글자 이상으로 정해 주세요.';return}if(v!==$('tPw2').value){$('tM').textContent='두 비밀번호가 다릅니다.';return}
+      try{if(await api('GET','cfg/tp')){teacher();return}await api('PUT','cfg/tp',mix(v,'t'+CLASS))}catch(e){$('tM').textContent='저장하지 못했습니다. 인터넷 연결을 확인해 주세요.';return}}
+    tKey=true;board()};$('tO').onclick=go;$('teach').onkeydown=e=>{if(e.key==='Enter'&&e.target.id.startsWith('tPw'))go()}}
+const rate=(k,p)=>p==null?null:k===1?((p.e?1:0)+(p.d?1:0))/2:Array.isArray(p)?p.filter(Boolean).length/p.length:k===3||k===7||k===11?p/6:k===9?p/2:k===10?(p.ok?1:0):null;
+let tSel=0;
+async function board(msg){
+  clearTimeout(tT);let A,B,Lv,o,I,now;try{[A,B,Lv,o,I,now]=await Promise.all([api('GET','acc'),api('GET','save'),api('GET','live'),api('GET','cfg/open'),api('GET','isl?shallow=true'),api('PUT','cfg/now',{'.sv':'timestamp'})])}catch(e){msg='인터넷 연결이 끊겼습니다. 잠시 뒤 다시 불러옵니다.'}
+  if($('teach').hidden)return;if(!A&&msg){const m=$('tMsg');if(m)m.textContent=msg;else sheet('teach',`<h2>선생님 화면</h2><p id="tMsg">${msg}</p><div class="row"><button id="tB">처음으로</button></div>`),$('tB').onclick=home;tT=setTimeout(board,8000);return}
+  if(typeof now!=='number')now=Date.now();
+  const op=DEMO&&!o?{1:true,2:true,3:true}:Object.assign({1:true},Object.fromEntries(list(o)));const sv=Object.fromEntries(list(B)),lv=Object.fromEntries(list(Lv)),has=new Set(list(I).map(e=>e[0]));
+  const S=list(A).map(([n,a])=>{let s={};try{if(sv[n]&&sv[n].id===a.id)s=JSON.parse(sv[n].j)}catch(e){}return{n,a,s,lv:lv[n]}}).sort((a,b)=>a.n-b.n);
+  const R=MIS.map(([k,t])=>{const v=S.map(x=>rate(k,(x.s.pred||{})[k])).filter(v=>v!=null);return v.length?{k,t,c:v.length,r:v.reduce((a,b)=>a+b,0)/v.length}:null}).filter(Boolean).sort((a,b)=>a.r-b.r);
+  const cell=(x,k)=>{const on=x.lv&&x.lv.k===k,m=on?Math.floor((now-x.lv.t)/60000):0;if(on&&m<60)return `<td class="${m>=8?'slow':'now'}">${m}분</td>`;return `<td class="${(x.s.done||{})[k]?'ok':''}">${(x.s.done||{})[k]?'완료':''}</td>`};
+  const keep=$('teach').firstElementChild.scrollTop,sel=S.find(x=>x.n===tSel);
+  sheet('teach',`<h2>선생님 화면</h2><p id="tMsg">${msg||'10초마다 새로 불러옵니다.'}</p>
+  <h3>구역 열기</h3><div class="row" id="tOp">${['1구역 물과 강','2구역 화산과 암석','3구역 지진과 안전'].map((t,i)=>`<button data-z="${i+1}" class="${op[i+1]?'on':''}">${t}<br><small>${op[i+1]?'열림. 누르면 닫습니다':'닫힘. 누르면 엽니다'}</small></button>`).join('')}</div>
+  <h3>진행 현황</h3>${S.length?`<div class="scr"><table class="bd"><tr><th>번호</th><th>별명</th>${MIS.map(([k])=>`<th>${(k-1>>2)+1}-${k%4||'도전'}</th>`).join('')}</tr>${S.map(x=>`<tr data-n="${x.n}" class="${x.n===tSel?'sel':''}"><td>${x.n}</td><td>${esc(x.a.n)}${x.a.hide?' (숨김)':''}</td>${MIS.map(([k])=>cell(x,k)).join('')}</tr>`).join('')}</table></div><p class="hint">파란 칸은 지금 하는 임무, 주황 칸은 8분 넘게 머무는 임무입니다. 학생 줄을 누르면 관리할 수 있습니다.</p>`:'<p>아직 들어온 학생이 없습니다.</p>'}
+  ${sel?`<div id="tMg"><b>${sel.n}번 ${esc(sel.a.n)}</b><div class="row"><button data-a="nick">별명 바꾸기</button><button data-a="pin">비밀 숫자 초기화</button><button data-a="hide" ${has.has(sel.n)||sel.a.hide?'':'disabled'}>${sel.a.hide?'섬 다시 보이기':'섬 숨기기'}</button><button data-a="del">기록 모두 지우기</button></div><div id="tAs"></div></div>`:''}
+  <h3>첫 예상이 많이 빗나간 임무</h3>${R.length?R.map(q=>`<div class="bar"><span>${(q.k-1>>2)+1}구역 ${esc(q.t)}</span><i><b style="width:${Math.round(q.r*100)}%"></b></i><em>${Math.round(q.r*100)}% (${q.c}명)</em></div>`).join('')+'<p class="hint">막대는 첫 예상이나 첫 시도가 맞은 비율입니다. 짧을수록 많이 헷갈린 임무입니다.</p>':'<p>아직 기록이 없습니다.</p>'}
+  <div class="row"><button id="tR" class="go">새로 고침</button><button id="tP">비밀번호 바꾸기</button><button id="tB">나가기</button></div><div id="tPc"></div>`);
+  $('teach').firstElementChild.scrollTop=keep;
+  const act=async(f,m)=>{clearTimeout(tT);try{await f();board(m)}catch(e){board('저장하지 못했습니다. 인터넷 연결을 확인해 주세요.')}};
+  $('tB').onclick=()=>{tKey=false;clearTimeout(tT);tSel=0;home()};$('tR').onclick=()=>board();
+  $('tOp').onclick=e=>{const b=e.target.closest('button');if(b){const z=b.dataset.z;act(()=>api('PUT','cfg/open',Object.assign({},op,{[z]:!op[z]})),`${z}구역을 ${op[z]?'닫았':'열었'}습니다.`)}};
+  $('teach').querySelectorAll('tr[data-n]').forEach(t=>t.onclick=()=>{tSel=tSel===+t.dataset.n?0:+t.dataset.n;board()});
+  $('tP').onclick=()=>{clearTimeout(tT);$('tPc').innerHTML='<p>새 비밀번호 (4글자 이상)</p><input id="tN" type="password" autocomplete="off"><div class="row"><button class="go" id="tNo">바꾸기</button></div>';$('tN').focus();$('tNo').onclick=()=>{const v=$('tN').value;if(v.length>=4)act(()=>api('PUT','cfg/tp',mix(v,'t'+CLASS)),'비밀번호를 바꿨습니다.')}};
+  if(sel)$('tMg').onclick=e=>{const a=e.target.dataset.a,n=sel.n;if(!a)return;clearTimeout(tT);const box=$('tAs');
+    if(a==='hide')act(()=>api('PATCH','acc/'+n,{hide:!sel.a.hide}),sel.a.hide?'섬을 다시 보이게 했습니다.':'친구들에게 섬이 보이지 않게 했습니다.');
+    else if(a==='nick'){box.innerHTML='<p>새 별명 (8글자까지)</p><input id="tNk" maxlength="8"><div class="row"><button class="go" id="tY">바꾸기</button></div>';$('tNk').value=sel.a.n;$('tY').onclick=()=>{const v=$('tNk').value.trim();if(v)act(()=>api('PATCH','acc/'+n,{n:v}),'별명을 바꿨습니다.')}}
+    else{box.innerHTML=`<p>${a==='pin'?'비밀 숫자를 초기화하면 다음에 들어올 때 새로 정합니다. 섬과 기록은 그대로 남습니다.':'섬, 임무 기록, 별명을 모두 지웁니다. 되돌릴 수 없습니다.'}</p><div class="row"><button class="go" id="tY">${a==='pin'?'초기화하기':'모두 지우기'}</button><button id="tNn">그만두기</button></div>`;$('tNn').onclick=()=>board();
+      $('tY').onclick=()=>a==='pin'?act(()=>api('DELETE','acc/'+n+'/p'),'비밀 숫자를 초기화했습니다.'):act(async()=>{for(const p of ['save','isl','like','live','acc'])await api('DELETE',p+'/'+n);tSel=0},'기록을 지웠습니다.')}};
+  tT=setTimeout(function re(){if($('teach').hidden||!tKey)return;if(['tNk','tN','tY'].some(i=>$(i))){tT=setTimeout(re,10000);return}board()},10000)}
+
+/* ───────── 메뉴 ───────── */
+function hub(){
+  $('login').hidden=$('teach').hidden=true;if(!me){home();return}live(0);
+  reset();myIsland();HOME();$('dock').hidden=true;$('home').hidden=$('pause').hidden=true;paused=false;$('hub').hidden=false;$('ttl').textContent=`${me.num}번 ${me.n}`;drawHub();sync()}
+function drawHub(){
+  const c1=save.done[1]&&save.done[2]&&save.done[3],c2=save.done[5]&&save.done[6]&&save.done[7],c3=save.done[9]&&save.done[10]&&save.done[11],core=c1||c2||c3,n=MIS.filter(m=>save.done[m[0]]).length;let Z=save.zone||1;if(!open[Z])Z=[1,2,3].find(z=>open[z])||1;
+  $('rank').textContent=(c1&&c2&&c3?'위대한 섬 마법사':[c1&&'물',c2&&'불',c3&&'땅'].filter(Boolean).join('과 ').replace('물과 땅','물과 땅')+(core?'의 마법사':'견습 마법사'))+` · 임무 ${n} / 12 완료`+(likes?` · 받은 칭찬 스티커 ${likes}개`:'');
+  $('tabs').innerHTML='';['1구역 물과 강','2구역 화산과 암석','3구역 지진과 안전'].forEach((t,k)=>{const b=document.createElement('button');b.textContent=t+(open[k+1]?'':' (닫힘)');b.disabled=!open[k+1];b.className=Z===k+1?'on':'';b.onclick=()=>{sfx.tap();save.zone=k+1;store();drawHub()};$('tabs').append(b)});
+  $('ms').innerHTML='';MIS.filter(m=>(m[0]-1>>2)+1===Z).forEach(([k,t,s])=>{const ok=open[Z]&&(save.all||k%4===1||save.done[k-1]),b=document.createElement('button');b.innerHTML=t+`<small>${save.done[k]?'완료! 다시 할 수 있어요':ok?s:open[Z]?'앞 임무를 마치면 열려요':'선생님이 열면 시작해요'}</small>`;b.disabled=!ok;b.className=save.done[k]?'done':ok?'go':'';b.onclick=()=>{sfx.tap();PLAY[k]()};$('ms').append(b)});
+  const ok=core||save.all;$('bDeco').disabled=$('bFree').disabled=!ok;$('bDeco').textContent='내 섬 꾸미기'+(ok?'':' (임무 3까지)');$('bFree').textContent='자유 실험'+(ok?'':' (임무 3까지)');$('skip').hidden=!DEMO||save.all||n===12;
+}
+function home(){reset();$('login').hidden=$('teach').hidden=true;myIsland();HOME();$('dock').hidden=$('hub').hidden=$('pause').hidden=true;paused=false;$('home').hidden=false;$('ttl').textContent=DEMO?'미리 보기':'4학년 과학';
+  $('bStart').textContent=me?`${me.n} 이어 하기`:'시작하기';$('bOther').hidden=!me}
+$('bStart').onclick=()=>{sfx.tap();me?hub():login()};$('bOther').onclick=()=>{push();me=null;save={done:{},pred:{},deco:[],h:null};likes=0;login()};$('bTeach').onclick=teacher;$('bFriends').onclick=friends;$('bDeco').onclick=decorate;$('bFree').onclick=free;
+$('skip').onclick=()=>{save.all=true;store();drawHub()};
+$('bPause').onclick=()=>{paused=true;$('pause').hidden=false};$('pGo').onclick=()=>{paused=false;$('pause').hidden=true};$('pHub').onclick=hub;$('pHome').onclick=home;calmT=()=>{$('pCalm').textContent='화면 흔들림: '+(save.calm?'끔':'켬')};calmT();$('pCalm').onclick=()=>{save.calm=!save.calm;store();calmT()};
+$('bFull').onclick=()=>{try{const d=document,e=d.documentElement,p=d.fullscreenElement||d.webkitFullscreenElement?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(e.requestFullscreen||e.webkitRequestFullscreen).call(e);p&&p.catch&&p.catch(()=>{})}catch(_){}};
+$('bStart').disabled=false;home();
+window.__t={get s(){return{lav,old,volc,crk,pins,shake:()=>shake,h,h0,wet,riv,zone,drops,spawn}},update,render:()=>ren.render(sc,cam),stepDrop,makeTerrain,ID,PLAY,
+  xy:i=>{V.set(wx(i%N),surf(i)+.02,wz(i/N|0)).project(cam);return[(V.x+1)/2*W,(1-V.y)/2*H]},tap:i=>onTap&&onTap(i),slots:()=>pins.filter(p=>p.ring).map(p=>p.i),count:()=>[blocks.count,ren.info.render.calls,ren.info.render.triangles]};
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
