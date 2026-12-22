@@ -172,8 +172,8 @@ const SITE={
      tags:['4학년 지도','오픈월드 탐험','이어서 하기'],how:'내 번호를 고르고<br>비밀 그림 3개로 들어가요',color:'#cf5440',art:'dongne'},
     {folder:'kkoma-museum',cat:'soc',title:'나는야 꼬마 관장: 대구 국가유산 박물관',desc:'대구의 국가유산을 조사하고 전시해 나만의 박물관을 키워요. 친구 박물관에 놀러 가 방명록도 남겨요!',
      tags:['4학년 국가유산','박물관 키우기','이어서 하기'],how:'내 번호를 누르고<br>비밀 그림 3개로 들어가요',color:'#c0533a',art:'kkoma'},
-    {folder:'paldo',cat:'soc',title:'팔도 장터',desc:'모둠마다 우리나라 한 지역을 맡아 물건을 만들고 다른 지역과 사고팔아요. 주민 만족도를 가장 높인 모둠은?',
-     tags:['4학년 경제·지역 간 교류','6모둠 실시간 거래','혼자 연습'],how:'선생님: TV에 장터 열기<br>모둠: QR 찍고 자리 고르기',color:'#d9822b',art:'paldo'},
+    {folder:'gyoryu',cat:'soc',title:'출항! 우리나라 교류왕',desc:'상단을 꾸려 트럭과 배로 12곳을 오가며 특산물을 사고팔아요. 주민 부탁을 들어주고 신용 별을 모아 더 넓은 지역으로!',
+     tags:['4학년 경제·지역 간 교류','반 친구들과 같은 바다','이어서 하기'],how:'이름을 쓰고<br>비밀 그림 3개로 들어가요',color:'#1f6fae',art:'gyoryu'},
     {folder:'drop-kingdom',cat:'sci',title:'변신! 물방울 왕국',desc:'얼리고, 녹이고, 말리고, 끓이고, 식혀요! 손님의 부탁을 들어주며 얼어붙은 왕국의 마법을 되살려요.',
      tags:['4학년 물의 상태 변화','왕국 키우기','이어서 하기'],how:'반 코드와 내 번호를 넣고<br>비밀 그림 3개로 들어가요',color:'#2f9fe0',art:'dropk'},
     {folder:'eco-guardian',cat:'sci',title:'생태계 수호자: 생명의 카드',desc:'숲·강·바다·갯벌 카드를 모아 생산자부터 분해자까지 한 구역의 생태계를 먼저 완성하면 이겨요!',
@@ -218,10 +218,7 @@ ${[['🌿','생산자','#6fbf4a',18,-8],['🐰','1차','#f2b84b',78,6],['🦊','
 ${[64,124,184,244].map(x=>`<path d="M${x} 98h12" stroke="#3a9a5b" stroke-width="3" stroke-linecap="round"/><path d="M${x+12} 94l5 4-5 4z" fill="#3a9a5b"/>`).join('')}
 <path d="M280 140q-130 40-258 0" fill="none" stroke="#9b6bd6" stroke-width="2.5" stroke-dasharray="5 6"/><path d="M26 136l-6 6 8 2z" fill="#9b6bd6"/>
 <text x="160" y="186" text-anchor="middle" font-family="Jua" font-size="16" fill="#2f7a45">생태계 완성!</text></svg>`,
-paldo:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#fdf1dc"/><path d="M0 150h320v50H0z" fill="#e8c992"/>
-${[['#e5484d','🍎','사과',22],['#2f9fe0','🐟','생선',122],['#3a9a5b','🍚','쌀',222]].map(([c,e,t,x])=>`<g transform="translate(${x} 40)"><path d="M0 22l8-22h60l8 22z" fill="${c}"/><path d="M0 22q9.5 10 19 0q9.5 10 19 0q9.5 10 19 0q9.5 10 19 0" fill="${c}" stroke="#fff" stroke-width="2"/><rect x="6" y="30" width="64" height="66" fill="#fffaf0" stroke="#c9a36b" stroke-width="3"/><path d="M6 30v80M70 30v80" stroke="#8a5a36" stroke-width="4"/><text x="38" y="66" text-anchor="middle" font-size="26">${e}</text><rect x="14" y="74" width="48" height="16" rx="8" fill="${c}"/><text x="38" y="86" text-anchor="middle" font-family="Jua" font-size="11" fill="#fff">${t}</text></g>`).join('')}
-<g fill="none" stroke="#d9822b" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 5"><path d="M98 30q24-20 48 0"/><path d="M198 30q24-20 48 0"/></g><g fill="#d9822b"><path d="M146 30l-8-1 4 7z"/><path d="M246 30l-8-1 4 7z"/></g>
-<g transform="translate(160 172)"><rect x="-58" y="-14" width="116" height="26" rx="13" fill="#fff" stroke="#d9822b" stroke-width="3"/><text y="5" text-anchor="middle" font-family="Jua" font-size="15" fill="#d9822b">사고팔고 교류!</text></g></svg>`,
+gyoryu:`<img src="./gyoryu/assets/port-busan.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 dropk:`<img src="./drop-kingdom/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 kkoma:`<img src="./kkoma-museum/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 dongne:`<img src="./dongne/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
