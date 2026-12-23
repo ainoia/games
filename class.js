@@ -19,20 +19,29 @@
     if(/\/village-solver\//.test(location.pathname))try{LS.setItem('haesol-room',JSON.stringify(C))}catch(e){}}
 
   function api(c,m,b){var a=new AbortController(),t=setTimeout(function(){a.abort()},8000);return fetch(DB+c+'.json',{method:m||'GET',body:b,cache:'no-store',signal:a.signal}).then(function(r){clearTimeout(t);if(!r.ok){var e=new Error('server');e.s=r.status;throw e}return r.json()})}
-  var F='Jua,"IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif',B='"IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
+  var B='"IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
   var s=null,host=null,opened=false;
   function el(t,a,x){var e=D.createElement(t);for(var k in a||{})if(k==='on')e.onclick=a[k];else e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e}
-  function build(){host=el('div',{id:'baeum-class'});host.style.cssText='all:initial;position:fixed;z-index:2147482500;left:0;top:0;width:0;height:0';s=host.attachShadow({mode:'open'});
+  function layer(o){host.style.cssText='all:initial;position:fixed;z-index:'+(o?2147483200:2147482500)+';left:0;top:0;width:0;height:0'}
+  /* 색과 모양은 guide.js가 알려 주는 그 게임의 일시정지 창 모양을 따른다. guide.js가 없으면 기본 모양으로 나온다 */
+  var ready=false;
+  function dress(){var g=W.BaeumGuide;if(!s||!opened||!g||!g.skin)return;var T=g.skin(s);
+    s.getElementById('th').textContent='#c{'+T.c+T.vars+'}#v{background:'+T.v+'}button{'+T.b+'}button.p{'+T.p+'}input{border-color:var(--hd)}h2{color:var(--tt)}.big{color:var(--hd)}.t{border-color:var(--ln);color:inherit}.m{color:'+(T.dark?'#ffc2b0':'#a82a16')+'}';
+    g.font(T.f,s.getElementById('c').textContent+STO+'방을찾고있어요잠깐만기다려주세',function(f){s.getElementById('c').style.fontFamily=f});show()}
+  function show(){ready=true;s.getElementById('c').style.opacity=''}
+  function build(){host=el('div',{id:'baeum-class'});layer(false);s=host.attachShadow({mode:'open'});
     s.innerHTML='<style>*{box-sizing:border-box}[hidden]{display:none!important}#v{position:fixed;inset:0;background:rgba(18,22,34,.72);display:grid;place-items:center;padding:12px;overflow:auto}'
-     +'#c{width:min(480px,100%);background:#fffdf6;color:#22314a;border-radius:20px;padding:22px;word-break:keep-all;font:400 18px/1.55 '+B+'}form,.g{display:grid;gap:14px}h2{margin:0;font:400 27px/1.25 '+F+'}p{margin:0}label{display:grid;gap:5px;font-weight:700;font-size:17px}'
+     +'#c{width:min(480px,100%);background:#fffdf6;color:#22314a;border-radius:20px;padding:22px;word-break:keep-all;font:400 18px/1.55 '+B+'}form,.g{display:grid;gap:14px}h2{margin:0;font-weight:400;font-size:27px;line-height:1.25}p{margin:0}label{display:grid;gap:5px;font-weight:700;font-size:17px}'
      +'input{width:100%;height:56px;border:2px solid #8593a8;border-radius:12px;background:#fff;color:#22314a;padding:0 14px;font:400 23px/1 '+B+'}input.k{text-align:center;font-size:32px;letter-spacing:.25em}input:focus-visible,button:focus-visible{outline:4px solid #f0b93a;outline-offset:2px}'
-     +'button{min-height:54px;border-radius:12px;border:2px solid #c9d1dd;background:#fff;color:#22314a;padding:6px 16px;font:400 20px/1.25 '+F+';cursor:pointer;touch-action:manipulation}button.p{background:#1f5fa8;border-color:#1f5fa8;color:#fff}button:disabled{opacity:.5}'
-     +'.r{display:flex;gap:10px;flex-wrap:wrap}.r button{flex:1 1 130px}.m{color:#b3341f;font-weight:700;min-height:28px}.big{font:400 58px/1.1 '+F+';letter-spacing:.12em;text-align:center;color:#174a85}.t{border-top:2px solid #e3e7ee;padding-top:14px;display:grid;gap:8px;font-size:17px;color:#51607a}</style><div id="v" hidden><div id="c" role="dialog" aria-modal="true" aria-label="우리 반"></div></div>';
+     +'button{min-height:54px;border-radius:12px;border:2px solid #c9d1dd;background:#fff;color:#22314a;padding:6px 16px;font-family:inherit;font-weight:400;font-size:20px;line-height:1.25;cursor:pointer;touch-action:manipulation}button.p{background:#1f5fa8;border-color:#1f5fa8;color:#fff}button:disabled{opacity:.5}'
+     +'.r{display:flex;gap:10px;flex-wrap:wrap}.r button{flex:1 1 130px}.m{color:#b3341f;font-weight:700;min-height:28px}.big{font-weight:400;font-size:58px;line-height:1.1;letter-spacing:.12em;text-align:center;color:#174a85}.t{border-top:2px solid #e3e7ee;padding-top:14px;display:grid;gap:8px;font-size:17px;color:#51607a}</style><style id="th"></style><div id="v" hidden><div id="c" role="dialog" aria-modal="true" aria-label="우리 반"></div></div>';
     ['pointerdown','pointerup','pointermove','mousedown','mouseup','touchstart','touchmove','touchend','wheel','click','input','change','submit'].forEach(function(t){host.addEventListener(t,function(e){e.stopPropagation()},{passive:true})});
     D.documentElement.appendChild(host)}
   ['keydown','keyup','keypress'].forEach(function(t){W.addEventListener(t,function(e){if(!opened)return;e.stopImmediatePropagation();if(t==='keydown'&&e.key==='Escape'&&cur)hide()},true)});
-  function page(){var c=s.getElementById('c');c.textContent='';for(var i=0;i<arguments.length;i++)c.appendChild(arguments[i]);opened=true;s.getElementById('v').hidden=false;var f=c.querySelector('input,button.p');if(f)f.focus({preventScroll:true})}
-  function hide(){opened=false;s.getElementById('v').hidden=true}
+  function page(){var c=s.getElementById('c');c.textContent='';for(var i=0;i<arguments.length;i++)c.appendChild(arguments[i]);opened=true;layer(true);s.getElementById('v').hidden=false;
+    /* 게임 모양을 아직 받지 못했으면 아주 잠깐 기다렸다가 보인다 */
+    if(!ready){c.style.opacity='0';setTimeout(show,700)}dress();var f=c.querySelector('input,button.p');if(f)f.focus({preventScroll:true})}
+  function hide(){opened=false;layer(false);s.getElementById('v').hidden=true}
   function pick(o){try{s0.call(LS,ME,JSON.stringify(o))}catch(e){return false}location.reload();return true}
   var STO='이 태블릿에 반 코드를 저장할 수 없어요. 브라우저의 시크릿 모드를 끄고 다시 해 주세요.';
   function row(){var r=el('div',{class:'r'});[].forEach.call(arguments,function(b){if(b)r.appendChild(b)});return r}
@@ -61,7 +70,7 @@
   function done(o){var g=el('div',{class:'g'}),m=el('p',{class:'m',role:'status'});g.appendChild(el('h2',{},'방을 만들었어요'));g.appendChild(el('p',{class:'big'},o.c));
     g.appendChild(el('p',{},'칠판에 적어 주세요. 아이들은 「다른 반: 방 코드 넣기」를 눌러 이 숫자를 넣어요.'));g.appendChild(el('p',{},'한 번 넣으면 번호로 들어가는 다른 게임에서도 같은 방으로 들어가요.'));
     g.appendChild(m);g.appendChild(el('button',{class:'p',on:function(){if(!pick(o))m.textContent=STO}},'이 방으로 시작하기'));page(g)}
-  W.BaeumClass={cur:cur,label:cur?label(cur):'',open:enter};
+  W.BaeumClass={cur:cur,label:cur?label(cur):'',open:enter,dress:dress};
   function start(){if(!host)build();if(!cur)enter()}
   if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
 })();
