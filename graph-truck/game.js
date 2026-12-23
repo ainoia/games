@@ -26,7 +26,7 @@ const setg=LS.get(KEY+'-snd');if(setg){SND.sfx=setg.sfx;SND.bgm=setg.bgm}
 const total=()=>sum(S.best);
 
 /* ---------- 순위 서버 ---------- */
-const NET={u:(window.__DB||'https://class-games-f8f6f-default-rtdb.asia-southeast1.firebasedatabase.app/')+'rooms/graphtruck/4303/',
+const NET={u:(window.__DB||'https://class-games-f8f6f-default-rtdb.asia-southeast1.firebasedatabase.app/')+'rooms/graphtruck/'+(window.__baeumClass||'4303')+'/',
  async rq(p,m='GET',b){const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);try{const r=await fetch(this.u+p+'.json',{method:m,body:b===undefined?undefined:JSON.stringify(b),signal:c.signal,cache:'no-store'});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}},
  push(){if(!S||!S.no)return;return this.rq('p/n'+S.no,'PATCH',{s:S.shop,m:total(),g:S.best.filter(x=>x>0).length,e:S.err,q:qs().st,d:S.dev,t:Date.now()}).catch(()=>{})}};
 const list=o=>Object.entries(o||{}).map(([k,v])=>({no:parseInt(k.slice(1),10),s:v&&v.h?'이름 없는 트럭':String((v&&v.s)||'푸드트럭').slice(0,10),raw:String((v&&v.s)||'').slice(0,10),h:!!(v&&v.h),m:Math.max(0,Number(v&&v.m)||0),g:Number(v&&v.g)||0,e:Object.assign(E0(),v&&v.e),q:Number(v&&v.q)||0,t:Number(v&&v.t)||0})).filter(x=>x.no>0);

@@ -1,5 +1,5 @@
 // 마을 전체 보물찾기와 엔딩
-const CLASS_NAME='4학년 3반';                       // 완성 지도와 인증서에 새길 이름
+const CLASS_NAME=window.__baeumClassName||'4학년 3반';                       // 완성 지도와 인증서에 새길 이름
 let party=false,confetti=[];
 const allFrag=()=>S.frag&&S.frag2&&S.frag3&&S.frag4;
 const HW=['처음 마을의','둥근 땅','한가운데를','파라!'];

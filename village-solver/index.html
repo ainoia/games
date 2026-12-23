@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8">
+<html lang="ko"><head><meta charset="utf-8"><script src="../class.js"></script><script src="../guide.js" defer></script>
 <title>출동! 우리 마을 해결사</title>
 <meta name="claude:search" content="초등학교 4학년 사회 지역문제 해결 학습 게임. 비스듬히 내려다보는 2D 마을을 돌며 쓰레기, 주차, 소음, 안전, 시설 부족 문제의 단서를 모으고, 원인을 찾고, 주민 의견을 듣고, 예산 안에서 해결 방안을 정한 뒤 분리배출, 소방차 길 열기, 가로등 놓기, 공원 설계 같은 미니게임을 한다. 2부에서는 대구의 알릴 거리를 조사하고 분류한 뒤 캐릭터, 기념품, 누리집, 축제 포스터를 만들고 생각 그물로 정리한다. 마을 꾸미기 시뮬레이션과 탐정 놀이를 섞은 교육용 게임.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -87,7 +87,7 @@ input,select,textarea{font:600 18px 'IBM Plex Sans KR',sans-serif;color:var(--in
  <h1>출동!<br>우리 마을 해결사</h1>
  <div id="back" hidden><button id="go"></button><button id="sw" class="w">다른 번호로 들어가기</button></div>
  <form id="login" autocomplete="off">
-  <label>반 코드<input id="code" maxlength="12" required></label>
+  <label>반 코드<input id="code" maxlength="12" required readonly></label>
   <label>번호<input id="num" type="number" min="1" max="40" inputmode="numeric" required></label>
   <label>모둠<select id="grp"><option>1모둠</option><option>2모둠</option><option>3모둠</option><option>4모둠</option><option>5모둠</option><option>6모둠</option></select></label>
   <label>별명<input id="nick" maxlength="8" required placeholder="예: 반짝해결사"></label>
@@ -1158,7 +1158,7 @@ const SHORT=[...PROB.map(q=>q.name.replace('시설 부족','시설')),'2부'];
 let D={},dt='prog',dp=0,hideN=0,dTimer,desked=0;
 const DK=$('#desk'),dq=(p,m,b)=>api(p,m,b).catch(()=>{toast('서버에 연결하지 못했어요. 인터넷을 확인해 주세요.');throw 0});
 async function deskOpen(){if(desked)return deskShow();DK.hidden=false;$('#lock').hidden=$('#rwb').hidden=true;DK.innerHTML='<div class="dk"><h1>선생님 화면</h1><p>연결하고 있어요…</p></div>';let pin;try{pin=await dq('pin')}catch(e){DK.hidden=true;return}
- DK.innerHTML=`<div class="dk pinb"><h1>선생님 화면</h1><p>${pin?'비밀번호를 넣어 주세요.':'처음이에요. 앞으로 쓸 비밀번호를 정해 주세요. (4자리 이상)'}</p>${ONLINE?'':'<p class="demo">지금은 미리 보기예요. 여기서 정한 비밀번호는 이 기기에만 남아요.</p>'}<form id="pf"><label>반 코드<input id="pr2" value="${esc(ROOM)}" maxlength="12"></label><label>비밀번호<input id="pw" type="password" autocomplete="off" maxlength="20"></label><div class="row"><button type="button" class="w" id="px">첫 화면</button><button>들어가기</button></div></form><p class="fb no" id="pb" aria-live="polite"></p></div>`;$('#px').onclick=deskClose;
+ DK.innerHTML=`<div class="dk pinb"><h1>선생님 화면</h1><p>${pin?'비밀번호를 넣어 주세요.':'처음이에요. 앞으로 쓸 비밀번호를 정해 주세요. (4자리 이상)'}</p>${ONLINE?'':'<p class="demo">지금은 미리 보기예요. 여기서 정한 비밀번호는 이 기기에만 남아요.</p>'}<form id="pf"><label>반 코드<input id="pr2" value="${esc(ROOM)}" maxlength="12" readonly></label><label>비밀번호<input id="pw" type="password" autocomplete="off" maxlength="20"></label><div class="row"><button type="button" class="w" id="px">첫 화면</button><button>들어가기</button></div></form><p class="fb no" id="pb" aria-live="polite"></p></div>`;$('#px').onclick=deskClose;
  $('#pr2').onchange=()=>{if(setRoom($('#pr2').value))deskOpen()};
  $('#pf').onsubmit=async e=>{e.preventDefault();const v=$('#pw').value.trim();if(v.length<4)return $('#pb').textContent='네 자리 이상으로 넣어 주세요.';if(!pin)await dq('pin','PUT',hs('pin'+v));else if(hs('pin'+v)!=pin)return $('#pb').textContent='비밀번호가 달라요.';desked=1;deskShow()}}
 function deskClose(){clearInterval(dTimer);DK.hidden=true;desked=0;if(location.hash)history.replaceState(null,'',location.pathname+location.search);home()}

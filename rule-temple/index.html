@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="ko"><head><meta charset="utf-8"><script src="../class.js"></script><script src="../guide.js" defer></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>규칙의 신전: 잠든 돌문을 열어라</title><meta name="theme-color" content="#0f1c26">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap">
 <style>
@@ -459,7 +459,7 @@ function layout(room,seed){const r=rng(seed+99);const ds=[4,...r.s([...DECO.keys
   const f=r.s(FRONT),low=r.s(all.filter(o=>o.low)),hi=r.s(all.filter(o=>!o.low)),slots=[...f.slice(low.length),...BACK];low.forEach((o,i)=>o.s=f[i]);r.s(slots).forEach((q,i)=>hi[i].s=q);return all.sort((a,b)=>a.s[1]-b.s[1])}
 
 /* ===== 우리 반 서버: 번호 접속·저장·순위·전시관·선생님 화면 ===== */
-const DB='https://class-games-f8f6f-default-rtdb.asia-southeast1.firebasedatabase.app/rooms/ruletemple/4303',PIN0='4030';
+const DB='https://class-games-f8f6f-default-rtdb.asia-southeast1.firebasedatabase.app/rooms/ruletemple/'+(window.__baeumClass||'4303'),PIN0=(window.__baeumClass||'4303')==='4303'?'4030':'';
 let ME=0,CFG={},online=null,pushT=0,pollT=0,TP=null;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hash=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
@@ -529,8 +529,8 @@ function cert(){if(!S.fdate){const d=new Date();S.fdate=`${d.getFullYear()}년 $
 /* ---- 선생님 화면 ---- */
 const LK=[['수 배열표에서 규칙 찾기','수의 배열에서 규칙 찾기','규칙을 말과 식으로 나타내기'],['다음에 올 모양 놓기','타일의 수 구하기','규칙을 말과 식으로 나타내기'],['덧셈식·뺄셈식의 배열','곱셈식·나눗셈식의 배열','규칙을 말하고 여섯째 식 찾기'],['저울의 양쪽 맞추기','크기가 같은 식 짝짓기','까닭 설명하고 식 만들기'],['규칙적으로 모아 기부하기','계산식 배열과 저울','단원 종합 문제'],['앞의 두 수를 더하는 규칙','거꾸로 읽히는 계산식','수의 탑']];
 async function teacher(){wait('연결하고 있어요…');if(!await loadCfg()){dlg('<h3>선생님 화면</h3><p>서버에 연결되지 않아요. 인터넷 연결을 확인해 주세요.</p><button class="btn" id="d1">닫기</button>');$('#d1').onclick=closeDlg;return}
-  dlg('<h3>선생님 화면</h3><p>비밀번호 숫자 4자리를 넣어 주세요.</p><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="선생님 비밀번호"><p id="pe" style="color:#b9402f;min-height:1.5em"></p><div class="row"><button class="btn alt" id="d1">닫기</button><button class="btn" id="t1">들어가기</button></div>');
-  const go=()=>{const v=$('#pin').value;if(hash('pin|'+v)===(CFG.pinh||hash('pin|'+PIN0))){closeDlg();TP={tab:'prog',d:{}};teach()}else{SFX.no();$('#pin').value='';$('#pe').textContent='비밀번호가 달라요.'}};$('#d1').onclick=closeDlg;$('#t1').onclick=go;$('#pin').onkeydown=e=>{if(e.key==='Enter')go()};$('#pin').focus()}
+  dlg('<h3>선생님 화면</h3><p>'+(PIN0||CFG.pinh?'비밀번호 숫자 4자리를 넣어 주세요.':'처음이에요. 앞으로 쓸 비밀번호 숫자 4자리를 정해 주세요.')+'</p><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="선생님 비밀번호"><p id="pe" style="color:#b9402f;min-height:1.5em"></p><div class="row"><button class="btn alt" id="d1">닫기</button><button class="btn" id="t1">들어가기</button></div>');
+  const go=async()=>{const v=$('#pin').value;if(!PIN0&&!CFG.pinh){if(!/^\d{4}$/.test(v)){$('#pe').textContent='숫자 4자리로 정해 주세요.';return}try{await loadCfg();if(!CFG.pinh){await api('/cfg/pinh','PUT',hash('pin|'+v));CFG.pinh=hash('pin|'+v)}}catch(e){$('#pe').textContent='저장하지 못했어요. 다시 눌러 주세요.';return}}if(hash('pin|'+v)===(CFG.pinh||hash('pin|'+PIN0))){closeDlg();TP={tab:'prog',d:{}};teach()}else{SFX.no();$('#pin').value='';$('#pe').textContent='비밀번호가 달라요.'}};$('#d1').onclick=closeDlg;$('#t1').onclick=go;$('#pin').onkeydown=e=>{if(e.key==='Enter')go()};$('#pin').focus()}
 async function teach(){R=-1;show('teach');$('#teach').innerHTML=`<div class="tw"><header><h2>선생님 화면</h2><nav>${[['prog','진도'],['lock','어려워한 자물쇠'],['own','규칙 설명'],['room','방 열고 잠그기'],['set','설정']].map(([k,t])=>`<button data-t="${k}">${t}</button>`).join('')}</nav></header><p id="ts" role="status"></p><main id="tm"></main><div class="row"><button class="btn alt" id="tb">게임 첫 화면</button><button class="btn" id="tr">새로고침</button></div></div>`;
   $$('#teach nav button').forEach(b=>b.onclick=()=>{TP.tab=b.dataset.t;tdraw()});$('#tb').onclick=()=>{TP=null;drawTitle();show('title')};$('#tr').onclick=tload;await tload()}
 async function tload(){if(!TP)return;$('#ts').textContent='불러오는 중…';try{const[p,l,c,a]=await Promise.all([api('/pub'),api('/log'),api('/cfg'),api('/auth')]);if(!TP)return;CFG=c||{};TP.d={p:p||{},l:l||{},a:a||{}};const d=new Date();$('#ts').textContent=`${d.getHours()}시 ${String(d.getMinutes()).padStart(2,'0')}분 기준`;tdraw()}catch(e){if($('#ts'))$('#ts').textContent='서버에 연결되지 않았어요. 새로고침을 눌러 주세요.'}}

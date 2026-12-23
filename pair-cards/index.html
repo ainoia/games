@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><script src="../menu.js"></script>
+<html lang="ko"><head><meta charset="utf-8"><script src="../class.js"></script><script src="../menu.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>마법사의 짝꿍 카드</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -218,7 +218,7 @@ const IMGS={"table": "UklGRsJAAgBXRUJQVlA4ILZAAgDw1gudASpABsYDPpFGnEulo6KhotPrQL
 'use strict';
 /* ===== 설정 =====
    CLASS: 우리 반 자리 번호(숫자 4자리). 다른 반이 따로 쓰려면 파일을 복사해 이 숫자만 바꾸면 기록과 카드 세트가 섞이지 않아요. */
-const CLASS='4303',DBURL=window.__db||'https://class-games-f8f6f-default-rtdb.asia-southeast1.firebasedatabase.app',BASE='rooms/paircard/'+CLASS;
+const CLASS=(window.__baeumClass||'4303'),DBURL=window.__db||'https://class-games-f8f6f-default-rtdb.asia-southeast1.firebasedatabase.app',BASE='rooms/paircard/'+CLASS;
 const IMG={};for(const[k,v]of Object.entries(IMGS)){const b=atob(v),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);IMG[k]=URL.createObjectURL(new Blob([u],{type:'image/webp'}));document.documentElement.style.setProperty('--i-'+k,`url(${IMG[k]})`);document.querySelectorAll(`[data-img=${k}]`).forEach(e=>e.src=IMG[k])}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const rnd=n=>Math.floor(Math.random()*n),shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a},wait=ms=>new Promise(r=>setTimeout(r,ms));

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><script src="../menu.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>소수점 낚시왕</title>
+<html lang="ko"><head><script src="../class.js"></script><script src="../menu.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>소수점 낚시왕</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
 :root{--ink:#23405a;--pa:#fffaf0;--co:#e8604a;--co2:#b9432f;--te:#2f9a94;--te2:#1f726d;--ye:#ffd25e;--ln:#e6d6b4;--ac:#2f9a86}
@@ -304,7 +304,7 @@ function angler(c,x,y,k,eq,o={}){const b=GEAR.boat.L[eq.boat],r=GEAR.rod.L[eq.ro
 
 /* ===== 상태 ===== */
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
-const CODE='4303',today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const CODE=(window.__baeumClass||'4303'),today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const z5=v=>[v,v,v,v,v];
 const fresh=()=>({nm:'',g:0,sh:0,own:{rod:[0],bob:[0],boat:[0]},eq:{rod:0,bob:0,boat:0},dex:{},w:z5(0),ws:z5(0),cl:z5(0),cs:z5(0),b:z5(0),bi:z5(-1),cnt:z5(0),q:{},fl:[[],[],[],[],[]],day:'',dn:0,dw:0,dok:0,sfx:1,mus:1,solo:0});
 let S=fresh(),ME=null,GUEST=false,screen='title',spot=0,seenDone={};

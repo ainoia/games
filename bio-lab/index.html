@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><script src="../menu.js"></script>
+<html lang="ko"><head><meta charset="utf-8"><script src="../class.js"></script><script src="../menu.js"></script>
 <title>꼬물꼬물 생명과학 연구소</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap">
@@ -413,7 +413,7 @@ function dlg(h,w){let e=$('#dlg');const was=!!e;if(!e){e=document.createElement(
 const close=()=>{const e=$('#dlg');if(e)e.remove()};
 
 /* ---------- 저장 (Firebase REST, 시험판은 이 기기에만) ---------- */
-const ONLINE=!!window.__DB||/github\.io$/.test(location.hostname),BASE=window.__DB||'https://class-games-f8f6f-default-rtdb.asia-southeast1.firebasedatabase.app/rooms/biolab/4303/';
+const ONLINE=!!window.__DB||/github\.io$/.test(location.hostname),BASE=window.__DB||'https://class-games-f8f6f-default-rtdb.asia-southeast1.firebasedatabase.app/rooms/biolab/'+(window.__baeumClass||'4303')+'/';
 let LT={};try{LT=JSON.parse(localStorage.getItem('biolab-db')||'{}')||{}}catch(e){}
 function local(p,m,b){const P=p.split('/').filter(Boolean),set=(path,v)=>{let o=LT;path.slice(0,-1).forEach(k=>o=o[k]=(o[k]&&typeof o[k]==='object')?o[k]:{});const k=path[path.length-1];if(v===null||v===undefined)delete o[k];else o[k]=JSON.parse(JSON.stringify(v))};
  if(m==='GET'){let o=LT;for(const k of P)o=o==null?null:o[k];return o==null?null:JSON.parse(JSON.stringify(o))}

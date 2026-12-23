@@ -10,6 +10,9 @@
   var D=document,R=D.documentElement,W=window,me=D.currentScript;
   var HUB=new URL('./',me?me.src:'https://ainoia.github.io/games/').href,K=location.pathname.replace(/\/(index\.html)?$/,'').split('/').pop();
 
+  /* 게임 설명 버튼 (guide.js) */
+  (function(){var g=D.createElement('script');g.src=HUB+'guide.js';(D.head||R).appendChild(g)})();
+
   /* ---------- 시간 멈추기 ---------- */
   var nST=W.setTimeout.bind(W),nCT=W.clearTimeout.bind(W),nSI=W.setInterval.bind(W),nRA=W.requestAnimationFrame.bind(W),nCR=W.cancelAnimationFrame.bind(W),nPN=performance.now.bind(performance),nDN=Date.now.bind(Date);
   var frozen=false,at=0,off=0,tm=new Map(),rf=new Map(),id=1e6,socks=[],peers=[],acs=[],held=null;

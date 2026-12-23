@@ -1,5 +1,5 @@
 // 4단계: 번호와 비밀 그림 접속, 서버 저장, 반 기념탑, 친구에게 보물 숨기기
-const ROOM='4303';                                   // 우리 반 코드(4학년 3반)
+const ROOM=(window.__baeumClass||'4303');                                   // 우리 반 코드(4학년 3반)
 const ONLINE=!!window.__DB||/github\.io$/.test(location.hostname);
 const DB=window.__DB||`https://class-games-f8f6f-default-rtdb.asia-southeast1.firebasedatabase.app/rooms/dongne/${ROOM}/`;
 const api=(p,method='GET',body,keep)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);return fetch(DB+p+'.json',{method,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',keepalive:!!keep,signal:c.signal}).then(r=>r.ok?r.json():Promise.reject(Error('HTTP '+r.status))).finally(()=>clearTimeout(t))};
@@ -23,7 +23,7 @@ function netTitle(){open('#title');const n=LS.g('dongne-last'),L=n&&localOf(n);
  $('#tb').innerHTML=L&&L.name?`<button class="red" id="go">${n}번 ${esc(L.name)} 이어 하기</button><button class="sub" id="sw">다른 번호로 들어가기</button>`:'<button class="red" id="sw">탐험 시작</button>';
  const go=$('#go');if(go)go.onclick=()=>{Snd.fx('paper');enterAs(n,L,null)};$('#sw').onclick=()=>{Snd.fx('paper');pickNum()};
  if(go&&ONLINE)api(`p/${n}`).then(r=>{NET.ok=true;if(r&&r.s&&r.k==L.k&&(r.t||0)>(L.t||0))go.onclick=()=>{Snd.fx('paper');enterAs(n,{...r.s,t:r.t,k:r.k},null)}}).catch(()=>NET.ok=false)}
-function pickNum(){modal(`<h2>내 번호를 골라요</h2><p>${ONLINE?'어느 태블릿에서든 내 번호로 이어서 할 수 있어요.':'이 화면에서는 기록이 이 태블릿에만 저장돼요.'}</p><div class="nums mt">${[...Array(25)].map((_,i)=>`<button class="sub" data-n="${i+1}">${i+1}</button>`).join('')}</div><p class="msg"></p><div class="row" style="justify-content:flex-end"><button class="sub" id="x">뒤로</button></div>`);
+function pickNum(){modal(`<h2>내 번호를 골라요</h2><p>${ONLINE?'어느 태블릿에서든 내 번호로 이어서 할 수 있어요.':'이 화면에서는 기록이 이 태블릿에만 저장돼요.'}</p><div class="nums mt">${[...Array(ROOM==='4303'?25:30)].map((_,i)=>`<button class="sub" data-n="${i+1}">${i+1}</button>`).join('')}</div><p class="msg"></p><div class="row" style="justify-content:flex-end"><button class="sub" id="x">뒤로</button></div>`);
  on('#x',()=>close('#modal'));$('#mc').querySelectorAll('[data-n]').forEach(b=>b.onclick=async()=>{Snd.fx('tap');const n=+b.dataset.n;$('#mc .msg').textContent='확인하는 중이에요…';let r=null;
   if(ONLINE)try{r=await api(`p/${n}`);NET.ok=true}catch(e){NET.ok=false;toast('인터넷 연결이 불안정해요. 이 태블릿에 먼저 저장할게요.')}
   const L=localOf(n),k=(r&&r.k)||(L&&L.k);k?enterPics(n,k,r,L):newPics(n,r)})}

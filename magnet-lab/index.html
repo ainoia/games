@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8">
+<html lang="ko"><head><meta charset="utf-8"><script src="../class.js"></script><script src="../guide.js" defer></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>착붙이의 자석 연구소 탈출</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua/index.css">
@@ -686,7 +686,7 @@ function ironBox(X,Y,C){slab(g,X,Y,C,'#7690a2');rr(g,X-C*.33,Y-C*.36,C*.66,C*.63
 const $=i=>document.getElementById(i);
 /* ========== 여기만 고치면 돼요 ==========
    ROOM: 우리 반 코드 4자리, PIN0: 처음 선생님 비밀번호(선생님 화면에서 바꿀 수 있어요) */
-const ROOM='4303',PIN0='4030';
+const ROOM=(window.__baeumClass||'4303'),PIN0=ROOM==='4303'?'4030':'';
 const LIVE=!!window.__DB||/github\.io$/.test(location.hostname);
 const DB=window.__DB||`https://class-games-f8f6f-default-rtdb.asia-southeast1.firebasedatabase.app/rooms/magnetlab/${ROOM}/`;
 const lsG=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},lsS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -739,7 +739,7 @@ async function gallery(){show('gal');const B=$('galB');B.innerHTML='<p>불러오
   const paintS=()=>{w.innerHTML='';STK.forEach((t,i)=>{const n=Object.values(sk).filter(z=>z===i).length,b=btn(`${t} ${n}`,sk['n'+ME]===i?'go':'',async()=>{const old=sk['n'+ME];sk['n'+ME]=i;paintS();try{await api(`gal/${k}/sk/n${ME}`,'PUT',i)}catch(e){if(old==null)delete sk['n'+ME];else sk['n'+ME]=old;paintS()}});b.disabled=own||!ME;w.append(b)})};paintS();c.append(w);B.append(c)})}
 /* ---------- teacher ---------- */
 let DR={},TT=0,ST={},GAL={},tab='prog',pinBad=0;
-function teachLogin(){ov('<h2>선생님 화면</h2><p>비밀번호 4자리를 넣어 주세요.</p><input id="pin" inputmode="numeric" maxlength="4" type="password" autocomplete="off" aria-label="비밀번호"><p id="pinM" role="status"></p>');const go=async()=>{if(pinBad>=5){$('pinM').textContent='잠시 뒤에 다시 해 주세요.';return}const v=$('pin').value;$('pinM').textContent='확인하는 중…';if(!await getCfg()){$('pinM').textContent='인터넷에 연결되지 않았어요.';return}if(hs('pin'+v)===(CFG.pinh||hs('pin'+PIN0))){pinBad=0;closeOv();tab='prog';show('teach');teach()}else{if(++pinBad>=5)setTimeout(()=>pinBad=0,30000);$('pinM').textContent='비밀번호가 달라요.';$('pin').value=''}};row(btn('닫기','',closeOv),btn('들어가기','go',go));$('pin').onkeydown=e=>{if(e.key==='Enter')go()};$('pin').focus()}
+function teachLogin(){ov('<h2>선생님 화면</h2><p>비밀번호 4자리를 넣어 주세요.'+(PIN0||CFG.pinh?'':' 처음이라면 지금 넣는 숫자가 비밀번호가 돼요.')+'</p><input id="pin" inputmode="numeric" maxlength="4" type="password" autocomplete="off" aria-label="비밀번호"><p id="pinM" role="status"></p>');const go=async()=>{if(pinBad>=5){$('pinM').textContent='잠시 뒤에 다시 해 주세요.';return}const v=$('pin').value;$('pinM').textContent='확인하는 중…';if(!await getCfg()){$('pinM').textContent='인터넷에 연결되지 않았어요.';return}if(!PIN0&&!CFG.pinh){if(!/^\d{4}$/.test(v)){$('pinM').textContent='숫자 4자리로 정해 주세요.';return}try{await api('cfg','PATCH',{pinh:hs('pin'+v)});CFG.pinh=hs('pin'+v)}catch(e){$('pinM').textContent='저장하지 못했어요. 다시 눌러 주세요.';return}}if(hs('pin'+v)===(CFG.pinh||hs('pin'+PIN0))){pinBad=0;closeOv();tab='prog';show('teach');teach()}else{if(++pinBad>=5)setTimeout(()=>pinBad=0,30000);$('pinM').textContent='비밀번호가 달라요.';$('pin').value=''}};row(btn('닫기','',closeOv),btn('들어가기','go',go));$('pin').onkeydown=e=>{if(e.key==='Enter')go()};$('pin').focus()}
 async function teach(){clearInterval(TT);await tLoad();TT=setInterval(()=>{if($('teach').hidden)return clearInterval(TT);if(!document.hidden&&$('ov').hidden)tLoad()},15000)}
 async function tLoad(){try{const[a,b,,co]=await Promise.all([api('st'),tab==='inv'?api('gal'):GAL,getCfg(),api('co')]);COR=co||{};for(const k in COR)if(!COR[k]||!(Date.now()-(+COR[k].c||0)<864e5)){delete COR[k];api('co/'+k,'DELETE').catch(()=>{})}ST={};for(const k in a||{}){const n=+k.slice(1);if(!n||!a[k])continue;let s={};try{s=JSON.parse(a[k].s||'{}')}catch(e){}ST[n]={...a[k],s:merge(s,{})}}GAL=b||{};if(tab==='inv'){let need=false;for(const n in ST)for(const i in ST[n].s.inv){const v=ST[n].s.inv[i],k=`n${n}_${i}`;if(v&&v.v===3&&(!DR[k]||DR[k].ts!==v.ts))need=true}if(need)DR=await api('dr')||{}}$('tNet').textContent=(LIVE?'':'미리 보기 · ')+'마지막 확인 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}catch(e){$('tNet').textContent='인터넷에 연결되지 않았어요. 자동으로 다시 확인할게요.'}tDraw()}
 const setCfg=async o=>{try{await api('cfg','PATCH',o);Object.assign(CFG,o);tDraw()}catch(e){$('tNet').textContent='저장하지 못했어요. 인터넷을 확인해 주세요.'}};

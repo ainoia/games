@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8">
+<html lang="ko"><head><meta charset="utf-8"><script src="../class.js"></script><script src="../guide.js" defer></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>하늘섬 건축가</title>
 <meta name="claude:search" content="초등 4학년 수학 삼각형 단원 학습 게임. 설계도에서 꼭짓점을 끌어 주문에 맞는 삼각형을 만들면 3D 하늘섬 사이에 다리가 놓이고 수레가 달려간다. 다섯 섬, 삼각형 도감, 내 섬 꾸미기가 있다. Triangle bridge-building math game.">
@@ -540,7 +540,7 @@ $('full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscree
 /* ================= 온라인: 번호 접속 · 저장 · 모둠 다리 · 선생님 화면 =================
    Firebase Realtime Database를 REST로 쓴다. 저장하는 것은 번호, 별명, 게임 기록뿐이다.
    cfg 반 설정 / kids 번호별 요약 / save 번호별 전체 기록 / bridge 모둠 다리 */
-const DB='https://class-games-f8f6f-default-rtdb.asia-southeast1.firebasedatabase.app/rooms/skyarch/4303/';
+const DB='https://class-games-f8f6f-default-rtdb.asia-southeast1.firebasedatabase.app/rooms/skyarch/'+(window.__baeumClass||'4303')+'/';
 async function api(path,method='GET',body){const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);
   try{const r=await fetch(DB+path+'.json',{method,signal:c.signal,body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw new Error('서버 '+r.status);return await r.json()}finally{clearTimeout(t)}}
 const NOW={'.sv':'timestamp'}, esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'), K=i=>'k'+i, hash=s=>{let h=2166136261;for(const c of 'sky'+s)h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0).toString(36)};

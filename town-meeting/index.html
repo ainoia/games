@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>모두의 마을 회의</title>
+<html lang="ko"><head><meta charset="utf-8"><script src="../class.js"></script><title>모두의 마을 회의</title>
 <meta name="claude:search" content="초등학교 4학년 사회 '민주주의와 자치' 학습 게임. 서로 다른 주민의 입장이 되어 의견을 나누고, 타협하거나 투표해서 학교와 마을을 가꾼다. 비스듬히 내려다보는 아기자기한 그림 마을이 결정에 따라 바뀐다. 마을 경영 시뮬레이션, 주민 회의 게임.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <script src="../menu.js"></script>
@@ -394,7 +394,7 @@ function advance(st,x){const{now,hum}=x,ns=clone(st),d=ns.d,over=st.end&&now>=st
 function botAgree(st,s,p,el){if(p.o==null||el<6000)return false;const m=[0,1,2,3].filter(q=>isMet(roleOf(st,q),p.o,p.c));return m.includes(s)||(el>70000&&m.length>=3)}
 
 /* ===== 접속 ===== */
-const CFG={url:'https://class-games-f8f6f-default-rtdb.asia-southeast1.firebasedatabase.app',room:'rooms/townhall/4303'};
+const CFG={url:'https://class-games-f8f6f-default-rtdb.asia-southeast1.firebasedatabase.app',room:'rooms/townhall/'+(window.__baeumClass||'4303')};
 const PRE=!!window.PREVIEW,$=q=>document.querySelector(q),app=$('#app');
 const LS={g(k){try{return JSON.parse(localStorage.getItem('townhall.'+k))}catch(e){return null}},s(k,v){try{localStorage.setItem('townhall.'+k,JSON.stringify(v))}catch(e){}}};
 const get=(o,p)=>p.split('/').filter(Boolean).reduce((a,k)=>a==null?a:a[k],o);

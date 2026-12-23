@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8">
+<html lang="ko"><head><meta charset="utf-8"><script src="../class.js"></script>
 <script src="../menu.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>별빛 탐험대</title>
@@ -425,7 +425,7 @@ MIS['3-3']={len:5,async f(){skyView(165);await next('밤바다에서 길을 잃�
  await ask('pol-guide','하늘에 북두칠성이 잘 보이지 않는 밤에는 어떻게 북극성을 찾을까?',['카시오페이아자리를 이용한다.','보름달이 뜬 곳을 본다.','가장 밝은 별을 고른다.'],['북극성을 찾는 방법은 두 가지였어.','양쪽 바깥 선을 늘여 만나는 점을 찾던 별자리야.'],'맞아. 두 별자리는 북극성을 사이에 두고 반대쪽에 있어서 하나는 잘 보일 때가 많아.');return['pol']}};
 
 /* ---------- 저장: 배움 놀이터에서는 반 서버, 다른 곳에서는 이 기기 ---------- */
-const ONLINE=!!window.__DB||/github\.io$/.test(location.hostname),DB=window.__DB||'https://class-games-f8f6f-default-rtdb.asia-southeast1.firebasedatabase.app/rooms/starexplorer/4303/';
+const ONLINE=!!window.__DB||/github\.io$/.test(location.hostname),DB=window.__DB||'https://class-games-f8f6f-default-rtdb.asia-southeast1.firebasedatabase.app/rooms/starexplorer/'+(window.__baeumClass||'4303')+'/';
 const LS={g(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let MEM=LS.g('sbt-db')||{};
 function localApi(p,m,b){const ks=p.split('/').filter(Boolean),get=()=>ks.reduce((o,k)=>o==null?null:o[k],MEM),set=(q,v)=>{const a=q.split('/').filter(Boolean);let o=MEM;a.slice(0,-1).forEach(k=>o=o[k]&&typeof o[k]=='object'?o[k]:(o[k]={}));if(v==null)delete o[a[a.length-1]];else o[a[a.length-1]]=JSON.parse(JSON.stringify(v))};
