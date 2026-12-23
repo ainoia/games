@@ -152,6 +152,31 @@ a{color:inherit}
 .chalk h1,.notice{padding-right:clamp(0px,18vw,220px)}
 @media(max-width:700px){.chalk .qr.onboard{display:none}.chalk h1,.notice{padding-right:0}}
 .qr p{margin:10px 0 0;font:400 19px/1.3 Gaegu,cursive;word-break:break-all}
+/* 작게 보기에서 카드에 마우스를 대거나 손가락으로 누르면 뜨는 큰 카드 */
+.pop{position:absolute;z-index:30;margin:0;box-shadow:0 18px 40px rgba(50,28,6,.5);animation:popin .14s ease-out}
+.pop:hover{transform:none}
+@keyframes popin{from{transform:scale(.8);opacity:.3}}
+@media(pointer:coarse){.cork.small .card:not(.wish) .art,.cork.small .card:not(.wish) h2{cursor:pointer}}
+/* 선생님: 이번 주 게임 고르기 */
+.shead .pick{margin-left:auto;min-height:44px}
+.pick{padding:4px 16px;border:2px dashed #b8946a;border-radius:12px;background:rgba(255,253,246,.85);font:17px Jua,sans-serif;color:#6b4a2e;cursor:pointer}
+.foot .pick{min-height:46px;margin-top:10px}
+.pick:focus-visible,.tp button:focus-visible{outline:4px solid #f0b93a;outline-offset:2px}
+.tp{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(30,20,10,.6);padding:12px}.tp[hidden]{display:none}
+.tpin{width:min(760px,100%);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;background:var(--paper);border:8px solid var(--wood);border-radius:14px;padding:18px clamp(14px,3vw,26px);word-break:keep-all}
+.tpin h2{margin:0 0 6px;font:400 26px/1.25 Jua,sans-serif}.tpin p{margin:0 0 10px}
+.tpin input[type=password]{display:block;width:100%;min-height:52px;margin:4px 0 12px;padding:0 14px;border:2px solid #b8a67f;border-radius:12px;background:#fff;font:20px "Gothic A1",sans-serif;color:var(--ink)}
+.tpin label.f{display:block;font-weight:700}
+.tp .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tp .btns button{flex:1 1 120px;min-height:50px;border:2px solid #d0bf9a;border-radius:12px;background:#fff;font:18px Jua,sans-serif;color:var(--ink);cursor:pointer}
+.tp .btns button.ok{background:#2f5d4f;border-color:#2f5d4f;color:#fff}.tp button:disabled{opacity:.5;cursor:default}
+.tp .say{min-height:1.6em;margin:8px 0 0;font-weight:700;color:#b3341f}.tp .say.good{color:#22704a}
+.tplist{overflow:auto;border:2px solid #e6d9bd;border-radius:12px;background:#fff;padding:4px 12px 12px;min-height:120px}
+.tplist h3{margin:12px 0 6px;font:400 18px Jua,sans-serif;color:var(--sc)}
+.tplist div{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.tplist button{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;text-align:left;border:2px solid #e3d7bd;border-radius:10px;background:#fffdf6;font:16px/1.25 Jua,sans-serif;color:var(--ink);cursor:pointer}
+.tplist button b{flex:none;width:28px;height:28px;display:grid;place-items:center;border:2px solid #cbbb95;border-radius:50%;font-weight:400;font-size:15px}
+.tplist button[aria-pressed=true]{background:#fff0b3;border-color:#d9822b}.tplist button[aria-pressed=true] b{background:#d9822b;border-color:#d9822b;color:#fff}
 </style>
 <main class="cork" id="cork">
   <div class="corkin">
@@ -188,7 +213,7 @@ const SITE={
   teacher:'김은상',
   /* 방문자 수 세기: 이 이름으로 무료 카운터(countapi.mileshilliard.com)에서 셉니다. 비워 두면 방문자 수가 나오지 않아요. */
   counter:'baeum-noriteo-ainoia-games',
-  /* 이번 주 게임: 칠판 아래에 크게 걸어 둘 게임의 폴더 이름. 비워 두면 [] 이 칸이 사라져요. */
+  /* 이번 주 게임: 첫 화면의 「🔒 선생님」에서 골라요. 거기서 한 번이라도 저장하면 아래 줄은 쓰지 않고, 저장한 적이 없을 때만 써요. */
   featured:['town-meeting','gyoryu','eco-guardian'],
   /* 교과서 단원 차례. 게임에 sem(학기)·unit(단원 번호)을 적으면 그 단원 자리에 들어가요. 게임이 없는 단원은 「준비 중」으로 보여요. */
   units:{
@@ -200,6 +225,8 @@ const SITE={
   games:[
     {folder:'angle-racing',sem:1,unit:2,cat:'math',title:'각도 레이싱',desc:'카트를 몰고 달리며 각도 문제를 맞히면 부스터가 팡! 친구들과 함께 레이스해요.',
      tags:['4학년 각도','3D 레이싱','코드로 참가'],how:'혼자: 기록 도전<br>함께: 선생님 방에 코드로 참가',color:'#ff4f6a',art:'race'},
+    {folder:'nanum',sem:1,unit:3,cat:'math',title:'출발! 나눔호 우주 택배',desc:'화물을 똑같이 나누어 싣고 행성까지 배달해요. 내 우주선을 키우고 모둠 정거장도 함께 지어요!',
+     tags:['4학년 곱셈과 나눗셈','우주선 키우기','이어서 하기'],how:'모둠과 번호를 고르고<br>비밀 그림 3개로 들어가요',color:'#d94a38',art:'nanum'},
     {folder:'sky-architect',sem:1,unit:4,cat:'math',title:'하늘섬 건축가',desc:'꼭짓점을 끌어 주문에 맞는 삼각형을 만들면 하늘섬 사이에 다리가 놓여요. 다 지으면 수레를 타고 신나게 달려요!',
      tags:['4학년 삼각형','혼자·모둠 4명','이어서 하기'],how:'내 번호를 누르고<br>비밀 그림 3개로 들어가요',color:'#2f86d1',art:'skyarch'},
     {folder:'graph-truck',sem:1,unit:5,cat:'math',title:'막대그래프 푸드트럭',desc:'손님을 조사해 막대그래프로 나타내고, 그래프를 읽어 재료를 준비해요. 다섯 곳을 돌며 최고의 푸드트럭이 되어 봐요!',
@@ -282,6 +309,7 @@ if(SITE.counter&&/^https?:$/.test(location.protocol)&&/github\.io$/.test(locatio
 if(SITE.teacher){$('sign').textContent=`담임 ${SITE.teacher} 선생님`;$('made').textContent=`🎮 ${SITE.name}의 모든 게임은 ${SITE.teacher} 선생님이 우리 반을 위해 만들었어요.`}
 const d=new Date(),W='일월화수목금토';$('date').textContent=(SITE.cls?SITE.cls+' · ':'')+`${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일`;
 const ART={
+nanum:`<img src="./nanum/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 eco:`<img src="./eco-guardian/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 skyarch:`<img src="./sky-architect/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 gtruck:`<img src="./graph-truck/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
@@ -330,17 +358,22 @@ const U=SITE.units||{};
 const uName=g=>{const l=U[g.cat]&&U[g.cat][g.sem];return g.unit&&l&&l[g.unit-1]?`${g.unit}단원 ${l[g.unit-1]}`:''};
 const ribbon=(el,txt,c)=>{const t=document.createElement('span');t.className='subj';t.style.setProperty('--sc',c);t.textContent=txt;el.prepend(t)};
 const ALL=[];/* {el,g,k,feat} */
-const st={sem:'all',sub:'all',q:'',small:false};
-try{const o=JSON.parse(localStorage.getItem('hubView')||'{}');if(o.sem)st.sem=o.sem;if(o.sub)st.sub=o.sub;st.small=!!o.small}catch(e){}
+const st={sem:'all',sub:'all',q:'',small:true};
+try{const o=JSON.parse(localStorage.getItem('hubView')||'{}');if(o.sem)st.sem=o.sem;if(o.sub)st.sub=o.sub;if(o.v===2)st.small=!!o.small}catch(e){}
 const secsBox=$('secs'),corkin=document.querySelector('.corkin');
-/* 이번 주 게임 */
+/* 이번 주 게임: 선생님이 첫 화면에서 고른 것이 서버(rooms/hub/4303)에 있으면 그것을, 없으면 위의 SITE.featured를 건다 */
 const feat=document.createElement('section');feat.className='feat';
-feat.innerHTML='<div class="shead" style="--sc:#d9822b"><h2>⭐ 이번 주 게임</h2><small>지금 배우는 단원, 선생님이 골랐어요</small></div><div class="grid"></div>';
+feat.innerHTML='<div class="shead" style="--sc:#d9822b"><h2>⭐ 이번 주 게임</h2><small>지금 배우는 단원, 선생님이 골랐어요</small><button class="pick" type="button">🔒 선생님</button></div><div class="grid"></div>';
 secsBox.before(feat);
 const fg=feat.querySelector('.grid');
-(SITE.featured||[]).forEach(f=>{const g=SITE.games.find(x=>x.folder===f);if(!g)return;const el=mkCard(g),v=SECS[g.cat||'play'];
-  ribbon(el,v.i+' '+v.t+(g.unit?` · ${g.sem}학기 ${g.unit}단원`:''),v.c);fg.append(el);ALL.push({el,g,k:g.cat||'play',feat:true})});
-if(!fg.children.length)feat.remove();
+const byFolder=f=>SITE.games.find(x=>x.folder===f);
+const splitF=s=>String(s).split(',').filter(byFolder);
+let featNow=(SITE.featured||[]).filter(byFolder);
+try{const c=localStorage.getItem('hubFeat');if(c!==null)featNow=splitF(c)}catch(e){}
+function drawFeat(){for(let i=ALL.length;i--;)if(ALL[i].feat)ALL.splice(i,1);fg.textContent='';
+  featNow.forEach(f=>{const g=byFolder(f),el=mkCard(g),v=SECS[g.cat||'play'];
+    ribbon(el,v.i+' '+v.t+(g.unit?` · ${g.sem}학기 ${g.unit}단원`:''),v.c);fg.append(el);ALL.push({el,g,k:g.cat||'play',feat:true})})}
+drawFeat();
 /* 교과별 칸 */
 const SECEL={},BLOCKS=[];let playGrid=null;
 for(const[k,v]of Object.entries(SECS)){const list=SITE.games.filter(g=>(g.cat||'play')===k);if(!list.length&&!U[k])continue;
@@ -381,6 +414,7 @@ SUBS.forEach(([k,t,c])=>mkBtn(fSub,k,t,c,()=>{st.sub=k;apply()}));
 const qIn=$('q'),sizeB=$('size'),cork=$('cork');
 qIn.addEventListener('input',()=>{st.q=norm(qIn.value);apply()});
 sizeB.addEventListener('click',()=>{st.small=!st.small;apply()});
+let pop=null,popT=0;
 function apply(){const q=st.q,anyF=q||st.sem!=='all'||st.sub!=='all';
   const uniq=ALL.filter(o=>!o.feat);
   fSem.querySelectorAll('button').forEach(b=>{const k=b.dataset.k;b.setAttribute('aria-pressed',String(k===st.sem));
@@ -389,7 +423,7 @@ function apply(){const q=st.q,anyF=q||st.sem!=='all'||st.sub!=='all';
     b.querySelector('b').textContent=uniq.filter(o=>semOK(o.g)&&(k==='all'||o.k===k)).length});
   let shown=0;
   ALL.forEach(o=>{const v=o.feat?!anyF:(subOK(o.k)&&semOK(o.g)&&(!q||o.txt.includes(q)));o.el.hidden=!v;if(v&&!o.feat)shown++});
-  if(feat.isConnected)feat.hidden=!!anyF;
+  feat.hidden=!!anyF||!featNow.length;closePop();
   BLOCKS.forEach(B=>{const vis=[...B.gr.children].some(c=>!c.hidden&&!c.classList.contains('wish'));
     const semMatch=st.sem==='all'||B.sem==='0'||B.sem===st.sem;
     if(B.b._todo)B.b._todo.hidden=!!q;
@@ -400,8 +434,7 @@ function apply(){const q=st.q,anyF=q||st.sem!=='all'||st.sub!=='all';
   const w=document.querySelector('.card.wish');if(w)w.hidden=!!q;
   $('none').hidden=shown>0;
   cork.classList.toggle('small',st.small);sizeB.setAttribute('aria-pressed',String(st.small));sizeB.textContent=st.small?'🔲 크게 보기':'🔳 작게 보기';
-  try{localStorage.setItem('hubView',JSON.stringify({sem:st.sem,sub:st.sub,small:st.small}))}catch(e){}}
-apply();
+  try{localStorage.setItem('hubView',JSON.stringify({sem:st.sem,sub:st.sub,small:st.small,v:2}))}catch(e){}}
 const qr=document.createElement('aside');qr.className='qr onboard';const url=location.href.split('#')[0];
 qr.innerHTML='<h2>📱 찍으면 바로 와요</h2><div id="qrbox" role="button" tabindex="0" aria-label="QR 코드 크게 보기"></div><p></p><div class="tip">누르면 크게 보여요</div>';document.querySelector('.chalk').append(qr);document.querySelector('.doodle').remove();
 const isWeb=/^https?:/.test(location.protocol);qr.querySelector('p').textContent=isWeb?url:'인터넷 주소에 올리면 QR 코드가 생겨요';
@@ -417,6 +450,89 @@ function closeBig(){big.classList.remove('on');try{if(document.fullscreenElement
 const qb=qr.querySelector('#qrbox');qb.addEventListener('click',()=>openBig());qb.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openBig()}});
 big.addEventListener('click',closeBig);addEventListener('keydown',e=>{if(e.key==='Escape')closeBig()});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)big.classList.remove('on')});
+/* ===== 작게 보기: 마우스를 대거나 손가락으로 누르면 큰 카드가 떠요 ===== */
+function closePop(){clearTimeout(popT);if(pop){pop.remove();pop=null}}
+function openPop(o){closePop();if(!st.small||o.el.hidden||!o.el.isConnected)return;
+  const r=o.el.getBoundingClientRect(),vw=document.documentElement.clientWidth,vh=innerHeight;
+  const p=mkCard(o.g);p.classList.add('pop');p.style.setProperty('--r','0deg');p.setAttribute('aria-hidden','true');p.querySelectorAll('a,button').forEach(x=>{x.tabIndex=-1});
+  const rb=o.el.querySelector('.subj');if(rb)p.prepend(rb.cloneNode(true));
+  const w=Math.min(vw-16,Math.max(320,r.width*1.25));p.style.width=w+'px';p.style.left=p.style.top='0';document.body.append(p);const h=p.offsetHeight;
+  /* 화면 밖으로 나가지 않게 하되, 원래 카드는 늘 덮는다 */
+  let x=Math.max(8,Math.min(vw-w-8,r.left+r.width/2-w/2)),y=Math.max(8,Math.min(vh-h-8,r.top+r.height/2-h/2));
+  if(h>=r.height)y=Math.max(r.bottom-h,Math.min(r.top,y));
+  p.style.left=x+scrollX+'px';p.style.top=y+scrollY+'px';
+  p.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!big.classList.contains('on'))closePop()});pop=p}
+const cardOf=t=>{const el=t.closest&&t.closest('.card');return el&&ALL.find(o=>o.el===el)};
+cork.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||!st.small)return;const o=cardOf(e.target);if(!o)return;if(o.el.contains(e.relatedTarget))return;
+  clearTimeout(popT);popT=setTimeout(()=>openPop(o),160)});
+cork.addEventListener('pointerout',e=>{const o=cardOf(e.target);if(o&&!o.el.contains(e.relatedTarget))clearTimeout(popT)});
+/* 손가락: 그림이나 제목을 누르면 큰 카드가 뜨고, 「시작」을 누르면 바로 들어간다. 마우스로 그림을 누르면 바로 들어간다 */
+let ptr='mouse';addEventListener('pointerdown',e=>{ptr=e.pointerType},true);
+cork.addEventListener('click',e=>{if(!st.small)return;const art=ptr!=='mouse'&&e.detail>0&&e.target.closest('.art');if(!art&&e.target.closest('a,button,input,textarea'))return;
+  const o=cardOf(e.target);if(o){e.preventDefault();e.stopPropagation();openPop(o)}});
+document.addEventListener('click',e=>{if(pop&&!pop.contains(e.target)&&!big.contains(e.target))closePop()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!big.classList.contains('on'))closePop()});
+addEventListener('resize',closePop);
+apply();
+
+/* ===== 선생님: 이번 주 게임 고르기 =====
+   서버 rooms/hub/4303 에 f(고른 폴더 이름을 쉼표로 이은 글)와 pinh(비밀번호를 바꿔 놓은 값)를 둔다.
+   비밀번호를 잊으면 Firebase 콘솔에서 rooms/hub/4303/pinh 만 지우면 새로 정할 수 있다. */
+const HUB='https://class-games-f8f6f-default-rtdb.asia-southeast1.firebasedatabase.app/rooms/hub/4303';
+function hubApi(patch){const a=new AbortController(),t=setTimeout(()=>a.abort(),8000);
+  return fetch(HUB+'.json',{method:patch?'PATCH':'GET',body:patch?JSON.stringify(patch):undefined,cache:'no-store',signal:a.signal})
+    .then(r=>{if(!r.ok){const e=new Error('server');e.s=r.status;throw e}return r.json()}).finally(()=>clearTimeout(t))}
+function useFeat(s){const l=splitF(s);try{localStorage.setItem('hubFeat',l.join(','))}catch(e){}
+  if(l.join()!==featNow.join()){featNow=l;closePop();drawFeat();apply()}}
+hubApi().then(d=>{if(d&&typeof d.f==='string')useFeat(d.f)}).catch(()=>{});
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function pinHash(pw,salt){const E=new TextEncoder(),k=await crypto.subtle.importKey('raw',E.encode(pw),'PBKDF2',false,['deriveBits']);
+  return salt+':'+hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:E.encode(salt),iterations:150000},k,256))}
+const newHash=pw=>pinHash(pw,hex(crypto.getRandomValues(new Uint8Array(8))));
+const why=e=>e&&(e.s===401||e.s===403)?'서버가 허락하지 않았어요. Firebase 규칙을 확인해 주세요.':'서버에 연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.';
+const tp=document.createElement('div');tp.className='tp';tp.hidden=true;tp.innerHTML='<div class="tpin" role="dialog" aria-modal="true" aria-label="이번 주 게임 고르기"></div>';document.body.append(tp);
+const tin=tp.firstChild;let tpBack=null;
+const say=(t,good)=>{const m=tin.querySelector('.say');if(m){m.textContent=t;m.classList.toggle('good',!!good)}};
+const busy=on=>tin.querySelectorAll('button').forEach(b=>{b.disabled=on});
+function closeTp(){tp.hidden=true;tin.textContent='';if(tpBack&&tpBack.isConnected)tpBack.focus()}
+tp.addEventListener('keydown',e=>{if(e.key==='Escape'){closeTp();return}if(e.key!=='Tab')return;
+  const f=[...tin.querySelectorAll('button:not(:disabled),input')];if(!f.length)return;const a=f[0],z=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
+/* 비밀번호 칸이 있는 화면 하나. two면 새 비밀번호를 두 번 받는다 */
+function pwPage(title,txt,two,done){
+  tin.innerHTML=`<form><h2>${title}</h2><p>${txt}</p><label class="f">${two?'새 비밀번호 (4글자 이상)':'비밀번호'}<input type="password" id="tpA" autocomplete="off"></label>${two?'<label class="f">한 번 더<input type="password" id="tpB" autocomplete="off"></label>':''}<p class="say" role="status"></p><div class="btns"><button type="button" class="no">닫기</button><button class="ok">${two?'정하기':'들어가기'}</button></div></form>`;
+  tin.querySelector('.no').onclick=closeTp;const A=$('tpA'),B=$('tpB');A.focus();
+  tin.firstChild.onsubmit=async e=>{e.preventDefault();const v=A.value;
+    if(two&&v.length<4){say('4글자 이상으로 정해 주세요.');A.focus();return}
+    if(two&&v!==B.value){say('두 칸이 서로 달라요. 다시 써 주세요.');B.value='';B.focus();return}
+    busy(true);say('잠깐만 기다려 주세요…',true);
+    let err='';try{err=await done(v)}catch(x){err=why(x)}
+    if(err&&!tp.hidden&&A.isConnected){busy(false);say(err);if(!two){A.value='';A.focus()}}}}
+async function openTp(e){tpBack=e.currentTarget;closePop();tp.hidden=false;
+  tin.innerHTML='<h2>이번 주 게임 고르기</h2><p class="say good" role="status">불러오는 중…</p><div class="btns"><button type="button" class="no">닫기</button></div>';
+  const no=tin.querySelector('.no');no.onclick=closeTp;no.focus();
+  let d;try{d=await hubApi()||{}}catch(x){if(no.isConnected)say(why(x));return}
+  if(!no.isConnected)return;if(typeof d.f==='string')useFeat(d.f);
+  if(d.pinh)pwPage('선생님 비밀번호를 넣어 주세요','이번 주 게임은 선생님만 고를 수 있어요.',false,async v=>{
+    if(await pinHash(v,String(d.pinh).split(':')[0])!==d.pinh)return '비밀번호가 달라요. 다시 써 주세요.';if(!tp.hidden)pickPage()});
+  else pwPage('선생님 비밀번호를 정해 주세요','처음 한 번만 정해요. 다음부터는 이 비밀번호로 들어와요.',true,async v=>{
+    const n=await hubApi();if(n&&n.pinh)return '방금 다른 기기에서 비밀번호를 정했어요. 닫고 다시 열어 주세요.';
+    await hubApi({pinh:await newHash(v)});if(!tp.hidden)pickPage()})}
+function pickPage(){let sel=[...featNow];
+  tin.innerHTML='<h2>이번 주 게임 고르기</h2><p>누른 차례대로 걸려요. 다시 누르면 빠져요. 하나도 안 고르면 이 칸이 사라져요.</p><div class="tplist"></div><p class="say" role="status"></p><div class="btns"><button type="button" class="no">닫기</button><button type="button" class="ch">비밀번호 바꾸기</button><button type="button" class="cl">모두 빼기</button><button type="button" class="ok">저장하기</button></div>';
+  const L=tin.querySelector('.tplist'),bs=[];
+  for(const[k,v]of Object.entries(SECS)){const gs=SITE.games.filter(g=>(g.cat||'play')===k).sort((a,b)=>(a.sem||9)-(b.sem||9)||(a.unit||99)-(b.unit||99));if(!gs.length)continue;
+    const h=document.createElement('h3');h.style.setProperty('--sc',v.c);h.textContent=v.i+' '+v.t;const box=document.createElement('div');L.append(h,box);
+    gs.forEach(g=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<b></b><span>${esc(g.title)}</span>`;b._f=g.folder;
+      b.onclick=()=>{sel=sel.includes(g.folder)?sel.filter(x=>x!==g.folder):[...sel,g.folder];show();say('')};box.append(b);bs.push(b)})}
+  const show=()=>bs.forEach(b=>{const i=sel.indexOf(b._f);b.setAttribute('aria-pressed',String(i>=0));b.firstChild.textContent=i<0?'':i+1});show();
+  tin.querySelector('.no').onclick=closeTp;tin.querySelector('.cl').onclick=()=>{sel=[];show();say('')};
+  tin.querySelector('.ch').onclick=()=>pwPage('새 비밀번호를 정해 주세요','다음부터는 새 비밀번호로 들어와요.',true,async v=>{await hubApi({pinh:await newHash(v)});if(!tp.hidden){pickPage();say('비밀번호를 바꿨어요.',true)}});
+  tin.querySelector('.ok').onclick=async()=>{const f=sel.join(',');busy(true);say('저장하는 중…',true);
+    try{await hubApi({f,t:Date.now()});useFeat(f);say('저장했어요! 다른 기기는 새로고침하면 바뀌어요.',true)}catch(x){say(why(x))}busy(false)};
+  tin.querySelector('.ok').focus()}
+const fp=document.createElement('button');fp.type='button';fp.className='pick';fp.textContent='🔒 선생님: 이번 주 게임 고르기';document.querySelector('.foot').append(document.createElement('br'),fp);
+[fp,feat.querySelector('.pick')].forEach(b=>b.addEventListener('click',openTp));
 }
 </script>
 </body>
