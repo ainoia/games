@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><script src="../menu.js"></script>
+<meta charset="utf-8"><script src="../class.js"></script><script src="../menu.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>룬의 숲 서바이벌</title>
 <meta name="claude:search" content="뱀파이어 서바이벌처럼 자동으로 공격하며 몰려오는 몬스터를 버티는 판타지 학습 게임. 기사, 마법사, 엘프 궁수, 드루이드 중 영웅을 골라 이끼 낀 고대 유적을 돌아다니고, 레벨이 오를 때마다 교과 문제를 풀어 맞히면 능력 1개를 얻고 틀리면 얻지 못하며, 1분마다 나타나는 보스는 돌진, 점프, 탄막, 불꽃 브레스 같은 스킬을 빨간 경고 표시와 함께 쓴다. 공격 스킬과 버프 스킬을 조합해 진화 스킬을 만들 수 있고, 영웅마다 필살기와 전용 스킬이 있으며, 스킬 도감에서 조합법과 전용 스킬을 본다. 쉬움, 보통, 어려움 난이도를 고를 수 있다. 시작할 때 학년, 학기, 과목을 고르며 끝나면 정답률과 틀린 문제를 보여 준다.">
@@ -108,7 +108,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <div class="sec"><h3>난이도</h3><div class="seg" data-k="diff"></div></div>
     <button class="go" id="goB" type="button">모험 시작!</button>
     <p class="rule">레벨 업 문제를 맞히면 능력 <b>1개</b>, 틀리면 능력을 얻지 못해요. 1분마다 보스가 나타나 스킬을 써요! 바닥의 빨간 표시를 피하세요.</p>
-    <button class="btn alt book" type="button" data-book>📜 스킬 조합 보기</button>
+    <div class="row2" style="margin-top:8px"><button class="btn alt book" type="button" data-book>📜 스킬 조합 보기</button><button class="btn alt book" id="rkO" type="button">🏆 순위표 보기</button></div>
   </div>
 </div>
 
@@ -187,7 +187,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </div>
 
 <style>
-.book{display:block;margin:8px auto 0;min-height:46px;font-size:18px}
+.book{display:block;margin:0;min-height:46px;font-size:18px}
 .bk{width:min(820px,100%)}
 .bk h2{margin:0;text-align:center;font-size:clamp(28px,4.5vw,38px);color:#4a2a8a}
 .bk>p{margin:4px 0 12px;text-align:center;color:#6b4a2a;font-size:15px;word-break:keep-all}
@@ -269,11 +269,62 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <div><b id="e3"></b><span>처치한 몬스터</span></div>
       <div><b id="e4"></b><span>문제 정답</span></div>
     </div>
+    <div class="up" id="eR"></div>
     <div class="wl" id="wl"></div>
     <div class="row2"><button class="btn" id="againB" type="button">다시 도전</button><button class="btn alt" id="homeB" type="button">처음 화면</button></div>
   </div>
 </div>
 
+<style>
+.up{background:#efe4ff;border:3px solid #6a4bc4;border-radius:14px;padding:10px 12px;margin:0 0 12px}
+.up h3{margin:0 0 6px;font-size:21px;color:#4a2a8a}
+.up form{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.up select,.up input,.rkc input{height:50px;border:3px solid #c9a76a;border-radius:12px;background:#fff;color:var(--ink);padding:0 10px;font:400 19px/1 Jua,"Gothic A1",sans-serif;user-select:text;-webkit-user-select:text}
+.up input{width:170px}
+.up .note{margin:0 0 8px}
+.up p,.rkc .msg{margin:6px 0 0;font-size:16px;color:#4a2a8a;word-break:keep-all}
+.up .note{font-size:16px;color:#5a3a1a}.up .note b{color:#b3341f}
+.rkc{width:min(640px,100%)}
+.rkc h2{margin:0 0 10px;text-align:center;font-size:clamp(28px,4.5vw,38px);color:#4a2a8a}
+.rkc .seg{justify-content:center;margin-bottom:8px}
+.rkc .seg.sm button{min-height:44px;font-size:16px;padding:4px 12px}
+.rkc .how{margin:0 0 8px;text-align:center;font-size:15px;color:#6b4a2a;word-break:keep-all}
+.rkl{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.rkl li{display:grid;grid-template-columns:48px 34px minmax(0,1fr) auto auto;align-items:center;gap:8px;background:#fff8e6;border:3px solid #e2cc98;border-radius:12px;padding:5px 10px;font-family:Jua,sans-serif;font-size:19px}
+.rkl li.t1{background:#ffe79a;border-color:#d9a52b}.rkl li.t2{background:#eef1f6;border-color:#a9b3c4}.rkl li.t3{background:#f8dcc0;border-color:#c98a55}
+.rkl li.me{box-shadow:0 0 0 3px #6a4bc4}
+.rkl .r{text-align:center;font-size:21px;color:#4a2a8a}
+.rkl canvas{width:34px;height:34px;display:block}
+.rkl .w{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rkl .w small,.rkl .s small{display:block;font:400 13px/1.3 "Gothic A1",sans-serif;color:#6b4a2a}
+.rkl .s{text-align:right;color:#4a2a8a;font-size:22px;line-height:1.1}
+.rkl .gap{display:block;text-align:center;background:none;border:0;padding:0;color:#8a6a3a}
+.rkl button{min-height:44px;border-radius:10px;border:2px solid #b3341f;background:#fff;color:#b3341f;font-size:16px;padding:4px 10px}
+.rkl button.sure{background:#b3341f;color:#fff}
+.rkc .empty{text-align:center;padding:22px 8px;font-family:Jua,sans-serif;font-size:19px;color:#6b4a2a}
+.rkc .msg{text-align:center;min-height:24px}
+.rkc .row2{margin-top:6px}
+#rkB{position:sticky;bottom:calc(-1*clamp(16px,3vw,28px));background:var(--parch);padding:8px 0 12px}
+.rkc .row2 .btn{font-size:18px;min-height:48px;padding:4px 16px}
+.rkc form{display:grid;gap:10px;justify-items:center;text-align:center}
+.rkc form p{margin:0;word-break:keep-all}
+.rkc form label{display:grid;gap:4px;font-family:Jua,sans-serif;font-size:18px}
+</style>
+<div class="ov" id="rank" hidden>
+  <div class="card rkc" role="dialog" aria-modal="true" aria-labelledby="rkH">
+    <h2 id="rkH">🏆 오래 버틴 순위</h2>
+    <div id="rkMain">
+      <div class="seg" id="rkS"></div>
+      <div class="seg" id="rkD"></div>
+      <div class="seg sm" id="rkT"></div>
+      <p class="how" id="rkHow"></p>
+      <ol class="rkl" id="rkL"></ol>
+      <p class="msg" id="rkM" role="status"></p>
+      <div class="row2" id="rkB"></div>
+    </div>
+    <form id="rkP" hidden></form>
+  </div>
+</div>
 <script>
 window.QDATA={
 soc:{
@@ -1908,7 +1959,7 @@ $('sndB').addEventListener('click',()=>{sndOn=!sndOn;store.set('rune-snd',sndOn)
 
 /* ---------- 입력 ---------- */
 const keys={};let joy=null;
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if((e.key===' '||e.key.toLowerCase()==='q')&&G){e.preventDefault();useUlt()}if(e.key==='Escape'&&G&&G.mode==='play')pauseGame()});
+addEventListener('keydown',e=>{if(/^(INPUT|SELECT)$/.test(e.target.tagName))return;keys[e.key.toLowerCase()]=true;if((e.key===' '||e.key.toLowerCase()==='q')&&G){e.preventDefault();useUlt()}if(e.key==='Escape'&&G&&G.mode==='play')pauseGame()});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 cv.addEventListener('pointerdown',e=>{if(!G||G.mode!=='play')return;joy={id:e.pointerId,ox:e.clientX,oy:e.clientY,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(joy&&e.pointerId===joy.id){joy.x=e.clientX;joy.y=e.clientY}});
@@ -2180,6 +2231,7 @@ function endGame(win){if(G.mode==='end')return;G.mode='end';G.hurtT=0;clearTimeo
   $('eT').textContent=win?'승리! 숲을 지켜냈어요':'쓰러졌어요…';$('eS').textContent=win?`${HEROES[G.hero].n}이(가) ${G.df.n} 난이도에서 ${G.dur/60}분 동안 버텼어요!`:'괜찮아요, 다시 도전하면 더 강해질 거예요!';
   $('e1').textContent=fmtT(G.t);$('e2').textContent=G.lvl;$('e3').textContent=G.kills;$('e4').textContent=G.qn?`${G.qok}/${G.qn}`:'0';
   $('wl').innerHTML=G.qn===0?'':G.wrong.length?`<h3>틀린 문제 다시 보기 (정답률 ${Math.round(G.qok/G.qn*100)}%)</h3><ol>${G.wrong.map(w=>`<li>${esc(w.q)} → <b>${esc(w.a)}</b></li>`).join('')}</ol>`:`<p>문제를 모두 맞혔어요! 정답률 100% 🎉</p>`;
+  askUpload();
   setTimeout(()=>{$('end').hidden=false},win?300:900)}
 $('againB').addEventListener('click',()=>{$('end').hidden=true;newGame()});
 $('homeB').addEventListener('click',home);
@@ -2243,6 +2295,94 @@ function render(now){
 }
 function drawHero(time){if(G.slowT>0){ctx.fillStyle='rgba(160,230,255,.35)';ctx.beginPath();ctx.ellipse(G.x,G.y+22,22,8,0,0,TAU);ctx.fill()}if(G.inv>0&&G.hurtT>0&&Math.floor(time*20)%2)return;const bob=G.moving?Math.abs(Math.sin(G.walk))*-3:Math.sin(time*2.5)*.8;drawImg(SP[G.hero],G.x,G.y+bob-8,102,G.face);
   const w=34;ctx.fillStyle='rgba(20,10,30,.7)';ctx.fillRect(G.x-w/2,G.y+30,w,5);ctx.fillStyle=G.hp/G.maxhp>.3?'#5ee08a':'#ff5a6a';ctx.fillRect(G.x-w/2,G.y+30,w*G.hp/G.maxhp,5)}
+
+/* ---------- 순위표 ----------
+   서버 rooms/rune-forest/0000/rec/난이도/c반코드/d모험시간/n번호 에 {n 별명, s 버틴 초, k 처치, l 레벨, h 영웅, t 올린 때}를 둔다.
+   한 번호에 난이도와 모험 시간마다 가장 좋은 기록 하나만 남는다.
+   서버 규칙이 rooms/게임/숫자4자리 아래만 허락해서, 반 코드로 쓰이지 않는 0000에 모든 반을 함께 둔다.
+   우리 반 순위와 전체 반 순위가 같은 기록을 읽으므로, 지운 기록은 두 곳에서 함께 사라진다.
+   전체 반 순위에 보일 반 이름은 cls/c반코드 에 둔다. 방 코드는 그 반에 들어가는 열쇠라서 화면에 보이지 않게 한다.
+   선생님 비밀번호는 바꾼 값(해시)만 cfg/c반코드/pinh 에 둔다. 잊으면 Firebase 콘솔에서 그 값만 지우면 새로 정할 수 있다. */
+const RDB='https://class-games-f8f6f-default-rtdb.asia-southeast1.firebasedatabase.app/rooms/rune-forest/0000',CLS='c'+(window.__baeumClass||'4303'),OWNER=CLS==='c4303',SOLO=window.__baeumClassName==='혼자 하기',PINP='/cfg/'+CLS+'/pinh';
+function rApi(p,m,b){const a=new AbortController(),t=setTimeout(()=>a.abort(),8000);
+  return fetch(RDB+p+'.json',{method:m||'GET',body:b===undefined?undefined:JSON.stringify(b),cache:'no-store',signal:a.signal}).then(r=>{if(!r.ok){const e=new Error('server');e.s=r.status;throw e}return r.json()}).finally(()=>clearTimeout(t))}
+const rWhy=e=>e&&(e.s===401||e.s===403)?'서버가 허락하지 않았어요. 선생님께 알려 주세요.':'서버에 연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.';
+const better=(a,b)=>b.s-a.s||b.k-a.k||a.t-b.t;
+function rows(data,cls=CLS){const o=[];for(const[d,dur]of[['d5',5],['d10',10],['d15',15]])for(const[key,v]of Object.entries(data&&data[d]||{})){const no=+key.slice(1);if(!v||!(no>0)||!(v.s>=0))continue;
+    o.push({cls,no,dur,n:String(v.n||'').slice(0,8),s:Math.min(dur*60,Math.floor(v.s)),k:+v.k||0,l:+v.l||1,h:HEROES[v.h]?v.h:'knight',t:+v.t||0,p:`${cls}/${d}/${key}`})}return o.sort(better)}
+const rowsAll=data=>Object.entries(data||{}).flatMap(([c,v])=>rows(v,c)).sort(better);
+/* 번호마다 가장 좋은 기록 하나씩 */
+function bestOf(L){const seen=new Set();return L.filter(r=>!seen.has(r.cls+r.no)&&seen.add(r.cls+r.no))}
+const whoT=r=>`${r.no}번${r.n?' '+r.n:''}`;
+
+/* 끝난 뒤 순위표에 올리기 */
+let REC=null;
+function askUpload(){const box=$('eR'),me=store.get('rune-me',{}),r=REC={diff:G.diff,dur:G.dur/60,s:Math.min(G.dur,Math.floor(G.t)),k:G.kills,l:G.lvl,h:G.hero};
+  box.innerHTML=`<h3>🏆 순위표에 올리기</h3><p class="note"><b>⚠️ 별명 약속</b> 진짜 이름은 쓰지 않아요. 나쁜 말이나 친구를 놀리는 말도 쓰지 않아요.<br>다른 반 친구들도 함께 보는 순위표예요.</p><form><select aria-label="내 번호"><option value="">내 번호</option>${Array.from({length:40},(_,i)=>`<option${me.no===i+1?' selected':''}>${i+1}</option>`).join('')}</select><input maxlength="8" placeholder="별명 (8글자까지)" aria-label="별명" autocomplete="off" value="${esc(me.n||'')}"><button class="btn">올리기</button></form><p role="status"></p>`;
+  const f=box.querySelector('form'),sel=f.querySelector('select'),inp=f.querySelector('input'),b=f.querySelector('button'),msg=box.lastElementChild;
+  f.onsubmit=async e=>{e.preventDefault();const no=+sel.value,n=inp.value.trim().slice(0,8);
+    if(!no){msg.textContent='내 번호를 골라 주세요.';sel.focus();return}
+    if(!n){msg.textContent='별명을 써 주세요.';inp.focus();return}
+    inp.blur();store.set('rune-me',{no,n});b.disabled=true;msg.textContent='올리는 중…';
+    try{const at=`/rec/${r.diff}/${CLS}/d${r.dur}/n${no}`,old=await rApi(at),kept=old&&better(old,{...r,t:Infinity})<=0;
+      if(!kept)await rApi(at,'PUT',{n,s:r.s,k:r.k,l:r.l,h:r.h,t:Date.now()});
+      let rk=0,ra=0;try{const A=bestOf(rowsAll(await rApi('/rec/'+r.diff)).filter(x=>x.dur===r.dur)),at0=L=>L.findIndex(x=>x.no===no&&x.cls===CLS)+1;ra=at0(A);rk=at0(A.filter(x=>x.cls===CLS))}catch(x){}
+      if(REC!==r)return;const place=rk?` ${DF[r.diff].n} · ${r.dur}분 모험에서 지금 ${SOLO?'':`우리 반 ${rk}위, `}전체 ${ra}위예요.`:'';
+      box.innerHTML=`<h3>${kept?`${no}번의 더 좋은 기록이 있어요`:'순위표에 올렸어요!'}</h3><p role="status">${kept?`${r.dur}분 모험 최고 기록 ${fmtT(old.s)}을 그대로 두었어요.`:''}${place}</p><button class="btn" type="button" style="margin-top:8px">순위표 보기</button>`;
+      box.querySelector('button').onclick=()=>openRank(r.diff,r.dur)}
+    catch(x){if(REC!==r)return;b.disabled=false;msg.textContent=rWhy(x)}}}
+
+/* 순위표 창 */
+const RK={all:SOLO,names:{},d:'normal',t:10,data:null,adm:false,iv:0,seq:0};
+function segR(el,list,cur,fn){el.innerHTML=list.map(([v,t])=>`<button type="button" data-v="${v}" class="${String(cur)===String(v)?'on':''}" aria-pressed="${String(cur)===String(v)}">${t}</button>`).join('');el.querySelectorAll('button').forEach(b=>b.onclick=()=>fn(b.dataset.v))}
+function openRank(d,t){RK.d=DF[d]?d:'normal';RK.t=XPM[t]?t:10;RK.all=SOLO;RK.adm=false;$('rank').hidden=false;pinPage(null);loadRank();clearInterval(RK.iv);RK.iv=setInterval(()=>{if(!RK.adm&&$('rkP').hidden)loadRank(true)},20000)}
+function closeRank(){$('rank').hidden=true;RK.adm=false;RK.seq++;clearInterval(RK.iv)}
+async function loadRank(quiet){const q=++RK.seq;if(!quiet){RK.data=null;drawRank();$('rkM').textContent='불러오는 중…'}
+  try{const[v,nm]=await Promise.all([rApi('/rec/'+RK.d+(RK.all?'':'/'+CLS)),RK.all?rApi('/cls'):RK.names]);if(q!==RK.seq)return;RK.data=v||{};RK.names=nm||{};$('rkM').textContent='';drawRank()}catch(e){if(q===RK.seq&&!quiet)$('rkM').textContent=rWhy(e)}}
+const clsN=c=>c==='c4303'?'4학년 3반':String(RK.names[c]||'').slice(0,10)||(c===CLS?(SOLO?'혼자 하기':'우리 반'):'다른 반');
+function drawRank(){const del=RK.adm&&(!RK.all||OWNER);
+  segR($('rkS'),[[0,'우리 반'],[1,'전체 반']],+RK.all,v=>{RK.all=v==='1';loadRank()});
+  segR($('rkD'),OPTS.diff,RK.d,v=>{RK.d=v;loadRank()});segR($('rkT'),[[5,'5분 모험'],[10,'10분 모험'],[15,'15분 모험']],RK.t,v=>{RK.t=+v;drawRank()});
+  $('rkHow').textContent=del?'지울 기록의 [지우기]를 두 번 누르면 우리 반과 전체 반 순위에서 함께 지워져요.':RK.adm?'다른 반 기록은 그 반 선생님이 지워요. 우리 반 기록은 [우리 반]에서 지워 주세요.':'난이도와 모험 시간이 같은 기록끼리 겨뤄요. 버틴 시간이 같으면 몬스터를 많이 잡은 사람이 앞이에요.';
+  const L=$('rkL'),me=store.get('rune-me',{}).no;L.innerHTML='';
+  if(RK.data){let a=(RK.all?rowsAll(RK.data):rows(RK.data)).filter(r=>r.dur===RK.t);if(!del)a=bestOf(a);
+    if(!a.length)L.innerHTML='<li class="gap empty">아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!</li>';
+    a.forEach((r,i)=>{const mine=r.cls===CLS&&r.no===me&&!RK.adm,top=RK.all?20:10;if(!del&&i>=top&&!mine)return;if(i>top&&mine)L.insertAdjacentHTML('beforeend','<li class="gap">⋯</li>');
+      const li=document.createElement('li');li.className=(i<3?'t'+(i+1):'')+(mine?' me':'');
+      li.innerHTML=`<span class="r">${i<3?['🥇','🥈','🥉'][i]:i+1+'위'}</span><canvas width="68" height="68"></canvas><span class="w">${esc(whoT(r))}<small>${RK.all?`<b>${esc(clsN(r.cls))}</b> · `:''}레벨 ${r.l} · 처치 ${r.k}마리</small></span><span class="s">${fmtT(r.s)}<small>${r.s>=r.dur*60?'끝까지 성공!':''}</small></span>`;
+      li.querySelector('canvas').getContext('2d').drawImage(SP[r.h],-5,-7,78,78);
+      if(del){const b=document.createElement('button');b.type='button';b.textContent='지우기';twice(b,'정말요?',()=>delRec('/'+r.p));li.append(b)}
+      L.append(li)})}
+  const B=$('rkB');B.innerHTML='';const add=(t,fn,alt)=>{const b=document.createElement('button');b.type='button';b.className='btn'+(alt?' alt':'');b.textContent=t;if(fn)b.onclick=fn;B.append(b);return b};
+  if(RK.adm){if(!RK.all)twice(add(`${DF[RK.d].n} ${RK.t}분 기록 모두 지우기`,null,1),'한 번 더 누르면 모두 지워요',()=>delRec(`/${CLS}/d${RK.t}`));if(!OWNER&&!SOLO)add('우리 반 이름 정하기',namePage,1);
+    add('비밀번호 바꾸기',()=>pinPage('new'),1);add('선생님 화면 끝내기',()=>{RK.adm=false;loadRank()})}
+  else{add('선생님',teacherIn,1);add('새로 고침',()=>loadRank(),1);add('닫기',closeRank)}}
+function twice(b,t,fn){const o=b.textContent;let on=0;b.onclick=()=>{if(on){clearTimeout(on);b.disabled=true;fn();return}b.textContent=t;b.classList.add('sure');on=setTimeout(()=>{on=0;b.textContent=o;b.classList.remove('sure')},4000)}}
+async function delRec(p){const d=RK.d;$('rkM').textContent='지우는 중…';try{await rApi(`/rec/${d}${p}`,'DELETE');await loadRank();$('rkM').textContent='지웠어요.'}catch(e){drawRank();$('rkM').textContent=rWhy(e)}}
+
+/* 선생님 비밀번호: 반마다 처음 누른 사람이 정한다 */
+const hexR=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function pinHash(pw,salt){const T=new TextEncoder(),k=await crypto.subtle.importKey('raw',T.encode(pw),'PBKDF2',false,['deriveBits']);return salt+':'+hexR(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:T.encode(salt),iterations:150000},k,256))}
+async function teacherIn(){$('rkM').textContent='확인하는 중…';let h;try{h=await rApi(PINP)}catch(e){$('rkM').textContent=rWhy(e);return}if($('rank').hidden)return;$('rkM').textContent='';pinPage(h?'in':'first',h)}
+function pinPage(kind,h){const f=$('rkP');$('rkMain').hidden=!!kind;f.hidden=!kind;f.innerHTML='';if(!kind)return;const two=kind!=='in';
+  f.innerHTML=`<p>${{in:'선생님 비밀번호를 넣어 주세요.',first:'우리 반 순위표의 선생님 비밀번호를 처음 정해요. 잊지 않게 따로 적어 두세요.',new:'새 비밀번호를 정해 주세요.'}[kind]}</p><label>${two?'새 비밀번호 (숫자 4~8자리)':'비밀번호'}<input type="password" inputmode="numeric" maxlength="8" autocomplete="off"></label>${two?'<label>한 번 더<input type="password" inputmode="numeric" maxlength="8" autocomplete="off"></label>':''}<p class="msg" role="status"></p><div class="row2"><button type="button" class="btn alt">뒤로</button><button class="btn">${two?'정하기':'들어가기'}</button></div>`;
+  const[A,B]=f.querySelectorAll('input'),msg=f.querySelector('.msg'),[no,ok]=f.querySelectorAll('button');A.focus();no.onclick=()=>pinPage(null);
+  f.onsubmit=async e=>{e.preventDefault();const v=A.value.trim();if(two&&!/^\d{4,8}$/.test(v)){msg.textContent='숫자 4~8자리로 써 주세요.';return}if(two&&v!==B.value.trim()){msg.textContent='두 비밀번호가 달라요.';return}
+    ok.disabled=true;msg.textContent='확인하는 중…';let err='';
+    try{if(!two){if(await pinHash(v,String(h).split(':')[0])!==h)err='비밀번호가 달라요.'}
+      else if(kind==='first'&&await rApi(PINP))err='다른 기기에서 먼저 정했어요. 뒤로 가서 다시 눌러 주세요.';
+      else await rApi(PINP,'PUT',await pinHash(v,hexR(crypto.getRandomValues(new Uint8Array(8)))))}
+    catch(x){err=rWhy(x)}
+    if(!ok.isConnected||$('rank').hidden)return;if(err){ok.disabled=false;msg.textContent=err;return}
+    RK.adm=true;pinPage(null);loadRank()}}
+/* 전체 반 순위에 보일 우리 반 이름 */
+async function namePage(){let old='';try{old=await rApi('/cls/'+CLS)||''}catch(e){$('rkM').textContent=rWhy(e);return}if($('rank').hidden||!RK.adm)return;
+  const f=$('rkP');$('rkMain').hidden=true;f.hidden=false;f.innerHTML=`<p>전체 반 순위에 보일 이름이에요. 정하지 않으면 「다른 반」으로 나와요.</p><label>반 이름 (10글자까지)<input maxlength="10" autocomplete="off" placeholder="예: 4학년 1반" value="${esc(old)}"></label><p class="msg" role="status"></p><div class="row2"><button type="button" class="btn alt">뒤로</button><button class="btn">정하기</button></div>`;
+  const A=f.querySelector('input'),msg=f.querySelector('.msg'),[no,ok]=f.querySelectorAll('button');A.focus();no.onclick=()=>pinPage(null);
+  f.onsubmit=async e=>{e.preventDefault();const v=A.value.trim().slice(0,10);if(!v){msg.textContent='반 이름을 써 주세요.';return}ok.disabled=true;msg.textContent='저장하는 중…';
+    try{await rApi('/cls/'+CLS,'PUT',v)}catch(x){ok.disabled=false;msg.textContent=rWhy(x);return}if(ok.isConnected&&!$('rank').hidden){pinPage(null);$('rkM').textContent='반 이름을 저장했어요.'}}}
+$('rkO').addEventListener('click',()=>openRank(set.diff,set.dur));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('rank').hidden)closeRank()});
 
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(G&&G.mode==='play')update(dt);render(now);if(G&&G.mode!=='end')hud(false);requestAnimationFrame(loop)}
