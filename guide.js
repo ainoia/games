@@ -80,6 +80,46 @@
    c:[PW,'이 게임은 어느 반이든 반 코드를 직접 정해서 써요. 다른 게임의 방 코드와 같은 숫자로 하면 덜 헷갈려요.','반 코드를 비워도 놀 수 있지만 기록판에는 올라가지 않아요.','처음에는 금방 쓰러지는 것이 정상이에요. 모은 것으로 점점 강해져요.'],
    d:['난이도를 고르고 번호, 별명, 반 코드를 넣어요.','왼쪽 화살표로 움직이고, 오른쪽 [점프]와 [거울]을 눌러요. 거울로 빛을 튕겨 낼 수 있어요.','문양을 밀고, 뒤집고, 돌려서 알맞게 맞추면 봉인돼요.','쓰러져도 괜찮아요. 할수록 강해져요. 끝까지 탈출해 봐요!']},
   /* ---------- 국어 ---------- */
+  'story-detective':{n:'이야기 탐정단과 글자 도둑',u:'국어 1학기 1단원 깊이 있게 읽어요',p:'모둠 4명, 혼자 하기',k:['모둠으로 들어가기'],h:NUM,
+   a:['[선생님]을 눌러 숫자 4~8자리 비밀번호를 정해요. 처음 누른 사람이 정하게 되니 아이들보다 먼저 하세요.','[오늘 읽을 책]을 골라요. 한 차시에 한 권이 알맞아요. 세 권은 어느 것부터 해도 돼요.','아이들은 [모둠으로 들어가기]를 누르고 모둠과 탐정을 골라요. 빈자리는 조수가 맡아요.'],
+   b:['[모두 멈추기]를 누르면 모든 태블릿이 멈춰요. 짐작한 까닭을 함께 이야기할 때 쓰세요.','인물 관계도에서는 아이마다 단서가 달라요. 화면만 보지 말고 단서를 소리 내어 읽어 주게 해 주세요.','[아이들이 쓴 까닭]에 읽기 전에 만든 질문과 짐작, 까닭이 모여요. 서로 다른 짐작을 골라 견주어 보면 좋아요.','모둠 표의 붉은 숫자는 여러 번 틀린 아이예요.'],
+   c:[PW,'국어 교과서 이 단원의 2~10차시 내용을 섞어 연습해요. 10차시까지 배운 뒤 ‘배운 내용 실천하기’에 쓰면 알맞아요.','한 권에 15분쯤으로 짐작했어요. 쓰기가 느린 반은 더 걸려요.','이야기 세 편은 새로 지은 글이에요. 교과서에 실린 글이 아니에요.','아이는 이름 대신 모둠과 탐정으로 보여요. 다음 시간에도 같은 모둠과 탐정을 골라야 이어서 할 수 있어요.','[모든 기록 지우기]는 여섯 모둠의 기록과 글을 모두 지우고 되돌릴 수 없어요.'],
+   d:['우리 모둠과 내 탐정을 골라요. 다음 시간에도 같은 탐정을 골라요.','표지와 차례를 보고 궁금한 것을 질문으로 만들어요. 다 읽고 나서 답을 찾았는지 살펴요.','무슨 일이 일어날지 짐작해요. 정답은 없어요. 까닭을 꼭 써요.','1장부터 3장까지 이야기를 끝까지 읽어요.','다 읽으면 책 속을 뛰어다니며 글자 카드를 모아요. 글자 도둑은 피하거나 위에서 밟아요!','내 단서를 친구에게 읽어 주고, 친구의 단서를 들어 인물 관계도를 완성해요.','사건을 풀면 도서관에 불이 켜져요. 모은 글자로 탐정을 꾸며요.']},
+  'opinion-park':{n:'뚝딱뚝딱 의견 놀이공원',u:'국어 1학기 2단원 서로 다른 의견',p:'모둠 4명, 혼자 하기',k:['모둠으로 들어가기'],h:NUM,
+   a:['[선생님]을 눌러 숫자 4~8자리 비밀번호를 정해요. 처음 누른 사람이 정하게 되니 아이들보다 먼저 하세요.','[오늘 토의할 구역]을 골라요. 한 차시에 한 구역이 알맞아요. 어느 구역부터 해도 돼요.','아이들은 [모둠으로 들어가기]를 누르고 모둠과 대장을 골라요. 빈자리는 도우미 대장이 채워요.'],
+   b:['편지는 아이마다 달라요. 의견 모으기에서는 화면을 보여 주지 말고 말로 전하게 해 주세요.','[모두 멈추기]를 누르면 모든 태블릿이 멈춰요. 모둠끼리 정한 것을 견줄 때 쓰세요.','뜻이 갈리면 한 번 더 이야기한 뒤 다시 골라요. 그래도 갈리면 더 많이 고른 쪽으로 정해요.','[아이들이 쓴 까닭]에 의견과 까닭이 모여요.'],
+   c:[PW,'국어 교과서 이 단원의 2~10차시 내용을 섞어 연습해요. 10차시까지 배운 뒤 ‘배운 내용 실천하기’에 쓰면 알맞아요.','한 구역에 15분쯤으로 짐작했어요. 이야기가 길어지는 모둠은 더 걸려요.','편지는 모두 새로 지은 글이에요. 교과서에 실린 글이 아니에요.','아이는 이름 대신 모둠과 대장으로 보여요. 다음 시간에도 같은 모둠과 대장을 골라야 이어서 할 수 있어요.','[모든 기록 지우기]는 여섯 모둠의 기록과 공원을 모두 지우고 되돌릴 수 없어요.'],
+   d:['우리 모둠과 내 대장을 골라요. 다음 시간에도 같은 대장을 골라요.','나에게만 온 편지를 읽고 까닭을 찾아 내 생각과 견주어요.','다른 의견을 읽고 주제에 맞는지, 까닭이 알맞은지 따져요.','내 의견을 고르고 까닭을 한 문장으로 써요.','돌아가며 의견과 까닭을 말하고, 좋은 점과 걱정을 붙여요.','함께 하나를 정하고 걱정을 줄일 방법을 찾아요.','망치로 놀이 기구를 짓고 직접 타요! 모은 별로 공원을 꾸며요.']},
+  'fog-island':{n:'안개섬 생물 관찰단',u:'국어 1학기 3단원 자세하게 살펴요',p:'혼자',k:['번호 없이 하기'],h:NUM,
+   a:['[선생님]을 눌러 숫자 4~8자리 비밀번호를 정해요. 처음 누른 사람이 정하게 되니 아이들보다 먼저 하세요.','[갈 수 있는 곳]에서 오늘 탐험할 곳까지 열어요. 한 차시에 한 곳이 알맞아요.','아이들은 [탐험 시작하기]를 누르고 자기 번호를 눌러요. 다음 시간에도 같은 번호로 이어서 해요.'],
+   b:['[모두 멈추기]를 누르면 모든 태블릿이 멈춰요. 보고서를 함께 읽을 때 쓰세요.','표의 붉은 숫자는 여러 번 틀린 곳이에요. 비슷한말, 반대말, 포함하는 말 가운데 무엇이 어려운지 볼 수 있어요.','[아이들이 쓴 보고서]에서 잘 쓴 글을 골라 함께 읽어요. 알맞지 않은 글은 [친구들에게 숨기기]로 가려요.'],
+   c:[PW,'국어 교과서 이 단원의 2~11차시 내용을 섞어 연습해요. 11차시까지 배운 뒤 ‘배운 내용 실천하기’에 쓰면 알맞아요.','한 곳에 15분쯤으로 짐작했어요. 쓰기가 느린 반은 더 걸려요.','보고서는 채점하지 않아요. 생물은 모두 새로 지어낸 것이라 실제로는 없어요.','소리를 듣는 관찰이 있어요. 소리를 꺼도 소리 그림을 보고 할 수 있어요.','아이들은 도감에서 친구의 보고서를 번호로 볼 수 있어요. [친구 보고서 보기]에서 끌 수 있어요.','[모든 기록 지우기]는 우리 반의 기록과 보고서를 모두 지우고 되돌릴 수 없어요.'],
+   d:['내 번호를 누르고 섬 지도에서 갈 곳을 골라요.','뜻을 잘 생각해서 낱말 판자를 놓아요. 다리가 이어지면 안개가 걷혀요.','처음 보는 생물에게 이름을 지어 주고, 살펴볼 것을 차례대로 정해요. 알맞은 도구를 골라 자세히 살펴요.','개미 관찰 보고서 같은 짧은 보고서를 먼저 읽고 낱말의 관계를 찾아요.','알려 주고 싶은 기록 두 개를 골라 문장으로 써요. 느낀 점도 한 문장 써요.','보고서를 다 쓰면 그 생물을 타고 달려요! 바위는 뛰어넘거나 특기를 써요.']},
+  'memory-tower':{n:'데굴데굴 기억 시계탑',u:'국어 1학기 6단원 경험을 표현해요',p:'둘이 짝, 혼자 하기',k:['둘이 짝으로 하기'],h:NUM,
+   a:['[선생님]을 눌러 숫자 4~8자리 비밀번호를 정해요. 처음 누른 사람이 정하게 되니 아이들보다 먼저 하세요.','[오늘 깨울 층]에서 층을 골라요. 한 차시에 한 층이 알맞아요. 1층과 2층은 캐릭터의 경험, 3층은 내 경험이에요.','짝마다 번호를 하나씩 정해 줘요. 아이들은 [둘이 짝으로 하기]를 누르고 짝 번호를 고른 뒤, 해와 달 가운데 서로 다른 단짝을 골라요.'],
+   b:['두 사람의 화면이 서로 달라요. 화면을 보여 주지 말고 말로 들려주게 해 주세요.','구슬이 굴러가는 동안 ‘그래서’, ‘왜냐하면’을 넣어 번갈아 말하게 해 주세요.','핀볼은 태블릿 하나를 가운데 놓고 둘이 날개를 하나씩 맡아요. 마구 누르면 날개가 멈추고 조각을 잃어요.','[모두 멈추기]를 누르면 모든 태블릿이 멈춰요. 잘 쓴 표현을 함께 나눌 때 쓰세요.'],
+   c:[PW,'국어 교과서 이 단원의 2~10차시 내용을 섞어 연습해요. 10차시까지 배운 뒤 ‘배운 내용 실천하기’에 쓰면 알맞아요.','한 층에 20분쯤으로 짐작했어요. 쓰기가 느린 반은 더 걸려요.','3층에서 쓴 글은 짝과 선생님이 볼 수 있어요. 들려줘도 괜찮은 일을 고르라고 먼저 말해 주세요.','이야기는 모두 새로 지은 글이에요. 교과서에 실린 글이 아니에요.','짝이 없거나 나가면 혼자서도 끝까지 할 수 있어요. 다음 시간에도 같은 번호와 단짝을 골라야 이어서 할 수 있어요.','[모든 기록 지우기]는 모든 짝의 글과 창을 지우고 되돌릴 수 없어요.'],
+   d:['짝 번호와 내 단짝을 골라요. 다음 시간에도 같은 것을 골라요.','글을 나누어 읽고 짝에게 들려줘요.','원인과 결과를 이으면 기억 구슬이 굴러가요.','밋밋한 문장을 눈, 귀, 코, 입, 손의 느낌이 살아나게 바꾸면 구슬이 물들어요.','짧은 시를 읽고, 내 문장도 행을 나누어 시로 바꿔요.','둘이 날개를 하나씩 맡아 핀볼을 하고 유리 조각을 모아요.','모은 조각으로 시계탑 창을 꾸며요. 세 층을 모두 깨우면 창에 불이 켜져요!']},
+  'robot-errand':{n:'로봇아, 그 배가 아니야!',u:'국어 1학기 4단원 뜻을 파악하며 읽어요',p:'둘이 짝, 혼자 하기',k:['둘이 짝으로 하기'],h:NUM,
+   a:['[선생님]을 눌러 숫자 4~8자리 비밀번호를 정해요. 처음 누른 사람이 정하게 되니 아이들보다 먼저 하세요.','[오늘 할 심부름]에서 날을 골라요. 한 차시에 하루가 알맞고, 첫째 날부터 차례로 어려워져요.','짝마다 번호를 하나씩 정해 줘요. 아이들은 [둘이 짝으로 하기]를 누르고 짝 번호를 고른 뒤, 서로 다른 단짝을 골라요.'],
+   b:['심부름마다 한 명은 쪽지를, 한 명은 로봇의 생각을 봐요. 화면을 보여 주지 말고 말로 설명하게 해 주세요. 역할은 심부름마다 바뀌어요.','문장을 덜어 낼 때는 짝이 동의해야 빠져요. 왜 덜 중요한지 까닭을 말하게 해 주세요.','[모두 멈추기]를 누르면 모든 태블릿이 멈춰요. 중심 생각을 함께 이야기할 때 쓰세요.','표의 붉은 숫자는 여러 번 틀린 곳이에요. [아이들이 쓴 문장]에서 같은 낱말로 지은 문장을 견주어 보면 좋아요.'],
+   c:[PW,'국어 교과서 이 단원의 2~11차시 내용을 섞어 연습해요. 11차시까지 배운 뒤 ‘배운 내용 실천하기’에 쓰면 알맞아요.','하루에 15분쯤으로 짐작했어요. 쓰기가 느린 반은 더 걸려요.','쪽지와 글은 모두 새로 지은 글이에요. 교과서에 실린 글이 아니에요.','짝이 없거나 나가면 혼자서 두 역할을 모두 할 수 있어요.','아이는 이름 대신 짝 번호와 단짝 색으로 보여요. 다음 시간에도 같은 것을 골라야 이어서 할 수 있어요.','[모든 기록 지우기]는 모든 짝의 기록과 문장을 지우고 되돌릴 수 없어요.'],
+   d:['짝 번호와 내 단짝을 골라요. 다음 시간에도 같은 것을 골라요.','쪽지에서 낱말의 뜻을 알려 주는 말을 찾아 짝에게 설명해요.','짝의 설명을 듣고 뜻에 맞는 그림을 골라요. 틀리면 로봇이 엉뚱한 일을 해요!','‘그것’ 같은 가리키는 말이 무엇을 뜻하는지, 사전에서 어떤 뜻인지 찾아요.','덜 중요한 문장을 덜어 내고 가장 중요한 문장을 남겨요. 둘째 날은 이야기의 중심 생각을 찾아요.','로봇 낱말 사전에 뜻이 드러나는 문장을 써 줘요.','로봇 머리에 짐을 쌓아 배달해요. 기우는 쪽과 반대쪽 단추를 눌러요. 받은 볼트로 로봇을 꾸며요.']},
+  'book-studio':{n:'두근두근 숲속 책 방송국',u:'국어 1학기 5단원 말과 글로 전하는 생각',p:'모둠 4명, 혼자 하기',k:['모둠으로 들어가기'],h:NUM,
+   a:['[선생님]을 눌러 숫자 4~8자리 비밀번호를 정해요. 처음 누른 사람이 정하게 되니 아이들보다 먼저 하세요.','[오늘 할 방송]에서 회를 골라요. 한 차시에 한 회가 알맞아요.','3회는 아이가 실제로 읽은 책으로 해요. 읽은 책을 미리 정해 오게 해 주세요.','모둠은 1~6번이에요. 아이들은 [모둠으로 들어가기]를 누르고 모둠 번호와 서로 다른 동물 기자를 골라요.'],
+   b:['생방송은 게임이 목소리를 재지 않아요. 아이가 진짜 소리를 내어 말하고, 듣는 친구가 신호를 눌러 줘요.','듣는 친구마다 살필 것이 달라요. 목소리 크기, 말하는 빠르기, 눈길 가운데 하나를 맡고 차례마다 바뀌어요.','[모두 멈추기]를 누르면 모든 태블릿이 멈춰요. 잘한 발표를 반 전체가 함께 들을 때 쓰세요.','[아이들이 쓴 감상문]에서 회마다 쓴 글을 모아 볼 수 있어요. 표의 붉은 숫자는 여러 번 틀린 곳이에요.'],
+   c:[PW,'국어 교과서 이 단원의 2~10차시 내용을 섞어 연습해요. 10차시까지 배운 뒤 ‘배운 내용 실천하기’에 쓰면 알맞아요.','한 회에 20분쯤으로 짐작했어요. 쓰기가 느린 반은 더 걸려요.','1회와 2회 이야기는 새로 지은 글이에요. 교과서에 실린 글이 아니에요.','빈자리는 도우미 동물이 채워서 세 명이나 혼자서도 할 수 있어요.','아이는 이름 대신 모둠 번호와 동물로 보여요. 다음 시간에도 같은 것을 골라야 이어서 할 수 있어요.','[모든 기록 지우기]는 모든 모둠의 감상문과 방송 기록을 지우고 되돌릴 수 없어요.'],
+   d:['모둠 번호와 내 동물 기자를 골라요. 다음 시간에도 같은 것을 골라요.','이야기를 읽고 책 내용, 기억에 남는 장면, 내 생각을 한 문장씩 써요.','방송 사고가 나면 알맞은 도구를 눌러요. 잘못 누르면 별이 줄어요!','내 차례가 되면 고개를 들고 진짜 목소리로 발표해요.','친구가 발표할 때는 귀 기울여 듣고 신호와 칭찬을 보내요.','시청자 동물이 늘어나고 편지가 와요.']},
+  'letter-island':{n:'가나다 섬의 먹구름',u:'국어 2학기 2단원 우리말 우리글',p:'둘이 짝, 혼자 하기',k:['둘이 짝으로 하기'],h:NUM,
+   a:['[선생님]을 눌러 숫자 4~8자리 비밀번호를 정해요. 처음 누른 사람이 정하게 되니 아이들보다 먼저 하세요.','[오늘 열 마당]을 골라요. 나루터는 2~4차시, 바람 언덕은 5~6차시, 장터는 7~9차시, 등대는 10~11차시에 맞아요.','짝마다 번호를 하나씩 정해 줘요. 아이들은 [둘이 짝으로 하기]를 누르고 짝 번호를 고른 뒤, 닿소리와 홀소리를 나누어 맡아요.'],
+   b:['한 명은 닿소리, 한 명은 홀소리만 넣을 수 있어요. 무슨 낱말인지 말로 맞추게 해 주세요.','장터에서는 둘이 다른 길의 간판을 조사해요. 짝의 수는 화면에 안 보이니 서로 물어보게 해 주세요.','등대에서는 진짜 교실과 둘레를 조사해요. 어디까지 다녀도 되는지 먼저 정해 주세요.','[모두 멈추기]를 누르면 모든 태블릿이 멈춰요. 표의 붉은 숫자는 여러 번 틀린 곳이에요.'],
+   c:[PW,'한 마당에 20분쯤으로 짐작했어요. 쓰기와 진짜 조사가 있는 마당은 더 걸려요.','이야기와 설명 글, 시는 모두 새로 지은 글이에요. 교과서에 실린 글이 아니에요.','짝이 없거나 나가면 혼자서 닿소리와 홀소리를 모두 넣을 수 있어요.','아이는 이름 대신 짝 번호로 보여요. 다음 시간에도 같은 번호와 자리를 골라야 이어서 할 수 있어요.','[모든 기록 지우기]는 모든 짝의 기록과 글, 별과 가게를 지우고 되돌릴 수 없어요.'],
+   d:['짝 번호를 고르고 닿소리와 홀소리를 나누어 맡아요.','이야기를 읽고 짝과 번갈아 물음에 답해요.','닿소리와 홀소리를 모아 글자를 지으면 진짜가 나타나요.','한글 사랑 시를 쓰고, 우리말을 조사해 보고하는 글을 써요.','글자 새총을 아래로 당겼다가 놓아요. 구름 속 그림에 맞는 글자면 별 3개예요.','모은 별로 가게를 짓고 고운 우리말 간판을 달아요.']},
+  'chalk-school':{n:'칠판 너머 이야기 학교',u:'국어 2학기 1단원 비교하며 읽어요',p:'둘이 짝, 혼자 하기',k:['둘이 짝으로 하기'],h:NUM,
+   a:['[선생님]을 눌러 숫자 4~8자리 비밀번호를 정해요. 처음 누른 사람이 정하게 되니 아이들보다 먼저 하세요.','[오늘 열 곳]에서 복도, 급식실, 도서관 가운데 하나를 골라요. 한 차시에 한 곳이 알맞아요.','짝마다 번호를 하나씩 정해 줘요. 아이들은 [둘이 짝으로 하기]를 누르고 짝 번호를 고른 뒤, 서로 다른 색 분필을 골라요.'],
+   b:['한 명은 이야기 세계를, 한 명은 현실 세계를 봐요. 화면을 보여 주지 말고 본 것을 말로 알려 주게 해 주세요. 맡은 세계는 곳마다 바뀌어요.','의견 저울에는 하나로 정해진 답이 없어요. 짝과 다르게 잰 까닭이 나오면 왜 그렇게 보았는지 말하게 해 주세요.','[모두 멈추기]를 누르면 모든 태블릿이 멈춰요. 두 의견을 반 전체가 함께 견주어 볼 때 쓰세요.','[아이들이 쓴 글]에서 같은 의견끼리 모아 볼 수 있어요. 표의 붉은 숫자는 여러 번 틀린 곳이에요.'],
+   c:[PW,'국어 교과서 이 단원의 2~11차시 내용을 섞어 연습해요. 11차시까지 배운 뒤 ‘배운 내용 실천하기’에 쓰면 알맞아요.','한 곳에 20분쯤으로 짐작했어요. 쓰기가 느린 반은 더 걸려요.','이야기와 의견 글은 모두 새로 지은 글이에요. 교과서에 실린 글이 아니에요.','짝이 없거나 나가면 혼자서 두 세계를 바꿔 가며 할 수 있어요.','아이는 이름 대신 짝 번호와 분필 색으로 보여요. 다음 시간에도 같은 것을 골라야 이어서 할 수 있어요.','[모든 기록 지우기]는 모든 짝의 기록과 글, 별과 친구를 지우고 되돌릴 수 없어요.'],
+   d:['짝 번호와 내 분필 색을 골라요. 다음 시간에도 같은 것을 골라요.','이야기를 읽고, 같은 자리가 두 세계에서 어떻게 다른지 짝과 말로 견주어요.','이야기 속 일이 현실에도 있을 수 있는지 나누어요.','서로 다른 두 의견을 읽고, 까닭이 알맞은지 저울에 올려 봐요.','내 의견과 마음에 남는 장면을 한 문장씩 써요.','벽이 나오면 세계를 바꾸고, 장애물은 뛰어넘어요. 마구 누르면 별이 줄어요!']},
   'story-relay':{n:'문장 무덤 릴레이',u:'국어 원인과 결과',p:'모둠 활동, 혼자 해 보기',k:['선생님: 방 만들기'],h:ROOM,
    a:['[선생님: 방 만들기]를 누르면 참가 코드 4자리가 나와요.','[시간·모둠 수]에서 모둠 수와 시간을 정해요. 처음에는 한 라운드 2분, 다듬기 3분이에요.','아이들이 들어와 모둠을 고르면 [활동 시작]을 눌러요.','시작 문장과 순서를 다 정하면 [릴레이 출발]을 눌러요.'],
    b:['[잠깐 멈춤], [+30초], [다음]으로 시간을 조절해요.','다듬기가 끝나면 모둠마다 발표해요.','[이야기 문장 바꾸기]로 직접 쓴 이야기를 넣을 수 있어요.'],
@@ -185,10 +225,10 @@
    c:['글을 목소리로 읽어 줘요. 여럿이 함께 할 때는 이어폰을 쓰거나 스피커 단추로 목소리를 꺼요.','별은 그 태블릿에만 남아요. 이름은 묻지 않아요.','다음 반이 같은 태블릿을 쓰면 [처음부터 하기]를 눌러요.'],
    d:['주인공을 골라요.','가고 싶은 곳을 눌러요.','눈사람 뽀득이의 말을 잘 듣고 놀이를 해요.','네 곳을 모두 지키면 시험을 보고 상장을 받아요!']},
   'safety-lab':{n:'겨울 안전 연구소',u:'3~4학년 겨울방학 전 안전교육',p:'혼자, 또는 TV로 다 함께',k:['연구 시작하기'],h:SOLO,
-   a:['[연구 시작하기]를 누르고 함께할 친구를 골라요.','마을 지도에서 연구실 네 곳 가운데 하나를 골라요. 순서는 상관없어요.','연구실마다 예상하기, 실험하기, 까닭 정리하기 차례로 해요.','네 곳을 마치면 [마을 관제실]에서 신고 12건을 해결하고 연구원증을 받아요.'],
-   b:['얼음: 곳곳마다 다른 얼음 두께, 아침과 한낮 비교, 빠졌을 때 나오는 순서.','제동: 빠르기, 브레이크, 길 가운데 한 가지만 바꾸어 멈추는 거리 비교, 전동킥보드 분석.','난방: 전기장판 온도 비교, 난로와 빨래 사이 거리, 콘센트에 나누어 꽂기.','메시지: 온라인과 문자, 놀이터에서 들은 말 속 위험 신호 찾기. 안전한 약속도 하나 섞여 있어요.','TV로 할 때는 실험 전에 [예상]을 손들기로 정하면 이야기 나누기 좋아요.'],
+   a:['[연구 시작하기]를 누르고 함께할 친구를 골라요.','마을 지도에서 연구실 네 곳 가운데 하나를 골라요. 순서는 상관없어요.','연구실마다 짧은 실험을 하고 나서 미니게임을 해요.','네 곳을 마치면 [마을 관제실]에서 신고 8건을 해결하고 연구원증을 받아요.'],
+   b:['얼음: 얼음 두께와 아침, 한낮 비교, 엎드려 나오는 자세. 미니게임은 구명튜브를 던지는 [드론 구조대]예요.','제동: 브레이크, 빠르기, 길을 한 가지씩 바꾸어 비교, 전동킥보드 살펴보기. 미니게임은 초록 칸에 멈추는 [딱 멈추기]예요.','난방: 전기장판 온도, 난로와 빨래 사이 거리, 콘센트 나누기. 미니게임은 [1m를 지켜라]예요.','메시지: 수상한 말 찾기. 미니게임은 [신호 가르기]와 [크게 외치기]예요.','화면의 글이 짧으니, 실험이 끝나면 “왜 그럴까?” 하고 물어 이야기 나누면 좋아요.'],
    c:['하루에 연구실 한 곳씩 나누어 해도 돼요. 기록은 그 태블릿에 남아요.','실험 속 두께, 거리, 온도 숫자는 까닭을 쉽게 알 수 있게 정한 예시예요. “이 정도면 괜찮다”는 기준으로 쓰지 않게 해 주세요.','관제실의 신고는 할 때마다 달라요. 틀린 신고는 다음에 먼저 나와요.','다음 반이 같은 태블릿을 쓰면 [처음부터 하기]를 눌러요.','약취·유인 내용을 불편해하는 아이가 있으면 메시지 연구실은 함께 해 주세요.'],
-   d:['[연구 시작하기]를 누르고 연구실을 골라요.','먼저 예상하고, 실험으로 확인해요. 틀려도 괜찮아요.','왜 위험한지 까닭을 연구 노트에 정리해요.','네 곳을 마치면 마을 관제실로 가요. 빨간 신고부터 해결해요!','집에 가서 가족과 함께 우리 집을 점검해요.']},
+   d:['[연구 시작하기]를 누르고 연구실을 골라요.','로봇이 말하는 대로 누르며 실험해요. 틀려도 괜찮아요.','실험이 끝나면 미니게임을 해요. 별 세 개에 도전해요!','네 곳을 마치면 마을 관제실로 가요. 빨간 신고부터 해결해요!','집에 가서 가족과 함께 우리 집을 점검해요.']},
   'gagaball':{n:'가가볼 대작전',u:'쉬는 시간 놀이',p:'함께 최대 30명, 혼자 연습',k:['경기장 열기 (진행자·TV)'],h:ROOM,
    a:['TV나 선생님 기기에서 [경기장 열기 (진행자·TV)]를 누르면 참가 코드 4자리가 나와요.','아이들은 캐릭터와 이름을 정하고 코드를 넣어 [참가하기]를 눌러요.','두 명 이상 모이면 [경기 시작]을 눌러요.'],
    b:['[진행 메뉴]에서 부활, 로봇 수, 경기장 줄이기를 정할 수 있어요.','[새 참가 막기]로 방을 잠그고, 참가자 목록에서 내보낼 수도 있어요.'],
@@ -228,7 +268,7 @@
   'magnet-lab':{bg:'#fff8e6',bd:'0',ink:'#17324d',tt:'#17324d',p:'background:#ffc94a;color:#10263c;border:0;border-radius:14px',b:'background:#dbe7ee;color:#17324d;border:0;border-radius:14px',r:24,v:'rgba(8,20,32,.74)',s:'.ic.ps',o:'background:#234a6b;color:#fff8e6;border:0;border-radius:14px;height:48px'},
   'rule-temple':{bg:'radial-gradient(circle at 30% 10%,#fffaf0,#efe4c6)',bd:'6px solid #d0714a',ink:'#22303a',tt:'#22303a',p:'background:#ffb648;color:#3a2205;border:0;box-shadow:0 5px 0 #a8661a;border-radius:14px',b:'background:#35505c;color:#eaf6f3;border:0;box-shadow:0 5px 0 #1b2f39;border-radius:14px',r:20,v:'rgba(8,16,22,.72)',s:'#bP'},
   'sky-architect':{bg:'#fffdf4',bd:'0',ink:'#12305c',tt:'#0f3570',p:'background:#ffd23f;color:#12305c;border:0;box-shadow:0 5px 0 #c99500;border-radius:16px',b:'background:#d9efff;color:#12305c;border:0;box-shadow:0 4px 0 rgba(15,53,112,.25);border-radius:16px',r:26,v:'rgba(15,53,112,.55)',s:'#pause'},
-  'village-solver':{bg:'#fffdf6',bd:'0',ink:'#22314a',tt:'#22314a',p:'background:#ffc93c;color:#22314a;border:0;box-shadow:0 4px 0 #d99a12;border-radius:14px',b:'background:#fff;color:#22314a;border:0;box-shadow:0 4px 0 #b9c4d0;border-radius:14px',r:24,v:'rgba(34,49,74,.8)',s:'#pause',at:'#tch'}};
+  'village-solver':{bg:'#fffdf6',bd:'0',ink:'#22314a',tt:'#22314a',p:'background:#ffc93c;color:#22314a;border:0;box-shadow:0 4px 0 #d99a12;border-radius:14px',b:'background:#fff;color:#22314a;border:0;box-shadow:0 4px 0 #b9c4d0;border-radius:14px',r:24,v:'rgba(34,49,74,.8)',s:'#pause',at:'#tch',x:'#tch{font-size:18px!important;padding:0 13px!important}'}};
   var PR=['background-color','background-image','color','border-top','border-right','border-bottom','border-left','box-shadow','border-top-left-radius','border-top-right-radius','border-bottom-right-radius','border-bottom-left-radius'];
   var css=function(e){var c=getComputedStyle(e);return PR.map(function(k){return k+':'+c.getPropertyValue(k)}).join(';')};
   var menuRoot=function(){var m=D.getElementById('baeum-menu');return m&&m.shadowRoot};
@@ -257,8 +297,8 @@
     var host=D.createElement('div');host.id='baeum-guide';var Z=function(o){host.style.cssText='all:initial;position:fixed;z-index:'+(o?2147483100:2147482000)+';left:0;top:0;width:0;height:0'};Z(false);
     var s=host.attachShadow({mode:'open'});
     s.innerHTML='<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}button{cursor:pointer;touch-action:manipulation;font-family:inherit}button:focus-visible{outline:4px solid #f0b93a;outline-offset:2px}'
-     +'#w{position:fixed;display:flex;font:400 18px/1 '+B+'}#w button{flex:none;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 13px;margin:0;font:inherit;white-space:nowrap}#kn{overflow:hidden;text-overflow:ellipsis;line-height:1.3;max-width:92px}svg{flex:none;display:block}'
-     +'#ks,#w.m1 #kn,#w.m2 #kn,#w.m2 .lo,#w.m1 #k svg,#w.m2 #k svg{display:none}#w.m1 #ks,#w.m2 #ks{display:inline}#w.m1 #k,#w.m2 #k{padding:0 7px;min-width:var(--h)}'
+     +'#w{position:fixed;display:flex;font:400 18px/1 '+B+'}#w button{flex:none;display:flex;align-items:center;justify-content:center;gap:.4em;padding:0 .72em;margin:0;font:inherit;white-space:nowrap}#kn{overflow:hidden;text-overflow:ellipsis;line-height:1.3;max-width:5.2em}#w span{line-height:1.3}svg{flex:none;display:block}'
+     +'#ks,#w.m1 #kn,#w.m2 #kn,#w.m2 .lo,#w.m1 #k svg,#w.m2 #k svg{display:none}#w.m1 #ks,#w.m2 #ks,#w.m3 #ks{display:inline}#w.m3 #kn,#w.m3 #k svg,#w.m3 #o span{display:none}#w.m3 #o{padding:0;width:var(--h)}#w.m3 #k{padding:0 7px;min-width:var(--h)}#w.m1 #k,#w.m2 #k{padding:0 7px;min-width:var(--h)}'
      +'#v{position:fixed;inset:0;display:grid;place-items:center;padding:12px}'
      +'#c{width:min(780px,100%);height:min(760px,100%);display:flex;flex-direction:column;overflow:hidden;word-break:keep-all;overflow-wrap:break-word;font:400 18px/1.6 '+B+'}'
      +'header{display:flex;gap:12px;align-items:flex-start;padding:18px 20px 12px}header div{flex:1;min-width:0}h2{margin:0;font-weight:400;font-size:27px;line-height:1.25;color:var(--tt)}header p{margin:4px 0 0;font-size:16px;line-height:1.45;opacity:.85}'
@@ -296,14 +336,14 @@
       var h=D.elementFromPoint(x,y);return!h||h===e||e.contains(h)||h===host||h.contains(e)})}
     /* 자리: 전체 화면, 일시정지 버튼과 한 줄로 나란히 선다. 자리가 좁으면 글자를 줄이고, 그래도 겹치면 바로 아랫줄에 오른쪽 끝을 맞춰 선다 */
     var spot=null,CL=W.BaeumClass&&W.BaeumClass.cur,dressed='';if(CL){$('kn').textContent=W.BaeumClass.label;$('ks').textContent=(/\d+반$|\d{4}$/.exec(W.BaeumClass.label)||[W.BaeumClass.label.split(' ')[0]])[0];$('k').onclick=function(){W.BaeumClass.open()}}
-    var O=MY[K]||{},seen=function(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'?r:null};
+    var O=MY[K]||{};if(O.x){var ox=D.createElement('style');ox.textContent=O.x;D.head.appendChild(ox)}var seen=function(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'?r:null};
     /* 첫 화면 뒤에 가려진 게임 버튼은 없는 것으로 본다 */
     var under=function(e,r){var x=r.left+r.width/2,y=r.top+r.height/2;if(x<0||y<0||x>innerWidth||y>innerHeight)return false;var h=D.elementsFromPoint(x,y).filter(function(q){return q!==host})[0];return!!h&&h!==e&&!e.contains(h)&&!h.contains(e)};
     function mates(){var L=[],src=null,m=menuRoot(),all=[];
       if(m)['f','h'].forEach(function(i){var e=m.getElementById(i);if(seen(e)){all.push(e);src=e}});
-      if(!all.length){var r;[].forEach.call(D.querySelectorAll('button[aria-label]'),function(e){if(/^(전체 ?화면|일시정지|소리|배경)/.test(e.getAttribute('aria-label'))&&(r=seen(e))&&!under(e,r))all.push(e)});if(O.at)[].push.apply(all,[].filter.call(D.querySelectorAll(O.at),seen));
+      if(!all.length){var r;[].forEach.call(D.querySelectorAll('button[aria-label]'),function(e){if(/^(전체 ?화면|일시정지|잠깐|목?소리|배경)/.test(e.getAttribute('aria-label'))&&(r=seen(e))&&!under(e,r))all.push(e)});if(O.at)[].push.apply(all,[].filter.call(D.querySelectorAll(O.at),seen));
         src=O.s&&D.querySelector(O.s)||all.filter(function(e){return/일시정지/.test(e.getAttribute('aria-label')||'')})[0]||all[0]}
-      all.forEach(function(e){var r=seen(e);if(r.height>=36&&r.height<=72&&r.top<150&&r.right>innerWidth*.45)L.push(r)});
+      all.forEach(function(e){var r=seen(e);if(r.height>=28&&r.height<=110&&r.top<150&&r.right>innerWidth*.45)L.push(r)});
       if(L.length)L=L.filter(function(r){return Math.abs(r.top-L[L.length-1].top)<8});
       return{L:L.sort(function(a,b){return a.left-b.left}),src:src}}
     function wear(M){var c=M.src&&getComputedStyle(M.src),h=M.L.length?M.L[0].height:Math.min(56,Math.max(44,c&&parseFloat(c.height)||46)),st,o='';
@@ -312,7 +352,7 @@
         /* 그림이 따로 색을 가진 버튼은 그림 색을 글씨 색으로 쓴다 */
         var v=M.src.querySelector('svg'),q=v&&(v.querySelector('path,rect,line')||v),k=q&&getComputedStyle(q),z=k&&(k.stroke!=='none'?k.stroke:k.fill);if(z&&/^rgb/.test(z))st+=';color:'+z}
       else st=O.o||theme().b;
-      st='#w{--h:'+h+'px;gap:6px;opacity:'+(o||1)+'}#w button{'+st+';height:'+h+'px}';
+      var fz=h>60?Math.round(h*.33):h<38?14:18;st='#w{--h:'+h+'px;gap:6px;font-size:'+fz+'px;opacity:'+(o||1)+'}#w button{'+st+';height:'+h+'px}#w svg{width:'+Math.round(fz*1.22)+'px;height:auto}';
       if(st!==dressed){dressed=st;$('ws').textContent=st;spot=null;pick(theme().f,'게임설명'+(CL?W.BaeumClass.label:''),function(f){$('w').style.fontFamily=f;spot=null;put()})}}
     function rects(){var w=innerWidth,h=innerHeight,o=[],add=function(r,c){if(r.width&&r.height&&r.bottom>0&&r.top<h&&r.right>0&&r.left<w)o.push({l:r.left,r:r.right,t:r.top,b:r.bottom,c:c})};
       var m=menuRoot();if(m)['f','h'].forEach(function(i){var r=seen(m.getElementById(i));if(r)add(r,100)});
@@ -324,12 +364,13 @@
     function put(){if(open||$('o').hidden)return;var M=mates(),w=innerWidth,h=innerHeight,W0=$('w'),A=M.L[0],Z0=M.L[M.L.length-1],key=[w,h,A&&A.left|0,A&&A.top|0,W0.offsetHeight].join();
       var L=rects(),hit=function(x,y,bw,bh){var n=0;L.forEach(function(r){if(r.l<x+bw+4&&r.r>x-4&&r.t<y+bh+4&&r.b>y-4)n+=r.c});return n};
       if(spot&&spot.key===key&&hit(spot.x,spot.y,spot.w,spot.h)<=spot.n)return;
-      var best=null,bh=0,R=Z0?Math.min(w-8,Z0.right):w-10,gap=M.L.length>1?Math.min(16,Math.max(4,M.L[1].left-M.L[0].right)):6,ms=CL?[0,1,2]:[0,2];
+      var best=null,bh=0,R=Z0?Math.min(w-8,Z0.right):w-10,gap=M.L.length>1?Math.min(16,Math.max(4,M.L[1].left-M.L[0].right)):6,ms=CL?[0,1,2,3]:[0,2,3];
       W0.style.gap=gap+'px';
-      ms.forEach(function(m){W0.className='m'+m;var b=W0.getBoundingClientRect(),bw=b.width;bh=b.height;
+      ms.forEach(function(m){W0.className='m'+m;var k=m>2?24:m*2;var b=W0.getBoundingClientRect(),bw=b.width;bh=b.height;
         var go=function(x,y,c){if(x<6||y<4||y+bh>h-4)return;if(best&&c>=best.c)return;var n=hit(x,y,bw,bh);if(!best||c+n<best.c)best={x:x,y:y,w:bw,h:bh,m:m,n:n,c:c+n,key:key}};
-        if(A){for(var x=A.left-gap-bw,d=0;x>=6;x-=4,d+=4)go(x,A.top,m*2+(d?3+d/40:0));go(R-bw,Z0.bottom+gap,9+m*2)}
-        for(var y=8;y<h-bh-4;y+=8)for(var q=Math.max(R,w-10)-bw,e=0;q>=6;q-=12,e+=12)go(q,y,(A?14:0)+m*2+(y-8)/16+e/30)});
+        /* 옆에 다른 버튼이 있으면 그 버튼 왼쪽에 같은 간격으로 붙는다 */
+        if(A){var X=[A.left-gap-bw];L.forEach(function(r){if(r.t<A.top+bh&&r.b>A.top&&r.l<=A.left)X.push(r.l-gap-bw)});X.forEach(function(x){var d=X[0]-x;if(d>=0)go(x,A.top,k+(d?3+d/40:0))});go(R-bw,Z0.bottom+gap,9+k)}
+        for(var y=8;y<h-bh-4;y+=8)for(var q=Math.max(R,w-10)-bw,e=0;q>=6;q-=12,e+=12)go(q,y,(A?14:0)+k+(y-8)/16+e/30)});
       if(!best){W0.className='m2';best={x:Math.max(6,R-W0.offsetWidth),y:8,w:0,h:0,m:2,n:1e9,key:key}}
       spot=best;W0.className='m'+best.m;W0.style.left=best.x+'px';W0.style.top=best.y+'px'}
     function look(){if(open)return;var y=g.k.every(on);if(y)wear(mates());$('o').hidden=!y;$('k').hidden=!y||!CL;if(y)put()}

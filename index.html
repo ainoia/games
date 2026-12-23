@@ -219,7 +219,8 @@ const SITE={
   units:{
     math:{1:['큰 수','각도','곱셈과 나눗셈','삼각형','막대그래프','관계와 규칙'],2:['분수의 덧셈과 뺄셈','사각형','소수의 덧셈과 뺄셈','다각형','꺾은선그래프','평면도형의 이동']},
     soc:{1:['지도로 만나는 우리 지역','우리 지역의 국가유산','경제활동과 지역 간 교류'],2:['민주주의와 자치','지역문제를 해결하고 지역을 알리는 노력','다양한 환경과 삶의 모습']},
-    sci:{1:['자석의 이용','물의 상태 변화','땅의 변화','다양한 생물과 우리 생활'],2:['밤하늘 관찰','생물과 환경','여러 가지 기체','기후변화와 우리 생활']}
+    sci:{1:['자석의 이용','물의 상태 변화','땅의 변화','다양한 생물과 우리 생활'],2:['밤하늘 관찰','생물과 환경','여러 가지 기체','기후변화와 우리 생활']},
+    kor:{1:['깊이 있게 읽어요','서로 다른 의견','자세하게 살펴요','뜻을 파악하며 읽어요','말과 글로 전하는 생각','경험을 표현해요'],2:['비교하며 읽어요','우리말 우리글','의견을 모아서','책 속의 길을 따라','오가는 마음','상상의 날개']}
   },
   notice:'선생님이 경기장을 열면, 화면에 나온 참가 코드 4자리를 넣고 들어와요!',
   games:[
@@ -249,6 +250,22 @@ const SITE={
      tags:['4학년 다각형','최대 4명','봇과 연습'],how:'방향을 정하고<br>꾹 눌러 힘 조절!',color:'#d64a7a',art:'poly'},
     {folder:'byeolharang',sem:2,unit:6,cat:'math',title:'별하랑과 천 년의 거울',desc:'신라 고분에 갇혔어요! 문양을 밀고 뒤집고 돌려 봉인하며, 쓰러질 때마다 강해져서 탈출해요.',
      tags:['4학년 평면도형의 이동','모험·성장','반 기록판'],how:'난이도를 고르고 탐험 출발!<br>선생님 반 코드를 넣으면 기록판에 올라가요',color:'#b8402c',art:'byeol'},
+    {folder:'story-detective',sem:1,unit:1,cat:'kor',title:'이야기 탐정단과 글자 도둑',desc:'글자가 사라진 책 속으로 뛰어들어요! 이야기를 짐작하고 인물 관계도를 완성해 글자 도둑을 쫓아요.',
+     tags:['4학년 깊이 있게 읽기','모둠 4명·혼자','달리기·추리'],how:'모둠과 탐정을 고르고<br>책을 한 권 펼쳐요',color:'#7a4fb0',art:'storydet'},
+    {folder:'opinion-park',sem:1,unit:2,cat:'kor',title:'뚝딱뚝딱 의견 놀이공원',desc:'문 닫은 놀이공원을 되살려요! 편지를 읽고 의견을 모아 놀이 기구를 정한 뒤, 직접 짓고 신나게 타요.',
+     tags:['4학년 토의하기','모둠 4명·혼자','놀이 기구 타기'],how:'모둠과 대장을 고르고<br>한 구역을 골라 토의해요',color:'#e2402a',art:'opark'},
+    {folder:'fog-island',sem:1,unit:3,cat:'kor',title:'안개섬 생물 관찰단',desc:'안개 낀 섬에 신비한 생물이 살아요! 낱말 다리를 놓고 도구로 자세히 살펴 보고서를 쓰면 생물을 타고 달려요.',
+     tags:['4학년 자세하게 살피기','혼자','관찰·달리기'],how:'내 번호를 누르고<br>섬 지도에서 갈 곳을 골라요',color:'#2f7d6b',art:'fogisle'},
+    {folder:'memory-tower',sem:1,unit:6,cat:'kor',title:'데굴데굴 기억 시계탑',desc:'원인과 결과를 이으면 기억 구슬이 데굴데굴! 느낌이 살아나는 말로 구슬을 물들이고, 둘이 핀볼을 하며 멈춘 시계탑을 깨워요.',
+     tags:['4학년 경험을 표현하기','둘이 짝·혼자','구슬 핀볼'],how:'짝 번호를 고르고<br>둘이서 구슬을 굴려요',color:'#5a2fb8',art:'memtower'},
+    {folder:'robot-errand',sem:1,unit:4,cat:'kor',title:'로봇아, 그 배가 아니야!',desc:'먹는 배를 부탁했는데 돛단배를 끌고 왔어요! 말귀 어두운 로봇에게 낱말의 뜻을 알려 주고, 짐을 높이 쌓아 배달해요.',
+     tags:['4학년 뜻을 파악하며 읽기','둘이 짝·혼자','짐 쌓아 배달'],how:'짝 번호를 고르고<br>둘이서 심부름을 떠나요',color:'#d6521a',art:'roboterr'},
+    {folder:'book-studio',sem:1,unit:5,cat:'kor',title:'두근두근 숲속 책 방송국',desc:'동물 기자가 되어 생방송을 해요! 이야기를 읽고 감상문을 쓴 뒤, 방송 사고를 막고 관객 앞에서 자신 있게 발표해요.',
+     tags:['4학년 말과 글로 전하는 생각','모둠 4명·혼자','감상문 쓰고 발표하기'],how:'모둠 번호를 고르고<br>동물 기자가 되어요',color:'#c8375d',art:'bookst'},
+    {folder:'chalk-school',sem:2,unit:1,cat:'kor',title:'칠판 너머 이야기 학교',desc:'칠판 문을 열면 복도가 강이 되고 급식실에 용이 살아요! 두 세계를 오가며 견주고, 의견 저울로 재어 내 의견을 써요.',
+     tags:['4학년 비교하며 읽기','둘이 짝·혼자','세계 바꾸며 달리기'],how:'짝 번호를 고르고<br>칠판 문을 열어요',color:'#1f6b4f',art:'chalksc'},
+    {folder:'letter-island',sem:2,unit:2,cat:'kor',title:'가나다 섬의 먹구름',desc:'먹구름이 섬의 글자를 모두 삼켰어요! 닿소리와 홀소리로 글자를 지으면 진짜가 나타나요. 우리말을 조사해 글도 써요.',
+     tags:['4학년 우리말 우리글','둘이 짝·혼자','글자 새총'],how:'짝 번호를 고르고<br>글자를 지어요',color:'#2c6a50',art:'letteris'},
     {folder:'story-relay',cat:'kor',title:'문장 무덤 릴레이',desc:'모둠 친구들과 차례로 문장을 골라 원인과 결과가 이어지는 이야기를 완성해요!',
      tags:['4학년 국어','원인과 결과','모둠 릴레이'],how:'선생님: 방 만들기<br>모둠별로 코드 넣고 참가',color:'#e0703a',art:'relay'},
     {folder:'daegu-marble/daegu',sem:1,unit:1,cat:'soc',title:'대구 한 바퀴',desc:'대구 9개 구·군을 돌며 땅을 사고 건물을 지어요. 사회 문제를 맞히면 땅값이 할인돼요!',
@@ -355,6 +372,14 @@ line:`<img src="./linerunner/thumb.webp" alt="" style="display:block;width:100%;
 omok:`<img src="./omok/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 race:`<img src="./angle-racing/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 daegu:`<img src="./daegu-marble/daegu/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
+opark:`<img src="./opinion-park/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
+letteris:`<img src="./letter-island/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
+chalksc:`<img src="./chalk-school/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
+bookst:`<img src="./book-studio/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
+memtower:`<img src="./memory-tower/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
+roboterr:`<img src="./robot-errand/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
+fogisle:`<img src="./fog-island/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
+storydet:`<img src="./story-detective/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 relay:`<img src="./story-relay/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 poly:`<img src="./polyland/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`};
 const rot=[-1.6,1.2,-.6,1.8,-1.2];const pins=['#e5484d','#3d7bff','#2fb36b','#f2a516','#a35bd6'];
@@ -400,7 +425,7 @@ for(const[k,v]of Object.entries(SECS)){const list=SITE.games.filter(g=>(g.cat||'
     if(todo&&todo.length){const t=document.createElement('div');t.className='todo';t.innerHTML='<b>🛠 준비 중</b>'+todo.map(x=>`<span>${esc(x)}</span>`).join('');b.append(t);b._todo=t}
     sec.append(b);BLOCKS.push({b,k,sem,gr});return gr};
   if(U[k]){for(const sem of [1,2]){const names=U[k][sem]||[];const gs=list.filter(g=>+g.sem===sem).sort((x,y)=>(x.unit||99)-(y.unit||99));
-      const todo=names.map((n,i)=>gs.some(g=>+g.unit===i+1)?null:`${i+1}단원 ${n}`).filter(Boolean);block(String(sem),`${sem}학기`,gs,todo)}
+      if(!names.length&&!gs.length)continue;const todo=names.map((n,i)=>gs.some(g=>+g.unit===i+1)?null:`${i+1}단원 ${n}`).filter(Boolean);block(String(sem),`${sem}학기`,gs,todo)}
     const rest=list.filter(g=>!(+g.sem===1||+g.sem===2));if(rest.length)block('0','여러 단원',rest)}
   else{const gr=block('0','',list);if(k==='play')playGrid=gr}}
 if(!playGrid){const sec=document.createElement('section');sec.className='ssec';sec.dataset.k='play';sec.style.setProperty('--sc',SECS.play.c);sec.innerHTML='<div class="grid"></div>';secsBox.append(sec);SECEL.play=sec;playGrid=sec.querySelector('.grid');BLOCKS.push({b:sec,k:'play',sem:'0',gr:playGrid})}

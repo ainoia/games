@@ -53,10 +53,12 @@
    'chilsungmon':{bg:'#202b5e',bd:'4px solid #ffd23f',ink:'#fff',tt:'#ffd23f',p:'background:#ffd23f;color:#1d2552;border:0',b:'background:#8fe3ff;color:#1d2552;border:0',ic:'#1d2552',r:20,v:'rgba(8,12,40,.66)'},
    'climate-machine':{bg:'#ffffff',bd:'4px solid #0e8583',ink:'#12343b',tt:'#0b6b6a',p:'background:#e4481f;color:#fff;border:0;box-shadow:0 4px 0 #a92f10',b:'background:#e6f4f1;border:2px solid #b7d5d0',ic:'#0e8583',r:18},
    'daegu':{bg:'#fffaf0',bd:'4px solid #7fa05f',ink:'#4a3524',tt:'#3f7d3a',p:'background:#d9533b;color:#fff;border:0;box-shadow:0 5px 0 #a93824',b:'background:#f3ead2;border:2px solid #d9c79c',ic:'#3f7d3a',r:18},
+   'fog-island':{bg:'#fbfcf8',bd:'4px solid #143f66',ink:'#143f66',tt:'#1c6a55',p:'background:#1f5f94;color:#fff;border:0;box-shadow:0 5px 0 #143f66',b:'background:#fff;border:2px solid #9ab3c6',ic:'#2f7d6b',r:18},
    'fraction-pizza':{bg:'#fdf3e1',bd:'0',ink:'#5a2e1c',tt:'#d9482f',p:'background:#e2533a;color:#fff;border:0;box-shadow:0 5px 0 #b23a25',b:'background:#fff;border:0;box-shadow:0 5px 0 #ead6b8',ic:'#2f9a55',r:22},
    'gagaball':{bg:'#fff',bd:'5px solid #cdbcff',ink:'#5b4a7a',tt:'#ff5fa2',p:'background:#ff6fae;color:#fff;border:0;box-shadow:0 5px 0 #d94e8c',b:'background:#fff4cf;border:0;color:#6a4b12;box-shadow:0 5px 0 #f0cf74',ic:'#ff5fa2',r:28},
    'gold-city':{bg:'#fff8e9',bd:'4px solid #b5472f',ink:'#4a2f1d',tt:'#a8391f',p:'background:#b5472f;color:#fff;border:0;box-shadow:0 4px 0 #7f2d1c',b:'background:#fff;border:2px solid #cdb07d',ic:'#2f7f78',r:18},
    'linerunner':{bg:'#f4faff',bd:'4px solid #9cccf3',ink:'#24425f',tt:'#2f6fc4',p:'background:#ff8a3d;color:#fff;border:0;box-shadow:0 5px 0 #d4692a',b:'background:#fff;border:3px solid #bfe0fb',ic:'#2f6fc4',r:18},
+   'nanum':{bg:'#fffaf0',bd:'5px solid #0e4a5c',ink:'#12323c',tt:'#0e4a5c',p:'background:#ff6b57;color:#2b0f0a;border:0;box-shadow:0 5px 0 #d94a38',b:'background:#d9e8e4;border:0;box-shadow:0 5px 0 #b4cdc7',ic:'#0e4a5c',r:18,v:'rgba(8,50,63,.78)'},
    'omok':{bg:'#f0cf93',bd:'8px solid #c48f45',ink:'#3a2a16',tt:'#3a2a16',p:'background:#262626;color:#fff;border:0;border-radius:40px',b:'background:#fffdf7;border:2px solid #cdb98f;border-radius:40px',ic:'#3a2a16',r:12},
    'pair-cards':{bg:'#f2e0b8',bd:'6px double #a8772c',ink:'#4a2c14',tt:'#5a3414',p:'background:#1f4f86;color:#fff3d6;border:2px solid #d9ac55',b:'background:#fff6e0;border:2px solid #b98a3a',ic:'#a8772c',r:10,f:'Hahmlet,"Noto Serif KR",serif'},
    'polyland':{bg:'#fffdf8',bd:'0',ink:'#5a4636',tt:'#e8683f',p:'background:#3dbb74;color:#fff;border:0;box-shadow:0 5px 0 #2c9259',b:'background:#fff3e2;border:0;box-shadow:0 5px 0 #ecd5b6',ic:'#4a9be0',r:20},
@@ -64,8 +66,19 @@
    'sandeul-village':{bg:'#fffef8',bd:'4px solid #1d5f86',ink:'#17324a',tt:'#23774a',p:'background:#1d5f86;color:#fff;border:0;box-shadow:0 4px 0 #113f5c',b:'background:#fff;border:2px solid #a9bdc7',ic:'#c98a12',r:18},
    'sketch10':{bg:'#fffef9',bd:'3px solid #222',ink:'#222',tt:'#e0392b',p:'background:#ffd23f;color:#222;border:3px solid #222;border-radius:14px 40px 12px 44px/40px 12px 44px 14px',b:'background:#fff;border:3px solid #222;border-radius:40px 12px 44px 14px/12px 44px 14px 40px',ic:'#222',r:4},
    'snowball':{bg:'#fff',bd:'5px solid #a9cdee',ink:'#1f3f66',tt:'#2b6cb0',p:'background:#ffc93c;color:#4a3300;border:0;box-shadow:0 5px 0 #d9a01f',b:'background:#e8f3ff;border:0;box-shadow:0 5px 0 #bcd8f2',ic:'#2b6cb0',r:24},
+   'robot-errand':{bg:'#fff3e4',bd:'4px solid #d3b190',ink:'#3b2a3f',tt:'#d6521a',p:'background:#2f5bd0;color:#fff;border:0;box-shadow:0 5px 0 #1f3f96',b:'background:#fffaf3;border:2px solid #d3b190',ic:'#2f5bd0',r:22},
+   'book-studio':{bg:'#fff9ee',bd:'4px solid #3a2436',ink:'#3a2436',tt:'#c8375d',p:'background:#c8375d;color:#fff;border:0;box-shadow:0 5px 0 #8a2140',b:'background:#fff;border:2px solid #b89aa5',ic:'#2f7560',r:20},
+   'memory-tower':{bg:'#f3f0fb',bd:'5px solid #17142b',ink:'#1f1b3a',tt:'#5a2fb8',p:'background:#ffc93c;color:#1f1b3a;border:3px solid #17142b;box-shadow:0 4px 0 #17142b',b:'background:#fff;border:3px solid #17142b',ic:'#5a2fb8',r:14,v:'rgba(20,16,48,.72)'},
+   'letter-island':{bg:'#fbf5e6',bd:'5px solid #2a2622',ink:'#2a2622',tt:'#2c6a50',p:'background:#c23b26;color:#fff;border:3px solid #2a2622;box-shadow:0 5px 0 #7d2113',b:'background:#fffaf0;border:2px solid #2a2622',ic:'#2a2622',r:18,v:'rgba(42,38,34,.7)'},
+   'chalk-school':{bg:'#fffdf4',bd:'5px solid #b9834f',ink:'#25323d',tt:'#1f6b4f',p:'background:#ffd447;color:#25323d;border:3px solid #25323d;box-shadow:0 5px 0 #c9930f',b:'background:#fff;border:2px solid #25323d',ic:'#1f6b4f',r:18,v:'rgba(14,32,26,.7)'},
+   'opinion-park':{bg:'#fffdf6',bd:'4px solid #26324f',ink:'#26324f',tt:'#e2402a',p:'background:#e2402a;color:#fff;border:0;box-shadow:0 5px 0 #a32716',b:'background:#fff;border:2px solid #9fabc6',ic:'#1f8fb5',r:18},
+   'story-detective':{bg:'#fbf3df',bd:'4px solid #33405a',ink:'#33251f',tt:'#c9402b',p:'background:#c9402b;color:#fff;border:0;box-shadow:0 5px 0 #86230f',b:'background:#fff;border:2px solid #c8ad7c',ic:'#7a4fb0',r:16},
    'story-relay':{bg:'#17493a',bd:'4px solid #ffd95a',ink:'#fff',tt:'#ffe48a',p:'background:#ffd23f;color:#20432f;border:0',b:'background:#f3ead0;color:#20432f;border:0',ic:'#20432f',r:14,v:'rgba(6,24,18,.66)'}};
   TH['angle-racing'].own='#pz';TH['rune-forest'].own='#pauseB';TH.byeolharang.self=true;
+  /* near: 게임이 오른쪽 위에 직접 만든 버튼. 전체 화면, 일시정지 버튼과 같은 모양으로 입히고 나란히 세운다
+     after: 게임 버튼을 전체 화면 버튼의 왼쪽에 둔다(없으면 오른쪽). css: 그 게임에만 더할 모양 */
+  TH.nanum.near='.top>button';TH.nanum.after=true;TH.nanum.css='body.menu .top{padding-right:114px!important}';
+  TH.linerunner.near='#soundBtn';TH.linerunner.css='@media(max-width:560px){header:has(#hud:not([hidden])){flex-wrap:wrap}header:has(#hud:not([hidden])) #title{flex:1 1 0;min-width:0;padding-right:104px}#hud:not([hidden]){order:9;flex:1 0 100%;justify-content:flex-end}}';TH['pair-cards'].near='.snd .ic';TH['pair-cards'].css='.snd{gap:6px!important}';
   var T=TH[K]||{bg:'#fffaf0',bd:'4px solid #8a6a4a',ink:'#3b2a20',tt:'#c9452f',p:'background:#c9452f;color:#fff;border:0',b:'background:#fff;border:2px solid #d8b98a',ic:'#c9452f',r:18};
 
   function build(){
@@ -79,6 +92,17 @@
      +'#c button{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:8px 18px;border-radius:'+Math.max(6,T.r-4)+'px;color:'+T.ink+';text-align:left;'+T.b+'}#c button:active{transform:translateY(2px)}#c .x{justify-content:center;'+T.p+'}</style>'
      +'<div id="w"><button class="o" id="f"></button><button class="o" id="h" aria-label="일시정지"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg></button></div>'
      +'<div id="v" hidden><div id="c" role="dialog" aria-modal="true" aria-labelledby="tl"><div id="m" class="g"><h2 id="tl"></h2><small id="nt" hidden>친구들은 계속하고 있어요.</small><button class="x" id="x">이어서 하기</button><button id="g"></button><button id="b"></button></div><div id="q" class="g" hidden><p id="t"></p><button class="x" id="n">아니요, 계속할래요</button><button id="y" style="justify-content:center">네, 갈래요</button></div></div></div>';
+    var RD=Math.min(16,Math.max(8,T.r-6));
+    if(T.near){var ns=D.createElement('style'),N=T.near;ns.textContent=N+'{box-sizing:border-box!important;height:46px!important;min-height:0!important;min-width:46px!important;margin:0!important;padding:0 13px!important;border-radius:'+RD+'px!important;background:'+T.bg+'!important;color:'+T.ink+'!important;border:2px solid '+T.ink+'!important;box-shadow:none!important;opacity:.94;font-size:18px!important;line-height:1!important;white-space:nowrap}'
+      +N+':has(>svg:only-child),'+N+'[data-bm]{width:46px!important;padding:0!important}'
+      +N+'[data-bm]{font-size:0!important;background:'+T.bg+' var(--bm) center/24px no-repeat!important}'+(T.css||'');D.head.appendChild(ns)}
+    /* 그림 글자(🔊)로 된 소리 버튼은 다른 버튼처럼 선 그림으로 바꾼다 */
+    function speaker(b){var x=b.textContent.trim(),on=/🔊/.test(x);if(!on&&!/🔇/.test(x))return;var k=on?'1':'0';if(b.dataset.bm===k)return;b.dataset.bm=k;
+      if(!b.getAttribute('aria-label'))b.setAttribute('aria-label','소리 켜고 끄기');
+      b.style.setProperty('--bm','url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="'+T.ink+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path fill="'+T.ink+'" d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="'+(on?'M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11':'M16 9.5l5 5M21 9.5l-5 5')+'"/></svg>')+'")');
+      if(!b.__bq){b.__bq=1;b.addEventListener('click',function(){nST(function(){speaker(b)},0)})}}
+    function mine(){if(!T.near)return[];return[].filter.call(D.querySelectorAll(T.near),function(e){speaker(e);var r=e.getBoundingClientRect();if(!r.width||r.top<4||r.top>140||r.right<innerWidth*.4||getComputedStyle(e).visibility==='hidden')return false;
+      var h=D.elementsFromPoint(r.left+r.width/2,r.top+r.height/2).filter(function(q){return q!==host&&q.id!=='baeum-guide'})[0];return!h||h===e||e.contains(h)||h.contains(e)}).map(function(e){return e.getBoundingClientRect()})}
     var $=function(i){return s.getElementById(i)},svg=function(d,c,z){return'<svg viewBox="0 0 24 24" width="'+z+'" height="'+z+'" fill="none" stroke="'+c+'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'};
     $('g').innerHTML=svg('M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5',T.ic,28)+'이 게임 첫 화면으로';$('b').innerHTML=svg('M3 11.5 12 4l9 7.5M6 9.5V20h12V9.5M10 20v-6h4v6',T.ic,28)+'배움 놀이터로';
     if(!fsOk)$('f').hidden=true;
@@ -99,7 +123,7 @@
     /* ---------- 버튼 자리: 글씨, 버튼, 그림과 겹치지 않는 곳을 오른쪽 위부터 찾는다 ---------- */
     var spot=null,bad=0,SEL='button,a,input,select,textarea,label,img,svg,canvas,b,i,span,p,h1,h2,h3,td,th,li,div,small,strong';
     function rects(){var w=innerWidth,h=innerHeight,o=[];D.querySelectorAll(SEL).forEach(function(e){
-        if(e===host||e===fsB)return;var r=e.getBoundingClientRect();if(!r.width||!r.height||r.top>190||r.bottom<0||r.right<w*.4||r.left>w)return;
+        if(e===host||e===fsB||T.near&&e.closest(T.near))return;var r=e.getBoundingClientRect();if(!r.width||!r.height||r.top>190||r.bottom<0||r.right<w*.4||r.left>w)return;
         var act=/^(BUTTON|A|INPUT|SELECT|TEXTAREA|LABEL|IMG|svg|CANVAS)$/.test(e.tagName),tx=false;if(!act)for(var n=e.firstChild;n;n=n.nextSibling)if(n.nodeType===3&&n.data.trim()){tx=true;break}
         if(!act&&!tx||r.width>w*.45&&r.height>h*.3)return;var c=getComputedStyle(e);if(c.visibility==='hidden'||+c.opacity<.05)return;
         if(tx){var g=D.createRange();g.selectNodeContents(e);r=g.getBoundingClientRect()}
@@ -113,6 +137,9 @@
         host.style.visibility=vis?'hidden':'visible';if(vis)return}
       var L=rects(),w=innerWidth,hit=function(p){var x=w-p[0]-bw,y=p[1],n=0;L.forEach(function(r){if(r.left<x+bw+3&&r.right>x-3&&r.top<y+49&&r.bottom>y-3)n++});return n};
       var best=null,bn=1e9;for(var y=8;y<=128&&bn;y+=10)for(var r=10;r<=w*.5;r+=8){var n=hit([r,y]);if(n<bn){bn=n;best=[r,y];if(!n)break}}
+      /* 게임 버튼 바로 옆자리가 비어 있으면 거기에 같은 높이로 선다. 비어 있지 않으면 게임 버튼을 피한 자리를 쓴다 */
+      var G=mine();if(G.length){var cw=R.clientWidth,l=1e9,rt=0,tp=G[0].top;G.forEach(function(q){l=Math.min(l,q.left);rt=Math.max(rt,q.right)});var c=T.after?cw-rt-6-bw:cw-l+6;
+        if(c>=4&&cw-c-bw>=4&&!hit([c,tp]))best=[c,tp];else{G.forEach(function(q){L.push(q)});bn=1e9;for(y=8;y<=128&&bn;y+=10)for(r=10;r<=w*.5;r+=8){n=hit([r,y]);if(n<bn){bn=n;best=[r,y];if(!n)break}}}}
       if(!spot||best[0]!==spot[0]||best[1]!==spot[1]){if(spot&&++bad<2)return;spot=best;host.style.right=best[0]+'px';host.style.top=best[1]+'px'}bad=0}
     ['fullscreenchange','webkitfullscreenchange'].forEach(function(t){D.addEventListener(t,function(){ui();nST(function(){W.dispatchEvent(new Event('resize'));place()},150)})});
     W.addEventListener('resize',function(){nST(place,60)});
