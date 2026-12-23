@@ -281,6 +281,8 @@ const SITE={
      tags:['단체전·개인전','최대 30명','동물 30종'],how:'선생님: 「경기장 열기」<br>친구들: 코드 4자리 넣고 「참가하기」',color:'#3d7bff',art:'snow'},
     {folder:'rune-forest',cat:'multi',title:'룬의 숲 서바이벌',desc:'몰려오는 몬스터를 피해 살아남아요. 레벨업할 때 문제를 맞히면 능력을 2개나 얻어요!',
      tags:['혼자 하기','문제 풀며 성장','학년·과목 선택'],how:'학년·학기·과목을 고르고 시작!<br>맞히면 능력 2개, 틀려도 1개',color:'#2fb36b',art:'rune'},
+    {folder:'winter-safety',cat:'safe',title:'출동! 겨울 안전 대장',desc:'얼음 호수, 자전거길, 우리 집, 놀이터를 지키고 안전 대장 상장을 받아요!',
+     tags:['1학년','겨울방학 안전교육','혼자 하기'],how:'주인공을 고르고<br>마을 네 곳을 지켜요',color:'#2f8fd0',art:'winters'},
     {folder:'gagaball',cat:'play',title:'가가볼 대작전',desc:'팔각형 경기장에서 공을 쳐서 친구 발에 맞히면 아웃! 마지막까지 남으면 우승이에요.',
      tags:['개인전','최대 30명','캐릭터 6종'],how:'선생님: 「경기장 열기」<br>친구들: 코드 4자리 넣고 「참가하기」',color:'#ff6b8b',art:'gaga'},
     {folder:'omok',cat:'play',title:'오목 대작전',desc:'다섯 알을 먼저 나란히 놓으면 이겨요! 봇 연습부터 1대1, 리그전, 토너먼트까지.',
@@ -329,6 +331,7 @@ pair:`<img src="./pair-cards/thumb.webp" alt="" style="display:block;width:100%;
 gasb:`<img src="./gas-balloon/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 starex:`<img src="./star-explorer/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 byeol:`<img src="./byeolharang/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
+winters:`<img src="./winter-safety/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 snow:`<img src="./snowball/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 gaga:`<img src="./gagaball/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 sk10:`<img src="./sketch10/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
@@ -344,7 +347,7 @@ relay:`<img src="./story-relay/thumb.webp" alt="" style="display:block;width:100
 poly:`<img src="./polyland/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`};
 const rot=[-1.6,1.2,-.6,1.8,-1.2];const pins=['#e5484d','#3d7bff','#2fb36b','#f2a516','#a35bd6'];
 const SECS={math:{t:'수학',i:'📐',c:'#3d7bff',d:'교과서 단원 차례대로 모았어요'},soc:{t:'사회',i:'🗺️',c:'#2f9e8f',d:'우리 지역과 사회를 배워요'},sci:{t:'과학',i:'🔬',c:'#2f9fe0',d:'실험하고 관찰하며 과학을 배워요'},
- kor:{t:'국어',i:'📖',c:'#e0703a',d:'문장과 이야기를 함께 만들어요'},multi:{t:'여러 교과',i:'🧠',c:'#a35bd6',d:'학년·학기·교과를 골라서 문제를 풀어요'},play:{t:'놀이 게임',i:'🎲',c:'#e0920a',d:'친구들과 함께 신나게 놀아요'}};
+ kor:{t:'국어',i:'📖',c:'#e0703a',d:'문장과 이야기를 함께 만들어요'},multi:{t:'여러 교과',i:'🧠',c:'#a35bd6',d:'학년·학기·교과를 골라서 문제를 풀어요'},safe:{t:'안전',i:'⛑️',c:'#d9534f',d:'나를 지키는 방법을 배워요'},play:{t:'놀이 게임',i:'🎲',c:'#e0920a',d:'친구들과 함께 신나게 놀아요'}};
 let ci=0;
 function mkCard(g){const i=ci++,el=document.createElement('article');el.className='card';el.style.setProperty('--r',rot[i%rot.length]+'deg');el.style.setProperty('--pc',pins[i%pins.length]);
   const href='./'+String(g.folder).split('/').map(encodeURIComponent).join('/')+'/';
