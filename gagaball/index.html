@@ -434,7 +434,7 @@ async function enter(m){
   }
   if(m==='player'&&NET==='peer'){const c=$('#code').value;if(c.length!==4){setConn('참가 코드 숫자 4개를 입력해 주세요.');$('#code').focus();return}code=c;waitMsg='경기장에 연결하는 중…';openPeerClient(c)}
   if(m==='host'&&NET==='peer'){code=String(1000+Math.floor(Math.random()*9000));openPeerHost()}
-  mode=m;S=null;disp.clear();lastK=-1;lastPh='';lastFx=-1;parts.length=0;trail=[];
+  mode=m;S=null;pred=null;disp.clear();lastK=-1;lastPh='';lastFx=-1;parts.length=0;trail=[];
   $('#menu').hidden=true;$('#game').hidden=false;
   $('#hCode').hidden=!(NET==='peer'&&m==='host');
   $('#hRoom').textContent=m==='solo'?'혼자 연습':NET==='room'?(ROOMS.find(r=>r[0]===roomKey)[1]+' 방'):(m==='player'?'코드 '+code:'');
@@ -472,7 +472,7 @@ function keyAxes(){if(jid!==null)return;const k=c=>keys.has(c)?1:0;let x=k('Arro
 let sent='';
 function sendInput(force){if(mode!=='player')return;const p={role:'p',nm:myName,ch:myCh,jx:+inp.jx.toFixed(2),jy:+inp.jy.toFixed(2),h:inp.h,hp:+inp.hp.toFixed(2),cg:+inp.cg.toFixed(1)};const j=JSON.stringify(p);if(!force&&j===sent)return;sent=j;
   if(nroom)nroom.presence(p).catch(()=>{});else if(conn&&conn.open)try{conn.send(p)}catch(e){}}
-setInterval(()=>sendInput(false),NET==='peer'?100:50);
+setInterval(()=>sendInput(false),50);
 
 // ---------- host simulation ----------
 let H;
@@ -546,7 +546,7 @@ function strHash(t){let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|
 function encode(){const r=v=>Math.round(v*1000),L=[...H.P.values()],sig=L.map(o=>o.id+'\u0001'+o.nm+'\u0001'+o.ch+'\u0001'+o.ci).join('\u0002'),now=performance.now(),full=NET==='room'||sig!==H.rsig||now-(H.rT||0)>2000;
   if(full){H.rsig=sig;H.rT=now;H.rh=strHash(sig)}
   return{rh:H.rh,R:full?L.map(o=>[o.id,o.nm,o.ch,o.ci]):undefined,ph:H.ph,g:H.g,b:[r(H.b.x),r(H.b.y),r(H.b.z),r(H.b.vx),r(H.b.vy)],lh:H.last||'',wl:H.wall?1:0,d:H.dbl?1:0,P:L.map(o=>[r(o.x),r(o.y),ostate(o),(o.alive&&omv(o)?1:0)+(H.t-o.ht<.5?2:0)+(oinv(o)?4:0),Math.round((o.cg||0)*10),ocd(o),orv(o),H.revOn?(o.lives||0):-1,o.kills]),bp:Math.round((H.bp||0)*10),sc:Math.round((H.sc||1)*1000),m:H.m,kx:H.kx,lk:$('#cLock').checked?1:0,k:H.k,w:H.w,wc:[H.wch|0,H.wci|0],fx:H.fx}}
-function hostSend(now){const iv=NET==='room'?33:100;if(now-H.sendT<iv)return;H.sendT=now;
+function hostSend(now){const iv=NET==='room'?33:66;if(now-H.sendT<iv)return;H.sendT=now;
   if(nroom){nroom.presence({role:'host',nm:myName,s:encode()}).catch(()=>{});return}
   if(peer&&conns.size){const msg={t:'s',s:encode()};for(const c of conns.values())if(c.open)try{c.send(msg)}catch(e){}}}
 
@@ -557,13 +557,29 @@ function decode(s){try{if(Array.isArray(s.R))ROS={h:s.rh,list:s.R.slice(0,MAXP+2
   if(s.rh!==ROS.h)return null;const Pa=Array.isArray(s.P)?s.P.slice(0,ROS.list.length):[];
   const P=Pa.map((a,i)=>{const ro=ROS.list[i],f=a[3]|0;return{id:ro.id,nm:ro.nm,ch:ro.ch,ci:ro.ci,x:clamp(+a[0]/1000||0,-1.3,1.3),y:clamp(+a[1]/1000||0,-1.3,1.3),st:a[2]|0,mv:!!(f&1),happy:!!(f&2),inv:!!(f&4),cg:clamp((a[4]|0)/10,0,1),cd:clamp(a[5]|0,0,3),rv:clamp(a[6]|0,0,9),lv:clamp(a[7]??-1,-1,5),kills:a[8]|0}});
   const wc=Array.isArray(s.wc)?s.wc:[0,0];
-  return{ph:String(s.ph),g:s.g|0,ball:{x:(+s.b[0]||0)/1000,y:(+s.b[1]||0)/1000,z:(+s.b[2]||0)/1000,vx:(+s.b[3]||0)/1000,vy:(+s.b[4]||0)/1000},lh:String(s.lh||''),sc:clamp((+s.sc||1000)/1000,.3,1),bp:clamp((s.bp|0)/10,0,1),wl:!!s.wl,dbl:!!s.d,P,m:String(s.m||'').slice(0,40),k:s.k|0,w:String(s.w||'').slice(0,6),wch:clamp(wc[0]|0,0,5),wci:Math.abs(wc[1]|0)%COLORS.length,kx:Array.isArray(s.kx)?s.kx.slice(0,12).map(String):[],lk:!!s.lk,fx:Array.isArray(s.fx)?s.fx.slice(0,8):[]}}catch(e){return null}}
+  return{t:performance.now(),ph:String(s.ph),g:s.g|0,ball:{x:(+s.b[0]||0)/1000,y:(+s.b[1]||0)/1000,z:(+s.b[2]||0)/1000,vx:(+s.b[3]||0)/1000,vy:(+s.b[4]||0)/1000},lh:String(s.lh||''),sc:clamp((+s.sc||1000)/1000,.3,1),bp:clamp((s.bp|0)/10,0,1),wl:!!s.wl,dbl:!!s.d,P,m:String(s.m||'').slice(0,40),k:s.k|0,w:String(s.w||'').slice(0,6),wch:clamp(wc[0]|0,0,5),wci:Math.abs(wc[1]|0)%COLORS.length,kx:Array.isArray(s.kx)?s.kx.slice(0,12).map(String):[],lk:!!s.lk,fx:Array.isArray(s.fx)?s.fx.slice(0,8):[]}}catch(e){return null}}
 function pickHost(){if(!nroom)return null;const hs=nroom.peers().filter(p=>p.presence&&p.presence.role==='host'&&p.presence.s).sort((a,b)=>a.peer<b.peer?-1:1);return hs[0]||null}
-function clientView(){
+let pred=null;
+function octClamp(o,lim){for(const[nx,ny]of NS){const d=o.x*nx+o.y*ny-lim;if(d>0){o.x-=nx*d;o.y-=ny*d}}}
+function clientView(dt){
   if(NET==='room'){const h=pickHost();if(!h){S=null;return null}if(h.presence!==hostPres){hostPres=h.presence;const nd=decode(h.presence.s);if(nd)S=nd;if(S&&myPeer&&S.kx.includes(myPeer)){kicked();return null}}}
   if(!S)return null;
-  const v={...S,P:S.P.map(p=>{let d=disp.get(p.id);if(!d){d={x:p.x,y:p.y};disp.set(p.id,d)}d.x+=(p.x-d.x)*.3;d.y+=(p.y-d.y)*.3;return{...p,x:d.x,y:d.y}})};
-  let db=disp.get('*ball');if(!db){db={...S.ball};disp.set('*ball',db)}for(const k of['x','y','z'])db[k]+=(S.ball[k]-db[k])*.45;v.ball=db;dispSc+=(S.sc-dispSc)*.3;v.sc=dispSc;return v}
+  const now=performance.now(),sc=S.sc||1;let mine=false;
+  const v={...S,P:S.P.map(p=>{
+    if(p.id===myPeer&&p.st===1&&S.ph!=='end'){mine=true;
+      if(!pred)pred={x:p.x,y:p.y};
+      const m=Math.hypot(inp.jx,inp.jy),k=(m>1?1/m:1)*(inp.cg>.05?.55:1);
+      pred.x+=inp.jx*k*SPEED*dt;pred.y+=inp.jy*k*SPEED*dt;octClamp(pred,A*sc-PR);
+      const ex=p.x-pred.x,ey=p.y-pred.y,e=Math.hypot(ex,ey);
+      if(e>.35){pred.x=p.x;pred.y=p.y}else{const c=m>.2?.02:.12;pred.x+=ex*c;pred.y+=ey*c}
+      return{...p,x:pred.x,y:pred.y}}
+    let d=disp.get(p.id);if(!d){d={x:p.x,y:p.y};disp.set(p.id,d)}d.x+=(p.x-d.x)*.45;d.y+=(p.y-d.y)*.45;return{...p,x:d.x,y:d.y}})};
+  if(!mine)pred=null;
+  const b=S.ball,age=Math.min(.25,Math.max(0,(now-(S.t||now))/1000)),est={x:b.x+(b.vx||0)*age,y:b.y+(b.vy||0)*age};
+  if(S.ph==='play')octClamp(est,A*sc-BR);
+  let db=disp.get('*ball');if(!db){db={...b};disp.set('*ball',db)}
+  db.x+=(est.x-db.x)*.5;db.y+=(est.y-db.y)*.5;db.z+=(b.z-db.z)*.5;db.vx=b.vx;db.vy=b.vy;v.ball=db;
+  dispSc+=(sc-dispSc)*.3;v.sc=dispSc;return v}
 
 // ---------- overlay ----------
 let lastK=-1,lastPh='',bolUntil=0;
@@ -605,14 +621,14 @@ function hostPanel(){if(performance.now()-listT<300)return;listT=performance.now
 
 // ---------- main loop ----------
 const cv=$('#cv'),gc=cv.getContext('2d');let W=0,Hh=0,dpr=1;
-function resize(){dpr=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;Hh=cv.clientHeight;cv.width=W*dpr;cv.height=Hh*dpr}
+function resize(){dpr=Math.min(1.5,devicePixelRatio||1);W=cv.clientWidth;Hh=cv.clientHeight;cv.width=W*dpr;cv.height=Hh*dpr}
 addEventListener('resize',resize);
 let prev=performance.now();
 function loop(now){const dt=Math.min(.05,(now-prev)/1000);prev=now;
   try{if(!mode)drawHero();
   else{gc.setTransform(dpr,0,0,dpr,0,0);const opt={ctl:!$('#joy').hidden};let v;
     let ai;curMe=mode==='player'?myPeer:'host';
-    if(mode==='player'){v=clientView();ai=draw(gc,W,Hh,v,myPeer,opt);overlay(v,myPeer)}
+    if(mode==='player'){v=clientView(dt);ai=draw(gc,W,Hh,v,myPeer,opt);overlay(v,myPeer)}
     else{syncPlayers();step(dt/2);step(dt/2);v=hostView();ai=draw(gc,W,Hh,v,'host',opt);overlay(v,'host');hostPanel();if(mode==='host')hostSend(now)}
     const rd=!!(ai&&ai.ready),wt=!!(ai&&ai.blocked);hb.classList.toggle('ready',rd);hb.classList.toggle('wait',wt);if(chg!==null)inp.cg=Math.min(1,(now-chg)/CHG);const cl=now<coolUntil;hb.classList.toggle('cool',cl);if(cl){hb.classList.remove('ready','wait')}hb.style.setProperty('--c',cl?(coolUntil-now)/COOL:inp.cg);const ht=cl?'쉬는 중':chg!==null?(inp.cg>=1?'발사!':'모으기'):rd?'지금!':wt?'잠깐!':'치기!';if(hbt.textContent!==ht)hbt.textContent=ht}}catch(e){console.error(e)}
   requestAnimationFrame(loop)}
