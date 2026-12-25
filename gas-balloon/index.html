@@ -40,6 +40,7 @@ button:focus-visible,input:focus-visible{outline:4px solid #1b4b8f;outline-offse
 #map{padding:0;display:block;overflow:hidden}
 #map svg.m{position:absolute;inset:0;width:100%;height:100%}
 #mapbar{position:absolute;left:0;right:0;bottom:0;padding:12px 16px max(14px,env(safe-area-inset-bottom));display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+#mine{position:absolute;left:10px;top:62px;height:min(27vh,190px);pointer-events:none}@media(orientation:portrait){#mine{left:auto;right:8px;top:74px;height:min(18vh,150px)}}
 #maphead{position:absolute;left:14px;top:12px;background:var(--paper);border-radius:18px;padding:8px 18px;border:3px solid var(--line);font-family:var(--head);font-size:20px;max-width:calc(100% - 160px)}
 .isl{cursor:pointer}.isl:focus-visible{outline:4px solid #1b4b8f}
 .off{filter:grayscale(.85) brightness(1.08);opacity:.62}
@@ -57,6 +58,10 @@ button:focus-visible,input:focus-visible{outline:4px solid #1b4b8f;outline-offse
 #tip{position:absolute;left:50%;top:56px;transform:translateX(-50%);width:min(560px,calc(100% - 300px));background:var(--paper);border:3px solid var(--line);border-radius:20px;padding:10px 18px;text-align:center;font-size:19px}
 #therm b{display:block;font-weight:400;font-size:17px}#therm.cold{background:#cfe6fb;box-shadow:0 0 0 5px #3f86cf}#therm.cold b{color:#1f5b99}#therm.hot{background:#ffe0c7;box-shadow:0 0 0 5px #e2672f}#therm.hot b{color:#a83a12}
 #therm{width:78px}
+/* 배달 비행 */
+#hud.dv #tip{font-size:21px}#hud.note #tip{background:#fff3b8;border-color:#e0a92e;font-family:var(--head);font-size:24px}
+@media(max-height:480px){#hud.dv #prog{display:none}#hud.dv #tip{top:8px;padding:6px 14px;font-size:17px;line-height:1.35;width:min(640px,calc(100% - 270px))}#hud.note #tip{font-size:20px}}
+@media(max-width:560px){#hud.dv #tip{width:calc(100% - 24px);top:64px}#hud.dv #therm{top:178px}}
 /* lab */
 #lab .card{width:min(1080px,100%);padding:18px}
 #lab .lg{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr);gap:18px;margin-top:10px}
@@ -184,9 +189,18 @@ const KEY='gasBalloon.v1';
 let S=null;
 const fresh=(num,nick)=>({pid:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),num,nick,isl:ISL.map(()=>({f:0,m:0,q:0,done:0})),cards:[],own:['sun','wood','none','kid'],deco:{env:'sun',bas:'wood',orn:'none',pal:'kid'},spent:0,first:{},end:0,dirty:0});
 let snd={m:1,e:1};
-try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.pid&&d.isl&&d.isl.length===5)S=d;snd=JSON.parse(localStorage.getItem(KEY+'.snd'))||snd}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'.snd',JSON.stringify(snd))}catch(e){}};
-const total=()=>S?S.isl.reduce((a,i)=>a+i.f+i.m+i.q,0):0, purse=()=>total()-S.spent;
+/* 태블릿 저장 공간이 꽉 차도 잃지 않게 두 곳에 저장하고, 읽을 때는 더 새로운 쪽을 쓴다 */
+const boxes=()=>['localStorage','sessionStorage'].map((k,i)=>{try{return [window[k],KEY+(i?'|'+(window.__baeumClass||'4303'):'')]}catch(e){return null}}).filter(Boolean);
+const stored=()=>boxes().map(([b,k])=>{try{const d=JSON.parse(b.getItem(k));return d&&d.pid&&d.isl&&d.isl.length===5?d:null}catch(e){return null}}).filter(Boolean).sort((a,b)=>(b.at||0)-(a.at||0))[0]||null;
+S=stored();
+try{snd=JSON.parse(localStorage.getItem(KEY+'.snd'))||snd}catch(e){}
+let TRY=0;
+const save=()=>{if(TRY)return;if(S){sync();S.at=Date.now()}boxes().forEach(([b,k])=>{try{S?b.setItem(k,JSON.stringify(S)):b.removeItem(k)}catch(e){}});try{localStorage.setItem(KEY+'.snd',JSON.stringify(snd))}catch(e){}};
+/* 같은 게임이 다른 탭에도 열려 있을 때, 오래된 화면이 새로 꾸민 열기구를 덮어쓰지 않게 한다 */
+function sync(){const d=!TRY&&S&&stored();if(!d||d.pid!==S.pid||(d.at||0)<=(S.at||0))return;
+  S.deco=d.deco;S.own=[...new Set([...S.own,...d.own])];S.spent=Math.max(S.spent,d.spent);S.cards=[...new Set([...S.cards,...d.cards])];S.first={...S.first,...d.first};S.end=S.end||d.end;if(d.dv&&(!S.dv||d.dv.run>S.dv.run))S.dv=d.dv;
+  S.isl.forEach((q,i)=>['f','m','q','done'].forEach(k=>q[k]=Math.max(q[k],d.isl[i][k])));S.at=d.at}
+const total=()=>S?S.isl.reduce((a,i)=>a+i.f+i.m+i.q,0):0, purse=()=>total()+(S.dv?S.dv.s:0)-S.spent;
 
 /* ---------- 서버(Firebase REST) ---------- */
 async function db(path,method='GET',body){
@@ -195,7 +209,7 @@ async function db(path,method='GET',body){
   finally{clearTimeout(t)}
 }
 async function send(){
-  if(!S)return;S.dirty=1;save();
+  if(!S||TRY)return;S.dirty=1;save();
   const t=Date.now(),done=S.isl.filter(i=>i.done).length;
   try{await Promise.all([db('/board/'+S.pid,'PUT',{nick:S.nick,total:total(),cards:S.cards.length,done,t}),
     db('/results/'+S.pid,'PUT',{num:S.num,nick:S.nick,total:total(),isl:S.isl.map(i=>i.done?1:0),first:S.first,t})]);S.dirty=0;save();return true}
@@ -333,7 +347,7 @@ function pal(c,p){const e=(x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,
 /* ---------- 비행 ---------- */
 let mode='title',F=null,press=false,paused=false,last=0,clock=0;
 const SPEED=172,LEN=10400,BX=200;
-function startFly(i){
+function startFly(i){$('#hud').className='';
   const a=Math.random()*6,b=Math.random()*6,calm=x=>i!==1&&i!==4?1:[0,1,2,3].reduce((m,k)=>Math.min(m,clamp(Math.max(1900+k*2050-x,x-2760-k*2050)/420,.4,1)),1),pth=x=>x<800?300:300+calm(x)*Math.min(1,(x-800)/600)*(118*Math.sin(x/430+a)+52*Math.sin(x/240+b));
   const ob=[],st=[],zn=[];
   for(let x=900,k=0;x<LEN-300;x+=112,k++)if(k%8<6)st.push({x,y:pth(x),v:1});
@@ -351,14 +365,14 @@ function startFly(i){
   mode='fly';tune='fly';press=false;ui.innerHTML='';$('#hud').hidden=false;paused=false;tip(F.wait?'화면을 꾹 누르면 불이 켜집니다. 눌러서 떠올라 볼까요?':['','찬 공기에서는 풍선이 빨리 식고, 더운 공기에서는 데워집니다.','바위와 구름 사이를 지나갑니다. 별을 따라가면 안전합니다.','건물과 드론을 조심하세요.','번개 구름을 피해 마지막 섬으로!'][i],F.wait?0:6);
 }
 let tipT=0;function tip(s,sec){const e=$('#tip');e.hidden=!s;e.textContent=s||'';tipT=sec||0}
-function hudUp(){$('#hs').textContent=F.got;$('#prog i').style.width=clamp(F.x/LEN*100,0,100)+'%';$('#therm i').style.height=F.T*100+'%';$('#therm').className=F.z?(F.z.h?'hot':'cold'):'';$('#thz').textContent=F.z?(F.z.h?'▲ 잘 뜸':'▼ 빨리 식음'):'';$('#fire').classList.toggle('on',press)}
+function hudUp(){$('#hs').textContent=F.got;$('#prog i').style.width=clamp(F.d?F.d.ok/DN*100:F.x/LEN*100,0,100)+'%';$('#therm i').style.height=F.T*100+'%';$('#therm').className=F.z?(F.z.h?'hot':'cold'):'';$('#thz').textContent=F.z?(F.z.h?'▲ 잘 뜸':'▼ 빨리 식음'):'';$('#fire').classList.toggle('on',press)}
 function fly(dt){
   const f=F;clock+=0;
   if(f.land){f.land+=dt;const k=Math.min(1,f.land/2);f.x=f.lx+k*330;f.y=lerp(f.ly,330,k*k*(3-2*k));f.T=lerp(f.T,.4,dt);press=false;if(f.land>2.5){$('#hud').hidden=true;tip('');endFly();return}hudUp();return}
   let r=press?1.45:-1.15;
   if(!press&&f.T<.12)r*=.4;
   const z=f.zn.find(z=>f.x+BX>z.x+60&&f.x+BX<z.x+z.w-60);
-  if(z!==f.z){f.z=z;if(z){sfx(z.h?'warm':'cold');tip(z.h?'더운 공기! 풍선 속 공기가 잘 식지 않아 쑥 떠오릅니다. 불을 아주 짧게 켜세요.':'찬 공기! 풍선 속 공기가 빨리 식어 가라앉습니다. 불을 더 오래 켜세요.',4.6)}}
+  if(z!==f.z){f.z=z;if(z){sfx(z.h?'warm':'cold');if(!f.d)tip(z.h?'더운 공기! 풍선 속 공기가 잘 식지 않아 쑥 떠오릅니다. 불을 아주 짧게 켜세요.':'찬 공기! 풍선 속 공기가 빨리 식어 가라앉습니다. 불을 더 오래 켜세요.',4.6)}}
   f.zv=lerp(f.zv||0,z?(z.h?1:-1):0,1-Math.exp(-dt*4));r+=f.zv*.5;
   f.T=clamp(f.T+r*dt,0,1);
   let tv=(.5-f.T)*2*215-f.zv*45;
@@ -374,6 +388,7 @@ function fly(dt){
     for(const[x,y,rr]of cs){if(o.k==='rock'||o.k==='build'){const w=o.k==='rock'?16+Math.max(0,y-o.y)*.22:34;h=h||(y+rr>o.y+4&&Math.abs(x-o.x)<w+rr*.75)}else if(o.k==='hang')h=h||(y-rr<o.y-6&&Math.abs(x-o.x)<46+rr*.6);else h=h||Math.hypot(x-o.x,(y-o.y)*1.2)<rr+(o.k==='bird'?15:28)}
     if(h){const l=Math.min(3,f.got);f.got-=l;f.inv=1.6;f.hit++;sfx('hit');f.vy*=-.4;f.fx.push({x:bx,y:f.y-50,t:1.1,s:l?'별 -'+l:'앗!',c:'#fff'});break}}
   f.fx=f.fx.filter(e=>(e.t-=dt)>0);
+  if(f.d){dvFly(dt);if(F)hudUp();return}
   if(f.x>LEN){f.land=.001;f.lx=f.x;f.ly=f.y;tip(ISL[f.i].n+'에 도착했습니다!');sfx('ok')}
   hudUp();
 }
@@ -410,7 +425,7 @@ function drawFly(t){
     g.fillStyle='#fff';g.strokeStyle=z.h?'#8f3312':'#1f4a80';g.lineWidth=7;g.lineJoin='round';g.font="38px Jua,'Apple SD Gothic Neo','Noto Sans KR',sans-serif";g.textAlign='center';const n=z.h?'더운 공기':'찬 공기',X=clamp(VW/2,x+120,x+z.w-120);g.strokeText(n,X,178);g.fillText(n,X,178)});
   f.ob.forEach(o=>{const x=o.x-f.x;if(x>-90&&x<VW+90)drawObs(o,x,t)});
   f.st.forEach(s=>{const x=s.x-f.x;if(s.g||x<-30||x>VW+30)return;const r=s.v>1?21:12,b=Math.sin(t*3+s.x)*2;g.lineJoin='round';star(g,x,s.y+b,r,s.v>1?'#ffe27a':'#fbcd5a');g.strokeStyle='#a5672a';g.lineWidth=1.8;g.stroke();star(g,x-r*.1,s.y+b-r*.12,r*.5,'rgba(255,252,226,.75)')});
-  if(f.x>LEN-VW)island(LEN+BX+330-f.x,440,1.15,f.i);
+  if(f.d)dvDraw(t);else if(f.x>LEN-VW)island(LEN+BX+330-f.x,440,1.15,f.i);
   if(Math.abs(f.vy)>235){const d=f.vy>0?-1:1;g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=4;g.lineCap='round';[-34,-12,12,34].forEach((q,n)=>{const y=f.y+(d<0?-62:112)+d*((t*160+n*17)%22);g.beginPath();g.moveTo(BX+q,y);g.lineTo(BX+q,y+d*(26+n%2*14));g.stroke()})}
   if(!(f.inv>0&&(t*12|0)&1)){const v=f.zv||0,av=Math.abs(v);if(av>.05){const G=g.createRadialGradient(BX,f.y,20,BX,f.y,86);G.addColorStop(0,v>0?`rgba(255,190,70,${.85*av})`:`rgba(225,244,255,${.9*av})`);G.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=G;g.beginPath();g.arc(BX,f.y,86,0,7);g.fill()}
     balloon(g,BX+(v<0?Math.sin(t*38)*1.6*av:0),f.y,1,S.deco,f.T+v*.75,press,t);
@@ -425,13 +440,14 @@ function loop(ts){
   if(burnG)burnG.gain.setTargetAtTime(mode==='fly'&&press&&!paused?.5:0,AC.currentTime,.05);
   g.setTransform(Z*D,0,0,Z*D,0,OY*Z*D);g.imageSmoothingQuality='high';
   if(mode==='fly'&&F)drawFly(clock);
-  else{const li=mode==='lab'||mode==='quiz'||mode==='result'?labI:0;if(!bg(mode==='title'?'title':'b'+li,0,true))scene(TH[li],clock*26,clock);if(mode==='title'){const de=S?S.deco:{env:'sun',bas:'wood',orn:'flag',pal:'kid'};balloon(g,VW*.17,W>H?118+Math.sin(clock)*9:60+Math.sin(clock)*9,1.25,de,.5+Math.sin(clock)*.4,Math.sin(clock)>.3,clock);balloon(g,VW*.79,150+Math.sin(clock*.8+2)*9,.62,{env:'sea',bas:'blue',orn:'bow',pal:'cat'},.5,false,clock)}}
+  else{const li=mode==='lab'||mode==='quiz'||mode==='result'||mode==='dend'?labI:0;if(!bg(mode==='title'?'title':'b'+li,0,true))scene(TH[li],clock*26,clock);if(mode==='title'){const de=S?S.deco:{env:'sun',bas:'wood',orn:'flag',pal:'kid'};balloon(g,VW*.17,W>H?118+Math.sin(clock)*9:60+Math.sin(clock)*9,1.25,de,.5+Math.sin(clock)*.4,Math.sin(clock)>.3,clock);balloon(g,VW*.79,150+Math.sin(clock*.8+2)*9,.62,{env:'sea',bas:'blue',orn:'bow',pal:'cat'},.5,false,clock)}}
 }
 const down=e=>{if(mode==='fly'&&!paused&&!e.target.closest?.('#top,#modal')){press=true;e.preventDefault()}audio()};
 addEventListener('pointerdown',down,{passive:false});['pointerup','pointercancel','blur'].forEach(n=>addEventListener(n,()=>press=false));
 addEventListener('keydown',e=>{if(e.code==='Space'&&mode==='fly'&&!paused){press=true;e.preventDefault()}});addEventListener('keyup',e=>{if(e.code==='Space')press=false});
 addEventListener('contextmenu',e=>e.preventDefault());
-document.addEventListener('visibilitychange',()=>{press=false;if(document.hidden){if(mode==='fly'&&!paused)pause();AC&&AC.suspend()}else AC&&AC.resume()});
+document.addEventListener('visibilitychange',()=>{press=false;if(document.hidden){if(mode==='fly'&&!paused)pause();AC&&AC.suspend()}else{Object.keys(ENVC).forEach(k=>delete ENVC[k]);bgC=null;sync();AC&&AC.resume()}});
+addEventListener('pageshow',e=>{if(e.persisted){sync();if(mode==='map')map()}});
 
 /* ---------- 화면들 ---------- */
 let toT;function toast(s){const e=$('#toast');e.textContent=s;e.hidden=false;clearTimeout(toT);toT=setTimeout(()=>e.hidden=true,2600)}
@@ -442,7 +458,7 @@ function title(){
   <div class="card" style="margin:0 auto">${S?`<div class="row c"><button class="btn" id="go">${esc(S.nick)} 탐험 이어 하기</button><button class="btn w" id="new">처음부터 하기</button></div>`:
   `<div class="form"><label>번호<input id="num" type="number" inputmode="numeric" min="1" max="40" style="width:100px"></label><label>별명 (이름 대신)<input id="nick" maxlength="8" autocomplete="off" style="width:220px"></label><button class="btn" id="start">탐험 시작</button></div><p class="msg" id="err"></p>`}
   <div class="row c" style="margin-top:12px"><button class="btn w" id="bd">반 기록판</button><button class="btn w" id="tc">선생님 화면</button></div></div></div>`;
-  on({'#go':map,'#bd':board,'#tc':teacher,'#new':()=>confirmBox('처음부터 할까요?','이 태블릿에 있는 별과 도감이 모두 사라집니다.','처음부터 하기',()=>{S=null;try{localStorage.removeItem(KEY)}catch(e){}title()}),
+  on({'#go':map,'#bd':board,'#tc':teacher,'#new':()=>confirmBox('처음부터 할까요?','이 태블릿에 있는 별과 도감이 모두 사라집니다.','처음부터 하기',()=>{S=null;save();title()}),
    '#start':()=>{const n=+$('#num').value,k=$('#nick').value.trim();if(!(Number.isInteger(n)&&n>=1&&n<=40))return $('#err').textContent='번호를 1부터 40 사이의 수로 써 주세요.';if(!k)return $('#err').textContent='기록판에 보일 별명을 써 주세요.';S=fresh(n,k);save();map()}});
 }
 function map(){
@@ -455,13 +471,15 @@ function map(){
    ${mapIsl(i,open)}
    ${i===nx?`<g class="pin" transform="translate(0 ${-SURF[i]*.78-8})"><circle cy="-22" r="13" fill="#d9503f" stroke="#fffaf0" stroke-width="3"/><path d="M-12 -17L0 4L12 -17Z" fill="#d9503f"/><circle cy="-22" r="5" fill="#fffaf0"/></g>`:''}
    <rect x="-74" y="44" width="148" height="${d.done?58:38}" rx="13" fill="#fff8ea" stroke="#e4d3b4" stroke-width="3"/><text y="70" text-anchor="middle" font-size="22" font-family="Jua,sans-serif" fill="#3b3350">${open?`${i+1}. ${s.n}`:'잠김'}</text>${d.done?`<text y="93" text-anchor="middle" font-size="17" font-family="Jua,sans-serif" fill="#8a5a10">★ ${sum}</text>`:''}</g>`}).join('')}</svg>
-  <div id="maphead">${esc(S.nick)} · 모은 별 ${total()}개</div>
-  <div id="mapbar"><button class="btn" id="fly">${nx<0?'섬을 골라 다시 탐험하기':`${ISL[nx].n}으로 출발`}</button><button class="btn b" id="dx">기체 도감 ${S.cards.length}/9</button><button class="btn g" id="sh" ${S.isl[0].done?'':'disabled'}>열기구 꾸미기</button><button class="btn w" id="bd">반 기록판</button></div></div>`;
-  if(nx<0)$('#fly').disabled=true;
+  <canvas id="mine" width="200" height="250" aria-label="내가 꾸민 열기구"></canvas><div id="maphead">${esc(S.nick)} · 모은 별 ${total()}개</div>
+  <div id="mapbar"><button class="btn" id="fly">${nx<0?'기체 배달 비행':`${ISL[nx].n}으로 출발`}</button><button class="btn b" id="dx">기체 도감 ${S.cards.length}/9</button><button class="btn g" id="sh" ${S.isl[0].done?'':'disabled'}>열기구 꾸미기</button><button class="btn w" id="bd">반 기록판</button></div></div>`;
+  mine();
   const go=i=>{if(i>0&&!S.isl[i-1].done)return toast('앞의 섬을 먼저 탐험해 주세요.');startFly(i)};
-  on({'#fly':()=>go(nx),'#dx':dex,'#sh':shop,'#bd':board,'.isl':(e,el)=>go(+el.dataset.i)});
+  on({'#fly':()=>nx<0?delivery():go(nx),'#dx':dex,'#sh':shop,'#bd':board,'.isl':(e,el)=>go(+el.dataset.i)});
   document.querySelectorAll('.isl').forEach(e=>e.onkeydown=k=>{if(k.key==='Enter')go(+e.dataset.i)});
 }
+/* 지도에서도 지금 타는 열기구가 보이게 */
+function mine(){const c=$('#mine');if(!c)return;if(!IM.env||!IM['k_'+S.deco.bas]||!IM['p_'+S.deco.pal])return setTimeout(()=>c.isConnected&&mine(),200);const x=c.getContext('2d');x.clearRect(0,0,200,250);balloon(x,100,104,1.18,S.deco,.5,false,1)}
 const mapIsl=(i,open)=>{const A=window.ART,im=IM['i'+i];if(!A||!A['i'+i])return islArt(i);const w=im?im.width:245,h=im?im.height:270,q=.78;
   return `<g class="${open?'bob':'off'}" style="animation-delay:${-i*.7}s"><image href="${A['i'+i]}" x="${-w*q/2}" y="${-SURF[i]*q}" width="${w*q}" height="${h*q}"/></g>`};
 const islArt=i=>[
@@ -471,7 +489,7 @@ const islArt=i=>[
  '<rect x="-40" y="-34" width="26" height="32" fill="#fff8ea"/><path d="M-44 -32L-27 -52L-10 -32Z" fill="#d9503f"/><rect x="-6" y="-50" width="24" height="48" fill="#8f5b52"/><rect x="22" y="-28" width="22" height="26" fill="#f6d28d"/>',
  '<path d="M-10 -50h20v16l18 26q3 7-5 7h-46q-8 0-5-7l18-26z" fill="#eaf5f4" stroke="#6d4a55" stroke-width="3"/><path d="M-19 -18h38l7 11q2 4-3 4h-46q-5 0-3-4z" fill="#d9705f"/>'][i];
 function modal(h){const m=$('#modal');m.innerHTML=h;m.hidden=false;m.scrollTop=0;on({'#modal .x':closeM})}
-function closeM(){$('#modal').hidden=true;$('#modal').innerHTML='';if(paused){paused=false;press=false}}
+function closeM(){if(mode==='map')mine();$('#modal').hidden=true;$('#modal').innerHTML='';if(paused){paused=false;press=false}}
 function confirmBox(t,s,ok,f){modal(`<div class="card" style="width:480px"><h2>${t}</h2><p>${s}</p><div class="row"><button class="btn" id="yy">${ok}</button><button class="btn w x">그만두기</button></div></div>`);on({'#yy':()=>{closeM();f()}})}
 function pause(){
   if(!$('#modal').hidden)return;paused=true;press=false;
@@ -487,7 +505,7 @@ const rider=h=>(window.ART||{})['p_'+S.deco.pal]?`<img src="${window.ART['p_'+S.
 function shop(){
   modal(`<div class="card wide"><div class="row" style="justify-content:space-between"><h2 style="font-size:30px">열기구 꾸미기</h2><div class="row"><span class="h" style="font-size:22px">쓸 수 있는 별 ${purse()}개</span><button class="btn w x">닫기</button></div></div><p style="margin:4px 0 10px">별을 써도 기록판 점수는 줄지 않습니다.</p><div class="shop"><canvas id="pv" width="520" height="640" style="width:100%;max-width:260px;background:#cfeaf0;border-radius:18px;margin:0 auto;position:sticky;top:0;align-self:start;z-index:2"></canvas><div>${Object.keys(SHOP).map(c=>`<h3 style="margin:10px 0 6px">${SHOPN[c]}</h3><div class="its">${SHOP[c].map(([k,n,p])=>{const own=S.own.includes(k),onn=S.deco[c]===k;return `<button class="it ${onn?'on':''}" data-c="${c}" data-k="${k}" data-p="${p}" ${!own&&purse()<p?'disabled':''}>${thumb(c,k)}${n}<small>${onn?'쓰는 중':own?'갖고 있음':'별 '+p+'개'}</small></button>`}).join('')}</div>`).join('')}</div></div></div>`);
   const c=$('#pv').getContext('2d');balloon(c,260,238,3.6,S.deco,.5,true,1);
-  on({'.it':(e,b)=>{const{c,k,p}=b.dataset;if(!S.own.includes(k)){if(purse()<+p)return;S.spent+=+p;S.own.push(k);sfx('big')}S.deco[c]=k;save();const y=$('#modal').scrollTop;shop();$('#modal').scrollTop=y}});
+  on({'.it':(e,b)=>{sync();const{c,k,p}=b.dataset;if(!S.own.includes(k)){if(purse()<+p)return;S.spent+=+p;S.own.push(k);sfx('big')}S.deco[c]=k;save();const y=$('#modal').scrollTop;shop();$('#modal').scrollTop=y}});
 }
 async function board(){
   modal(`<div class="card" style="width:600px"><div class="row" style="justify-content:space-between"><h2 style="font-size:30px">반 기록판</h2><button class="btn w x">닫기</button></div><div id="bl"><p>기록을 불러오는 중입니다.</p></div></div>`);
@@ -530,6 +548,75 @@ async function tview(){
   const hard=Q.flat().filter(q=>st[q[0]]&&st[q[0]][0]).sort((x,y)=>st[y[0]][0]/st[y[0]][1]-st[x[0]][0]/st[x[0]][1]).slice(0,5);
   b.innerHTML=`<p>섬 칸은 처음에 바로 맞힌 문제 수입니다. (맞힌 수/푼 수)</p><div class="scroll"><table><tr><th>번호</th><th>별명</th><th>마친 섬</th>${ISL.map(i=>`<th>${i.n}</th>`).join('')}<th>별</th></tr>${a.map(v=>`<tr><td>${+v.num||'-'}</td><td>${esc(String(v.nick).slice(0,8))}</td><td>${Object.values(v.isl||{}).filter(x=>x===1).length}/5</td>${ISL.map((_,i)=>`<td>${sc(v,i)}</td>`).join('')}<td>${+v.total||0}</td></tr>`).join('')}</table></div>
   <h3 style="margin-top:18px">많이 틀린 문제</h3>${hard.length?`<table><tr><th style="text-align:left">문제</th><th>처음에 틀린 비율</th></tr>${hard.map(q=>`<tr><td style="text-align:left">${q[1]}</td><td>${Math.round(st[q[0]][0]/st[q[0]][1]*100)}% (${st[q[0]][0]}/${st[q[0]][1]}명)</td></tr>`).join('')}</table>`:'<p>처음에 틀린 문제가 아직 없습니다.</p>'}`;
+}
+
+/* ---------- 기체 배달 비행: 다섯 섬을 마친 뒤 여는 복습 활동 ---------- */
+/* [번호, 배달 쪽지, 정답, 다른 보기들, 까닭]. 정답이 둘이 될 수 있는 기체는 보기에 넣지 않는다 */
+const GASN=['산소','이산화 탄소','헬륨','질소','네온','수소'];
+const NOTE=[
+ ['o1','숨쉬기 힘든 환자의 호흡 장치에 넣을 기체','산소',['이산화 탄소','헬륨','네온','수소'],'산소는 숨 쉴 때 필요합니다.'],
+ ['o2','향불의 불꽃을 크게 만드는 기체','산소',['이산화 탄소','헬륨','질소','네온'],'산소는 다른 물질이 타는 것을 돕습니다.'],
+ ['o3','금속을 자르거나 붙일 때 쓰는 기체','산소',['이산화 탄소','헬륨','질소','네온'],'산소는 다른 물질이 타는 것을 돕습니다.'],
+ ['c1','불을 끄는 소화기에 넣을 기체','이산화 탄소',['산소','수소','네온','헬륨'],'이산화 탄소는 불을 끄게 합니다.'],
+ ['c2','석회수를 뿌옇게 만드는 기체','이산화 탄소',['산소','수소','질소','헬륨'],'석회수를 뿌옇게 만드는 것은 이산화 탄소입니다.'],
+ ['c3','톡 쏘는 탄산음료에 넣을 기체','이산화 탄소',['산소','수소','네온','헬륨'],'탄산음료에는 이산화 탄소가 들어 있습니다.'],
+ ['h1','하늘로 떠오르는 풍선에 넣을 기체','헬륨',['이산화 탄소','산소','질소','네온'],'헬륨은 공기보다 훨씬 가볍습니다.'],
+ ['h2','비행선에 넣을, 가볍고 불에 타지 않는 기체','헬륨',['이산화 탄소','산소','수소'],'헬륨은 가볍고 불에 타지 않습니다.'],
+ ['n1','과자가 부서지지 않게 봉지에 넣을 기체','질소',['수소','네온','산소'],'질소는 음식의 맛과 모양을 지켜 줍니다.'],
+ ['n2','공기에 가장 많이 들어 있는 기체','질소',['산소','이산화 탄소','헬륨','수소'],'공기의 대부분은 질소입니다.'],
+ ['e1','전기를 흘리면 빛나는 간판에 넣을 기체','네온',['산소','이산화 탄소','질소','수소'],'네온은 전기를 흘려 주면 빛을 냅니다.'],
+ ['s1','달릴 때 물이 나오는 자동차에 넣을 기체','수소',['이산화 탄소','헬륨','질소','네온'],'수소 자동차는 달릴 때 물이 나옵니다.'],
+ ['s2','매우 가볍고 잘 타서 로켓 연료로 쓰는 기체','수소',['이산화 탄소','헬륨','질소','네온'],'수소는 매우 가볍고 잘 탑니다.']];
+const BIG=['커진다','작아진다','그대로'],HVY=['늘어난다','줄어든다','그대로'];
+const NOTE2=[
+ ['p1','풍선 씌운 병을 뜨거운 물에 넣으면 풍선은?','커진다',BIG,'온도가 높아지면 기체의 부피가 커집니다.'],
+ ['p2','풍선 씌운 병을 얼음물에 넣으면 풍선은?','작아진다',BIG,'온도가 낮아지면 기체의 부피가 작아집니다.'],
+ ['p3','막은 주사기를 세게 누르면 공기의 부피는?','작아진다',BIG,'기체는 세게 누르면 부피가 작아집니다.'],
+ ['p4','비행기가 높이 올라가면 과자 봉지의 부피는?','커진다',BIG,'높은 곳은 압력이 낮아 기체의 부피가 커집니다.'],
+ ['p5','바람 빠진 축구공에 공기를 더 넣으면 무게는?','늘어난다',HVY,'기체도 무게가 있습니다.'],
+ ['p6','공기가 가득 찬 페트병에서 공기를 빼면 무게는?','줄어든다',HVY,'빠져나간 공기의 무게만큼 가벼워집니다.'],
+ ['p7','물속의 공기 방울이 위로 올라가면 크기는?','커진다',BIG,'위로 갈수록 압력이 낮아져 부피가 커집니다.']];
+const LANE=[190,335,480],DN=8,DVN=['새내기 배달원','씩씩한 배달원','으뜸 배달원','전설의 배달원'];
+const dv=()=>S.dv||(S.dv={n:0,s:0,lv:1,run:0}),dvn=()=>DVN[Math.min(3,dv().n/16|0)],allDone=()=>S.isl.every(x=>x.done);
+function delivery(){$('#hud').className='dv';
+  const d=dv(),g1=shuf(NOTE),pick=[],seen={};
+  for(const q of g1)if(!seen[q[2]]&&pick.length<5){seen[q[2]]=1;pick.push(q)}
+  const qs=shuf([...pick,...shuf(NOTE2).slice(0,DN-5)]);
+  F={i:d.run%5,x:0,y:300,vy:0,T:.5,ob:[],st:[],zn:[],got:0,inv:0,fx:[],land:0,wait:false,tip:0,hit:0,max:0,
+    d:{lv:d.lv,qs,ok:0,one:0,miss:{},q:null,gx:0,op:[],lane:1,ft:0}};
+  mode='fly';tune='fly';press=false;ui.innerHTML='';$('#hud').hidden=false;paused=false;
+  tip(['','배달 쪽지에 맞는 방울을 싣고 날아가세요!','2단계! 새를 피하며 배달하세요.','3단계! 찬 공기와 더운 공기를 뚫고 배달하세요.'][d.lv]);F.d.ft=3;
+}
+/* 다음 쪽지를 꺼내고 방울 세 개를 앞에 놓는다. 방울은 다가오기 전까지 화면 오른쪽에 머물러 미리 읽을 수 있다 */
+const noteOn=v=>$('#hud').classList.toggle('note',v);
+function dvNext(){noteOn(true);const f=F,d=f.d,q=d.qs[0];d.q=q;d.op=shuf(NOTE2.includes(q)?q[3]:[q[2],...shuf(q[3]).slice(0,2)]);d.gx=f.x+BX+(d.lv===1?1330:1200);tip(q[1]);sfx('tap')}
+function dvFly(dt){const f=F,d=f.d;
+  if(!d.q){if((d.ft-=dt)<=0){if(d.qs.length)dvNext();else dvEnd()}return}
+  d.lane=LANE.reduce((b,y,i)=>Math.abs(y-f.y-25)<Math.abs(LANE[b]-f.y-25)?i:b,0);
+  if(f.x+BX<d.gx)return;
+  const q=d.q,a=d.op[d.lane],ok=a===q[2],first=!d.miss[q[0]];d.q=null;d.qs.shift();noteOn(false);
+  if(ok){d.ok++;const v=first?10:5;if(first)d.one++;f.got+=v;sfx('win');f.fx.push({x:f.x+BX,y:f.y-40,t:1.2,s:'배달 성공 +'+v,c:'#fff6cf'});tip('배달 성공! '+q[4]);d.ft=d.qs.length?2.8:3.2}
+  else{d.miss[q[0]]=q;d.qs.push(q);sfx('no');tip(`정답은 「${q[2]}」입니다. ${q[4]} 이 쪽지는 나중에 다시 나옵니다.`);d.ft=5.5}
+  if(!d.qs.length)return;
+  /* 쪽지를 읽지 않는 사이에만 별과 새가 나온다 */
+  const x0=f.x+BX+260,c=130+Math.random()*250;for(let k=0;k<5;k++)f.st.push({x:x0+k*75,y:c+Math.sin(k*.9)*45,v:1});
+  if(d.lv>1){const y=c>250?c-150:c+165;f.ob.push({k:'bird',x:x0+190,y,b:y,a:16,s:Math.random()*6})}
+  if(d.lv>2)f.zn=[{x:f.x+BX+(ok?760:1200),w:600,h:Math.random()<.5}];
+}
+function dvDraw(t){const f=F,d=f.d;if(!d.q)return;/* 불 켜기 단추에 가리지 않는 자리 */const gx=Math.min(d.gx-f.x,VW-(600+OY-140/Z<550?140/Z+76:90));
+  g.save();g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+  LANE.forEach((y,i)=>{const on=i===d.lane,Y=y+Math.sin(t*2+i*2)*4,R=on?70:63;
+    if(on){g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=5;g.setLineDash([4,15]);g.lineCap='round';g.beginPath();g.moveTo(BX+58,f.y+25);g.lineTo(gx-R-8,Y);g.stroke();g.setLineDash([])}
+    const G=g.createRadialGradient(gx-18,Y-22,6,gx,Y,R);G.addColorStop(0,'rgba(255,255,255,.98)');G.addColorStop(1,on?'rgba(255,226,140,.97)':'rgba(214,236,246,.94)');
+    g.fillStyle=G;g.strokeStyle=on?'#c4702b':'#5b8fb0';g.lineWidth=on?5:3;g.beginPath();g.arc(gx,Y,R,0,7);g.fill();g.stroke();
+    g.fillStyle='#3b3350';const w=d.op[i].split(' '),m=Math.max(...w.map(v=>v.length)),s=m>4?23:m>3||w.length>1?29:36;g.font=s+"px Jua,'Apple SD Gothic Neo','Noto Sans KR',sans-serif";w.forEach((v,k)=>g.fillText(v,gx,Y+(k-(w.length-1)/2)*(s+3)+2))});
+  g.restore()}
+function dvEnd(){
+  const d=F.d,v=dv(),got=F.got,ms=Object.values(d.miss),was=dvn(),up=d.one>=6&&d.lv<3;
+  v.n+=DN;v.s+=got;v.run++;if(up)v.lv=d.lv+1;save();
+  mode='dend';tune='map';labI=F.i;F=null;press=false;$('#hud').hidden=true;tip('');sfx('win');
+  ui.innerHTML=`<div class="scr"><div class="card pop" style="width:min(760px,100%);text-align:center">${rider(96)}<h2 style="font-size:32px">배달 ${DN}개 완료!</h2><p class="h" style="font-size:23px;margin:6px 0">한 번에 맞힌 배달 ${d.one}/${DN} · 별 ${got}개</p><p style="margin:4px 0">지금까지 배달 ${v.n}개 · <b>${dvn()}</b>${was!==dvn()?' (새 이름을 얻었습니다!)':''}</p><p style="margin:4px 0">배달로 얻은 별은 열기구 꾸미기에 쓸 수 있습니다.</p>${ms.length?`<h3 style="margin:14px 0 6px">다시 볼 쪽지</h3><div style="text-align:left">${ms.map(q=>`<div class="fb" style="margin:0 0 8px">${q[1]}<br><b>${q[2]}</b> ${q[4]}</div>`).join('')}</div>`:''}<div class="row c" style="margin-top:14px"><button class="btn" id="again">${up?`${v.lv}단계 배달하기`:'한 번 더 배달하기'}</button><button class="btn g" id="sh">열기구 꾸미기</button><button class="btn w" id="ok">섬 지도로</button></div></div></div>`;
+  on({'#again':delivery,'#sh':shop,'#ok':map});
 }
 
 /* ---------- 섬 실험 ---------- */
@@ -666,12 +753,15 @@ function result(i){
 }
 function ending(){
   mode='end';S.end=1;save();sfx('win');const f=Object.values(S.first);
-  ui.innerHTML=`<div class="scr"><div class="card pop" style="width:min(820px,100%);text-align:center">${rider(120)}<div class="h" style="color:#8a5a10;font-size:21px">기체 탐험대 인증서</div><h2 style="font-size:36px;margin:4px 0">${esc(S.nick)} 대원</h2><p>다섯 섬을 모두 탐험하고 기체의 비밀을 밝혀냈습니다.</p><ul class="task" style="text-align:left">${ISL.map(s=>`<li class="ok"><b>✓</b><span style="color:var(--ink)">${s.find}</span></li>`).join('')}</ul><p class="h" style="font-size:24px">모은 별 ${total()}개 · 처음에 맞힌 문제 ${f.filter(x=>x).length}/${f.length}</p><div class="row c"><button class="btn" id="ok">섬 지도로</button><button class="btn b" id="bd">반 기록판</button></div></div></div>`;
-  on({'#ok':map,'#bd':board});
+  ui.innerHTML=`<div class="scr"><div class="card pop" style="width:min(820px,100%);text-align:center">${rider(120)}<div class="h" style="color:#8a5a10;font-size:21px">기체 탐험대 인증서</div><h2 style="font-size:36px;margin:4px 0">${esc(S.nick)} 대원</h2><p>다섯 섬을 모두 탐험하고 기체의 비밀을 밝혀냈습니다.</p><ul class="task" style="text-align:left">${ISL.map(s=>`<li class="ok"><b>✓</b><span style="color:var(--ink)">${s.find}</span></li>`).join('')}</ul><p class="h" style="font-size:24px">모은 별 ${total()}개 · 처음에 맞힌 문제 ${f.filter(x=>x).length}/${f.length}</p><div class="row c"><button class="btn" id="dg">기체 배달 비행 하기</button><button class="btn w" id="ok">섬 지도로</button><button class="btn b" id="bd">반 기록판</button></div><p style="margin:12px 0 0">배달 비행이 열렸습니다! 친구들을 기다리며 배달 쪽지를 풀어 보세요.</p></div></div>`;
+  on({'#dg':delivery,'#ok':map,'#bd':board});
 }
 addEventListener('resize',()=>{if(mode==='map'&&$('#modal').hidden)map()});
 addEventListener('online',()=>S&&S.dirty&&send());
-size();title();if(S&&S.dirty)send();requestAnimationFrame(loop);
+size();
+/* 선생님 미리 해 보기: 주소 끝에 #baedal 을 붙이면 섬을 마치지 않아도 배달 비행이 열리고, 기록은 저장하지 않는다 */
+if(location.hash==='#baedal'){TRY=1;S=fresh(0,'미리 보기');S.isl.forEach(q=>{q.f=80;q.m=30;q.q=40;q.done=1})}
+title();if(S&&S.dirty)send();requestAnimationFrame(loop);
 </script>
 </body>
 </html>

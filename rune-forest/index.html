@@ -107,7 +107,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <div class="sec"><h3>모험 시간</h3><div class="seg" data-k="dur"></div></div>
     <div class="sec"><h3>난이도</h3><div class="seg" data-k="diff"></div></div>
     <button class="go" id="goB" type="button">모험 시작!</button>
-    <p class="rule">레벨 업 문제를 맞히면 능력 <b>1개</b>, 틀리면 능력을 얻지 못해요. 1분마다 보스가 나타나 스킬을 써요! 바닥의 빨간 표시를 피하세요.</p>
+    <p class="rule">레벨 업 문제를 맞히면 능력 <b>1개</b>(레벨이 한꺼번에 오르면 <b>2개</b>), 틀리면 능력을 얻지 못해요. 능력을 모두 완성하면 문제는 가끔만 나와요. 1분마다 보스가 나타나 스킬을 써요! 바닥의 빨간 표시를 피하세요.</p>
     <div class="row2" style="margin-top:8px"><button class="btn alt book" type="button" data-book>📜 스킬 조합 보기</button><button class="btn alt book" id="rkO" type="button">🏆 순위표 보기</button></div>
   </div>
 </div>
@@ -165,7 +165,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <div class="lvh"><span class="badge" id="lvBadge">레벨 업!</span><span class="tag" id="lvTag"></span><button class="tag tb" type="button" data-book>📜 조합 보기</button><button class="tag tb pb" id="padB" type="button" aria-pressed="false">✏️ 연습장</button></div>
     <div class="lvbody"><div class="lvq">
     <div id="qA">
-      <p class="qh">맞히면 능력 <b>1개</b>를 얻고, 틀리면 얻지 못해요</p>
+      <p class="qh">맞히면 능력 <b id="tkN">1개</b>를 얻고, 틀리면 얻지 못해요</p>
       <h2 id="qT"></h2>
       <div class="qo" id="qO"></div>
     </div>
@@ -1973,10 +1973,10 @@ let G=null;
 const need=l=>Math.round(8+l*6.5+Math.max(0,l-12)*6);
 const XPM={5:1.6,10:1.1,15:.9};
 const pl=k=>G.p[k]||0;
-function recalc(){const b=HEROES[G.hero].b;G.st={might:1.3+.12*pl('might')+(b.might||0),cd:1-.08*pl('cd'),area:1+.1*pl('area')+(b.area||0),spd:150*(1+.1*pl('spd')+(b.spd||0)),magnet:95*(1+.3*pl('magnet')),regen:.4*pl('regen')+(b.regen||0),armor:pl('armor')+(b.armor||0)+(G.w.aegis?2:0),amount:pl('amount'),growth:1+.1*pl('growth')};
+function recalc(){const b=HEROES[G.hero].b;G.st={might:1.3+.12*(pl('might')+G.pow)+(b.might||0),cd:1-.08*pl('cd'),area:1+.1*pl('area')+(b.area||0),spd:150*(1+.1*pl('spd')+(b.spd||0)),magnet:95*(1+.3*pl('magnet')),regen:.4*pl('regen')+(b.regen||0),armor:pl('armor')+(b.armor||0)+(G.w.aegis?2:0),amount:pl('amount'),growth:1+.1*pl('growth')};
   const mh=100+20*pl('hp')+(b.hp||0);if(G.maxhp)G.hp+=mh-G.maxhp;G.maxhp=mh}
 function newGame(){G={df:DF[set.diff]||DF.normal,diff:set.diff,hero:set.hero,g:set.g,s:set.s,sub:set.sub,t:0,mt:0,dur:set.dur*60,xpm:XPM[set.dur]||1,x:0,y:0,dx:1,dy:0,face:1,hp:0,maxhp:0,lvl:1,xp:0,need:need(1),kills:0,inv:0,hurtT:0,moving:false,
-  w:{},p:{},en:[],pr:[],gems:[],pk:[],fx:[],tx:[],cool:{},runes:[],rot:0,frostR:0,frostT:0,spawnT:0,bossN:0,swIx:0,bosses:[],tm:[],warn:[],ep:[],slowT:0,h:{},ult:10,dashT:0,traps:[],wolves:[],shield:false,shT:0,ctrCd:0,hasteT:0,rainT:0,mode:'play',pending:0,qn:0,qok:0,wrong:[],recent:[],walk:0};
+  w:{},p:{},en:[],pr:[],gems:[],pk:[],fx:[],tx:[],cool:{},runes:[],rot:0,frostR:0,frostT:0,spawnT:0,bossN:0,swIx:0,bosses:[],tm:[],warn:[],ep:[],slowT:0,h:{},ult:10,dashT:0,traps:[],wolves:[],shield:false,shT:0,ctrCd:0,hasteT:0,rainT:0,mode:'play',pending:0,nextQ:0,maxed:false,xpr:0,pow:0,guard:0,qn:0,qok:0,wrong:[],recent:[],walk:0};
   G.w[HEROES[G.hero].wp]=1;recalc();G.hp=G.maxhp;$('ultI').textContent=HS[G.hero].ult.ic;$('ultN').textContent=HS[G.hero].ult.n;
   for(let i=0;i<5;i++)spawn('slime');
   $('start').hidden=true;$('end').hidden=true;$('hud').hidden=false;slots();hud(true);
@@ -2137,7 +2137,7 @@ function update(dt){
   // 보석
   if(G.gems.length>320){const old=G.gems.splice(0,60);G.gems[0].v+=old.reduce((s,g)=>s+g.v,0)}
   for(const g of G.gems){const dx=G.x-g.x,dy=G.y-g.y,d=Math.hypot(dx,dy)||1;if(g.pull||d<G.st.magnet){g.pull=true;const m=Math.min(d,(380+(g.sp=(g.sp||0)+dt*900))*dt);g.x+=dx/d*m;g.y+=dy/d*m}
-    if(d<18){g.dead=true;G.xp+=g.v*G.st.growth;sfx('gem')}}
+    if(d<18){g.dead=true;const v=g.v*G.st.growth;G.xp+=v;G.xpr+=v/XPT;sfx('gem')}}
   G.gems=G.gems.filter(g=>!g.dead);
   for(const p of G.pk){const d=Math.hypot(G.x-p.x,G.y-p.y);if(d<30){p.dead=true;
     if(p.k==='potion'){G.hp=Math.min(G.maxhp,G.hp+30);text(G.x,G.y-34,'+30','#7dff9a');sfx('heal')}
@@ -2148,11 +2148,21 @@ function update(dt){
   // 효과
   for(const f of G.fx)f.t+=dt;G.fx=G.fx.filter(f=>f.t<f.life);
   for(const t of G.tx)t.t+=dt;G.tx=G.tx.filter(t=>t.t<(t.big?1.3:.7));
-  while(G.xp>=G.need){G.xp-=G.need;G.lvl++;G.need=need(G.lvl);G.pending++}
-  if(G.pending>0&&G.mode==='play')openLevel();
+  G.xpr-=G.xpr*dt/XPT;
+  if(G.maxed){if(G.xp>=G.need){if(G.t<G.nextQ)G.xp=G.need;else if(G.mode==='play'){G.xp=0;G.lvl++;G.pending=1}}}
+  else while(G.xp>=G.need){G.xp-=G.need;G.lvl++;G.need=need(G.lvl);G.pending++}
+  if(G.pending>0&&G.t>=G.nextQ&&G.mode==='play')openLevel();
 }
 
-/* ---------- 레벨 업 / 문제 ---------- */
+/* ---------- 레벨 업 / 문제 ----------
+   문제가 너무 자주 나와 놀이가 끊기지 않게 한다.
+   - 문제와 문제 사이에는 적어도 GAP초를 논다. 그동안 오른 레벨은 모아 두었다가, 한 문제를 맞히면 능력을 2개까지 고른다.
+   - 능력을 모두 완성하면(G.maxed) 문제는 GAP_MAX초쯤에 한 번만 나온다. 필요한 경험치를 요즘 버는 빠르기(G.xpr, 1초마다)에 맞춘다. */
+const GAP=10,GAP_MAX=30,XPT=20;
+const grown=()=>['heal','pow','guard'].includes(choices(1)[0].kind);
+function backToPlay(){$('lvl').hidden=true;G.mode='play';G.inv=Math.max(G.inv,.8);
+  if(!G.maxed&&grown()){G.maxed=true;G.pending=0;G.xp=0;G.nextQ=G.t+GAP_MAX;banner('모든 능력 완성! 이제 끝까지 버텨요!')}
+  if(G.maxed&&G.xp===0)G.need=Math.max(20,G.xpr*GAP_MAX)}
 function ownedFull(kind){return Object.keys(kind==='w'?G.w:G.p).length>=6}
 function choices(n){const pool=[];
   const ev=[];for(const k in EVO){const E_=EVO[k];if(G.w[E_.from]>=5&&(G.p[E_.buff]||0)>=PS[E_.buff].max)ev.push({kind:'e',id:k})}
@@ -2160,13 +2170,14 @@ function choices(n){const pool=[];
   for(const id in PS){const l=G.p[id]||0;if(l>=PS[id].max)continue;if(!l&&ownedFull('p'))continue;pool.push({kind:'p',id,w:l?2:1.5})}
   for(const id in HS[G.hero].sk){const l=G.h[id]||0;if(l<3)pool.push({kind:'h',id,w:3})}
   const out=ev.slice(0,n);while(out.length<n&&pool.length){let tot=pool.reduce((s,o)=>s+o.w,0),r=Math.random()*tot,i=0;for(;i<pool.length-1;i++){if((r-=pool[i].w)<0)break}out.push(pool.splice(i,1)[0])}
-  const fill=[{kind:'heal'},{kind:'xp'}];while(out.length<n)out.push(fill[out.length%2]);return out}
-function cardHTML(o,i){if(o.kind==='h'){const D=HSK[o.id],l=G.h[o.id]||0;return`<button type="button" class="hsk" data-i="${i}"><span class="ic">${D.ic}</span><b>${D.n}</b><span class="kd hero">${HEROES[G.hero].n} 전용</span><em class="${l?'':'new'}">${l?'레벨 '+(l+1)+(l+1===3?' (최고)':''):'새 능력'}</em><small>${D.lv[l]}</small></button>`}if(o.kind==='e'){const E_=EVO[o.id];return`<button type="button" class="evo" data-i="${i}"><span class="ic">${E_.ic}</span><b>${E_.n}</b><em class="ev">진화!</em><small>${WP[E_.from].n} + ${PS[E_.buff].n}<br>${E_.d}</small></button>`}if(o.kind==='heal')return`<button type="button" data-i="${i}"><span class="ic">🧪</span><b>치유의 물약</b><small>체력을 50 회복해요</small></button>`;
-  if(o.kind==='xp')return`<button type="button" data-i="${i}"><span class="ic">💎</span><b>별빛 보석</b><small>경험치를 조금 더 얻어요</small></button>`;
+  for(const kind of['heal','pow','guard'])if(out.length<n)out.push({kind});return out}
+function cardHTML(o,i){if(o.kind==='h'){const D=HSK[o.id],l=G.h[o.id]||0;return`<button type="button" class="hsk" data-i="${i}"><span class="ic">${D.ic}</span><b>${D.n}</b><span class="kd hero">${HEROES[G.hero].n} 전용</span><em class="${l?'':'new'}">${l?'레벨 '+(l+1)+(l+1===3?' (최고)':''):'새 능력'}</em><small>${D.lv[l]}</small></button>`}if(o.kind==='e'){const E_=EVO[o.id];return`<button type="button" class="evo" data-i="${i}"><span class="ic">${E_.ic}</span><b>${E_.n}</b><em class="ev">진화!</em><small>${WP[E_.from].n} + ${PS[E_.buff].n}<br>${E_.d}</small></button>`}if(o.kind==='heal')return`<button type="button" data-i="${i}"><span class="ic">🧪</span><b>치유의 샘</b><small>체력을 모두 회복해요</small></button>`;
+  if(o.kind==='pow')return`<button type="button" data-i="${i}"><span class="ic">🔥</span><b>룬의 힘</b><small>이번 모험 동안 공격력 +10%<br>고를 때마다 더 세져요</small></button>`;
+  if(o.kind==='guard')return`<button type="button" data-i="${i}"><span class="ic">🌟</span><b>별빛 보호막</b><small>10초 동안 다치지 않아요</small></button>`;
   const D=o.kind==='w'?WP[o.id]:PS[o.id],l=(o.kind==='w'?G.w:G.p)[o.id]||0,nx=l+1,desc=o.kind==='w'?D.lv[l]:D.d;
   const kind=o.kind==='w'?'atk':'buf',pair=o.kind==='w'?EVO[EVO_OF[o.id]]:Object.values(EVO).find(x=>x.buff===o.id),hint=pair?`<i>🔗 ${o.kind==='w'?PS[pair.buff].ic+' '+PS[pair.buff].n:WP[pair.from].ic+' '+WP[pair.from].n}와 조합 → ${pair.ic} ${pair.n}</i>`:'';
   return`<button type="button" data-i="${i}"><span class="ic">${D.ic}</span><b>${D.n}</b><span class="kd ${kind}">${o.kind==='w'?'공격':'버프'}</span><em class="${l?'':'new'}">${l?'레벨 '+nx+(o.kind==='w'&&nx===5?' (최고)':''):'새 능력'}</em><small>${desc}</small>${hint}</button>`}
-function applyChoice(o){if(o.kind==='h'){G.h[o.id]=(G.h[o.id]||0)+1;if(o.id==='barrier'&&G.h[o.id]===1){G.shT=0}slots();return}if(o.kind==='e'){const E_=EVO[o.id];delete G.w[E_.from];G.w[o.id]=1;G.cool[o.id]=.1;recalc();slots();banner(`진화! ${E_.n}`);sfx('boss');return}if(o.kind==='heal'){G.hp=Math.min(G.maxhp,G.hp+50);return}if(o.kind==='xp'){G.xp+=G.need*.3;return}
+function applyChoice(o){if(o.kind==='h'){G.h[o.id]=(G.h[o.id]||0)+1;if(o.id==='barrier'&&G.h[o.id]===1){G.shT=0}slots();return}if(o.kind==='e'){const E_=EVO[o.id];delete G.w[E_.from];G.w[o.id]=1;G.cool[o.id]=.1;recalc();slots();banner(`진화! ${E_.n}`);sfx('boss');return}if(o.kind==='heal'){G.hp=G.maxhp;return}if(o.kind==='pow'){G.pow++;recalc();return}if(o.kind==='guard'){G.guard=G.t+10;G.inv=Math.max(G.inv,10);return}
   const tgt=o.kind==='w'?G.w:G.p;tgt[o.id]=(tgt[o.id]||0)+1;if(o.kind==='w'&&tgt[o.id]===1)G.cool[o.id]=.2;recalc();slots()}
 let picksLeft=0,curOpts=[],afterPick=null,qTimer=null;
 function showChoices(n,title,then){picksLeft=n;afterPick=then;curOpts=choices(3);$('cT').textContent=title;$('cards').innerHTML=curOpts.map(cardHTML).join('');$('cA').hidden=false}
@@ -2176,7 +2187,7 @@ $('cards').addEventListener('click',ev=>{const b=ev.target.closest('button');if(
   if(picksLeft>0){$('cT').textContent=`하나 더 골라요! (${picksLeft}개 남음)`;$('cards').querySelectorAll('button').forEach(x=>{const q=curOpts[+x.dataset.i];if(!x.disabled&&(q.kind==='w'&&!G.w[q.id]&&ownedFull('w')||q.kind==='p'&&!G.p[q.id]&&ownedFull('p')))x.disabled=true});
     if(![...$('cards').children].some(x=>!x.disabled)){picksLeft=0}}
   if(picksLeft<=0){$('cards').querySelectorAll('button').forEach(x=>x.disabled=true);setTimeout(afterPick,450)}});
-function openLevel(){G.mode='lvl';joy=null;sfx('up');$('lvl').hidden=false;$('lvBadge').textContent=`레벨 ${G.lvl-G.pending+1}!`;$('lvTag').textContent=`${G.g}학년 ${G.s}학기 ${SUBN[G.sub]}`;$('cA').hidden=true;$('qA').hidden=false;$('qF').textContent='';askQ()}
+function openLevel(){G.take=Math.min(2,G.pending);$('tkN').textContent=G.take+'개';G.mode='lvl';joy=null;sfx('up');$('lvl').hidden=false;$('lvBadge').textContent=G.take>1?`레벨 ${G.lvl-G.pending+2}! 맞히면 능력 2개`:`레벨 ${G.lvl-G.pending+1}!`;$('lvTag').textContent=`${G.g}학년 ${G.s}학기 ${SUBN[G.sub]}`;$('cA').hidden=true;$('qA').hidden=false;$('qF').textContent='';askQ()}
 function askQ(){padClear();padVis(true);const b=QUIZ.bank(G.g,G.s,G.sub);let q=b[0];for(let i=0;i<80;i++){q=b[Math.floor(Math.random()*b.length)];if(!G.recent.includes(q.q))break}
   G.recent.push(q.q);if(G.recent.length>Math.min(150,b.length-5))G.recent.shift();G.curQ=q;
   if(G.sub==='mix')$('lvTag').textContent=`${G.g}학년 ${G.s}학기 ${QUIZ.SUBN[q.sub]}`;
@@ -2186,10 +2197,10 @@ function answer(bt,o){const q=G.curQ,btns=[...$('qO').children];if(btns.some(b=>
   if(ok){G.qok++;bt.classList.add('ok');$('qF').textContent='딩동댕! 정답이에요 🎉';$('qF').style.color='#22a35b';sfx('ok')}
   else{bt.classList.add('no');btns.forEach(b=>{if(b.textContent===q.a)b.classList.add('ok')});$('qF').textContent=`아쉬워요! 정답은 "${q.a}"`;$('qF').style.color='#d23347';sfx('no');G.wrong.push({q:q.q,a:q.a,mine:o})}
   hud(true);
-  qTimer=setTimeout(()=>{if(ok){$('qA').hidden=true;padVis(false);showChoices(1,'능력 1개를 골라요!',levelDone)}else{$('qF').textContent='이번에는 능력을 얻지 못했어요. 다음 문제에 도전!';qTimer=setTimeout(levelDone,1400)}},ok?800:2000)}
-function levelDone(){padVis(false);G.pending--;$('qF').textContent='';if(G.pending>0){openLevel();return}$('lvl').hidden=true;G.mode='play';G.inv=Math.max(G.inv,.8)}
+  qTimer=setTimeout(()=>{if(ok){$('qA').hidden=true;padVis(false);showChoices(G.take,`능력 ${G.take}개를 골라요!`,()=>levelDone(G.take))}else{$('qF').textContent='이번에는 능력을 얻지 못했어요. 다음 문제에 도전!';qTimer=setTimeout(()=>levelDone(1),1400)}},ok?800:2000)}
+function levelDone(n){padVis(false);G.pending-=n;$('qF').textContent='';G.nextQ=G.t+(G.maxed?GAP_MAX:GAP);backToPlay()}
 function openChest(){padVis(false);G.mode='lvl';joy=null;sfx('up');$('lvl').hidden=false;$('lvBadge').textContent='보물 상자!';$('lvTag').textContent='문제 없이 선물';$('qA').hidden=true;$('qF').textContent='';
-  showChoices(1,'선물로 능력 1개를 골라요',()=>{$('lvl').hidden=true;G.mode='play';G.inv=Math.max(G.inv,.8)})}
+  showChoices(1,'선물로 능력 1개를 골라요',backToPlay)}
 
 
 /* ---------- 연습장 ---------- */
@@ -2293,7 +2304,7 @@ function render(now){
   if(G&&G.hurtT>0){ctx.fillStyle=`rgba(255,40,60,${G.hurtT*.8})`;ctx.fillRect(0,0,cv.width,cv.height)}
   if(joy&&G&&G.mode==='play'){ctx.setTransform(DPR,0,0,DPR,0,0);C(ctx,joy.ox,joy.oy,48,'rgba(255,255,255,.12)','rgba(255,255,255,.5)',3);const dx=joy.x-joy.ox,dy=joy.y-joy.oy,d=Math.hypot(dx,dy),m=Math.min(d,45)/(d||1);C(ctx,joy.ox+dx*m,joy.oy+dy*m,22,'rgba(242,193,78,.75)','#fff',2)}
 }
-function drawHero(time){if(G.slowT>0){ctx.fillStyle='rgba(160,230,255,.35)';ctx.beginPath();ctx.ellipse(G.x,G.y+22,22,8,0,0,TAU);ctx.fill()}if(G.inv>0&&G.hurtT>0&&Math.floor(time*20)%2)return;const bob=G.moving?Math.abs(Math.sin(G.walk))*-3:Math.sin(time*2.5)*.8;drawImg(SP[G.hero],G.x,G.y+bob-8,102,G.face);
+function drawHero(time){if(G.guard>G.t&&(G.guard-G.t>2||Math.floor(time*6)%2))C(ctx,G.x,G.y-4,46,'rgba(255,226,120,.22)','#ffe27a',4);if(G.slowT>0){ctx.fillStyle='rgba(160,230,255,.35)';ctx.beginPath();ctx.ellipse(G.x,G.y+22,22,8,0,0,TAU);ctx.fill()}if(G.inv>0&&G.hurtT>0&&Math.floor(time*20)%2)return;const bob=G.moving?Math.abs(Math.sin(G.walk))*-3:Math.sin(time*2.5)*.8;drawImg(SP[G.hero],G.x,G.y+bob-8,102,G.face);
   const w=34;ctx.fillStyle='rgba(20,10,30,.7)';ctx.fillRect(G.x-w/2,G.y+30,w,5);ctx.fillStyle=G.hp/G.maxhp>.3?'#5ee08a':'#ff5a6a';ctx.fillRect(G.x-w/2,G.y+30,w*G.hp/G.maxhp,5)}
 
 /* ---------- 순위표 ----------

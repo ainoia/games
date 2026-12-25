@@ -55,6 +55,7 @@
    'daegu':{bg:'#fffaf0',bd:'4px solid #7fa05f',ink:'#4a3524',tt:'#3f7d3a',p:'background:#d9533b;color:#fff;border:0;box-shadow:0 5px 0 #a93824',b:'background:#f3ead2;border:2px solid #d9c79c',ic:'#3f7d3a',r:18},
    'fog-island':{bg:'#fbfcf8',bd:'4px solid #143f66',ink:'#143f66',tt:'#1c6a55',p:'background:#1f5f94;color:#fff;border:0;box-shadow:0 5px 0 #143f66',b:'background:#fff;border:2px solid #9ab3c6',ic:'#2f7d6b',r:18},
    'fraction-pizza':{bg:'#fdf3e1',bd:'0',ink:'#5a2e1c',tt:'#d9482f',p:'background:#e2533a;color:#fff;border:0;box-shadow:0 5px 0 #b23a25',b:'background:#fff;border:0;box-shadow:0 5px 0 #ead6b8',ic:'#2f9a55',r:22},
+   'frost-city':{bg:'#f4f8ff',bd:'4px solid #3b8bff',ink:'#16234f',tt:'#1f5fc4',p:'background:#ffc53d;color:#3a2503;border:0;box-shadow:0 5px 0 #b87a10',b:'background:#dfe9ff;border:2px solid #8aa0dd',ic:'#3b8bff',r:18,v:'rgba(7,13,38,.8)'},
    'gagaball':{bg:'#fff',bd:'5px solid #cdbcff',ink:'#5b4a7a',tt:'#ff5fa2',p:'background:#ff6fae;color:#fff;border:0;box-shadow:0 5px 0 #d94e8c',b:'background:#fff4cf;border:0;color:#6a4b12;box-shadow:0 5px 0 #f0cf74',ic:'#ff5fa2',r:28},
    'gold-city':{bg:'#fff8e9',bd:'4px solid #b5472f',ink:'#4a2f1d',tt:'#a8391f',p:'background:#b5472f;color:#fff;border:0;box-shadow:0 4px 0 #7f2d1c',b:'background:#fff;border:2px solid #cdb07d',ic:'#2f7f78',r:18},
    'linerunner':{bg:'#f4faff',bd:'4px solid #9cccf3',ink:'#24425f',tt:'#2f6fc4',p:'background:#ff8a3d;color:#fff;border:0;box-shadow:0 5px 0 #d4692a',b:'background:#fff;border:3px solid #bfe0fb',ic:'#2f6fc4',r:18},
@@ -79,6 +80,7 @@
      after: 게임 버튼을 전체 화면 버튼의 왼쪽에 둔다(없으면 오른쪽). css: 그 게임에만 더할 모양 */
   TH.nanum.near='.top>button';TH.nanum.after=true;TH.nanum.css='body.menu .top{padding-right:114px!important}';
   TH.linerunner.near='#soundBtn';TH.linerunner.css='@media(max-width:560px){header:has(#hud:not([hidden])){flex-wrap:wrap}header:has(#hud:not([hidden])) #title{flex:1 1 0;min-width:0;padding-right:104px}#hud:not([hidden]){order:9;flex:1 0 100%;justify-content:flex-end}}';TH['pair-cards'].near='.snd .ic';TH['pair-cards'].css='.snd{gap:6px!important}';
+  TH['frost-city'].near='.tbtn';TH['frost-city'].after=true;
   var T=TH[K]||{bg:'#fffaf0',bd:'4px solid #8a6a4a',ink:'#3b2a20',tt:'#c9452f',p:'background:#c9452f;color:#fff;border:0',b:'background:#fff;border:2px solid #d8b98a',ic:'#c9452f',r:18};
 
   function build(){

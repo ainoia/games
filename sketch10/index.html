@@ -110,6 +110,11 @@ canvas{display:block}
 .seg{display:flex;flex-wrap:wrap;gap:8px}.seg button{min-height:42px;padding:4px 16px;border:2.5px solid #8b8894;border-radius:12px;background:#fff;font-size:17px}
 .seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .pan textarea{width:100%;min-height:84px;border:2.5px solid #8b8894;border-radius:10px;padding:10px;background:#fff;font-size:16px;resize:vertical}
+.dice{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 18px;border:3px solid #2b2a33;border-radius:14px;background:#ffd43b;color:#2b2a33;font-family:Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:19px;line-height:1.2;box-shadow:0 4px 0 rgba(0,0,0,.22);cursor:pointer}
+.dice:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
+.dice svg{width:26px;height:26px;flex:none}.dice.roll svg{animation:dice .4s}@keyframes dice{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.dice.roll svg{animation:none}}
+#oAuto{width:100%;margin:0 0 10px}
 .hint{font-size:15px;color:var(--soft);margin-top:6px}
 .team{border-left:8px solid var(--g);padding:6px 0 6px 14px;margin-bottom:12px}.team b{font:400 19px var(--ttl);margin-right:8px}
 .team .mates{justify-content:flex-start;margin-top:4px}.team .mate{cursor:pointer;min-height:38px}
@@ -188,8 +193,8 @@ dialog{border:0;border-radius:14px;padding:22px;width:min(420px,92vw);font-size:
     <button class="btn" id="bTv">TV 화면 열기</button><button class="btn go" id="bStart">시작</button><button class="btn" id="bStop">이번 판 그만</button><button class="btn warn" id="bClose">방 닫기</button></div>
   <div class="hgrid" id="hLobby">
     <div class="pan"><h3>한 차례 시간</h3><div class="seg" id="oD"></div><h3>바퀴 수</h3><div class="seg" id="oL"></div>
-      <h3>오늘의 제시어</h3><textarea id="oW" placeholder="예: 삼각주, 분지, 등고선"></textarea><p class="hint" id="oWh"></p>
-      <h3>모자랄 때 채울 낱말</h3><div class="seg" id="oP"></div></div>
+      <h3>오늘의 제시어</h3><button type="button" class="dice" id="oAuto"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#fff" stroke="#2b2a33" stroke-width="2.4"/><g fill="#2b2a33"><circle cx="7.5" cy="7.5" r="1.9"/><circle cx="16.5" cy="7.5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="7.5" cy="16.5" r="1.9"/><circle cx="16.5" cy="16.5" r="1.9"/></g></svg><span>제시어 자동 만들기</span></button><textarea id="oW" placeholder="예: 삼각주, 분지, 등고선"></textarea><p class="hint" id="oWh"></p>
+      <h3>자동으로 만들 낱말 종류</h3><div class="seg" id="oP"></div></div>
     <div class="pan"><h3 id="hCnt"></h3><div id="hTeams"></div>
       <h3>TV에 띄우는 방법</h3><p class="hint" style="font-size:16px">1. 키보드에서 <b>윈도우 키 + P</b>를 누르고 <b>확장</b>을 고릅니다.<br>2. 위의 <b>TV 화면 열기</b>를 누르고, 새 창이 이 화면에 뜨면 TV 쪽으로 끌어다 놓습니다.<br>3. 새 창을 한 번 누르면 전체 화면이 되고 소리가 켜집니다.<br>이 관리 화면에는 그림과 제시어가 모두 보이니 TV로 옮기지 마세요.</p></div></div>
   <div class="hgrid" id="hGame" style="grid-template-columns:1fr minmax(240px,300px)"><div class="pan hgal" id="hGal"></div><div class="pan"><h3 id="hLt"></h3><div id="hLog"></div></div></div>
@@ -2513,14 +2518,14 @@ const GC=['','#e5383b','#e06f00','#b98700','#2a9447','#2b6fe0','#8e4fc6'];
 const COL=['#222222','#e5383b','#ff8c1a','#ffd21f','#2fa84f','#2b6fe0','#8a5a36','#ff7eb6'],CN=['검정','빨강','주황','노랑','초록','파랑','갈색','분홍'],WID=[6,14,34],WN=['가늘게','보통','굵게'];
 /* 낱말을 더하려면 쉼표로 이어 쓰면 돼요. 답이 둘이면 휴대폰/핸드폰처럼 빗금으로 나눠요 */
 const PACK={
-'동물':'기린,코끼리,토끼,거북이,문어,펭귄,고양이,강아지,돼지,사자,뱀,달팽이,나비,고래,오리,악어,부엉이,공룡,상어,꽃게,무당벌레,고슴도치',
-'음식':'김밥,피자,수박,햄버거,아이스크림,바나나,떡볶이,계란프라이/달걀프라이,핫도그,포도,딸기,케이크,라면,사탕,도넛,파인애플,붕어빵,옥수수,삼각김밥,팥빙수/빙수',
-'학교생활':'칠판,가방/책가방,연필,지우개,가위,책상,급식,줄넘기,축구,태극기,도서관,실내화,필통,미끄럼틀,색종이,리코더,철봉,농구,피구,신호등',
-'탈것':'소방차,비행기,자전거,버스,기차,로켓,잠수함,헬리콥터,돛단배,구급차,트럭,킥보드,열기구,오토바이,경찰차,케이블카',
-'자연':'무지개,눈사람,태양/해,번개,화산,섬,해바라기,구름,초승달,선인장,폭포,단풍잎,소나기,지구,버섯,네잎클로버,고드름,돌하르방',
-'물건':'우산,안경,냉장고,텔레비전/티비,모자,양말,열쇠,풍선,선풍기,침대,전구,휴대폰/핸드폰,로봇,칫솔,장갑,촛불,의자,카메라,시계,거울',
-'인물과 장소':'등대,텐트,성,유령,마녀,해적,산타/산타할아버지,요리사,소방관,외계인,놀이공원,병원,첨성대,이글루,인어,왕,허수아비,우주비행사',
-'함께 하는 일':'수영,양치질,낮잠,낚시,등산,캠핑,생일파티,숨바꼭질,태권도,이어달리기,눈싸움,줄다리기,소풍,청소,노래방,결혼식'};
+'동물':'기린,코끼리,토끼,거북이,문어,펭귄,고양이,강아지,돼지,사자,뱀,달팽이,나비,고래,오리,악어,부엉이,공룡,상어,꽃게,무당벌레,고슴도치,개구리,호랑이,원숭이,얼룩말,캥거루,판다,낙타,오징어,거미,지렁이,잠자리,박쥐,앵무새,공작,두더지,해파리,불가사리,다람쥐,개미',
+'음식':'김밥,피자,수박,햄버거,아이스크림,바나나,떡볶이,계란프라이/달걀프라이,핫도그,포도,딸기,케이크,라면,사탕,도넛,파인애플,붕어빵,옥수수,삼각김밥,팥빙수/빙수,치킨,짜장면,만두,식빵,샌드위치,초밥,호떡,솜사탕,팝콘,당근,고추,양파,사과,체리,송편,떡국,비빔밥,귤,레몬',
+'학교생활':'칠판,가방/책가방,연필,지우개,가위,책상,급식,줄넘기,축구,태극기,도서관,실내화,필통,미끄럼틀,색종이,리코더,철봉,농구,피구,신호등,교실,운동장,공책,자,풀,크레파스,선생님,달리기,뜀틀,훌라후프,배드민턴,그네,시소,책,붓,우유',
+'탈것':'소방차,비행기,자전거,버스,기차,로켓,잠수함,헬리콥터,돛단배,구급차,트럭,킥보드,열기구,오토바이,경찰차,케이블카,택시,우주선,배,지하철,유모차,썰매,스케이트보드,굴착기,트랙터,휠체어,낙하산',
+'자연':'무지개,눈사람,태양/해,번개,화산,섬,해바라기,구름,초승달,선인장,폭포,단풍잎,소나기,지구,버섯,네잎클로버,고드름,돌하르방,산,바다,별,비,회오리바람,사막,동굴,나무,장미,민들레,도토리,솔방울,조개,튤립,노을,얼음',
+'물건':'우산,안경,냉장고,텔레비전/티비,모자,양말,열쇠,풍선,선풍기,침대,전구,휴대폰/핸드폰,로봇,칫솔,장갑,촛불,의자,카메라,시계,거울,피아노,기타,북,숟가락,젓가락,컵,빗자루,청소기,망치,톱,사다리,반지,왕관,목걸이,주사위,책장,베개,이불,수건,비누,돋보기,망원경,마스크,우체통,리모컨',
+'인물과 장소':'등대,텐트,성,유령,마녀,해적,산타/산타할아버지,요리사,소방관,외계인,놀이공원,병원,첨성대,이글루,인어,왕,허수아비,우주비행사,공주,의사,경찰,화가,가수,축구 선수,마술사,뱀파이어,학교,바닷가,동물원,다리,터널,에펠탑,피라미드,풍차,집,시장,수영장',
+'함께 하는 일':'수영,양치질,낮잠,낚시,등산,캠핑,생일파티,숨바꼭질,태권도,이어달리기,눈싸움,줄다리기,소풍,청소,노래방,결혼식,춤추기,세수,요리,그림 그리기,사진 찍기,가위바위보,야구,볼링,스키,썰매 타기,연날리기,팽이치기,윷놀이,물총 놀이,보물찾기,악수,빨래,설거지,크리스마스'};
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LS={g(k,d){try{const v=localStorage.getItem('sk10_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},s(k,v){try{localStorage.setItem('sk10_'+k,JSON.stringify(v))}catch(e){}}};
@@ -2649,7 +2654,7 @@ $('#gForm').onsubmit=e=>{e.preventDefault();const S=ST.S,v=$('#ansIn').value.tri
   if(ok)$('#ansIn').blur();else{ST.gm=`'${v}'? 아니에요. 다시 생각해 봐요`;const f=$('#gForm');f.classList.remove('no');void f.offsetWidth;f.classList.add('no');$('#ansIn').select();gUp()}};
 
 /* ===== 선생님 ===== */
-const H={S:null,P:{},Q:{},D:{},V:{},A:{},Hd:{},Pk:{},opt:Object.assign({D:10,L:1,w:'',pk:Object.keys(PACK)},LS.g('opt',{})),used:new Set(),busy:false};
+const H={S:null,P:{},Q:{},D:{},V:{},A:{},Hd:{},Pk:{},opt:Object.assign({D:10,L:1,w:'',au:[],pk:Object.keys(PACK)},LS.g('opt',{})),used:new Set(),busy:false};
 $('#bHost').onclick=async()=>{const b=$('#bHost');b.disabled=true;try{if(!await ready())return toast('서버에 연결되지 않았어요. 인터넷을 확인해 주세요',3500);
   let c;for(let i=0;i<30;i++){c=String(1000+Math.floor(Math.random()*9000));NET.code=c;const s=(await NET.ref('s').get()).val();if(!s||NET.now()-s.at>6*36e5)break}
   const old=LS.g('host');if(old&&old!==c)NET.db.ref(BASE+old).remove().catch(()=>{});
@@ -2672,6 +2677,7 @@ const myWords=()=>{const seen=new Set();return H.opt.w.split(/[,\n、]/).map(s=>
 function pickWords(n){const fresh=a=>[...shuf(a.filter(w=>!H.used.has(w))),...shuf(a.filter(w=>H.used.has(w)))];const packs=H.opt.pk.length?H.opt.pk:Object.keys(PACK);let l=[...fresh(myWords()),...fresh(packs.flatMap(k=>PACK[k].split(','))),...shuf(Object.values(PACK).flatMap(v=>v.split(',')))];
   const seen=new Set();l=l.filter(w=>{const k=w.split('/').map(norm);if(k.some(x=>seen.has(x)))return false;k.forEach(x=>seen.add(x));return true}).slice(0,n);l.forEach(w=>H.used.add(w));return shuf(l)}
 $('#bStart').onclick=()=>{const m=teamSizes(),gs=Object.keys(m);if(gs.length<2)return toast('두 모둠 이상 들어와야 시작할 수 있어요');
+  if((H.opt.au||[]).some(w=>H.used.has(w)))autoFill(); /* 지난 판에 쓴 자동 제시어는 새것으로 */
   const n=(H.S.n||0)+1,T=Math.max(...Object.values(m))*H.opt.L,W=pickWords(onl().length),Q={};let k=0;
   for(const g of gs){const l=shuf(onl(p=>p.g===+g));Q[g]={pl:l.map(x=>x[0]),nm:l.map(x=>x[1].n),w:l.map(()=>W[k++])}}
   H.S={ph:'draw',n,D:H.opt.D,T,t0:NET.now()+READY*1000,at:H.S.at};
@@ -2695,14 +2701,28 @@ function endRound(){const S=H.S,A=H.A[S.r+'_'+S.j]||{},add={},sc={...S.sc};let o
   el.forEach(([id])=>{all++;if(A[id]&&A[id].ok)ok++});add['g'+S.g]=all?Math.round(100*ok/all):0;
   for(const k in add)sc[k]=(sc[k]||0)+add[k];const w=H.Q[S.g].w[S.j];
   setS({ph:'reveal',n:S.n,ord:S.ord,r:S.r,g:S.g,j:S.j,w,nm:H.Q[S.g].nm,add,cr:ok,sc,reps:[...(S.reps||[]),{g:S.g,j:S.j,w}],end:NET.now()+REVEAL*1000})}
+/* 제시어 자동 만들기: 낱말을 섞어 한 장씩 뽑듯이 나눠 줘서, 누를 때마다 다른 제시어가 나와요.
+   cur 가운데 last(지난번에 자동으로 만든 것)만 새것으로 바꾸고, 선생님이 직접 쓴 것은 남겨요. all은 뽑을 낱말, n은 모두 몇 개 */
+const AUTO={deck:[],key:''};
+function autoWords(cur,last,all,n){const nk=w=>String(w).split('/').map(x=>x.replace(/\s+/g,'').toLowerCase()),had=new Set(last.flatMap(nk)),keep=cur.filter(w=>!nk(w).some(x=>had.has(x)));
+  const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const use=new Set(keep.flatMap(nk)),out=[],need=n-keep.length,key=all.join();if(AUTO.key!==key){AUTO.key=key;AUTO.deck=mix(all)}
+  const draw=again=>{for(let i=0;i<AUTO.deck.length&&out.length<need;){const k=nk(AUTO.deck[i]);if(k.some(x=>use.has(x)||!again&&had.has(x))){i++;continue}k.forEach(x=>use.add(x));out.push(AUTO.deck.splice(i,1)[0])}};
+  draw();if(out.length<need){AUTO.deck=mix(all);draw();draw(true)}
+  return{keep,out}}
+const roll=b=>{b.classList.remove('roll');void b.offsetWidth;b.classList.add('roll')};
 /* 관리 화면 그리기 */
 function seg(id,arr,cur,f){$(id).innerHTML=arr.map(([v,t])=>`<button data-v="${v}" aria-pressed="${[].concat(cur).includes(v)}">${t}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(b)f(b.dataset.v)}}
 function hOpts(){const o=H.opt,sv=()=>{LS.s('opt',o);hOpts();hUp()};seg('#oD',[[5,'5초'],[10,'10초'],[20,'20초']],o.D,v=>{o.D=+v;sv()});seg('#oL',[[1,'1바퀴'],[2,'2바퀴'],[3,'3바퀴']],o.L,v=>{o.L=+v;sv()});
   seg('#oP',Object.keys(PACK).map(k=>[k,k]),o.pk,v=>{o.pk=o.pk.includes(v)?o.pk.filter(x=>x!==v):[...o.pk,v];sv()});if(document.activeElement!==$('#oW'))$('#oW').value=o.w}
+function autoFill(){const o=H.opt,n=onl().length||24,ks=o.pk.length?o.pk:Object.keys(PACK),{keep,out}=autoWords(myWords(),o.au||[],ks.flatMap(k=>PACK[k].split(',')),n);
+  if(!out.length)return toast(`직접 쓴 제시어 ${keep.length}개로 충분해요. 자동으로 만들려면 위 칸을 비워 주세요`,3500);
+  o.w=[...keep,...out].join(', ');o.au=out;LS.s('opt',o);$('#oW').value=o.w;$('#oW').scrollTop=0;roll($('#oAuto'));hUp()}
+$('#oAuto').onclick=autoFill;
 $('#oW').oninput=e=>{H.opt.w=e.target.value;LS.s('opt',H.opt);hUp()};
 function hUp(){const S=H.S;if(!S)return;const lob=S.ph==='lobby',rk=S.ph==='rank';$('#hLobby').hidden=!lob&&!rk;$('#hGame').hidden=lob;$('#bStart').hidden=!lob&&!rk;$('#bStop').hidden=lob||rk;$('#bStart').textContent=rk?'한 판 더':'시작';
   const m=teamSizes(),c=onl().length,mx=Math.max(0,...Object.values(m)),gs=Object.keys(m).length;
-  $('#hCnt').textContent=`들어온 학생 ${c}명`;const mw=myWords().length;$('#oWh').textContent=`쉼표나 줄바꿈으로 나눠 써요. 지금 ${mw}개, 이번 판에는 ${c}개가 필요해요.${mw<c?' 모자란 만큼 아래 묶음에서 채워요.':''} 답이 둘이면 휴대폰/핸드폰처럼 써요.`;
+  $('#hCnt').textContent=`들어온 학생 ${c}명`;const mw=myWords().length;$('#oWh').textContent=`쉼표나 줄바꿈으로 나눠 써요. 지금 ${mw}개, 이번 판에는 ${c}개가 필요해요.${mw<c?' 모자란 만큼 아래 종류에서 저절로 채워요.':''} 답이 둘이면 휴대폰/핸드폰처럼 써요.`;
   if(lob||rk){$('#hTeams').innerHTML=[1,2,3,4,5,6].map(g=>{const l=Object.entries(H.P).filter(([,p])=>p.g===g);return l.length?`<div class="team" style="--g:${GC[g]}"><b>${g}모둠</b>${l.filter(x=>x[1].o).length}명${l.length===1?' (혼자서는 넘길 친구가 없어요)':''}<div class="mates">${l.map(([id,p])=>`<button class="mate${p.o?'':' off'}" data-id="${id}">${esc(p.n)}</button>`).join('')}</div></div>`:''}).join('')+`<p class="hint">${c?'이름을 누르면 모둠을 옮기거나 내보낼 수 있어요.':'학생이 방 번호를 넣고 들어오면 여기에 나타나요.'}</p>`;
     const sec=gs>1?READY+mx*H.opt.L*(H.opt.D+GAP)+VOTE+gs*(GUESS+REVEAL):0;H.sub=sec?`${gs}모둠 ${c}명, 한 판에 길어야 약 ${Math.ceil(sec/60)}분`:'두 모둠 이상 들어오면 시작할 수 있어요'}
   hLog();hClock()}

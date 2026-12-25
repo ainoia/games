@@ -215,6 +215,15 @@ img.gd{object-fit:contain}
 #end .fin{justify-content:space-between;padding:max(14px,2vh) 20px max(16px,2.5vh);background:linear-gradient(#0b151cf2,#0b151cb8 24%,#0b151c00 44%)}#end .fin .ft{max-width:min(860px,calc(100% - 330px))}#end .fin h2{margin-bottom:8px}
 @media(max-width:800px){#end .fin .ft{max-width:100%;padding-top:58px}}
 .cert small{display:block}.box .cert .gd{display:inline-block}
+/* 별빛 수련장 */
+.trb{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:center;font-size:1.05rem;background:#25396d;color:#fdf3d8;border-radius:14px;padding:6px 16px}.trb b{font-weight:400;color:#ffd35c;font-size:1.25rem}.lt{display:flex;gap:4px}.lt i{width:15px;height:15px;border-radius:50%;background:#0c1430;border:2px solid #6f8fd8}.lt i.on{background:#ffd35c;border-color:#fff3b0;box-shadow:0 0 8px #ffd35c}.trb.up{animation:pop .7s}
+.eq.bx{justify-content:center;gap:.8em}.bx i{font-style:normal;min-width:3em;text-align:center}.bx u{text-decoration:none;color:#9a6a1c}
+.figs .tri{position:relative;width:8.4em;height:8.4em;font-size:1.25rem}.tri i,.tri b{position:absolute;display:grid;place-items:center;font-style:normal;font-weight:400;border-radius:50%;width:2.3em;height:2.3em}.tri i{background:#25396d;color:#fff}.tri i:nth-child(1){left:.2em;top:.2em}.tri i:nth-child(2){right:.2em;top:.2em}.tri i:nth-child(3){left:3.05em;bottom:0}.tri b{left:2.6em;top:2.35em;width:3.2em;height:3.2em;background:#ffd35c;color:#3a2205;font-size:1em}.tri b .bl{min-width:2.8em}
+.train .seq{font-size:1.5rem}.train .eq{flex-wrap:wrap}.box .rk li small{display:block;font-size:.8rem;color:#5f5a48;line-height:1.2}
+.doors{flex:1 0 auto}.seq .cell .bl{min-width:2.4em}.ps{justify-content:safe center}
+@media(max-width:600px),(max-height:480px){.ph{padding-right:165px}.trb{font-size:.9rem;gap:2px 10px;padding:3px 12px}.trb b{font-size:1rem}.lt{gap:3px}.lt i{width:10px;height:10px;border-width:1px}.train .ask{font-size:1.05rem;line-height:1.3}.train .seq{font-size:1.25rem;gap:4px}.train .eqs{font-size:1.2rem;gap:4px}.train .eq{min-height:1.7em}.train .tower{font-size:1.15rem;gap:2px}.train .tower .cell{min-height:1.8em;padding:0 .3em}.train .pb{gap:7px!important;padding:8px 10px!important;margin:8px 8px 8px!important}.train .figs{gap:4px 10px}.figs .tri{font-size:.95rem;padding:0;height:7.4em}.tri b{top:1.75em;width:2.9em;height:2.9em;left:2.75em}.train .ph{font-size:1.05rem;white-space:nowrap}.train .key{min-height:38px;font-size:1.35rem}.train .key[data-n=x]{font-size:.85rem!important;white-space:nowrap;padding:0}.train .ps{padding:4px 10px;gap:8px}.train .pf{margin:4px 8px 8px;min-height:52px;padding:4px 10px;gap:8px}.train .pf .gd{width:40px;height:40px}.train .pf p{font-size:1rem;line-height:1.3}.train .ps .btn{padding:.4em 1em;font-size:1.1rem}}
+@media(max-height:480px) and (min-aspect-ratio:1/1){.train .keys{grid-template-columns:repeat(4,1fr);gap:6px}.train .ph{padding-top:6px;padding-bottom:6px}.train .figs{flex-wrap:nowrap;gap:4px}.figs .tri{width:7em;font-size:.8rem}.tri i:nth-child(3){left:2.35em}.tri b{left:2.05em}.train .eqs,.train .tower{font-size:1rem}.train .eq,.train .tower .cell{min-height:1.65em}.train .ask{font-size:.95rem}.train .pb{gap:4px!important;padding:5px 8px!important}}
+.btn.call{animation:cal 1s infinite alternate}@keyframes cal{to{box-shadow:0 5px 0 #a8661a,0 0 0 7px #ffd35c88}}@media(prefers-reduced-motion:reduce){.btn.call{animation:none}}
 </style></head><body>
 <div id="title" class="scr"></div><div id="hub" class="scr"></div><div id="room" class="scr"></div><div id="end" class="scr"></div><div id="teach" class="scr"></div>
 <div id="pz"></div><div id="hud"><button class="ic" id="bS" aria-label="소리 켜고 끄기"></button><button class="ic" id="bF" aria-label="전체 화면"></button><button class="ic" id="bP" aria-label="일시정지"></button></div>
@@ -362,6 +371,60 @@ function makeSteps(room,k,seed,L){const r=rng(seed*31+room*7+k+1);
   if(room===4)return[()=>gDonate(r,L),()=>[gCalcMul(r,L),gScale(r,L)],()=>[gTable(r,L),gCount(r,L),gCalcSay(r,L)]][k]();
   return HID[k]()}
 
+/* ===== 별빛 수련장: 끝없이 나오는 규칙 찾기 ===== */
+const tq=(html,ans,h1,h2,h3,fb,rule,x)=>Object.assign({type:'blanks',ask:'숨은 규칙을 찾아 빈칸을 채워 줘.',html,ans,fb,rule,hints:[h1,{t:h2},{t:h3}]},x||{});
+const tSeq=(a,n,h2,h3,rule,hl)=>tq(seqRow(a.map((v,i)=>i<a.length-n?v:`{${i-a.length+n}}`)),a.slice(-n),{hl:hl||['.s0','.s1','.s2'],t:'반짝이는 수를 차례로 살펴봐.'},h2,h3,'앞에 있는 수들이 어떻게 변하는지 다시 살펴보자.',rule);
+const tEqs=(rows,last,ans,h2,h3,rule,x)=>tq(`<div class="eqs">${rows.map((t,i)=>`<div class="eq e${i}">${t}</div>`).join('')}<div class="eq">${last}</div></div>`,ans,{hl:['.e0','.e1','.e2'],t:'식을 위에서 아래로 읽으면서 무엇이 바뀌는지 봐.'},h2,h3,'하나하나 계산하기보다 위의 식이 어떻게 변하는지 먼저 보자.',rule,Object.assign({ask:'신비한 계산식이야. 규칙을 찾아 마지막 식을 완성해 줘.'},x));
+const tw=(rows)=>`<div class="tower">${rows.map((w,i)=>`<div class="tw${i}">${w.map(v=>cell(v)).join('')}</div>`).join('')}</div>`;
+const rep=(d,n)=>String(d).repeat(n),up=n=>'123456789'.slice(0,n),rev=s=>[...s].reverse().join('');
+const TRAIN={
+ seq:{
+  fib:(r,L)=>{const a=[r.i(1,3+L),r.i(2,5+L)];while(a.length<8)a.push(a[a.length-1]+a[a.length-2]);return tSeq(a,2,'이웃한 두 수와 그다음 수를 한 묶음으로 봐.',`${a[0]} + ${a[1]} = ${a[2]}, ${a[1]} + ${a[2]} = ${a[3]}`,'앞의 두 수를 더하면 다음 수가 돼.')},
+  alt:(r,L)=>{const p=r.i(1,4+L*2),q=p+r.i(2,5+L),d=r()<.5,x=d?p:q,y=d?q:p,a=[r.i(1,9)];while(a.length<8)a.push(a[a.length-1]+(a.length%2?x:y));return tSeq(a,2,'이웃한 두 수의 차이를 차례로 적어 봐. 두 가지 차이가 번갈아 나와.',`처음에는 +${x}, 다음에는 +${y}. 이것이 되풀이돼.`,`+${x}, +${y}, +${x}, +${y}… 이렇게 번갈아 되풀이돼.`)},
+  inter:(r,L)=>{const u=r.i(1,9),p=r.i(2,4+L),v=r.i(50,80),q=r.p(L?[3,4,6,7]:[2,5,10]),a=[];for(let i=0;i<4;i++)a.push(u+p*i,v-q*i);return tSeq(a,2,'한 칸씩 건너뛰며 읽어 봐. 두 줄의 수가 섞여 있어!',`[${a[0]}, ${a[2]}, ${a[4]}] 줄과 [${a[1]}, ${a[3]}, ${a[5]}] 줄로 나누어 봐.`,`한 칸씩 건너뛰면 ${p}씩 커지는 줄과 ${q}씩 작아지는 줄이 섞여 있어.`,['.s0','.s2','.s4'])},
+  grow:(r,L)=>{const d=L?r.i(2,L+2):1,a=[r.i(1,12)];while(a.length<7)a.push(a[a.length-1]+d*a.length);return tSeq(a,2,'이웃한 두 수의 차이를 차례로 적어 봐. 차이에도 규칙이 있어!',`차이가 ${d}, ${2*d}, ${3*d}…로 커지고 있어.`,`차이가 ${d}씩 커지면서 늘어나.`)},
+  down:(r,L)=>{const d=L?2:1,a=[r.i(60,99)+L*20];while(a.length<7)a.push(a[a.length-1]-d*a.length);return tSeq(a,2,'얼마씩 작아지는지 차이를 차례로 적어 봐.',`${d}, ${2*d}, ${3*d}…만큼 작아지고 있어.`,`작아지는 양이 ${d}씩 커져.`)},
+  square:(r,L)=>{const c=L?r.i(1,9):0,a=[1,2,3,4,5,6,7].map(n=>n*n+c);return tSeq(a,2,'이웃한 두 수의 차이가 3, 5, 7…로 변해.',c?`각 수에서 ${c}만큼 빼 봐. 1 × 1, 2 × 2, 3 × 3이 보여!`:'1 × 1, 2 × 2, 3 × 3을 계산해 봐.',c?`같은 수를 두 번 곱하고 ${c}만큼 더한 수야.`:'같은 수를 두 번 곱한 수야.')},
+  dbl:(r,L)=>{const c=L===0?0:r.p([1,-1,3]),a=[r.i(c<0?3:2,5)];while(a.length<7)a.push(a[a.length-1]*2+c);const w=c>0?`2배 하고 ${c}만큼 더하면`:c<0?'2배 하고 1만큼 빼면':'2배 하면';return tSeq(a,2,'앞의 수를 2배 한 수와 다음 수를 비교해 봐.',`${a[0]}의 2배는 ${a[0]*2}. 다음 수는 ${a[1]}.`,`앞의 수를 ${w} 다음 수가 돼.`)},
+  mix:(r,L)=>{const c=r.i(1,3+L),a=[r.i(2,5)];while(a.length<8)a.push(a.length%2?a[a.length-1]*2:a[a.length-1]+c);return tSeq(a,2,'두 가지 계산이 번갈아 나와. 하나는 2배야.',`${a[0]} × 2 = ${a[1]}, ${a[1]} + ${c} = ${a[2]}`,`2배 하기와 ${c}만큼 더하기가 번갈아 되풀이돼.`)},
+  trib:r=>{const a=[r.i(1,2),r.i(1,3),r.i(1,4)];while(a.length<8)a.push(a[a.length-1]+a[a.length-2]+a[a.length-3]);return tSeq(a,2,'이번에는 이웃한 세 수와 그다음 수를 묶어서 봐.',`${a[0]} + ${a[1]} + ${a[2]} = ${a[3]}`,'앞의 세 수를 더하면 다음 수가 돼.')}},
+ eq:{
+  ones:()=>tEqs([1,2,3].map(n=>`${rep(1,n)} × ${rep(1,n)} = ${up(n)+rev(up(n-1))}`),'1111 × 1111 = {0}',[1234321],'계산 결과의 숫자를 왼쪽부터 하나씩 읽어 봐.','가운데 숫자가 1, 2, 3으로 커지고, 양쪽이 똑같아.','1부터 커졌다가 다시 1까지 작아져.'),
+  nine:()=>tEqs([1,2,3].map(n=>`${up(n)} × 9 + ${n+1} = ${rep(1,n+1)}`),'{0} × 9 + {1} = {2}',[1234,5,11111],'곱해지는 수, 더하는 수, 결과를 따로따로 봐.','첫 번째 수에는 다음 숫자가 하나씩 붙고, 결과에는 1이 하나씩 늘어나.','1이 하나씩 늘어나는 식이야.'),
+  eight:()=>tEqs([1,2,3].map(n=>`${rev('123456789').slice(0,n)} × 9 + ${8-n} = ${rep(8,n+1)}`),'{0} × 9 + {1} = {2}',[9876,4,88888],'곱해지는 수, 더하는 수, 결과를 따로따로 봐.','더하는 수는 1씩 작아지고, 결과에는 8이 하나씩 늘어나.','8이 하나씩 늘어나는 식이야.'),
+  t37:(r,L)=>{const s=r.i(1,6),q=s+3;return tEqs([s,s+1,s+2].map(n=>`37 × ${3*n} = ${111*n}`),'37 × {0} = {1}',[3*q,111*q],'곱하는 수는 얼마씩 커지고 있어?','곱하는 수는 3씩, 결과는 111씩 커져.','곱하는 수가 3씩 커지면 결과는 111씩 커져.')},
+  t99:r=>{const s=r.i(2,6),q=s+3;return tEqs([s,s+1,s+2].map(n=>`99 × ${n} = ${99*n}`),'99 × {0} = {1}',[q,99*q],'결과의 백의 자리와 일의 자리를 따로 봐.','백의 자리는 1씩 커지고, 일의 자리는 1씩 작아져. 가운데는 늘 9야.','백의 자리는 1씩 커지고 일의 자리는 1씩 작아져.')},
+  t1089:r=>{const s=r.i(1,6),q=s+3;return tEqs([s,s+1,s+2].map(n=>`1089 × ${n} = ${1089*n}`),'1089 × {0} = {1}',[q,1089*q],'결과의 네 자리를 하나씩 위에서 아래로 봐.','앞의 두 숫자는 1씩 커지고, 뒤의 두 숫자는 1씩 작아져.','앞의 두 숫자는 1씩 커지고 뒤의 두 숫자는 1씩 작아져.')},
+  twin:(r,L)=>{const b=L?1001:101,lo=L?102:12,hi=L?987:98,v=[];while(v.length<4){const x=r.i(lo,hi);if(!v.includes(x)&&x%10&&(L||x%11))v.push(x)}const q=v[3],back=L===2;return tEqs(v.slice(0,3).map(x=>`${b} × ${x} = ${b*x}`),back?`${b} × {0} = ${b*q}`:`${b} × ${q} = {0}`,[back?q:b*q],'곱하는 수와 결과를 나란히 놓고 봐.','결과에는 곱하는 수가 두 번 나와.','곱하는 수가 나란히 두 번 나와.')},
+  stair:r=>{const [a,b,x,y]=r.p([[3,4,1,2],[6,7,4,2]]);return tEqs([1,2,3].map(n=>`${rep(a,n-1)+a} × ${rep(a,n-1)+b} = ${rep(x,n)+rep(y,n)}`),`${rep(a,4)} × ${rep(a,3)+b} = {0}`,[+(rep(x,4)+rep(y,4))],'결과에 같은 숫자가 몇 번씩 나오는지 세어 봐.',`결과에 ${x}과 ${y}의 개수가 하나씩 늘어나.`.replace('4과','4와'),`${a}이 하나 늘 때마다 결과의 숫자도 하나씩 늘어나.`)},
+  n99:()=>tEqs([1,2,3].map(n=>`${rep(9,n)} × ${rep(9,n)} = ${(10**n-1)**2}`),'9999 × 9999 = {0}',[99980001],'결과에 있는 9와 0의 개수를 세어 봐.','9와 0이 하나씩 늘어나. 8과 1은 늘 하나야.','9와 0이 하나씩 늘어나.'),
+  five:r=>{const s=r.i(1,4),q=s+3;return tEqs([s,s+1,s+2].map(n=>`${n}5 × ${n}5 = ${(n*10+5)**2}`),`${q}5 × ${q}5 = {0}`,[(q*10+5)**2],'결과의 끝 두 자리는 늘 25야. 그 앞의 수를 봐.',`앞의 수는 ${s} × ${s+1}, ${s+1} × ${s+2}, ${s+2} × ${s+3}이야.`,'십의 자리 수와 그보다 1 큰 수를 곱한 뒤 25를 붙여.')},
+  odd:r=>{const s=r.i(2,4),q=s+3,o=n=>Array.from({length:n},(_,i)=>2*i+1).join(' + ');return tEqs([s,s+1,s+2].map(n=>`${o(n)} = ${n} × ${n}`),`${o(q)} = {0} × {1}`,[q,q],'더한 수가 모두 몇 개인지 세어 봐.',`첫 번째 식은 수 ${s}개를 더했고, 결과는 ${s} × ${s}이야.`,'1부터 홀수를 차례로 더하면, 더한 개수를 두 번 곱한 수가 돼.')},
+  even:r=>{const s=r.i(1,4),q=s+3,o=n=>Array.from({length:n},(_,i)=>2*i+2).join(' + ');return tEqs([s,s+1,s+2].map(n=>`${o(n)} = ${n} × ${n+1}`),`${o(q)} = {0} × {1}`,[q,q+1],'더한 수가 모두 몇 개인지 세어 봐.','더한 개수와 그보다 1 큰 수를 곱했어.','2부터 짝수를 더하면, 더한 개수와 그보다 1 큰 수의 곱이 돼.',{alts:[[q+1,q]]})},
+  hill:r=>{const s=r.i(2,3),q=s+3,o=n=>[...up(n)+rev(up(n-1))].join(' + ');return tEqs([s,s+1,s+2].map(n=>`${o(n)} = ${n} × ${n}`),`${o(q)} = {0} × {1}`,[q,q],'한가운데에 있는 가장 큰 수를 봐.','가장 큰 수를 두 번 곱한 수가 결과야.','올라갔다 내려오며 더하면, 가장 큰 수를 두 번 곱한 수가 돼.')},
+  bridge:()=>tEqs(['1 + 2 = 3','4 + 5 + 6 = 7 + 8','9 + 10 + 11 + 12 = 13 + 14 + 15'],'16 + 17 + 18 + 19 + 20 = {0} + {1} + {2} + {3}',[21,22,23,24],'왼쪽부터 끝까지 수를 차례로 읽어 봐.','수가 1씩 커지며 이어져. 오른쪽은 왼쪽보다 하나 적어.','이어지는 수를 나누어 더했는데 양쪽의 크기가 같아.')},
+ fig:{
+  box:(r,L)=>{let f,rule,h3,ty=r.p([['mul','two'],['two','two','minus'],['sq','next','minus']][L]);const m=r.i(2,4+L),c=r.i(1,5);
+   if(ty==='mul'){const k=m+2;f=x=>x*k;rule=`${k}배를 하는 상자야.`;h3='들어간 수에 같은 수를 곱했어.'}
+   if(ty==='two'){f=x=>x*m+c;rule=`${m}배 하고 ${c}만큼 더하는 상자야.`;h3=`먼저 ${m}배를 해 봐. 그다음에 무엇을 했을까?`}
+   if(ty==='minus'){const k=m+1;f=x=>x*k-1;rule=`${k}배 하고 1만큼 빼는 상자야.`;h3=`먼저 ${k}배를 해 봐. 그다음에 무엇을 했을까?`}
+   if(ty==='sq'){f=x=>x*x+c;rule=`같은 수를 두 번 곱하고 ${c}만큼 더하는 상자야.`;h3='들어간 수를 두 번 곱해 봐. 그다음에 무엇을 했을까?'}
+   if(ty==='next'){f=x=>x*(x+1);rule='들어간 수와 그보다 1 큰 수를 곱하는 상자야.';h3='들어간 수와 그다음 수를 곱해 봐.'}
+   const v=[1,2,3,...r.s([4,5,6,7,8,9,10]).slice(0,3)],e=v.slice(0,4),o=v[4],b=v[5],R=(x,y,k)=>`<div class="eq bx e${k}"><i>${x}</i><u>→</u><i>${y}</i></div>`;
+   return tq(`<div class="eqs">${e.map((x,k)=>R(x,f(x),k)).join('')}${R(o,'{0}',8)}${L?R('{1}',f(b),9):''}</div>`,L?[f(o),b]:[f(o)],{hl:['.e0','.e1','.e2'],t:'들어간 수와 나온 수를 한 줄씩 비교해 봐.'},'들어간 수가 1씩 커질 때 나온 수는 얼마씩 커져?',h3,'위의 줄에 네가 찾은 규칙을 넣어서 맞는지 확인해 보자.',rule,{ask:'수가 들어가면 바뀌어 나오는 신비한 상자야. 규칙을 찾아 줘.'})},
+  digit:(r,L)=>{const mul=L===0?0:r()<.5,v=[];while(v.length<6){const a=r.i(2,9),b=r.i(2,9),x=a*10+b;if(a!==b&&!v.includes(x))v.push(x)}const f=x=>{const a=Math.floor(x/10),b=x%10;return mul?a*b:a+b};
+   return tq(`<div class="eqs">${v.map((x,k)=>`<div class="eq bx e${k}"><i>${x}</i><u>→</u><i>${k<4?f(x):`{${k-4}}`}</i></div>`).join('')}</div>`,v.slice(4).map(f),{hl:['.e0','.e1','.e2'],t:'화살표 왼쪽 수의 숫자를 하나씩 떼어서 봐.'},'십의 자리 숫자와 일의 자리 숫자로 무엇을 했을까?',`${Math.floor(v[0]/10)} ${mul?'×':'+'} ${v[0]%10} = ${f(v[0])}`,'두 숫자를 떼어서 다시 계산해 보자.',mul?'십의 자리 숫자와 일의 자리 숫자를 곱했어.':'십의 자리 숫자와 일의 자리 숫자를 더했어.',{ask:'수가 비밀스럽게 바뀌었어. 어떤 규칙일까?'})},
+  wall:(r,L)=>{const dif=L===2&&r()<.5;let b;const g=(x,y)=>dif?Math.abs(x-y):x+y;let u,w,t;do{b=[0,1,2,3].map(()=>dif?r.i(5,60):r.i(1,[9,25,60][L]));u=[0,1,2].map(i=>g(b[i],b[i+1]));w=[0,1].map(i=>g(u[i],u[i+1]));t=g(w[0],w[1])}while(dif&&(u.concat(w,[t]).includes(0)||new Set(b).size<4));
+   return tq(tw([['{2}'],['{0}','{1}'],[u[0],u[1],u[2]],b]),[w[0],w[1],t],{hl:['.tw2','.tw3'],t:'반짝이는 두 줄을 함께 봐.'},`맨 아래의 ${b[0]}, ${b[1]}에서 그 위의 수가 어떻게 나왔을까?`,dif?`${Math.max(b[0],b[1])} − ${Math.min(b[0],b[1])} = ${u[0]}`:`${b[0]} + ${b[1]} = ${u[0]}`,'빈칸 바로 아래에 있는 두 수를 살펴보자.',dif?'아래의 두 수 가운데 큰 수에서 작은 수를 빼면 위의 수가 돼.':'아래의 두 수를 더하면 위의 수가 돼.',{ask:'아래에서 위로 쌓은 별의 탑이야. 규칙을 찾아 빈칸을 채워 줘.'})},
+  pascal:(r,L)=>{const m=r.i(2,5+L*2);return tq(tw([[m],[m,m],[m,2*m,m],[m,3*m,3*m,m],[m,'{0}','{1}','{2}',m]]),[4*m,6*m,4*m],{hl:['.tw2','.tw3'],t:'반짝이는 두 줄을 함께 봐.'},'아래 수의 바로 위에 있는 두 수를 봐.',`${m} + ${m} = ${2*m}, ${m} + ${2*m} = ${3*m}`,'빈칸 바로 위에 있는 두 수를 살펴보자.','위의 이웃한 두 수를 더하면 아래의 수가 돼.',{ask:'위에서 아래로 내려오는 별의 탑이야. 맨 아래 줄을 완성해 줘.'})},
+  spin:(r,L)=>{let n,k;const FS=[(a,b,c)=>a+b+c,(a,b,c)=>a*b+c,(a,b,c)=>a*b-c,(a,b,c)=>a+b*c,(a,b,c)=>a*c+b,(a,b,c)=>a*b*c];const f=x=>FS[k==='m'?1:0](...x);do{k=L?r.p(['m','s']):'s';n=[0,1,2,3].map(()=>[r.i(2,6+L),r.i(2,6+L),r.i(1,9)])}while(new Set(FS.filter(g=>n.slice(0,3).every(x=>g(...x)===f(x))).map(g=>g(...n[3]))).size>1);const T=(x,i,q)=>`<figure class="tri e${i}"><i>${x[0]}</i><i>${x[1]}</i><i>${x[2]}</i><b>${q?'{0}':f(x)}</b></figure>`;
+   return tq(`<div class="figs">${n.map((x,i)=>T(x,i,i===3)).join('')}</div>`,[f(n[3])],{hl:['.e0','.e1'],t:'별 하나씩, 둘레의 세 수와 가운데 수를 비교해 봐.'},k==='m'?'위의 두 수를 먼저 곱해 봐.':'둘레의 세 수를 모두 써 봐.',k==='m'?`${n[0][0]} × ${n[0][1]} = ${n[0][0]*n[0][1]}. 여기에 아래의 수는 어떻게 쓰였을까?`:`${n[0][0]} + ${n[0][1]} = ${n[0][0]+n[0][1]}. 여기에 아래의 수는 어떻게 쓰였을까?`,'앞의 별에서 찾은 규칙을 마지막 별에도 써 보자.',k==='m'?'위의 두 수를 곱하고 아래의 수를 더하면 가운데 수가 돼.':'둘레의 세 수를 모두 더하면 가운데 수가 돼.',{ask:'둘레의 세 수로 가운데 수를 만들었어. 마지막 별의 가운데 수는?'})}}};
+/* 쉬운 단계에서는 나오지 않는 문제 */
+const TMIN={trib:2,mix:1,nine:1,eight:1,five:2,bridge:1,stair:1,n99:1};
+const trPick=(rec,L)=>{const all=Object.keys(TRAIN).filter(c=>!rec.length||!(rec[rec.length-1] in TRAIN[c])),c=all[Math.floor(Math.random()*all.length)];
+ let ks=Object.keys(TRAIN[c]).filter(k=>(TMIN[k]||0)<=L);const old=rec.filter(k=>ks.includes(k)).slice(-(ks.length-2));ks=ks.filter(k=>!old.includes(k));return ks[Math.floor(Math.random()*ks.length)]};
+const trMake=(k,sd,L)=>{for(const c in TRAIN)if(TRAIN[c][k])return TRAIN[c][k](rng(sd),L)};
+
 /* ===== 그림 ===== */
 const ROOMS=[
  {n:'벽화의 방',s:'수의 배열',c:'#d0714a',w:['#6b4638','#33211f'],locks:['빛바랜 벽화','숫자 비석'],rel:'태양 가면',
@@ -465,7 +528,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const hash=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
 async function api(path,method='GET',body,keep){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(DB+path+'.json',{method,body:body===undefined?undefined:JSON.stringify(body),signal:c.signal,cache:'no-store',keepalive:!!keep});if(!r.ok)throw new Error(r.status);const j=await r.json();online=true;return j}catch(e){online=false;throw e}finally{clearTimeout(t)}}
 const starAll=o=>Object.keys(o.star).length,ownN=o=>Object.values(o.own||{}).filter(t=>t&&t.trim().length>=10).length;
-const pubOf=o=>({d:o.done.join(''),s:starAll(o),o:ownN(o),t:Date.now()});
+const pubOf=o=>({d:o.done.join(''),s:starAll(o),k:trStar(o),q:(o.tr||{}).n||0,o:ownN(o),t:Date.now()});
 /* 내 기록 올리기 */
 function queuePush(){if(!ME)return;S.dirty=1;clearTimeout(pushT);pushT=setTimeout(()=>push(),2000)}
 async function push(keep){if(!ME||!S.gen)return;clearTimeout(pushT);const me=ME,at=S.at;const o=Object.assign({},S);delete o.dirty;
@@ -473,7 +536,7 @@ async function push(keep){if(!ME||!S.gen)return;clearTimeout(pushT);const me=ME,
   try{await api('','PATCH',{['save/'+me]:JSON.stringify(o),['pub/'+me]:pubOf(S),['log/'+me]:{l:logs,own:S.own||{},st:S.star}},keep);if(ME===me&&S.at===at){S.dirty=0;keepLocal()}}catch(e){clearTimeout(pushT);pushT=setTimeout(()=>push(),20000)}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.dirty)push(true)});
 addEventListener('online',()=>{if(S.dirty)push()});
-function mergeSave(a,b){const n=(a.at||0)>=(b.at||0)?a:b,m=n===a?b:a,o=Object.assign(fresh(),n);o.done=n.done.map((d,i)=>d||m.done[i]?1:0);o.star=Object.assign({},m.star,n.star);o.says=Object.assign({},m.says,n.says);o.own=Object.assign({},m.own,n.own);o.log=Object.assign({},m.log,n.log);['ended','fin1','fin2'].forEach(k=>o[k]=n[k]||m[k]);return o}
+function mergeSave(a,b){const n=(a.at||0)>=(b.at||0)?a:b,m=n===a?b:a,o=Object.assign(fresh(),n);o.done=n.done.map((d,i)=>d||m.done[i]?1:0);o.star=Object.assign({},m.star,n.star);o.says=Object.assign({},m.says,n.says);o.own=Object.assign({},m.own,n.own);o.log=Object.assign({},m.log,n.log);o.tr=((m.tr||{}).p||0)>((n.tr||{}).p||0)?m.tr:n.tr||fresh().tr;['ended','fin1','fin2'].forEach(k=>o[k]=n[k]||m[k]);return o}
 const localOf=n=>{try{const o=JSON.parse(localStorage.getItem(KEY+(n?':'+n:'')));return o&&o.run?Object.assign(fresh(),o):null}catch(e){return null}};
 const remember=n=>{try{n?localStorage.setItem(KEY+'-me',n):localStorage.removeItem(KEY+'-me')}catch(e){}};
 const hasPlay=o=>!!o&&(o.done.some(Boolean)||o.run.some(Boolean));
@@ -508,11 +571,11 @@ function welcome(){closeDlg();hasPlay(S)?hub():intro()}
 async function resume(n){wait('기록을 불러오고 있어요…');const l=localOf(n);try{await loadCfg();if(!online)throw 0;const a=await api('/auth/'+n);if(!a||!l||a.g!==l.gen){remember(0);ME=0;return login()}enterAs(n,a.g)}catch(e){if(l){useSave(n,l);welcome()}else offline(()=>resume(n))}}
 const savedMe=()=>{try{return +localStorage.getItem(KEY+'-me')||0}catch(e){return 0}};
 /* ---- 순위표 ---- */
-const sortPub=p=>Object.entries(p||{}).filter(([n,x])=>x&&+n>0).map(([n,x])=>({n:+n,d:String(x.d||''),s:+x.s||0,o:+x.o||0,t:+x.t||0})).sort((a,b)=>b.s-a.s||b.o-a.o||a.n-b.n);
+const sortPub=p=>Object.entries(p||{}).filter(([n,x])=>x&&+n>0).map(([n,x])=>({n:+n,d:String(x.d||''),g:+x.s||0,k:+x.k||0,s:(+x.s||0)+(+x.k||0),o:+x.o||0,t:+x.t||0})).sort((a,b)=>b.s-a.s||b.o-a.o||a.n-b.n);
 const ranked=l=>{l.forEach((x,i)=>x.r=i&&l[i-1].s===x.s&&l[i-1].o===x.o?l[i-1].r:i+1);return l};
 async function board(){wait('순위표를 펼치고 있어요…');let p;try{if(S.dirty)await push();p=await api('/pub')}catch(e){dlg('<h3>반 순위표</h3><p>지금은 서버에 연결되지 않아요.</p><button class="btn" id="d1">닫기</button>');$('#d1').onclick=closeDlg;return}
-  const l=ranked(sortPub(p).filter(x=>x.s+x.o>0)),top=l.filter((x,i)=>i<10),me=l.find(x=>x.n===ME);const row=x=>`<li class="${x.n===ME?'me':''}"><b>${x.r}</b><span>${x.n}번${x.n===ME?' (나)':''}</span><span>★ ${x.s}</span><span>규칙 설명 ${x.o}</span></li>`;
-  dlg(`<h3>반 순위표</h3><p>힌트 없이 연 황금 별이 많은 순서예요. 별이 같으면 내 말로 쓴 규칙 설명이 많은 순서예요.</p>${top.length?`<ol class="rk">${top.map(row).join('')}${me&&!top.includes(me)?'<li class="gap">⋯</li>'+row(me):''}</ol>`:'<p>아직 별을 얻은 친구가 없어요. 첫 번째 주인공이 되어 봐요!</p>'}${ME?'':'<p>번호로 들어오면 나도 순위표에 올라가요.</p>'}<button class="btn" id="d1">닫기</button>`,'#c9a25a');$('#d1').onclick=closeDlg}
+  const l=ranked(sortPub(p).filter(x=>x.s+x.o>0)),top=l.filter((x,i)=>i<10),me=l.find(x=>x.n===ME);const row=x=>`<li class="${x.n===ME?'me':''}"><b>${x.r}</b><span>${x.n}번${x.n===ME?' (나)':''}</span><span>★ ${x.s}${x.k?`<small>황금 ${x.g} + 수련 ${x.k}</small>`:''}</span><span>규칙 설명 ${x.o}</span></li>`;
+  dlg(`<h3>반 순위표</h3><p>황금 별과 수련 별을 더한 순서예요. 별이 같으면 내 말로 쓴 규칙 설명이 많은 순서예요.</p>${top.length?`<ol class="rk">${top.map(row).join('')}${me&&!top.includes(me)?'<li class="gap">⋯</li>'+row(me):''}</ol>`:'<p>아직 별을 얻은 친구가 없어요. 첫 번째 주인공이 되어 봐요!</p>'}${ME?'':'<p>번호로 들어오면 나도 순위표에 올라가요.</p>'}<button class="btn" id="d1">닫기</button>`,'#c9a25a');$('#d1').onclick=closeDlg}
 /* ---- 함께 채우는 유물 전시관 ---- */
 async function hall(){wait('전시관 문을 열고 있어요…');let p;try{if(S.dirty)await push();p=await api('/pub');await loadCfg()}catch(e){dlg('<h3>우리 반 유물 전시관</h3><p>지금은 서버에 연결되지 않아요.</p><button class="btn" id="d1">닫기</button>');$('#d1').onclick=closeDlg;return}
   const l=sortPub(p),cnt=[0,1,2,3,4,5].map(i=>l.filter(x=>x.d[i]==='1').length),tot=cnt.reduce((a,b)=>a+b,0),goal=(CFG.size||24)*6,pc=Math.min(100,Math.floor(tot/goal*100));
@@ -522,8 +585,8 @@ async function hall(){wait('전시관 문을 열고 있어요…');let p;try{if(
 const allRooms=()=>S.done.every(Boolean),perfect=()=>allRooms()&&starN()>=15;
 function finaleCheck(){if(perfect()&&!S.fin2){S.fin1=S.fin2=1;save();finale(true);return true}if(allRooms()&&!S.fin1){S.fin1=1;save();finale(false);return true}return false}
 function finale(full){R=-1;show('end');const bits=Array.from({length:36},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i%12)*.35}s;background:${['#ffd35c','#6fe3d2','#ff8a5c','#b483f0'][i%4]}"></i>`).join('');
-  $('#end').innerHTML=`<div class="bgi fb" style="background-image:url(${ART.finale})"></div><img class="fimg" src="${ART.finale}" alt="또바기가 유물 여섯 개와 함께 활짝 열린 문 앞에 서 있어요"><div class="conf">${bits}</div><div class="in fin"><div class="ft"><h2>${full?'신전 완전 정복!':'모든 방 탈출!'}</h2><p>${full?`여섯 방을 모두 탈출하고 황금 별 15개를 다 모았어요.<br>또바기가 말해요. “이제 너는 규칙의 신전의 새 주인이야!”`:`숨겨진 방까지 모두 탈출했어요! 잠자던 신전이 깨어났어요.<br>황금 별은 ${starN()}개예요. 15개를 다 모으면 특별한 인증서를 받아요.`}</p></div><div class="row">${full?'<button class="btn" id="e2">인증서 보기</button>':''}<button class="btn ${full?'alt':''}" id="e1">신전으로 돌아가기</button></div></div>`;
-  $('#e1').onclick=()=>{SFX.tap();hub()};if(full)$('#e2').onclick=cert;SFX.win();setTimeout(()=>SFX.win(),1300)}
+  $('#end').innerHTML=`<div class="bgi fb" style="background-image:url(${ART.finale})"></div><img class="fimg" src="${ART.finale}" alt="또바기가 유물 여섯 개와 함께 활짝 열린 문 앞에 서 있어요"><div class="conf">${bits}</div><div class="in fin"><div class="ft"><h2>${full?'신전 완전 정복!':'모든 방 탈출!'}</h2><p>${full?`여섯 방을 모두 탈출하고 황금 별 15개를 다 모았어요.<br>또바기가 말해요. “이제 너는 규칙의 신전의 새 주인이야!”`:`숨겨진 방까지 모두 탈출했어요! 잠자던 신전이 깨어났어요.<br>황금 별은 ${starN()}개예요. 15개를 다 모으면 특별한 인증서를 받아요.`}</p></div><div class="row">${full?'<button class="btn alt" id="e2">인증서 보기</button>':''}<button class="btn" id="e3">별빛 수련장 가기</button><button class="btn alt" id="e1">신전으로 돌아가기</button></div></div>`;
+  $('#e3').onclick=()=>{hub();trGate()};$('#e1').onclick=()=>{SFX.tap();hub()};if(full)$('#e2').onclick=cert;SFX.win();setTimeout(()=>SFX.win(),1300)}
 function cert(){if(!S.fdate){const d=new Date();S.fdate=`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`;save()}
   dlg(`<div class="cert">${guide()}<small>규칙의 신전</small><h3>완전 정복 인증서</h3><p><b>${ME?ME+'번 탐험가':'이름 없는 탐험가'}</b></p><p>위 탐험가는 수와 도형, 계산식 속에 숨은 규칙을 찾아 여섯 방을 모두 탈출하고 황금 별 15개를 모았기에 이 인증서를 줍니다.</p><div class="six">${ROOMS.map((_,i)=>relSvg(i)).join('')}</div><p>${esc(S.fdate)}<br>돌 수호신 또바기</p></div><button class="btn" id="d1">닫기</button>`,'#c9a25a');$('#d1').onclick=closeDlg}
 /* ---- 선생님 화면 ---- */
@@ -537,7 +600,7 @@ async function tload(){if(!TP)return;$('#ts').textContent='불러오는 중…';
 const ago=t=>{if(!t)return'-';const d=new Date(t);return`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
 const at=(o,k)=>o?o[k]:undefined;
 function tdraw(){$$('#teach nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===TP.tab));const{p={},l={},a={}}=TP.d,size=CFG.size||24,m=$('#tm'),N=Array.from({length:size},(_,i)=>i+1);
-  if(TP.tab==='prog'){m.innerHTML=`<p>${N.filter(n=>at(p,n)).length}명이 시작했어요. 숫자는 그 방에서 얻은 황금 별(3개 가운데)이고, ✓는 탈출했다는 뜻이에요.</p><div class="tscroll"><table><thead><tr><th>번호</th>${ROOMS.map(r=>`<th>${r.n}</th>`).join('')}<th>별</th><th>설명</th><th>마지막 접속</th></tr></thead><tbody>${N.map(n=>{const x=at(p,n),g=at(at(l,n),'l')||{},st=at(at(l,n),'st')||{};return`<tr class="${x?'':'off'}"><th>${n}</th>${ROOMS.map((_,i)=>{const s=[0,1,2].filter(k=>st[i+'-'+k]).length,go=[0,1,2].some(k=>g[i+'-'+k]);return`<td class="${x&&String(x.d)[i]==='1'?'ok':go?'mid':''}">${x&&String(x.d)[i]==='1'?'✓ '+s:go?'하는 중':''}</td>`}).join('')}<td>${x?+x.s||0:''}</td><td>${x?+x.o||0:''}</td><td>${x?ago(+x.t):''}</td></tr>`}).join('')}</tbody></table></div>`}
+  if(TP.tab==='prog'){m.innerHTML=`<p>${N.filter(n=>at(p,n)).length}명이 시작했어요. 숫자는 그 방에서 얻은 황금 별(3개 가운데)이고, ✓는 탈출했다는 뜻이에요. 수련 문제는 별빛 수련장에서 푼 문제 수예요.</p><div class="tscroll"><table><thead><tr><th>번호</th>${ROOMS.map(r=>`<th>${r.n}</th>`).join('')}<th>별</th><th>수련 별</th><th>수련 문제</th><th>설명</th><th>마지막 접속</th></tr></thead><tbody>${N.map(n=>{const x=at(p,n),g=at(at(l,n),'l')||{},st=at(at(l,n),'st')||{};return`<tr class="${x?'':'off'}"><th>${n}</th>${ROOMS.map((_,i)=>{const s=[0,1,2].filter(k=>st[i+'-'+k]).length,go=[0,1,2].some(k=>g[i+'-'+k]);return`<td class="${x&&String(x.d)[i]==='1'?'ok':go?'mid':''}">${x&&String(x.d)[i]==='1'?'✓ '+s:go?'하는 중':''}</td>`}).join('')}<td>${x?+x.s||0:''}</td><td>${x?+x.k||0:''}</td><td>${x?+x.q||0:''}</td><td>${x?+x.o||0:''}</td><td>${x?ago(+x.t):''}</td></tr>`}).join('')}</tbody></table></div>`}
   if(TP.tab==='lock'){const rows=[];LK.forEach((q,i)=>q.forEach((t,k)=>{const v=N.map(n=>at(at(at(l,n),'l'),i+'-'+k)).filter(Boolean);if(v.length)rows.push({i,t,n:v.length,z:v.filter(x=>!x.h).length,h:v.reduce((s,x)=>s+(+x.h||0),0)/v.length,m:v.reduce((s,x)=>s+(+x.m||0),0)/v.length,w:N.filter(n=>+at(at(at(at(l,n),'l'),i+'-'+k),'h')>=3)})}));rows.sort((x,y)=>y.h-x.h||y.m-x.m);
     m.innerHTML=rows.length?`<p>힌트를 많이 쓴 자물쇠가 위에 나와요. 가장 최근에 푼 기록으로 계산해요. 힌트는 자물쇠마다 3단계까지 있어요.</p><div class="tscroll"><table><thead><tr><th>자물쇠</th><th>푼 사람</th><th>힌트 없이</th><th>평균 힌트 단계</th><th>평균 틀린 횟수</th><th>3단계까지 쓴 번호</th></tr></thead><tbody>${rows.map(x=>`<tr><th class="l">${ROOMS[x.i].n}<br><small>${x.t}</small></th><td>${x.n}명</td><td>${x.z}명</td><td><span class="mb"><i style="width:${x.h/3*100}%"></i></span>${x.h.toFixed(1)}</td><td>${x.m.toFixed(1)}</td><td>${x.w.join(', ')}</td></tr>`).join('')}</tbody></table></div>`:'<p>아직 자물쇠를 푼 기록이 없어요.</p>'}
   if(TP.tab==='own'){const h=ROOMS.map((r,i)=>{const v=N.map(n=>[n,at(at(at(l,n),'own'),'r'+i)]).filter(x=>x[1]);return v.length?`<h3>${r.n} <small>${r.s}</small></h3><ul class="ow">${v.map(([n,t])=>`<li><b>${n}번</b> ${esc(t)}</li>`).join('')}</ul>`:''}).join('');m.innerHTML=h||'<p>아직 쓴 설명이 없어요. 방을 탈출하면 아이들이 규칙을 자기 말로 쓸 수 있어요.</p>'}
@@ -560,7 +623,7 @@ setInterval(async()=>{if(document.hidden)return;if(cur==='hub'&&!$('#dlg').class
 /* ===== 게임 ===== */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const KEY='rule-temple-v1';const SITE='https://ainoia.github.io/games/';
-const fresh=()=>({lvl:1,streak:0,done:[0,0,0,0,0,0],run:[null,null,null,null,null,null],star:{},says:{},own:{},log:{},mute:false,ended:false,at:0});
+const fresh=()=>({lvl:1,streak:0,done:[0,0,0,0,0,0],run:[null,null,null,null,null,null],star:{},says:{},own:{},log:{},mute:false,ended:false,at:0,tr:{n:0,p:0,lv:1,up:0,rec:[],cur:null}});
 let S=fresh();
 const keepLocal=()=>{try{localStorage.setItem(KEY+(ME?':'+ME:''),JSON.stringify(S))}catch(e){}};
 const save=()=>{S.at=Date.now();if(ME)queuePush();keepLocal()};
@@ -587,10 +650,10 @@ function drawTitle(){const art=scene(IMG.title,IMG.title===ART.room6?flame(530)+
 function dlg(h,ac){$('#dlg .box').classList.remove('wide');$('#dlg .box').innerHTML=h;$('#dlg .box').style.setProperty('--ac',ac||'#ffb648');$('#dlg').classList.add('on')}
 const closeDlg=()=>$('#dlg').classList.remove('on');
 function intro(){dlg(`${guide()}<h3>누구냐, 신전을 깨운 탐험가가!</h3><p>나는 돌 수호신 <b>또바기</b>. 언제나 한결같다는 뜻이지.<br>신전의 돌문은 힘으로 열리지 않아. <b>규칙</b>을 찾아야만 열린단다. 문제는 들어올 때마다 달라져.</p><button class="btn" id="d1">규칙을 찾으러 가기</button>`);$('#d1').onclick=()=>{closeDlg();hub()}}
-function how(){dlg(`<h3>탐험 방법</h3><ul><li>① 또바기의 <b>수수께끼</b>를 듣고 방 안의 물건을 뒤져요. 맞는 물건에서 <b>규칙에 맞지 않는 것</b>을 찾으면 석판 조각이 나와요.</li><li>② 조각으로 벽의 석판을 살려 <b>자물쇠 2개</b>를 풀어요.</li><li>③ 찾은 규칙을 말과 식으로 완성해 <b>돌문</b>을 열어요.</li><li>★ 힌트 없이 자물쇠를 열면 황금 별! ${NEED}개를 모으면 숨겨진 방이 열려요.</li></ul><p>틀려도 괜찮아요. 막히면 또바기가 힌트를 줘요.</p><button class="btn" id="d1">알겠어요</button>`);$('#d1').onclick=closeDlg}
+function how(){dlg(`<h3>탐험 방법</h3><ul><li>① 또바기의 <b>수수께끼</b>를 듣고 방 안의 물건을 뒤져요. 맞는 물건에서 <b>규칙에 맞지 않는 것</b>을 찾으면 석판 조각이 나와요.</li><li>② 조각으로 벽의 석판을 살려 <b>자물쇠 2개</b>를 풀어요.</li><li>③ 찾은 규칙을 말과 식으로 완성해 <b>돌문</b>을 열어요.</li><li>★ 힌트 없이 자물쇠를 열면 황금 별! ${NEED}개를 모으면 숨겨진 방이 열려요.</li><li>☆ 여섯 방을 모두 탈출하면 문제가 끝없이 나오는 <b>별빛 수련장</b>이 열려요.</li></ul><p>틀려도 괜찮아요. 막히면 또바기가 힌트를 줘요.</p><button class="btn" id="d1">알겠어요</button>`);$('#d1').onclick=closeDlg}
 function hub(){if(finaleCheck())return;R=-1;show('hub');const bg=scene(IMG.title,'');
-  $('#hub').innerHTML=bg+`<div class="in"><h2>${ME?ME+'번 탐험가':'신전의 방'}</h2><div class="doors">${ROOMS.map((r,i)=>{const u=unlocked(i),n=[0,1,2].filter(k=>S.star[i+'-'+k]).length;const st=roomLocked(i)?'🔒 선생님이 잠가 두었어요':!u?(i===4?'앞의 네 방을 모두 탈출하면 열려요':`황금 별 ${NEED}개를 모으면 열려요`):S.done[i]?'탈출 성공! 다시 할 수 있어요':S.run[i]?'탐험하던 중이에요':r.s;return`<button class="gate ${u?'':'lock'}" data-r="${i}" style="--gc:${r.c};background-image:linear-gradient(#0b151c22,#0b151c22 45%,#0b151cf2 74%),url(${ART['gate'+i]})"><span class="no">${i===5?'★':S.done[i]?'✓':i+1}</span>${i===5&&!u?'숨겨진 방':r.n}<span class="stars" aria-label="황금 별 ${n}개">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></span><small>${st}</small></button>`}).join('')}</div><div class="shelf"><p>내가 모은 유물<br><span style="color:#ffd35c">★ ${starN()} / 15</span></p>${ROOMS.map((r,i)=>relSvg(i,!S.done[i])).join('')}</div><div class="row hb"><button class="btn alt" id="h1">반 순위표</button><button class="btn alt" id="h2">우리 반 전시관</button>${perfect()?'<button class="btn" id="h3">완전 정복 인증서</button>':''}</div></div>`;
-  $('#h1').onclick=()=>{SFX.tap();board()};$('#h2').onclick=()=>{SFX.tap();hall()};if($('#h3'))$('#h3').onclick=()=>{SFX.tap();cert()};
+  $('#hub').innerHTML=bg+`<div class="in"><h2>${ME?ME+'번 탐험가':'신전의 방'}</h2><div class="doors">${ROOMS.map((r,i)=>{const u=unlocked(i),n=[0,1,2].filter(k=>S.star[i+'-'+k]).length;const st=roomLocked(i)?'🔒 선생님이 잠가 두었어요':!u?(i===4?'앞의 네 방을 모두 탈출하면 열려요':`황금 별 ${NEED}개를 모으면 열려요`):S.done[i]?'탈출 성공! 다시 할 수 있어요':S.run[i]?'탐험하던 중이에요':r.s;return`<button class="gate ${u?'':'lock'}" data-r="${i}" style="--gc:${r.c};background-image:linear-gradient(#0b151c22,#0b151c22 45%,#0b151cf2 74%),url(${ART['gate'+i]})"><span class="no">${i===5?'★':S.done[i]?'✓':i+1}</span>${i===5&&!u?'숨겨진 방':r.n}<span class="stars" aria-label="황금 별 ${n}개">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></span><small>${st}</small></button>`}).join('')}</div><div class="shelf"><p>내가 모은 유물<br><span style="color:#ffd35c">★ ${starN()} / 15</span></p>${ROOMS.map((r,i)=>relSvg(i,!S.done[i])).join('')}</div><div class="row hb"><button class="btn ${allRooms()?(S.tr.n?'':'call'):'alt'}" id="h0">${allRooms()?'':'🔒 '}별빛 수련장</button><button class="btn alt" id="h1">반 순위표</button><button class="btn alt" id="h2">우리 반 전시관</button>${perfect()?'<button class="btn alt" id="h3">완전 정복 인증서</button>':''}</div></div>`;
+  $('#h0').onclick=trGate;$('#h1').onclick=()=>{SFX.tap();board()};$('#h2').onclick=()=>{SFX.tap();hall()};if($('#h3'))$('#h3').onclick=()=>{SFX.tap();cert()};
   const sv=$('#hub .stage');if(sv)sv.style.cssText='width:100%;height:100%';
   $$('.gate').forEach(b=>b.onclick=()=>{const i=+b.dataset.r;if(!unlocked(i)){SFX.no();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return}SFX.tap();enter(i)})}
 function enter(i){R=i;if(!S.run[i]){const seed=Math.floor(Math.random()*1e9);S.run[i]={seed,v:2,found:[0,0,0],tries:[0,0,0],locks:[0,1,2].map(()=>({open:0,step:0,h:0,mx:0,lvl:-1,miss:0,say:[]}))};save()}
@@ -637,10 +700,10 @@ function pickOdd(j){if(!F||F.lock)return;const s=F.s,q=S.run[R],i=F.i,me=F;F.loc
 /* 자물쇠 풀기 */
 function openLock(k){const l=S.run[R].locks[k];if(l.lvl<0){l.lvl=R===5?2:S.lvl;save()}P={k,l,steps:makeSteps(R,k,S.run[R].seed,l.lvl)};$('#pz').classList.add('on');step()}
 function step(){const{l,steps}=P,s=steps[l.step];P.s=s;P.v=(s.ans||[]).map(()=>'');P.sel=0;P.given={};P.cool=0;P.t=null;P.on=new Set();P.pick=-1;P.ok=new Set();clearInterval(P.tm);
-  const m=ROOMS[R];$('#pz').innerHTML=`<div class="panel" style="--ac:${m.c};--rb:url(${ART['blur'+R]})"><div class="ph"><button class="ic" id="pback" aria-label="방으로 돌아가기">${ICON.back}</button><span>${P.k<2?m.locks[P.k]:'돌문'}</span><span class="dots">${steps.map((_,i)=>`<i class="${i<l.step?'d':i===l.step?'n':''}"></i>`).join('')}</span></div><div class="pb"></div><div class="ps"></div><div class="pf"></div></div>`;
-  $('#pback').onclick=()=>{SFX.tap();closePz()};body();for(let i=0;i<l.h;i++)applyHint(s.hints[i]);foot(l.h?hintText():'차근차근 살펴봐. 막히면 힌트를 눌러 줘.')}
-function closePz(){clearInterval(P&&P.tm);P=null;F=null;$('#pz').classList.remove('on');room()}
-function body(){const s=P.s;let h=`<p class="ask">${fix(s.ask)}</p>`;
+  const m=ROOMS[P.tr?5:R];$('#pz').innerHTML=`<div class="panel ${P.tr?'train':''}" style="--ac:${m.c};--rb:url(${ART['blur'+(P.tr?5:R)]})"><div class="ph"><button class="ic" id="pback" aria-label="${P.tr?'방 고르기로':'방으로'} 돌아가기">${ICON.back}</button><span>${P.tr?'별빛 수련장':P.k<2?m.locks[P.k]:'돌문'}</span><span class="dots">${P.tr?'':steps.map((_,i)=>`<i class="${i<l.step?'d':i===l.step?'n':''}"></i>`).join('')}</span></div><div class="pb"></div><div class="ps"></div><div class="pf"></div></div>`;
+  $('#pback').onclick=()=>{SFX.tap();closePz()};body();for(let i=0;i<l.h;i++)applyHint(s.hints[i]);foot(l.h?hintText():P.tr?'막히면 힌트를 눌러 줘.':'차근차근 살펴봐. 막히면 힌트를 눌러 줘.')}
+function closePz(){const tr=P&&P.tr;clearInterval(P&&P.tm);P=null;F=null;$('#pz').classList.remove('on');tr?hub():room()}
+function body(){const s=P.s;let h=(P.tr?trBar():'')+`<p class="ask">${fix(s.ask)}</p>`;
   if(s.type==='blanks'){h+=fix(s.html).replace(/\{(\d)\}/g,(m,i)=>`<button class="bl" data-b="${i}" aria-label="빈칸 ${+i+1}"></button>`)}
   else if(s.type==='tiles'){h+=s.html+`<div class="grid7">${Array.from({length:49},(_,i)=>`<button data-c="${i}" aria-label="${Math.floor(i/7)+1}줄 ${i%7+1}칸"></button>`).join('')}</div>`}
   else h+=`<div class="cards ${s.cards.length===6?'six':''}">${s.cards.map((c,i)=>`<button class="card" data-k="${i}">${c.t}</button>`).join('')}</div>`;
@@ -658,7 +721,7 @@ function keys(){const s=P.s,o=s.opts&&s.opts[P.sel],e=$('.ps');
   $$('.key').forEach(b=>b.onclick=()=>{SFX.tap();b.dataset.o?choose(b.dataset.o):num(b.dataset.n)});$('#ok').onclick=check;const c=$('#clr');if(c)c.onclick=()=>{P.on.clear();$$('.grid7 .on').forEach(x=>x.classList.remove('on'));SFX.tap()}}
 function num(n){const i=P.sel;if(i in P.given||(P.s.opts&&P.s.opts[i]))return;$$('.wr').forEach(e=>e.classList.remove('wr'));let v=P.v[i];if(n==='x')v='';else if(n==='b')v=v.slice(0,-1);else if(v.length<9)v=v==='0'?n:v+n;P.v[i]=v;paint()}
 function choose(o){$$('.wr').forEach(e=>e.classList.remove('wr'));P.v[P.sel]=o;const nx=P.v.findIndex((v,i)=>v===''&&i>P.sel);if(nx>=0)P.sel=nx;paint();keys()}
-function foot(t,c=''){const l=P.l,n=P.s.hints.length;$('.pf').innerHTML=guide()+`<p class="${c}">${fix(t)}</p><button class="btn alt" id="hint" ${l.h>=n?'disabled':''}>${l.h>=n?'힌트를 다 썼어':`힌트 ${l.h+1}/${n}`}</button>`;$('#hint').onclick=()=>hint()}
+function foot(t,c=''){const l=P.l,n=P.s.hints.length;$('.pf').innerHTML=guide()+`<p class="${c}">${fix(t)}</p><button class="btn alt" id="hint" ${l.h>=n&&!P.tr?'disabled':''}>${l.h>=n?(P.tr?'다른 문제 풀기':'힌트를 다 썼어'):`힌트 ${l.h+1}/${n}`}</button>`;$('#hint').onclick=()=>P.tr&&l.h>=n?trSkip():hint()}
 const hintText=()=>P.s.hints.slice(0,P.l.h).map((h,i)=>h.t).slice(-2).join('<br>');
 function applyHint(h){if(h.hl){$$('.hl').forEach(e=>e.classList.remove('hl'));h.hl.forEach(q=>$$('.pb '+q).forEach(e=>e.classList.add('hl')))}
   if(h.fill){for(const i in h.fill){P.v[i]=String(h.fill[i]);P.given[i]=1}P.sel=Math.max(0,P.v.findIndex((v,i)=>!(i in P.given)));paint();keys()}
@@ -682,10 +745,26 @@ function win(){if(P.won)return;P.won=1;const{l,s,steps,k}=P;clearInterval(P.tm);
   if(s.scale){$('.scale').style.setProperty('--t','0deg');$('.sgn').textContent='='}$$('.wr').forEach(e=>e.classList.remove('wr'));$$('.bl').forEach(b=>{b.classList.remove('sel');b.classList.add('gv')});
   if(s.explain){const e=$('.say').cloneNode(true);e.querySelectorAll('.bl').forEach(b=>b.replaceWith(b.textContent));e.querySelectorAll('br').forEach(b=>b.replaceWith(' '));l.say.push(e.textContent.replace(/\s+/g,' ').trim())}
   SFX.ok();foot('맞았어! 규칙을 잘 찾았구나.','good');$('#hint').remove();$('.ps').innerHTML='<button class="btn" id="nx">다음</button>';
+  if(P.tr)return trWin();
   l.step++;l.h=0;const last=l.step>=steps.length;if(last){l.open=1;l.star=l.mx===0?1:0;if(l.star)S.star[R+'-'+k]=1;S.log[R+'-'+k]={h:l.mx,m:l.miss,v:l.lvl,s:l.star,c:((S.log[R+'-'+k]||{}).c||0)+1};
     if(R<5){if(!l.mx){if(++S.streak>=2){S.lvl=Math.min(2,S.lvl+1);S.streak=0}}else{S.streak=0;if(l.mx>=3)S.lvl=Math.max(0,S.lvl-1)}}
     foot(l.star?'<b>★ 황금 별!</b> 힌트 없이 자물쇠를 열었어!':'자물쇠가 열렸어! 끝까지 해냈구나.','good');$('#hint').remove();if(k===2)complete()}
   save();$('#nx').onclick=()=>{SFX.tap();if(!last){P.won=0;return step()}const kk=k;closePz();kk===2?openDoor():say(S.run[R].locks[0].open&&S.run[R].locks[1].open?'돌문의 빛이 모두 켜졌어! 가운데 돌문을 눌러 봐.':'좋아! 다른 석판의 자물쇠도 풀어 보자.')};
+  setTimeout(()=>{const n=$('#nx');if(n)n.focus({preventScroll:true})},50)}
+/* ===== 별빛 수련장 화면 ===== */
+const trStar=o=>Math.floor(((o.tr||{}).p||0)/10);
+function trGate(){if(!allRooms()){SFX.no();dlg(`${guide()}<h3>별빛 수련장</h3><p>규칙 찾기 문제가 끝없이 나오는 곳이야.<br><b>여섯 방을 모두 탈출하면</b> 문이 열려. 지금은 ${S.done.filter(Boolean).length}개를 탈출했어.</p><button class="btn" id="d1">알겠어요</button>`,'#4c78d8');$('#d1').onclick=closeDlg;return}
+  SFX.tap();if(S.tr.n||S.tr.cur)return trOpen();
+  dlg(`${guide()}<h3>별빛 수련장</h3><ul><li>힌트 없이 풀면 별빛 <b>2개</b></li><li>힌트를 보고 풀면 별빛 <b>1개</b></li><li>별빛 10개가 모이면 <b>수련 별 1개!</b> 반 순위표에 더해져요.</li></ul><button class="btn" id="d1">수련 시작</button>`,'#4c78d8');$('#d1').onclick=()=>{SFX.tap();closeDlg();trOpen()}}
+function trOpen(){const t=S.tr;if(!t.cur){t.cur={k:trPick(t.rec,t.lv),sd:Math.floor(Math.random()*1e9),lvl:t.lv,step:0,h:0,mx:0,miss:0,say:[]};save()}
+  let q=trMake(t.cur.k,t.cur.sd,t.cur.lvl);if(!q){t.cur=null;return trOpen()}P={k:0,tr:1,l:t.cur,steps:[q]};$('#pz').classList.add('on');step()}
+const trBar=()=>{const t=S.tr,n=t.p%10;return`<div class="trb"><span class="lt" role="img" aria-label="별빛 ${n}개, 10개가 모이면 수련 별 1개">${Array.from({length:10},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span><span>수련 별 <b>${trStar(S)}</b></span><span>푼 문제 <b>${t.n}</b></span></div>`};
+function trEnd(){const t=S.tr;t.rec=t.rec.concat(t.cur.k).slice(-24);t.cur=null}
+function trSkip(){SFX.tap();trEnd();save();clearInterval(P.tm);trOpen()}
+function trWin(){const t=S.tr,{l,s}=P,g=l.mx?1:2,was=trStar(S);t.n++;t.p+=g;trEnd();
+  if(!l.mx){if(++t.up>=3){t.lv=Math.min(2,t.lv+1);t.up=0}}else{t.up=0;if(l.mx>=3)t.lv=Math.max(0,t.lv-1)}save();
+  const star=trStar(S)>was;foot(`${star?`<b>★ 수련 별 ${trStar(S)}개째!</b>`:`<b>별빛 +${g}</b>`} ${s.rule}`,'good');$('#hint').remove();const b=$('.trb');b.outerHTML=trBar();if(star){$('.trb').classList.add('up');SFX.win()}
+  $('.ps').innerHTML='<button class="btn" id="nx">다음 문제</button><button class="btn alt" id="q0">그만하기</button>';$('#nx').onclick=()=>{SFX.tap();trOpen()};$('#q0').onclick=()=>{SFX.tap();closePz()};
   setTimeout(()=>{const n=$('#nx');if(n)n.focus({preventScroll:true})},50)}
 let result=null;
 function complete(){const q=S.run[R];result={r:R,first:!S.done[R],say:q.locks.flatMap(l=>l.say),stars:q.locks.filter(l=>l.star).length};S.done[R]=1;S.says[R]=result.say;P.finish=1;S.run[R].fin=1}

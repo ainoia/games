@@ -149,11 +149,12 @@ button:disabled{opacity:.45;cursor:default}
 #sky{z-index:10}#sky .card{width:min(100%,1080px)}#skyb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#skyb div{background:#cfeafc;border-radius:16px;padding:8px 12px}#skyb h3{margin:0;font:400 22px "Jua",sans-serif}#skyb svg{width:100%;height:auto;display:block}
 #teacher{position:fixed;inset:0;z-index:7;overflow:auto;background:#f4f8fc;padding:16px clamp(14px,3vw,36px) 32px;-webkit-user-select:text;user-select:text}
 #teacher .hd{display:flex;gap:12px;align-items:center;flex-wrap:wrap}#teacher h2{font-size:32px}#teacher h3{font:400 23px "Jua",sans-serif;margin:20px 0 8px}#tx{margin-left:auto}#tmsg,#tover{color:#b42318;font-weight:700}
-#tup{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}#tup button{display:grid;padding:8px 6px;font-size:21px}#tup small{font:500 14px/1.3 "Noto Sans KR",sans-serif}#tup [aria-pressed=true],#tmute[aria-pressed=true]{background:var(--sun)}
+#tup{margin-top:8px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#tup button{display:grid;padding:8px 6px;font-size:21px}#tup small{font:500 14px/1.3 "Noto Sans KR",sans-serif}#tup [aria-pressed=true],#tmute[aria-pressed=true]{background:var(--sun)}
 #teacher .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}#teacher .row{justify-content:flex-start;align-items:center}
 #tmiss div{display:flex;gap:10px;align-items:center;margin:5px 0}#tmiss span{width:8.5em;font-weight:700}#tmiss i{height:18px;background:var(--coral);border-radius:0 6px 6px 0}
 #teacher table{width:100%;border-collapse:collapse;background:#fff}#teacher th,#teacher td{padding:6px 8px;border-bottom:1px solid #d5e0ec;text-align:left;font-size:15px}#teacher select{font:inherit;min-height:44px;border-radius:10px;border:2px solid #b9cbe0;background:#fff;color:var(--ink)}
 .pg{white-space:nowrap}.pg i{display:inline-block;font-style:normal;font-size:14px;width:46px;text-align:center;margin-right:4px;padding:4px 0;border-radius:8px;background:#e6edf6}.pg .on{background:#bfe0ff}.pg .ok{background:#ffe08a}.no{color:#6b7890}
+#dyes{background:#b42318;color:#fff}#trows .del{background:#ffe1dc!important;color:#b42318;white-space:nowrap}
 #trows button{min-height:44px;font-size:15px;padding:4px 12px;box-shadow:none;background:#d9efff}.scroll{overflow-x:auto}
 @media(max-width:700px){#nums{grid-template-columns:repeat(5,minmax(0,1fr))}.seats,.wait,#skyb,#teacher .two{grid-template-columns:repeat(2,minmax(0,1fr))}#tup{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -162,10 +163,10 @@ button:disabled{opacity:.45;cursor:default}
 <div id="toast" role="status" hidden></div>
 <div id="sky" class="veil" hidden><div class="card" role="dialog" aria-label="우리 반 하늘 지도"><h2>우리 반 하늘 지도</h2><div id="skyb"></div><button class="go" id="skyx">닫기</button></div></div>
 <section id="teacher" hidden aria-label="선생님 화면"><div class="hd"><h2>선생님 화면</h2><p id="tmsg" role="status"></p><button id="tx">게임 첫 화면</button></div>
-  <h3>어느 차시까지 열까요?</h3><div id="tup"></div>
+  <h3>어느 차시까지 열까요?</h3><p>노란색이 열린 차시예요. 8차시는 따로 열고 닫아요.</p><div id="tup"></div>
   <div class="two"><div><h3>모둠 큰 다리</h3><div class="row"><button id="tbr"></button><button id="tnew" hidden></button><button id="tsky" hidden>우리 반 하늘 지도</button></div><h3>소리와 학생 수</h3><div class="row"><button id="tmute"></button><button id="tless" aria-label="학생 수 줄이기">−</button><span class="jua" id="tn" style="font-size:22px"></span><button id="tmore" aria-label="학생 수 늘리기">+</button></div></div>
   <div><h3>우리 반이 자주 틀리는 조건</h3><div id="tmiss"></div></div></div>
-  <h3>학생별 진행</h3><p id="tover"></p><div class="scroll"><table><thead><tr><th>번호</th><th>별명</th><th>모둠</th><th>2 · 3 · 4 · 5 · 6차시</th><th>자주 틀리는 조건</th><th>그림 암호</th></tr></thead><tbody id="trows"></tbody></table></div>
+  <h3>학생별 진행</h3><p id="tover"></p><div class="scroll"><table><thead><tr><th>번호</th><th>별명</th><th>모둠</th><th>2 · 3 · 4 · 5 · 6차시</th><th>자주 틀리는 조건</th><th>그림 암호</th><th>학생 기록</th></tr></thead><tbody id="trows"></tbody></table></div>
 </section>
 
 <script src="./three.min.js"></script>
@@ -200,11 +201,11 @@ const ISLES=[
   [{type:'eq',by:'ang'},{type:'eq',by:'ang',base:5},{type:'eq',by:'ang',base:6}],[{baseAng:60,base:6},{baseAng:60,base:5},{baseAng:60,base:7}],
   [{type:'eq',len:4},{type:'eq',len:3},{type:'eq',len:5}],[{type:'iso',apex:60},{type:'iso',apex:60,base:5},{type:'iso',apex:60,base:6}],
   [{type:'eq',by:'ang',len:6},{type:'eq',by:'ang',len:5},{type:'eq',by:'ang',len:4}],[{type:'eq',len:7},{type:'eq',len:6},{type:'eq',len:5}]]},
- {n:'모래의 피라미드섬',who:'모래',les:'5차시',topic:'예각삼각형과 둔각삼각형',grass:0xf0cf7a,css:'#f0cf7a',sky:['#5fa8e8','#c5e3f5','#ffe6b8'],hide:true,q:'한 삼각형에 둔각이 두 개 있을 수 있을까요? 왜 그럴까요?',orders:[
+ {n:'모래의 피라미드섬',who:'모래',les:'5차시',topic:'예각삼각형과 둔각삼각형',grass:0xf0cf7a,css:'#f0cf7a',sky:['#5fa8e8','#c5e3f5','#ffe6b8'],q:'한 삼각형에 둔각이 두 개 있을 수 있을까요? 왜 그럴까요?',orders:[
   [{ang:'acute'},{ang:'acute',base:5},{ang:'acute',base:6}],[{ang:'obtuse'},{ang:'obtuse',base:4},{ang:'obtuse',base:5}],
   [{ang:'right'},{ang:'right',base:5},{ang:'right',base:4}],[{ang:'obtuse',base:6},{ang:'obtuse',base:5},{ang:'obtuse',base:7}],
   [{ang:'acute',base:7},{ang:'acute',base:4},{ang:'acute',base:5}],[{ang:'obtuse',hasAng:120},{ang:'obtuse',hasAng:100},{ang:'obtuse',hasAng:110}]]},
- {n:'별이의 놀이터섬',who:'별이',les:'6차시',topic:'두 가지 기준으로 분류하기',grass:0xb79be8,css:'#b79be8',sky:['#6f7fe0','#c7b8f5','#ffe0ec'],hide:true,q:'같은 삼각형을 두 가지 이름으로 불러 볼까요?',orders:
+ {n:'별이의 놀이터섬',who:'별이',les:'6차시',topic:'두 가지 기준으로 분류하기',grass:0xb79be8,css:'#b79be8',sky:['#6f7fe0','#c7b8f5','#ffe0ec'],q:'같은 삼각형을 두 가지 이름으로 불러 볼까요?',orders:
   [['iso','acute'],['sca','obtuse'],['iso','right'],['sca','acute'],['iso','obtuse'],['sca','right']].map(([type,ang])=>[{type,ang},{type,ang,base:5},{type,ang,base:6}])}];
 const SIDE={eq:'정삼각형',iso:'이등변삼각형',sca:'세 변의 길이가 모두 다른 삼각형'}, ANG={acute:'예각삼각형',right:'직각삼각형',obtuse:'둔각삼각형'};
 function orderText(o){
@@ -332,7 +333,7 @@ let grid='';for(let x=-12;x<27;x++)grid+=`<path d="M${x} -12V21"/>`;for(let y=-1
 svg.innerHTML=`<g stroke="#5f97dd" stroke-opacity=".32" stroke-width=".025">${grid}</g><g id="shape" pointer-events="none"></g>`+
  [0,1,2].map(i=>`<g class="h" id="h${i}" tabindex="0" role="button"><circle r="1.05" fill="transparent"/><circle class="ring" r=".5" fill="#ffffff30" stroke="#fff" stroke-width=".09"/><circle class="dot" r=".13" fill="#fff"/><path class="lock" d="M-.25 -.25H.25V.25H-.25Z" fill="#ffd23f"/></g>`).join('');
 const handles=[0,1,2].map(i=>$('h'+i)), fixed=i=>!!order?.base&&i<2;
-const hides=()=>!!W||!!TM||!!ISLES[S.cur].hide, always=()=>!hides()&&S.cur>0;   // 뒤쪽 섬에서는 먼저 어림하고 '재어 보기'로 확인한다
+const always=()=>S.cur>0||!!W||!!TM;   // 각을 배우는 3차시부터는 꼭짓점을 옮기는 동안에도 길이와 각도가 늘 보인다
 function label(p,i){const a=p[(i+1)%3],b=p[(i+2)%3],o=p[i],L=dist(a,b)||1;let nx=-(b.y-a.y)/L,ny=(b.x-a.x)/L;if((o.x-a.x)*nx+(o.y-a.y)*ny>0){nx=-nx;ny=-ny}
   return {x:Math.max(7.2-hx,Math.min(6.8+hx,(a.x+b.x)/2+nx*1.02)),y:Math.max(4.15-hy,Math.min(4.85+hy,(a.y+b.y)/2+ny*.5))}}
 function sector(p,i,r){const o=p[i],e=[1,2].map(d=>{const q=p[(i+d)%3],L=dist(o,q)||1;return {x:(q.x-o.x)/L,y:(q.y-o.y)/L}});return {o,e,r,arc:`M${o.x+e[0].x*r} ${o.y+e[0].y*r}A${r} ${r} 0 0 ${e[0].x*e[1].y-e[0].y*e[1].x>0?1:0} ${o.x+e[1].x*r} ${o.y+e[1].y*r}`}}
@@ -352,8 +353,8 @@ function shapeSVG(p,{lens=true,ticks=[],glow=[],glowA=[],arcs=[],ang=false,base=
 let wrong=false; // 틀린 모양은 다시 움직일 때까지 빨간 선으로 보인다
 let full=false; // 채점을 통과했거나 보기를 볼 때는 모두 보여 준다
 function draw(p=P){
-  const all=full||(hides()&&peek),withAng=S.cur>0||W||TM;
-  $('shape').innerHTML=shapeSVG(p,{lens:!hides()||all,ticks:mark,arcs:withAng&&full?(angKind(p)=='acute'?mark:[...mark,angles(p).indexOf(Math.max(...angles(p)))]):[],glow:look,glowA:la,ang:always()||(all&&!!withAng)||(S.cur==0&&!W&&!TM&&peek),base:!!order?.base&&!demoRun,bad:wrong});
+  const withAng=always();
+  $('shape').innerHTML=shapeSVG(p,{ticks:mark,arcs:withAng&&full?(angKind(p)=='acute'?mark:[...mark,angles(p).indexOf(Math.max(...angles(p)))]):[],glow:look,glowA:la,ang:withAng||peek,base:!!order?.base&&!demoRun,bad:wrong});
   handles.forEach((h,i)=>{h.setAttribute('transform',`translate(${p[i].x} ${p[i].y})`);const f=fixed(i);h.style.display=locked&&demoRun?'none':'';h.style.pointerEvents=f?'none':'';h.setAttribute('tabindex',f?-1:0);h.setAttribute('aria-label',f?'고정된 꼭짓점':`꼭짓점 ${i+1}. 화살표 키로 옮길 수 있어요`);
     h.querySelector('.ring').style.display=h.querySelector('.dot').style.display=f?'none':'';h.querySelector('.lock').style.display=f?'':'none'});
 }
@@ -368,7 +369,7 @@ addEventListener('resize',()=>{fit();if(P&&!locked){P=P.map((q,i)=>fixed(i)?q:cl
 function moveTo(i,q,magnet=true){
   q=clampP(q);const A=P[(i+1)%3],B=P[(i+2)%3],r=magnet?snap(q,A,B,S.cur>0||!!W||!!TM):{p:q};
   if(r.k&&r.k!=snapKey)play('click');snapKey=r.k||'';
-  P[i]=r.p;look=[];la=[];wrong=false;if(hides()&&peek)setPeek(false);draw();
+  P[i]=r.p;look=[];la=[];wrong=false;draw();
 }
 svg.addEventListener('pointerdown',e=>{
   if(locked||drag)return;const q=loc(e);
@@ -391,14 +392,14 @@ const sky=i=>{const s=ISLES[i].sky;document.body.style.background=`linear-gradie
 function setOrder(o,first,msg){
   hideMiss();wrong=false;
   order=o;P=startPts(o);tries=0;lastBad='';mark=[];look=[];la=[];demoRun=0;full=false;setPeek(false);
-  $('otext').textContent=orderText(o);$('cap').hidden=true;$('ang').hidden=always();$('ang').textContent=hides()?'재어 보기':'각도 보기';
+  $('otext').textContent=orderText(o);$('cap').hidden=true;$('ang').hidden=always();
   say(msg||(!first?'새 주문이에요. 방금 본 방법을 떠올리며 만들어 볼까요?':o.base?'노란 변은 움직이지 않아요. 남은 꼭짓점을 끌어 보세요.':'꼭짓점을 끌어 주문에 맞게 만들어 보세요.'));
   fit();lockUI(false);draw();panel(true);
 }
 function openOrder(first=true){
   const s=I(),z=ISLES[S.cur];
   $('cnt').textContent=`${z.who}의 주문 ${s.step+1}/6`;$('dots').innerHTML=z.orders.map((_,i)=>`<i class="${i<s.step?'on':i==s.step?'now':''}"></i>`).join('');
-  setOrder(z.orders[s.step][s.vari[s.step]%3],first,first&&s.step==0?[,'이제 각의 크기도 함께 보여요. 변과 각을 같이 살펴보세요.','정삼각형의 각에는 어떤 비밀이 있을까요?','이번에는 먼저 눈으로 어림하고, 재어 보기로 확인해 보세요.','변과 각, 두 가지 조건을 모두 맞춰야 해요!'][S.cur]||'하얀 동그라미를 손가락으로 끌어 보세요. 다 만들면 완성!을 눌러요.':'');
+  setOrder(z.orders[s.step][s.vari[s.step]%3],first,first&&s.step==0?[,'이제 각의 크기도 함께 보여요. 변과 각을 같이 살펴보세요.','정삼각형의 각에는 어떤 비밀이 있을까요?','꼭짓점을 옮기면 각의 크기가 바로 바뀌어요. 가장 큰 각을 직각과 비교해 보세요.','변과 각, 두 가지 조건을 모두 맞춰야 해요!'][S.cur]||'하얀 동그라미를 손가락으로 끌어 보세요. 다 만들면 완성!을 눌러요.':'');
   V.focus(s.step);
 }
 $('done').onclick=()=>{
@@ -560,20 +561,28 @@ function watch(path,cb){ // 바뀔 때마다 알려 주는 연결. 끊기면 다
 /* ---------- 접속 ---------- */
 let ME=null,cfg={},online=false,unCfg=null,pushT,dirty=false;const LAST='skyArchitect.me';
 const classN=()=>Math.max(4,Math.min(40,+cfg.n||24)), teamOf=n=>{const t=cfg.teams?.['n'+n];return t===undefined?(n<=24?Math.ceil(n/4):0):+t}, mates=t=>[...Array(classN()).keys()].map(i=>i+1).filter(n=>teamOf(n)==t).slice(0,4);
+const outOf=()=>cfg.out?.['n'+ME.num]||'';   // 선생님이 이 번호의 기록을 지울 때마다 바뀌는 표시
+function dropMe(){ // 지워진 기록은 이 태블릿에서도 지우고 첫 화면으로 나간다
+  clearTimeout(pushT);dirty=false;try{localStorage.removeItem(saveKey())}catch(e){}signOut();
+  card('접속이 끝났어요','선생님이 이 번호의 기록을 지웠어요. 계속하려면 [시작하기]를 누르고 내 번호로 다시 들어와요.','');
+}
 function setCfg(c){
   const mute=muted;cfg=c||{};muted=!!cfg.mute&&!!ME;if(mute!=muted)syncMenu();
+  if(ME&&outOf()!=(S.out||''))return dropMe();
   if(TM&&TM.sid!=cfg.sid)openMap();else if(!$('map').hidden)drawMap();
 }
 async function push(){
   if(!ME||!dirty)return;dirty=false;const n=ME.num;
-  try{await api('save/n'+n,'PUT',JSON.stringify(S));await api('kids/n'+n,'PATCH',{nick:ME.nick,prog:S.isl.map(s=>s.best).join(),fin:S.isl.map(s=>s.fin?1:0).join(),miss:S.miss,book:Object.keys(S.book).length,at:NOW});online=true}
+  try{const o=await api('cfg/out/n'+n)||'';if(ME?.num!=n)return;if(o!=(S.out||''))return dropMe();await api('save/n'+n,'PUT',JSON.stringify(S));await api('kids/n'+n,'PATCH',{nick:ME.nick,prog:S.isl.map(s=>s.best).join(),fin:S.isl.map(s=>s.fin?1:0).join(),miss:S.miss,book:Object.keys(S.book).length,at:NOW});online=true}
   catch(e){dirty=true;clearTimeout(pushT);pushT=setTimeout(push,10000)}   // 끊겼으면 태블릿에 둔 기록을 나중에 다시 보낸다
 }
 addEventListener('online',push);
 addEventListener('pagehide',()=>{if(ME&&dirty)try{fetch(DB+'save/n'+ME.num+'.json',{method:'PUT',keepalive:true,body:JSON.stringify(JSON.stringify(S))})}catch(e){}});
-async function signIn(me){
-  ME=me;const mine=readSave();let far=null;try{far=fix(JSON.parse(await api('save/n'+me.num)||'null'));online=true}catch(e){}
-  S={...blank(),sfx:S.sfx,bgm:S.bgm,lite:S.lite,...(far&&(!mine||(far.rev||0)>(mine.rev||0))?far:mine||{}),all:false};
+async function signIn(me,auto){
+  ME=me;let mine=readSave(),far=null,out=mine?.out||'';try{out=await api('cfg/out/n'+me.num)||'';far=fix(JSON.parse(await api('save/n'+me.num)||'null'));online=true}catch(e){}
+  if(auto&&mine&&(mine.out||'')!=out)return dropMe();
+  if((mine?.out||'')!=out)mine=null;if((far?.out||'')!=out)far=null;cfg=put(cfg,'out/n'+me.num,out||null);   // 삭제하기 전의 기록은 되살리지 않는다
+  S={...blank(),sfx:S.sfx,bgm:S.bgm,lite:S.lite,...(far&&(!mine||(far.rev||0)>(mine.rev||0))?far:mine||{}),all:false,out};
   try{localStorage.setItem(LAST,JSON.stringify(me))}catch(e){}
   unCfg?.();unCfg=watch('cfg',setCfg);save();syncMenu();V.quality();
 }
@@ -713,22 +722,33 @@ function topMiss(m,n=2){return Object.entries(m||{}).sort((a,b)=>b[1]-a[1]).slic
 function drawT(){
   if($('teacher').hidden||document.activeElement?.tagName=='SELECT')return;
   const up=+cfg.upto||1,all={};for(const k of Object.values(kids))for(const w in k?.miss||{})all[w]=(all[w]||0)+k.miss[w];
-  $('tup').innerHTML=ISLES.map((z,i)=>`<button data-u="${i+1}" aria-pressed="${i<up}">${z.les}<small>${z.topic}</small></button>`).join('');
+  $('tup').innerHTML=ISLES.map((z,i)=>`<button data-u="${i+1}" aria-pressed="${i<up}">${z.les}<small>${z.topic}</small></button>`).join('')+`<button data-b="1" aria-pressed="${!!cfg.sid}">8차시<small>${armed=='close'?'한 번 더 누르면 닫혀요':'모둠 큰 다리'}</small></button>`;
   $('tmute').setAttribute('aria-pressed',!!cfg.mute);$('tmute').textContent=cfg.mute?'모두 소리 끄기: 켜짐':'모두 소리 끄기: 꺼짐';
   $('tbr').textContent=!cfg.sid?'모둠 다리 열기':armed=='close'?'한 번 더 누르면 닫혀요':'모둠 다리 닫기';$('tnew').hidden=$('tsky').hidden=!cfg.sid;$('tnew').textContent=armed=='new'?'한 번 더 누르면 새로 시작해요':'처음부터 새로 하기';
   $('tn').textContent=classN()+'명';
   const mx=Math.max(1,...Object.values(all));$('tmiss').innerHTML=topMiss(all,5).map(([w,n])=>`<div><span>${esc(w)}</span><i style="width:${n/mx*60}%"></i><b>${n}번</b></div>`).join('')||'<p>아직 틀린 기록이 없어요.</p>';
   const size=t=>[...Array(classN()).keys()].filter(i=>teamOf(i+1)==t).length,over=[1,2,3,4,5,6,7,8,9,10].filter(t=>size(t)>4);
   $('tover').textContent=over.length?`${over.join(', ')}모둠이 4명보다 많아요. 번호가 뒤인 학생은 모둠 다리에 들어갈 수 없어요.`:'';
-  $('trows').innerHTML=[...Array(classN()).keys()].map(i=>{const n=i+1,k=kids['n'+n]||{},pr=String(k.prog||'').split(','),f=String(k.fin||'').split(',');
-    return `<tr><td>${n}</td><td>${k.nick?esc(k.nick):'<span class="no">아직 접속 안 함</span>'}</td><td><select data-t="${n}" aria-label="${n}번 모둠">${[0,1,2,3,4,5,6,7,8,9,10].map(t=>`<option value="${t}" ${teamOf(n)==t?'selected':''}>${t?t+'모둠':'없음'}</option>`).join('')}</select></td><td class="pg">${ISLES.map((z,j)=>`<i class="${f[j]=='1'?'ok':+pr[j]?'on':''}" title="${z.les}">${f[j]=='1'?'완성':+pr[j]?+pr[j]+'/6':'-'}</i>`).join('')}</td><td>${topMiss(k.miss).map(([w,c])=>`${esc(w)} ${+c}번`).join(', ')||'-'}</td><td>${k.code?`<button data-r="${n}">${armed=='r'+n?'한 번 더':'암호 지우기'}</button>`:''}</td></tr>`}).join('');
-  for(const b of $('tup').children)b.onclick=()=>pw('upto',+b.dataset.u).then(drawT).catch(()=>{});
+  const nums=[...new Set([...Array(classN()).keys()].map(i=>i+1).concat(Object.keys(kids).filter(k=>/^n\d+$/.test(k)&&kids[k]).map(k=>+k.slice(1))))].sort((a,b)=>a-b);   // 학생 수를 줄여도 남은 기록은 보인다
+  $('trows').innerHTML=nums.map(n=>{const k=kids['n'+n]||{},pr=String(k.prog||'').split(','),f=String(k.fin||'').split(',');
+    return `<tr><td>${n}</td><td>${k.nick?esc(k.nick):'<span class="no">아직 접속 안 함</span>'}</td><td><select data-t="${n}" aria-label="${n}번 모둠">${[0,1,2,3,4,5,6,7,8,9,10].map(t=>`<option value="${t}" ${teamOf(n)==t?'selected':''}>${t?t+'모둠':'없음'}</option>`).join('')}</select></td><td class="pg">${ISLES.map((z,j)=>`<i class="${f[j]=='1'?'ok':+pr[j]?'on':''}" title="${z.les}">${f[j]=='1'?'완성':+pr[j]?+pr[j]+'/6':'-'}</i>`).join('')}</td><td>${topMiss(k.miss).map(([w,c])=>`${esc(w)} ${+c}번`).join(', ')||'-'}</td><td>${k.code?`<button data-r="${n}">${armed=='r'+n?'한 번 더':'암호 지우기'}</button>`:''}</td><td>${kids['n'+n]?`<button class="del" data-d="${n}">기록 삭제</button>`:''}</td></tr>`}).join('');
+  for(const b of $('tup').children)b.onclick=b.dataset.b?bridgeT:()=>pw('upto',+b.dataset.u).then(drawT).catch(()=>{});
   for(const s of $('trows').querySelectorAll('select'))s.onchange=()=>{const v=+s.value;s.blur();pw('teams/n'+s.dataset.t,v).then(drawT).catch(()=>{})};
   for(const b of $('trows').querySelectorAll('[data-r]'))b.onclick=()=>twice('r'+b.dataset.r,()=>api('kids/n'+b.dataset.r+'/code','DELETE').then(()=>{$('tmsg').textContent=`${b.dataset.r}번은 다음에 접속할 때 그림 암호를 새로 정해요. 기록은 그대로예요.`;loadT()}));
+  for(const b of $('trows').querySelectorAll('[data-d]'))b.onclick=()=>askDelete(+b.dataset.d);
+}
+/* 학생 기록 삭제: 먼저 cfg/out에 표시를 남겨, 그 번호로 접속해 있던 태블릿이 지운 기록을 다시 올리지 못하게 한다 */
+function askDelete(n){
+  const nick=kids['n'+n]?.nick,who=`${n}번${nick?' '+nick:''}`;
+  card(`${who} 기록을 삭제할까요?`,'별명, 그림 암호, 섬 기록, 도감이 모두 지워지고 되돌릴 수 없어요. 접속해 있으면 첫 화면으로 나가요.','<button class="del" id="dyes">삭제하기</button>');
+  on('dyes',async()=>{card(`${who}`,'기록을 지우고 있어요.','');
+    try{await api('cfg/out/n'+n,'PUT',Date.now().toString(36));await api('save/n'+n,'DELETE');await api('kids/n'+n,'DELETE');$('login').hidden=true;$('tmsg').textContent=`${who} 기록을 삭제했어요.`;loadT()}
+    catch(e){card('삭제하지 못했어요','인터넷 연결을 확인하고 다시 눌러 주세요.','')}});
 }
 function twice(k,f){if(armed==k){armed='';f()}else{armed=k;setTimeout(()=>{if(armed==k){armed='';drawT()}},4000);drawT()}}
 $('tmute').onclick=()=>pw('mute',!cfg.mute).then(drawT).catch(()=>{});
-$('tbr').onclick=()=>cfg.sid?twice('close',()=>pw('sid',null).then(drawT).catch(()=>{})):pw('sid','s'+Date.now().toString(36)).then(drawT).catch(()=>{});
+const bridgeT=()=>cfg.sid?twice('close',()=>pw('sid',null).then(drawT).catch(()=>{})):pw('sid','s'+Date.now().toString(36)).then(drawT).catch(()=>{});
+$('tbr').onclick=bridgeT;
 $('tnew').onclick=()=>twice('new',()=>pw('sid','s'+Date.now().toString(36)).then(drawT).catch(()=>{}));
 $('tsky').onclick=()=>openSky(cfg.sid);
 for(const [id,d] of[['tless',-1],['tmore',1]])$(id).onclick=()=>pw('n',Math.max(4,Math.min(40,classN()+d))).then(drawT).catch(()=>{});
@@ -858,7 +878,7 @@ let V;try{V=makeView()}catch(e){ // 3D를 못 쓰는 기기에서도 설계도�
   V={flat:true,panel(){},focus(){},title(){},wobble(){},look(){},teamPiece(){},build(i,m,f){f()},finish(f){f()},world(){},arrived:()=>true,deco(){},pics:()=>({}),quality(){}};$('gl').hidden=true}
 try{const m=JSON.parse(localStorage.getItem(LAST));if(m?.num)ME={num:+m.num,nick:String(m.nick)}}catch(e){}
 S={...blank(),...(readSave()||{})};syncMenu();V.quality();home();
-if(ME)signIn(ME).then(()=>{if(!$('title').hidden)home()});   // 쓰던 태블릿에서는 바로 이어 한다
+if(ME)signIn(ME,true).then(()=>{if(ME&&!$('title').hidden)home()});   // 쓰던 태블릿에서는 바로 이어 한다
 window.skyTest={get S(){return S},get TM(){return TM},get cfg(){return cfg},solveT,TORD,get P(){return P},set(p){P=p;draw()},get order(){return order},judge,snap,kind,angKind,angles,sides,startPts,sample,orderText,meaning,ISLES,enter,openMap,openBook,openDeco,finish};
 }
 </script></body></html>

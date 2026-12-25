@@ -140,7 +140,7 @@ input,select,textarea{font:600 18px 'IBM Plex Sans KR',sans-serif;color:var(--in
 #parts{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:9px;min-height:54px}.pt{box-shadow:none;border:3px solid #0000;touch-action:none;font-size:17px;padding:4px 11px;line-height:1.1}.pt small{display:block;font:600 13px 'IBM Plex Sans KR',sans-serif}.pt.sel{border-color:var(--ink)}
 .jump{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.jump button{padding:4px 0;font-size:14px;min-height:44px}
 .askb{display:grid;grid-template-columns:74px minmax(0,1fr);gap:12px;align-items:center;margin:6px 0 12px}.askb i{width:74px;height:74px;border-radius:50%;background:#bfe6f2;overflow:hidden}.askb p{background:#eaf5f9;border-radius:4px 18px 18px 18px;padding:12px 16px;font-size:21px;line-height:1.45}
-.do{display:block;font:400 20px/1.3 Jua,sans-serif;margin:12px 0 7px}.opts{display:grid;gap:9px;margin-bottom:10px}.opts .card{font-size:19px;font-weight:600;padding:13px 16px;min-height:56px}.sj{display:flex;flex-wrap:wrap;gap:9px}.sj button{border:3px solid var(--line);box-shadow:none;padding:6px 14px}.sj button.sel{border-color:#2a6fdb;background:#e8f1ff}.sent{border:3px solid #7f93a8;border-radius:16px;background:#fff;overflow:hidden}.sent:focus-within{border-color:#2a6fdb}.sent p{background:#eaf5f9;padding:10px 14px;font-size:20px;font-weight:600}.sent .blank{color:#5b6675;border:2px dashed #7f93a8;border-radius:9px;padding:0 14px}.sent b:not(.blank){color:#1f5fc4}.sent textarea{border:0;border-radius:0;display:block;font-size:20px;outline:0;resize:none}.sent textarea:disabled{background:#f4f6f8}.nowrap{flex-wrap:nowrap}
+.do{display:block;font:400 20px/1.3 Jua,sans-serif;margin:12px 0 7px}.opts{display:grid;gap:9px;margin-bottom:10px}.opts .card{font-size:19px;font-weight:600;padding:13px 16px;min-height:56px}.sj{display:flex;flex-wrap:wrap;gap:9px}.sj button{border:3px solid var(--line);box-shadow:none;padding:6px 14px}.sj button.sel{border-color:#2a6fdb;background:#e8f1ff}.sent{border:3px solid #7f93a8;border-radius:16px;background:#fff;overflow:hidden}.sent:focus-within{border-color:#2a6fdb}.sent p{background:#eaf5f9;padding:10px 14px;font-size:20px;font-weight:600}.sent .blank{color:#5b6675;border:2px dashed #7f93a8;border-radius:9px;padding:0 14px}.sent b:not(.blank){color:#1f5fc4}.sent textarea{border:0;border-radius:0;display:block;font-size:20px;outline:0;resize:none}.sent textarea:disabled{background:#f4f6f8}.nowrap{flex-wrap:nowrap}.line{background:#eaf5f9;border:3px solid #7f93a8;border-radius:16px;padding:12px 16px;font-size:21px;font-weight:600;line-height:1.7}.blank{display:inline-block;color:#1f5fc4;background:#fff;border:3px dashed #2a6fdb;border-radius:9px;padding:0 14px;line-height:1.4}.line b:not(.blank){color:#1f5fc4}.dots3{color:#5b6675}
 .todo{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:18px;margin-top:4px}.todo b{color:#8ff0bd}
 .note{font-size:15px;color:#46536a;margin:4px 0 8px}
 .tips{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.tips span{background:#fff2c4;border-radius:12px;padding:5px 12px}
@@ -656,15 +656,16 @@ function linkPage(k){const at=S.sol.indexOf(k)+1;
 function writePage(){if(S.sj==null)S.why='';const on=S.sj!=null;
  sheet(`<h2>달라질 마을 상상하기</h2>
  ${askBox('누가 어떻게 달라질까요? 문장을 완성해 보세요.')}
- <p class="do">1. 가운데에 들어갈 말을 하나 눌러요.</p><div class="sj">${[...PR.sj,'직접 쓸래요'].map((t,i)=>`<button class="w ${S.sj===i?'sel':''}" data-sj="${i}">${t}</button>`).join('')}</div>
- <label class="do" for="why">2. 뒤에 이어서 써요.</label>
- <div class="sent"><p>${ifT()} ${S.sj===3?'':`<b class="${on?'':'blank'}">${on?PR.sj[S.sj]:'누가'}</b>`}</p><textarea id="why" rows="2" maxlength="120" ${on?'':'disabled'} placeholder="${!on?'먼저 위에서 말을 하나 눌러요':S.sj===3?'누가 어떻게 달라질지 써요':'어떻게 달라질지 이어서 써요'}">${esc(S.why)}</textarea></div>
- <p class="note">선생님과 친구들이 함께 읽는 글이에요.</p><div class="tips" id="tips" hidden><b>생각을 돕는 질문</b><span>무엇이 편해질까요?</span><span>이제 무엇을 할 수 있을까요?</span><span>마을은 어떤 모습이 될까요?</span></div>
+ <p class="line">${ifT()} ${S.sj===3?'':`<b class="${on?'':'blank'}">${on?PR.sj[S.sj]:'누가?'}</b>`} <span class="dots3" aria-label="이어서 쓸 자리">……</span></p>
+ <p class="do">1. ${on?'고른 말을 바꿀 수 있어요.':'빈칸 <b class="blank">누가?</b> 에 들어갈 말을 하나 눌러요.'}</p><div class="sj">${[...PR.sj,'직접 쓸래요'].map((t,i)=>`<button class="w ${S.sj===i?'sel':''}" data-sj="${i}">${t}</button>`).join('')}</div>
+ <div ${on?'':'hidden'}><label class="do" for="why">2. ${S.sj===3?'누가 어떻게 달라질지 써요.':'어떻게 달라질지 이어서 써요.'}</label>
+ <div class="sent"><p><b>${S.sj===3?ifT():PR.sj[S.sj]||''}</b></p><textarea id="why" rows="2" maxlength="120" placeholder="여기를 눌러 써요">${esc(S.why)}</textarea></div>
+ <p class="note">선생님과 친구들이 함께 읽는 글이에요.</p></div><div class="tips" id="tips" hidden><b>생각을 돕는 질문</b><span>무엇이 편해질까요?</span><span>이제 무엇을 할 수 있을까요?</span><span>마을은 어떤 모습이 될까요?</span></div>
  <p class="fb" id="fb" aria-live="polite"></p><div class="row nowrap"><button class="w" id="bk2">방안 다시 고르기</button><button id="dc">결정할래요</button></div>`);
  const w=$('#why'),tip=()=>$('#tips').hidden=S.whyMiss<2;tip();
  w.oninput=()=>{S.why=w.value;save()};$('#bk2').onclick=()=>{snd.tap();decide()};
  document.querySelectorAll('[data-sj]').forEach(b=>b.onclick=()=>{snd.tap();S.sj=+b.dataset.sj;save();const y=$('#sheet').scrollTop;writePage();$('#sheet').scrollTop=y;const n=$('#why');n.focus();n.setSelectionRange(n.value.length,n.value.length)});
- $('#dc').onclick=()=>{const bad=S.sj==null?'먼저 가운데에 들어갈 말을 하나 눌러 주세요.':badWhy(w.value,S.sj===3?8:5)||copied(w.value);if(bad){snd.no();if(S.sj!=null)S.whyMiss++;save();$('#fb').className='fb no';$('#fb').textContent=bad;tip();$('#fb').scrollIntoView({block:'nearest'});return}
+ $('#dc').onclick=()=>{const bad=S.sj==null?'먼저 빈칸에 들어갈 말을 하나 눌러 주세요.':badWhy(w.value,S.sj===3?8:5)||copied(w.value);if(bad){snd.no();if(S.sj!=null)S.whyMiss++;save();$('#fb').className='fb no';$('#fb').textContent=bad;tip();$('#fb').scrollIntoView({block:'nearest'});return}
   save();sheet();snd.win();say([PR.good,['chief','두 가지 원인을 모두 해결하는 좋은 결정이에요. 이제 직접 실천해 봅시다!']],()=>goStep(5))}}
 let sel=null;
 function sort(){sel=null;
