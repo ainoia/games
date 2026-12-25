@@ -156,12 +156,14 @@ function fix(b){const o=b;for(const k of ['coin','parts','done','col','stuck','e
 setInterval(async()=>{await flush();if(scr!=='home'&&scr!=='teacher')return;if(online===false&&Math.random()>.3)return;if(await pull()&&!dlg.open&&(scr==='home'||scr==='teacher'))draw()},7000);
 
 /* ===== 소리 ===== */
-let snd=false,ac,bgm;
+let snd=true,ac,bgm;
 const NT=[262,330,392,523,440,392,330,294];
 function beep(f,d=.13,t=0,ty='triangle',v=.13){if(!snd||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}
 const good=()=>[523,659,784].forEach((f,i)=>beep(f,.16,i*.08)),bad=()=>beep(196,.25,0,'sine'),win=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.3,i*.13));
-function setSnd(){snd=!snd;clearInterval(bgm);if(snd){try{ac=ac||new AudioContext();ac.resume();let i=0;bgm=setInterval(()=>beep(NT[i++%8]/(i%16>8?2:1),.5,0,'sine',.035),420)}catch(e){snd=false}}if(scr!=='work')draw();return snd}
-function addMenu(){document.body.classList.add('menu');if(window.BaeumMenu&&!addMenu.d){addMenu.d=1;const h=$('#baeum-menu')?.shadowRoot;if(h){const y=document.createElement('style');y.textContent='#c{background:#fffaf0!important;border:5px solid #0e4a5c!important;border-radius:26px!important;color:#12323c!important}#tl{color:#0e4a5c!important}#c button{background:#d9e8e4!important;color:#12323c!important;border:0!important;border-radius:18px!important;box-shadow:0 5px 0 #b3ccc5!important}#c .x{background:#ff6b57!important;color:#3a0d06!important;box-shadow:0 5px 0 #d94a38!important}#c svg{color:#0e4a5c!important}#v{background:rgba(8,50,63,.78)!important}';h.append(y)}window.BaeumMenu.add('소리 켜기',b=>{setSnd();b.textContent=snd?'소리 끄기':'소리 켜기'});draw()}}
+function bgOn(){clearInterval(bgm);try{ac=ac||new AudioContext();ac.resume();let i=0;bgm=setInterval(()=>document.hidden||beep(NT[i++%8]/(i%16>8?2:1),.5,0,'sine',.035),420)}catch(e){snd=false}}
+addEventListener('click',()=>{if(snd&&!bgm)bgOn()},true);
+function setSnd(){snd=!snd;clearInterval(bgm);if(snd)bgOn();if(scr!=='work')draw();return snd}
+function addMenu(){document.body.classList.add('menu');if(window.BaeumMenu&&!addMenu.d){addMenu.d=1;const h=$('#baeum-menu')?.shadowRoot;if(h){const y=document.createElement('style');y.textContent='#c{background:#fffaf0!important;border:5px solid #0e4a5c!important;border-radius:26px!important;color:#12323c!important}#tl{color:#0e4a5c!important}#c button{background:#d9e8e4!important;color:#12323c!important;border:0!important;border-radius:18px!important;box-shadow:0 5px 0 #b3ccc5!important}#c .x{background:#ff6b57!important;color:#3a0d06!important;box-shadow:0 5px 0 #d94a38!important}#c svg{color:#0e4a5c!important}#v{background:rgba(8,50,63,.78)!important}';h.append(y)}window.BaeumMenu.add('소리 끄기',b=>{setSnd();b.textContent=snd?'소리 끄기':'소리 켜기'});draw()}}
 addEventListener('baeum-menu-ready',addMenu);
 window.__baeumMulti=()=>false;
 

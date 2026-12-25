@@ -67,7 +67,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px soli
     </div>
     <div class="small" id="tMsg"></div>
   </div>
-  <div class="ver" id="verTag">버전 12.25-2</div>
+  <div class="ver" id="verTag">버전 12.25-3</div>
 </section>
 
 <style>
@@ -306,6 +306,30 @@ body.padon .qbox{padding-bottom:calc(min(58vh,520px) + 10px)}
 #mbox.wide{max-width:1040px}
 .pk{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;text-align:center}
 @media(max-width:760px){.pk{grid-template-columns:minmax(0,1fr)}}
+/* 창 맨 위에 붙어 있는 줄: 내려도 보이고, 오른쪽은 전체 화면·일시정지 버튼 자리로 비워 둔다 */
+.topbar{position:sticky;top:-20px;z-index:3;grid-column:1/-1;background:var(--card);margin:-20px -20px 0;padding:12px 8px 10px;display:flex;align-items:center;gap:16px}
+.topbar button{min-height:46px;white-space:nowrap;flex:none}
+.topbar b{font-weight:400;font-size:30px;display:none}
+.pk .topbar{margin-bottom:-10px}
+.topbar+.pkmain>h2,.topbar+h2{word-break:keep-all}
+@media(min-width:900px) and (min-height:500px){.topbar{padding-left:20px}.topbar b{display:block}.topbar+.pkmain>h2,.topbar+h2{display:none}}
+.phead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;margin-top:12px}
+.phead b{font-weight:400;font-size:20px}
+.tchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tchips button{min-height:42px;min-width:42px;padding:0 9px;font-size:16px;background:var(--card);color:var(--ink);box-shadow:none;opacity:.85}
+.tchips button.on{opacity:1;outline:4px solid #ffd23f;outline-offset:1px}
+.tmsg{font-size:19px}
+.fgrid button{word-break:keep-all;overflow-wrap:anywhere}
+.tslots{grid-template-columns:repeat(6,minmax(0,1fr))}
+.tslots button{background:light-dark(#fff6d2,#3a3a5c)}
+.tslots i{position:absolute;right:4px;top:4px;font-style:normal;font-size:13px;line-height:1.5;background:#fff;color:#24304d;border:2px solid var(--line);border-radius:99px;padding:0 7px}
+.tslots.ask button{animation:tmask 1s ease-in-out infinite}
+@keyframes tmask{50%{outline:6px solid var(--pink)}}
+.tempty{border:3px dashed var(--line);border-radius:18px;min-height:110px;display:grid;place-items:center;opacity:.6;font-size:16px}
+#tmBox .on[data-tadd]{outline:5px solid var(--pink)}
+.bar .acts .toteam.hey{background:#ffb3c7;animation:tmask 1.2s ease-in-out infinite}
+@media(max-width:760px){.pk .foebox{flex-wrap:nowrap}.tslots,.pteam{grid-template-columns:repeat(3,minmax(0,1fr))}#tmBox .fgrid:not(.tslots){grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}#tmBox .fgrid,.pteam{gap:8px}#tmBox .fgrid button,.pteam button{padding:20px 3px 8px;font-size:15px}#tmBox .fgrid button svg,.pteam button svg{width:68px;height:68px}}
+@media(max-height:499px) and (min-width:560px){.topbar b{display:block;font-size:20px}.topbar+.pkmain>h2,.topbar+h2{display:none}.pk .foebox svg{width:64px;height:64px}.phead{margin-top:4px}.tslots,.pteam{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .pkside{text-align:left;background:light-dark(#f4f7fb,#1b2748);border:3px solid var(--line);border-radius:18px;padding:10px 12px;max-height:72vh;overflow:auto}
 .pkside h3{margin:0 0 4px;font-weight:400;font-size:20px}
 .crow{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:3px 4px;border-radius:10px;font-size:14px}
@@ -596,7 +620,36 @@ function drawSky(){let s='';for(let i=0;i<70;i++)s+=`<circle cx="${R(0,1000)}" c
 function bar(){const caught=S.m.filter(m=>m.c).length,badges=S.b.filter(Boolean).length;
   return `<div class="me">${MON(S.comp,stg(S.comp),{gold:MR(S.comp).g})}<span>${esc(S.name)}<span class="small"> · ${nameOf(S.comp)}</span></span></div>
   <span class="pill">도감 ${ALL.filter(i=>MR(i).c).length}/${ALL.length}</span><span class="pill">배지 ★${badges}/12</span>
-  <div class="acts"><button data-act="room" id="netPill" class="pill" style="min-height:42px">함께하기</button><button data-act="world" style="background:#8fe3ff">단원 지도</button><button data-act="map" class="tomap">돌아가기</button><button data-act="dex" class="todex">도감</button><button data-act="review"${S.w.length?'':' disabled'}>복습 ${S.w.length}</button><button data-act="save">저장 코드</button></div>`}
+  <div class="acts"><button data-act="room" id="netPill" class="pill" style="min-height:42px">함께하기</button><button data-act="world" style="background:#8fe3ff">단원 지도</button><button data-act="map" class="tomap">돌아가기</button><button data-act="team" class="toteam${!S.tmv&&owned().length>TEAM?' hey':''}">내 팀</button><button data-act="dex" class="todex">도감</button><button data-act="review"${S.w.length?'':' disabled'}>복습 ${S.w.length}</button><button data-act="save">저장 코드</button></div>`}
+
+/* ---------- 내 팀 6마리 ----------
+   처음(예전 기록 포함)에는 함께 다니는 칠성몬과 정답을 많이 맞힌 칠성몬으로 저절로 채운다. 새로 잡으면 빈자리에 들어온다 */
+const TEAM=6;
+function team(){
+  if(!Array.isArray(S.team))S.team=[S.comp,...owned().filter(i=>i!==S.comp).sort((a,b)=>MR(b).e-MR(a).e)].slice(0,TEAM);
+  S.team=[...new Set(S.team)].filter(i=>ALL.includes(i)&&MR(i).c).slice(0,TEAM);
+  if(!S.team.length)S.team=[MR(S.comp).c?S.comp:owned()[0]];
+  return S.team}
+function joinTeam(id){const t=team();if(t.length<TEAM&&!t.includes(id))t.push(id)}
+function teamModal(){
+  let sel=-1,ty='',keep=0;S.tmv=1;team();saveLocal();
+  modal(`<div class="topbar"><button id="tmOk" style="background:#ffd23f;color:#24304d">다 됐어요</button><b>내 팀 6마리</b></div><h2>내 팀 6마리</h2><div id="tmBox"></div>`);$('#mbox').classList.add('wide');
+  const card=id=>`${MON(id,stg(id),{gold:MR(id).g})}<span>${nameOf(id)}</span>${tp(TY(id))}`;
+  const draw=()=>{const t=team(),rest=owned().filter(i=>!t.includes(i)),ts=Object.keys(STR).filter(k=>rest.some(i=>TY(i)===k));if(ty&&!ts.includes(ty))ty='';
+    const msg=sel>=0?`<b>${nameOf(sel)}</b>${bat(nameOf(sel))?'과':'와'} 바꿀 칠성몬을 팀에서 눌러요.`:!rest.length?'새로 잡으면 빈자리에 들어와요.':t.length<TEAM?'아래에서 눌러 빈자리를 채워요.':'바꾸고 싶은 칠성몬을 아래에서 눌러요.';
+    $('#tmBox').innerHTML=`<p class="tmsg">${msg}</p><div class="fgrid tslots${sel>=0?' ask':''}">${Array.from({length:TEAM},(_,i)=>i<t.length?`<button data-tm="${t[i]}">${sel<0&&t.length>1?'<i>빼기</i>':''}${card(t[i])}</button>`:'<div class="tempty">빈자리</div>').join('')}</div>`
+      +(rest.length?`<div class="phead"><b>모은 칠성몬 ${rest.length}마리</b></div>${rest.length>8?`<div class="tchips"><button data-ptype=""${ty?'':' class="on"'}>전체</button>${ts.map(k=>`<button data-ptype="${k}"${ty===k?' class="on"':''} style="background:${TC[k]};color:#fff">${k}</button>`).join('')}</div>`:''}<div class="fgrid">${rest.filter(i=>!ty||TY(i)===ty).map(i=>`<button data-tadd="${i}"${i===sel?' class="on"':''}>${card(i)}</button>`).join('')}</div>`:'')};
+  const M=$('#mbox');draw();
+  $('#tmOk').onclick=()=>{closeModal();teamSeen()};
+  $('#tmBox').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=team(),d=b.dataset;
+    if(d.ptype!==undefined){ty=d.ptype;return draw()}
+    if(d.tm!==undefined){const i=t.indexOf(+d.tm);if(i<0)return;
+      if(sel>=0){t[i]=sel;sel=-1;saveLocal();draw();M.scrollTop=keep;return}
+      if(t.length>1){t.splice(i,1);saveLocal();draw()}return}
+    if(d.tadd!==undefined){const id=+d.tadd;
+      if(t.length<TEAM){t.push(id);saveLocal();return draw()}
+      sel=sel===id?-1:id;if(sel>=0){keep=M.scrollTop;draw();M.scrollTop=0}else draw()}}}
+function teamSeen(){const n=$('#mapBar .toteam');if(n)n.classList.remove('hey')}
 
 function renderDex(){
   $('#dexBar').innerHTML=bar();
@@ -665,16 +718,16 @@ function startBattle(mode,u){
   if(mode==='review'){B.fs=1;B.fmax=Math.min(5,S.w.length);B.mmax=5;B.tag='도망친 문제 몬스터'}
   if(mode==='wild')B.fmax*=2;if(mode==='gym')B.fmax=12;if(mode==='review')B.fmax*=2;
   B.fhp=B.fmax;B.mhp=B.mmax;B.fid=B.rare>=0?B.rare:u;
-  const own=owned();
-  if(own.length<2)return beginBattle(S.comp);
+  const own=team();saveLocal();
+  if(own.length<2)return beginBattle(own[0]);
   const ft=mode==='review'?null:TY(B.fid);
   const adv=id=>!ft?0:eff(TY(id),ft)===2?1:eff(TY(id),ft)===.5?-1:0;
   const list=own.slice().sort((a,b)=>adv(b)-adv(a)||(b===S.comp)-(a===S.comp));
   const chart=`<aside class="pkside"><h3>속성 상성표</h3><p class="small">강한 속성을 공격하면 2배! 약한 속성은 절반.${ft?`<br><b style="color:#2bb673">초록 줄</b>: ${ft}에 강해요 · <b style="color:#ef476f">빨간 줄</b>: ${ft}이(가) 이겨요`:''}</p>${Object.keys(STR).map(k=>`<div class="crow${ft&&STR[k].includes(ft)?' good':''}${ft&&k===ft?' bad':''}">${tp(k)}<span>→</span>${STR[k].map(tp).join('')}</div>`).join('')}</aside>`;
-  modal(`<div class="pk"><div class="pkmain"><h2>누구와 함께 싸울까요?</h2>
+  modal(`<div class="pk"><div class="topbar"><button data-act="map" style="background:#8fe3ff">← 도망가기</button><b>누구와 함께 싸울까요?</b></div><div class="pkmain"><h2>누구와 함께 싸울까요?</h2>
   <div class="foebox">${mode==='review'?BALL.replace('<svg','<svg width="80"')+'<div>여러 단원 복습 문제<br><span class="small">속성이 문제마다 달라요</span></div>':MON(B.fid,B.fs,{gold:B.gold})+`<div style="text-align:left"><div class="small">${B.tag}</div><div style="font-size:22px">${SPN(B.fid)[B.fs-1]} ${tp(ft)}</div><div class="small">${tp(ft)}에 강한 속성: ${Object.keys(STR).filter(k=>STR[k].includes(ft)).map(tp).join('')||'없음'}</div></div>`}</div>
-  <div class="fgrid">${list.map(id=>{const a=adv(id);return `<button data-fight="${id}">${a?`<span class="adv" style="background:${a>0?'#2bb673':'#ef476f'}">${a>0?'유리':'불리'}</span>`:''}${MON(id,stg(id),{gold:MR(id).g})}<span>${nameOf(id)}</span>${tp(TY(id))}</button>`}).join('')}</div>
-  <div class="btns"><button data-act="map" style="background:#8fe3ff">도망가기</button></div></div>${chart}</div>`);
+  <div class="phead"><b>내 팀</b>${owned().length>own.length?'<span class="small">지도 위 [내 팀]에서 바꿔요</span>':''}</div>
+  <div class="fgrid pteam">${list.map(id=>{const a=adv(id);return `<button data-fight="${id}">${a?`<span class="adv" style="background:${a>0?'#2bb673':'#ef476f'}">${a>0?'유리':'불리'}</span>`:''}${MON(id,stg(id),{gold:MR(id).g})}<span>${nameOf(id)}</span>${tp(TY(id))}</button>`}).join('')}</div></div>${chart}</div>`);
 }
 function beginBattle(me){closeModal();B.me=me;show('scrBattle');drawArena();nextQ()}
 function drawArena(){
@@ -746,10 +799,10 @@ function capture(ok){
 function finish(res){
   const u=B.u,m=S.m[u],fid=B.rare>=0?B.rare:u,again=B.mode==='gym'?`<button data-go="gym" data-u="${u}">다시 도전</button>`:'';let h='';
   if(res==='caught'&&B.rare>=0){snd(isRare(fid)?'win':'cap');const r=MR(fid);
-    if(!r.c){r.c=1;const rr=isRare(fid);h=`<h2>${rr?'희귀 칠성몬 ':''}${jo(SPN(fid)[0],'을','를')} 잡았어요!</h2><div class="mons">${MON(fid,stg(fid))}</div><p>${tp(TY(fid))} 속성 ${rr?'희귀 ':''}칠성몬이에요. 도감에 등록됐어요.</p><p class="small">함께 싸우며 정답을 맞히면 진화해요!</p>`}
+    if(!r.c){r.c=1;joinTeam(fid);const rr=isRare(fid);h=`<h2>${rr?'희귀 칠성몬 ':''}${jo(SPN(fid)[0],'을','를')} 잡았어요!</h2><div class="mons">${MON(fid,stg(fid))}</div><p>${tp(TY(fid))} 속성 ${rr?'희귀 ':''}칠성몬이에요. 도감에 등록됐어요.</p><p class="small">함께 싸우며 정답을 맞히면 진화해요!</p>`}
     else{r.e+=3;h=`<h2>또 만났네요!</h2><div class="mons">${MON(fid,stg(fid))}</div><p>${SPN(fid)[0]} 경험치 +3</p>`}}
   else if(res==='caught'){snd('cap');
-    if(!m.c){m.c=1;if(B.gold)m.g=1;h=`<h2>${jo(U[u].m[0],'을','를')} 잡았어요!</h2><div class="mons">${MON(u,stg(u),{gold:B.gold})}</div><p>도감에 새로 등록됐어요.${B.gold?' 반짝이는 칠성몬이에요!':''}</p><p class="small">이제 ${U[u].n} 관장에게 도전할 수 있어요.</p>`}
+    if(!m.c){m.c=1;joinTeam(u);if(B.gold)m.g=1;h=`<h2>${jo(U[u].m[0],'을','를')} 잡았어요!</h2><div class="mons">${MON(u,stg(u),{gold:B.gold})}</div><p>도감에 새로 등록됐어요.${B.gold?' 반짝이는 칠성몬이에요!':''}</p><p class="small">이제 ${U[u].n} 관장에게 도전할 수 있어요.</p>`}
     else{m.e+=B.gold?3:2;if(B.gold)m.g=1;h=`<h2>또 만났네요!</h2><div class="mons">${MON(u,stg(u),{gold:B.gold})}</div><p>이미 도감에 있어서 경험치를 ${B.gold?3:2} 더 받았어요.</p>`}}
   if(res==='escape'){h=`<h2>칠성몬이 도망갔어요</h2><div class="mons">${MON(fid,1,{gold:B.gold})}</div><p>틀린 문제는 복습에 모였어요. 다시 도전해요!</p>`}
   if(res==='lose'){h=`<h2>${jo(nameOf(B.me),'이','가')} 지쳤어요</h2><div class="mons">${MON(B.me,stg(B.me))}</div><p>괜찮아요! 틀린 문제를 복습하고 다시 와요.</p>`}
@@ -1356,8 +1409,8 @@ function raidOver(r){
   const bk=RS.st.bk??-1,did=RS.dmg>0;
   if(r==='win'){snd('win');let gift='';
     if(!RS.rewarded&&did){RS.rewarded=true;MR(S.comp).e+=5;S.raid=(S.raid||0)+1;
-      let legH='';if(bk>=0){S.leg=S.leg||[];S.leg[bk]=(S.leg[bk]||0)+1;const lm=S.l[bk];if(!lm.c){const ch=Math.min(1,.10+.05*S.legTry);if(Math.random()<ch){lm.c=1;S.legTry=0;legH=LEGS[bk]?`<div class="mons">${MON(LG+bk,1)}</div><p style="font-size:24px">🌟 <b>${BOSSN[bk]}의 아기, ${LEGS[bk].m[0]}${bat(LEGS[bk].m[0])?'을':'를'} 잡았어요!</b> ${tp(LEGT[bk])}</p><p class="small">함께 문제를 맞히면 ${LEGS[bk].m[1]}, ${LEGS[bk].m[2]}${bat(LEGS[bk].m[2])?'으로':'로'} 자라요!</p>`:`<div class="mons">${MON(LG+bk,3)}</div><p style="font-size:24px">🌟 <b>${BOSSN[bk]}${bat(BOSSN[bk])?'을':'를'} 잡았어요!</b> ${tp(LEGT[bk])} 전설 칠성몬이에요!</p>`;snd('win')}else{S.legTry++;legH=`<p class="small">${BOSSN[bk]}${bat(BOSSN[bk])?'이':'가'} 칠성볼을 빠져나갔어요… 다음엔 잡을 확률이 ${Math.min(100,10+S.legTry*5)}%로 올라가요!</p>`}}}
-      const left=RAREPOOL.filter(id=>!MR(id).c),gid=left.length?pick(left):pick(RAREPOOL),rm=MR(gid),isNew=!rm.c;rm.c=1;if(!isNew)rm.e+=3;saveLocal();
+      let legH='';if(bk>=0){S.leg=S.leg||[];S.leg[bk]=(S.leg[bk]||0)+1;const lm=S.l[bk];if(!lm.c){const ch=Math.min(1,.10+.05*S.legTry);if(Math.random()<ch){lm.c=1;joinTeam(LG+bk);S.legTry=0;legH=LEGS[bk]?`<div class="mons">${MON(LG+bk,1)}</div><p style="font-size:24px">🌟 <b>${BOSSN[bk]}의 아기, ${LEGS[bk].m[0]}${bat(LEGS[bk].m[0])?'을':'를'} 잡았어요!</b> ${tp(LEGT[bk])}</p><p class="small">함께 문제를 맞히면 ${LEGS[bk].m[1]}, ${LEGS[bk].m[2]}${bat(LEGS[bk].m[2])?'으로':'로'} 자라요!</p>`:`<div class="mons">${MON(LG+bk,3)}</div><p style="font-size:24px">🌟 <b>${BOSSN[bk]}${bat(BOSSN[bk])?'을':'를'} 잡았어요!</b> ${tp(LEGT[bk])} 전설 칠성몬이에요!</p>`;snd('win')}else{S.legTry++;legH=`<p class="small">${BOSSN[bk]}${bat(BOSSN[bk])?'이':'가'} 칠성볼을 빠져나갔어요… 다음엔 잡을 확률이 ${Math.min(100,10+S.legTry*5)}%로 올라가요!</p>`}}}
+      const left=RAREPOOL.filter(id=>!MR(id).c),gid=left.length?pick(left):pick(RAREPOOL),rm=MR(gid),isNew=!rm.c;rm.c=1;if(isNew)joinTeam(gid);if(!isNew)rm.e+=3;saveLocal();
       gift=`<div class="mons" style="display:flex;justify-content:center;gap:10px;align-items:flex-end">${MON(S.comp,stg(S.comp),{gold:MR(S.comp).g})}${MON(gid,stg(gid))}</div>
       <p>🎁 <b>${isNew?'새 희귀 칠성몬':'희귀 칠성몬 선물'}: ${SPN(gid)[stg(gid)-1]}</b> ${tp(TY(gid))}${isNew?' 도감에 등록됐어요!':' (경험치 +3)'}<br>${nameOf(S.comp)} 경험치 +5</p>${legH}`}
     else if(!did)gift=`<div class="mons">${bossImg(bk,RS.st.boss)}</div><p>이번엔 공격을 하지 못해서 선물이 없어요. 다음 레이드엔 꼭 함께 공격해요!</p>`;
@@ -1578,7 +1631,7 @@ function seeded(seed,fn){let s=seed>>>0||1;const orig=Math.random;Math.random=()
 function duelOpen(x,side,base){closeModal();const ref=NET.ref.child('duel/'+x),op=side==='a'?'b':'a';
   DU={x,side,op,ref,base,u:base.u,seed:base.seed,opId:base[op],opName:side==='a'?base.bn:base.an,me:null,opM:null,i:-1,ans:{},hp:[DHP,DHP],done:false,seen:Date.now()};
   const own=owned();
-  modal(`<h2>누구와 함께 대결할까요?</h2><p class="small">대결에서는 진화 단계와 상관없이 힘이 같아요. 속성 상성만 중요해요!<br>상대가 고른 칠성몬은 시작할 때 공개돼요.</p><div class="fgrid">${own.map(id=>`<button data-dpick="${id}">${MON(id,stg(id),{gold:MR(id).g})}<span>${nameOf(id)}</span>${tp(TY(id))}</button>`).join('')}</div><div class="btns"><button id="duQuit" style="background:#fff">그만두기</button></div>`);
+  modal(`<div class="topbar"><button id="duQuit" style="background:#fff">그만두기</button><b>누구와 함께 대결할까요?</b></div><h2>누구와 함께 대결할까요?</h2><p class="small">대결에서는 진화 단계와 상관없이 힘이 같아요. 속성 상성만 중요해요!<br>상대가 고른 칠성몬은 시작할 때 공개돼요.</p><div class="fgrid">${own.map(id=>`<button data-dpick="${id}">${MON(id,stg(id),{gold:MR(id).g})}<span>${nameOf(id)}</span>${tp(TY(id))}</button>`).join('')}</div>`);
   $('#duQuit').onclick=()=>duelQuit();
   ref.on('value',s=>duelSync(s.val()))}
 function duelPick(id){if(!DU||DU.me)return;DU.me={id,s:stg(id),g:MR(id).g?1:0};DU.ref.child(DU.side+'m').set([id,DU.me.s,DU.me.g].join(','));
@@ -1651,8 +1704,8 @@ function tradeDo(myP,opP){const T=TRD;if(!T||T.done)return;T.done=true;clearInte
   const [gi]=myP.split(',').map(Number),[ri,re,rg]=opP.split(',').map(Number);
   const key='tr-'+T.x;if(S.trd&&S.trd.includes(key)){TRD=null;return}
   S.trd=(S.trd||[]).concat(key).slice(-30);
-  const gm=MR(gi);if(gm&&gi!==S.comp){gm.c=0;gm.e=0;gm.g=0}
-  const rid=Math.max(0,Math.min(ALL.length-1,ri)),rm=MR(rid);rm.c=1;rm.e=Math.max(rm.e|0,Math.max(0,Math.min(60,re|0)));if(rg)rm.g=1;saveLocal();snd('win');
+  team();const gm=MR(gi);if(gm&&gi!==S.comp){gm.c=0;gm.e=0;gm.g=0}
+  const rid=Math.max(0,Math.min(ALL.length-1,ri)),rm=MR(rid);rm.c=1;joinTeam(rid);rm.e=Math.max(rm.e|0,Math.max(0,Math.min(60,re|0)));if(rg)rm.g=1;saveLocal();snd('win');
   if(T.side==='a')setTimeout(()=>T.ref.remove(),8000);TRD=null;
   modal(`<h2>교환 완료!</h2><div class="mons evo">${MON(gi,1,{cls:'sil'})}<span style="font-size:34px">➜</span>${MON(rid,stg(rid),{gold:rm.g})}</div><p><b>${nameOf(rid)}</b>${bat(nameOf(rid))?'이':'가'} 내 칠성몬이 됐어요! ${tp(TY(rid))}<br>도감에 등록됐어요.</p><div class="btns"><button data-act="map">지도로 돌아가기</button></div>`)}
 function tradeQuit(){const T=TRD;if(!T)return;T.ref.child('quit').set(T.side);T.done=true;clearInterval(T.tick);T.ref.off();TRD=null;closeModal()}
@@ -1710,6 +1763,7 @@ document.addEventListener('click',e=>{
   if(a==='raid')raidJoinForm();
   if(a==='room')roomModal();
   if(a==='world')worldMap();
+  if(a==='team')teamModal();
   if(a==='rdone'){RS.rid=RS.rid;showMap()}
   if(a==='rgo'){closeModal();raidQ()}
   if(a==='leave'){leaveRaid();showMap()}

@@ -538,7 +538,7 @@ async function twLoad(){let sum;try{await sendTot();const[t]=await Promise.all([
  const X=250,W=300,H=33,B0=452;if(fl>=FL)v+=`<path d="M400 44L120 0H680Z" fill="#ffe27a" opacity=".35"/>`;v+=`<rect x="${X-14}" y="${B0-FL*H-12}" width="${W+28}" height="12" rx="4" fill="#55799a"/><path d="M400 ${B0-FL*H-12}V${B0-FL*H-34}" stroke="#8fa9bb" stroke-width="5"/><circle cx="400" cy="${B0-FL*H-38}" r="7" fill="${fl>=FL?'#ffe27a':'#7d3a36'}"/>`;
  for(let f=0;f<FL;f++){const y=B0-(f+1)*H,lit=f<fl;v+=`<rect x="${X}" y="${y}" width="${W}" height="${H}" fill="${lit?'#3b6a8c':'#1d3a54'}"/><rect x="${X}" y="${y}" width="${W}" height="3" fill="#55799a"/>`;for(let w=0;w<8;w++){const on=lit||(f===fl&&w<Math.floor(part*8));v+=`<rect x="${X+13+w*35.500}" y="${y+9}" width="26" height="17" rx="3" fill="${on?'#ffd95e':'#0f2438'}"${grew&&f===fl-1?` class="drop" style="animation-delay:${w*90}ms"`:''}/>`}v+=`<text x="${X-24}" y="${y+25}" text-anchor="end" style="fill:${lit?'#ffd95e':'#7f9ab0'};font-size:19px">${f+1}층</text>`}
  $('twV').innerHTML=v}
-/* ---------- quiet background music, off at first ---------- */
+/* ---------- quiet background music, on at first ---------- */
 let MU={on:false,n:0,at:0};const MEL=[0,4,7,9,7,4,2,-1,0,2,4,7,9,-1,7,-1,5,9,12,9,7,5,4,-1,2,4,7,4,2,-1,0,-1],BAS=[0,-5,-3,-5];
 function musTick(){const want=!!S.music&&!document.hidden;if(!want){MU.on=false;return}try{AC=AC||new(window.AudioContext||webkitAudioContext)();if(AC.state==='suspended')AC.resume();if(AC.state!=='running')return;const st=.29;if(!MU.on){MU.on=true;MU.at=AC.currentTime+.1}
  while(MU.at<AC.currentTime+.9){const i=MU.n%32,p=(f,len,v,ty)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(.0001,MU.at);g.gain.linearRampToValueAtTime(v,MU.at+.02);g.gain.exponentialRampToValueAtTime(.0005,MU.at+len);o.connect(g).connect(AC.destination);o.start(MU.at);o.stop(MU.at+len+.02)};const m=MEL[i];if(m>=0)p(392*2**(m/12),.5,.028,'triangle');if(i%4===0)p(196*2**(BAS[i>>3]/12),1,.035,'sine');MU.at+=st;MU.n++}}catch(e){}}
@@ -702,7 +702,7 @@ function demo(p,m,b){const ks=p.split('/').filter(Boolean),last=ks.pop();let o=m
  if(m==='DELETE')delete o[last];else if(m==='PUT')o[last]=b;else for(const k in b){const t=(o[last]=o[last]||{});if(b[k]===null)delete t[k];else t[k]=b[k]}lsS('magnet-demo',mem);return Promise.resolve(b)}
 const api=(p,m='GET',b,keep)=>{if(!LIVE)return demo(p,m,b===undefined?undefined:JSON.parse(JSON.stringify(b)));const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);return fetch(DB+p+'.json',{method:m,body:b===undefined?undefined:JSON.stringify(b),cache:'no-store',keepalive:!!keep,signal:c.signal}).then(r=>r.ok?r.json():Promise.reject(Error('HTTP '+r.status))).finally(()=>clearTimeout(t))};
 const hs=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(const c of'mg|'+s){const k=c.charCodeAt(0);a=Math.imul(a^k,2654435761);b=Math.imul(b^k,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(b>>>0).toString(36)+(a>>>0).toString(36)};
-const blank=()=>({stars:{},solo:{},quiz:{},wrong:{},inv:{},buy:{},look:{},sound:true,music:false,all:false});
+const blank=()=>({stars:{},solo:{},quiz:{},wrong:{},inv:{},buy:{},look:{},sound:true,music:true,all:false});
 let ME=0,S=blank(),CFG=Object.assign({open:1,all:0,n:24},lsG('magnet-cfg')),dirty=false,pushT=0,netOk=true,GUEST=false;
 const isAll=()=>S.all||!!CFG.all;
 const lk=n=>'magnet-n'+n;
@@ -730,7 +730,7 @@ async function askPic(n){const B=$('logB');B.innerHTML='<p>잠시만요…</p>';
   enter(n,r,L,h,true)};
  draw(key?'비밀 그림 3개를 순서대로 눌러 주세요.':'처음이군요! 나만의 비밀 그림 3개를 순서대로 골라 주세요.')}
 async function enter(n,r,L,h,fresh){let sv=null;try{sv=r&&r.s?JSON.parse(r.s):null}catch(e){}
- S=merge(sv||{},L&&L.s&&(L.pw===h||fresh)?L.s:{});S.gen=wipeOf(n);S.sound=L&&L.s?L.s.sound!==false:true;S.music=!!(L&&L.s&&L.s.music);ME=n;ME_PW=h;ME_GEN=wipeOf(n);GUEST=false;AT='';
+ S=merge(sv||{},L&&L.s&&(L.pw===h||fresh)?L.s:{});S.gen=wipeOf(n);S.sound=L&&L.s?L.s.sound!==false:true;S.music=L&&L.s?L.s.music!==false:true;ME=n;ME_PW=h;ME_GEN=wipeOf(n);GUEST=false;AT='';
  if(fresh){try{await api('st/n'+n,'PATCH',{pw:h})}catch(e){ME=0;$('logB').innerHTML='<p>비밀 그림을 저장하지 못했어요. 인터넷을 확인하고 다시 해 주세요.</p>';$('logB').append(btn('다시 하기','go',login));return}}
  save();snd.door();show('map')}
 function leave(){push(true);ME=0;GUEST=false;S=blank();G=null;closeOv();show('title')}

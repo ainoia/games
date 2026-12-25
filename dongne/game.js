@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s),KEY='dongne-explorer-v1';
-const FRESH=()=>({name:'',look:{hair:0,hc:0,cl:0,hat:1,bag:0},x:1400,y:1170,stars:{},act:null,frag:false,chest:[],here:null,music:false,sfx:false,seen:{},region:1,dal:{fur:0,sc:0,hat:0,ac:0},frag2:false,frag3:false,frag4:false,sym:[]});
+const FRESH=()=>({name:'',look:{hair:0,hc:0,cl:0,hat:1,bag:0},x:1400,y:1170,stars:{},act:null,frag:false,chest:[],here:null,music:true,sfx:false,seen:{},region:1,dal:{fur:0,sc:0,hat:0,ac:0},frag2:false,frag3:false,frag4:false,sym:[]});
 let S=FRESH();
 
 const save=()=>netSave();

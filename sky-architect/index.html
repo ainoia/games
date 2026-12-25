@@ -175,7 +175,7 @@ button:disabled{opacity:.45;cursor:default}
 const $=i=>document.getElementById(i), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ---------- 저장: 섬마다 진행(isl), 도감(book), 꾸미기(mat 재료, deco 놓은 것, decoT 남은 초) ---------- */
 const KEY='skyArchitect.v1', isle=()=>({step:0,vari:[0,0,0,0,0,0],made:[],done:false,best:0});
-const blank=()=>({cur:0,isl:[0,1,2,3,4].map(isle),book:{},badge:{},mat:0,deco:[],decoT:0,miss:{},all:false,sfx:true,bgm:false,lite:false,rev:0});
+const blank=()=>({cur:0,isl:[0,1,2,3,4].map(isle),book:{},badge:{},mat:0,deco:[],decoT:0,miss:{},all:false,sfx:true,bgm:true,lite:false,rev:0});
 function fix(o){ // 첫 시험판의 기록도 읽는다
   if(!o)return null;if(Array.isArray(o.isl))return o;if(!Array.isArray(o.made))return null;
   const n={...blank(),mat:o.step||0};for(const k of['sfx','bgm','lite'])if(k in o)n[k]=o[k];n.isl[0]={step:o.step||0,vari:o.vari||[0,0,0,0,0,0],made:o.made,done:!!o.done,best:o.step||0};if(o.done)n.decoT=120;return n}

@@ -212,7 +212,7 @@ const js=v=>{try{return typeof v==='string'?JSON.parse(v):v}catch(e){return null
 const now=()=>{const t=Date.now()+(db?db.off:0);return(ctl.pa||t)-(ctl.ps||0)};
 const readG=v=>{v=v||{};let st=js(v.st);if(!st||st.ver!==1)st=null;const on=v.on||{},ip=v.in||{};return{st,on,hum:[0,1,2,3].map(s=>!!on[s]),inp:[0,1,2,3].map(s=>{const q=js(ip[s]);return q&&st&&q.g===st.id&&q.k===kOf(st)?q:null})}};
 /* ===== 소리 ===== */
-let ac=null,snd=LS.g('snd')||0;
+let ac=null,snd=LS.g('snd')??1;
 const tone=(f,t,l,v=.11,ty='triangle')=>{const o=ac.createOscillator(),g=ac.createGain(),T=ac.currentTime+t;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(.0001,T);g.gain.linearRampToValueAtTime(v,T+.012);g.gain.exponentialRampToValueAtTime(.0008,T+l);o.connect(g).connect(ac.destination);o.start(T);o.stop(T+l+.05)};
 function beep(k){if(!snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();({tap:[[620,0,.07]],ok:[[523,0,.12],[784,.09,.2]],no:[[330,0,.15],[262,.12,.25]],gong:[[190,0,.09,.2,'square'],[190,.16,.12,.2,'square']],win:[[523,0,.16],[659,.14,.16],[784,.28,.16],[1047,.42,.5]],new:[[440,0,.14],[587,.12,.2]],hurry:[[880,0,.07]]}[k]||[]).forEach(n=>tone(...n))}catch(e){}}
 let tt;function toast(s){const t=$('#toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3000)}

@@ -1,6 +1,7 @@
 /* 배움 놀이터 공통 메뉴: 전체 화면과 일시정지
    쓰는 법: 게임 index.html의 <head> 안 맨 앞에 <script src="../menu.js"></script> 한 줄을 넣는다.
-   - 오른쪽 위에 전체 화면, 일시정지 버튼이 생기고, 일시정지를 누르면 이어서 하기 / 이 게임 첫 화면으로 / 배움 놀이터로 가 나온다.
+   - 오른쪽 위에 전체 화면, 일시정지 버튼이 생기고, 일시정지를 누르면 이어서 하기 / 배경음악 끄기 / 이 게임 첫 화면으로 / 배움 놀이터로 가 나온다.
+   - 배경음악은 music.js가 맡는다(guide.js가 불러온다). 새 게임의 곡은 music.js의 SONG에 폴더 이름으로 더한다.
    - 혼자 할 때는 게임 시간을 실제로 멈춘다. 친구와 함께 할 때는 멈추지 않는다.
    - 게임의 글씨나 버튼과 겹치면 빈자리로 옮긴다.
    - 새 게임은 아래 TH에 폴더 이름으로 색을 더하면 된다. 없으면 기본 모양이 나온다.
@@ -51,7 +52,7 @@
    'star-explorer':{bg:'#fff8e6',bd:'3px solid #ffcf5c',ink:'#1d2550',tt:'#3b4fa8',p:'background:#ffcf5c;color:#3a2803;border:0;box-shadow:0 4px 0 #c98f1a',b:'background:#fff;border:2px solid #d8caa0',ic:'#2f8f9d',r:20,v:'rgba(6,10,32,.72)'},
    'eco-guardian':{bg:'#fffaec',bd:'2px solid #b98f3f',ink:'#3a2c1c',tt:'#2c5236',p:'background:#4a8a45;color:#fff;border:0;box-shadow:0 3px 0 #2f6130',b:'background:#fff;border:2px solid #cdb27a',ic:'#4a8a45',r:18,v:'rgba(64,48,24,.5)',f:'"Gowun Batang","Noto Serif KR",serif'},
    'chilsungmon':{bg:'#202b5e',bd:'4px solid #ffd23f',ink:'#fff',tt:'#ffd23f',p:'background:#ffd23f;color:#1d2552;border:0',b:'background:#8fe3ff;color:#1d2552;border:0',ic:'#1d2552',r:20,v:'rgba(8,12,40,.66)'},
-   'climate-machine':{bg:'#ffffff',bd:'4px solid #0e8583',ink:'#12343b',tt:'#0b6b6a',p:'background:#e4481f;color:#fff;border:0;box-shadow:0 4px 0 #a92f10',b:'background:#e6f4f1;border:2px solid #b7d5d0',ic:'#0e8583',r:18},
+   'climate-machine':{bg:'#ffffff',bd:'4px solid #2a1c3a',ink:'#2a1c3a',tt:'#b5340f',p:'background:#e4481f;color:#fff;border:0;box-shadow:inset 0 -6px 0 #a92f10,0 0 0 4px #2a1c3a',b:'background:#eef0fa;border:4px solid #2a1c3a',ic:'#1a9c96',r:4},
    'daegu':{bg:'#fffaf0',bd:'4px solid #7fa05f',ink:'#4a3524',tt:'#3f7d3a',p:'background:#d9533b;color:#fff;border:0;box-shadow:0 5px 0 #a93824',b:'background:#f3ead2;border:2px solid #d9c79c',ic:'#3f7d3a',r:18},
    'fog-island':{bg:'#fbfcf8',bd:'4px solid #143f66',ink:'#143f66',tt:'#1c6a55',p:'background:#1f5f94;color:#fff;border:0;box-shadow:0 5px 0 #143f66',b:'background:#fff;border:2px solid #9ab3c6',ic:'#2f7d6b',r:18},
    'fraction-pizza':{bg:'#fdf3e1',bd:'0',ink:'#5a2e1c',tt:'#d9482f',p:'background:#e2533a;color:#fff;border:0;box-shadow:0 5px 0 #b23a25',b:'background:#fff;border:0;box-shadow:0 5px 0 #ead6b8',ic:'#2f9a55',r:22},
@@ -91,7 +92,7 @@
      +'.o,#v{pointer-events:auto}#w{display:flex;gap:6px}.o{width:46px;height:46px;display:grid;place-items:center;padding:0;border-radius:'+Math.min(16,Math.max(8,T.r-6))+'px;background:'+T.bg+';color:'+T.ink+';border:2px solid '+T.ink+';opacity:.94}'
      +'#v{position:fixed;inset:0;background:'+(T.v||'rgba(25,18,14,.55)')+';display:grid;place-items:center;padding:14px;overflow:auto}#c{width:min(400px,100%);background:'+T.bg+';border:'+T.bd+';border-radius:'+T.r+'px;padding:18px;color:'+T.ink+';text-align:center;word-break:keep-all}#c,#c button{font:500 20px/1.4 '+(T.f||J)+'}'
      +'.g{display:grid;gap:11px}h2{margin:0 0 2px;font:500 27px/1.2 '+(T.f||J)+';color:'+T.tt+'}p{margin:2px 0 6px}small{font-size:17px}'
-     +'#c button{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:8px 18px;border-radius:'+Math.max(6,T.r-4)+'px;color:'+T.ink+';text-align:left;'+T.b+'}#c button:active{transform:translateY(2px)}#c .x{justify-content:center;'+T.p+'}</style>'
+     +'#c button{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:8px 18px;border-radius:'+Math.max(6,T.r-4)+'px;color:'+T.ink+';text-align:left;'+T.b+'}@media(max-height:430px){#c{padding:12px 16px}.g{gap:7px}#c button{min-height:46px;padding:4px 16px}}#c button:active{transform:translateY(2px)}#c .x{justify-content:center;'+T.p+'}</style>'
      +'<div id="w"><button class="o" id="f"></button><button class="o" id="h" aria-label="일시정지"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg></button></div>'
      +'<div id="v" hidden><div id="c" role="dialog" aria-modal="true" aria-labelledby="tl"><div id="m" class="g"><h2 id="tl"></h2><small id="nt" hidden>친구들은 계속하고 있어요.</small><button class="x" id="x">이어서 하기</button><button id="g"></button><button id="b"></button></div><div id="q" class="g" hidden><p id="t"></p><button class="x" id="n">아니요, 계속할래요</button><button id="y" style="justify-content:center">네, 갈래요</button></div></div></div>';
     var RD=Math.min(16,Math.max(8,T.r-6));
@@ -146,7 +147,7 @@
     ['fullscreenchange','webkitfullscreenchange'].forEach(function(t){D.addEventListener(t,function(){ui();nST(function(){W.dispatchEvent(new Event('resize'));place()},150)})});
     W.addEventListener('resize',function(){nST(place,60)});
     if(T.self)$('w').style.display='none';
-    W.BaeumMenu={open:show,close:hide,full:full,add:function(t,fn){var b=D.createElement('button');b.textContent=t;b.style.justifyContent='center';b.onclick=function(){fn(b,hide)};$('m').appendChild(b)}};
+    W.BaeumMenu={open:show,close:hide,full:full,add:function(t,fn,ico){var b=D.createElement('button');if(ico){b.setLabel=function(x){b.innerHTML=svg(ico,T.ic,28)+x};b.setLabel(t)}else{b.textContent=t;b.style.justifyContent='center'}b.onclick=function(){fn(b,hide)};if(ico)$('m').insertBefore(b,$('g'));else $('m').appendChild(b);return b}};
     ui();R.appendChild(host);place();nST(place,400);nSI(place,700);say('ready');
   }
   if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',build);else build();

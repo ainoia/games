@@ -105,8 +105,8 @@ let save={done:{},pred:{},deco:[],h:null,all:false};
 let store=()=>{};
 
 let calmT=()=>{};
-/* ───────── 소리 (처음에는 꺼짐) ───────── */
-let AC=null,sndOn=false,waterGain=null,noiseF=null;
+/* ───────── 소리 (처음에는 켜짐) ───────── */
+let AC=null,sndOn=true,waterGain=null,noiseF=null;
 const sndIcon=()=>{$('bSnd').innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/>'+(sndOn?'<path d="M17 9q2 3 0 6M20 6q4 6 0 12"/>':'<path d="M17 9l5 6M22 9l-5 6"/>')+'</svg>';$('bSnd').setAttribute('aria-label',sndOn?'소리 끄기':'소리 켜기')};
 sndIcon();
 function initAudio(){
@@ -122,6 +122,7 @@ function tone(fr,t=0,len=.18,v=.12,type='triangle'){
   o.connect(g).connect(AC.destination);o.start(n);o.stop(n+len);
 }
 const sfx={tap:()=>tone(520,0,.08),ok:()=>[523,659,784].forEach((f,i)=>tone(f,i*.09)),no:()=>tone(220,0,.25),win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.13,.3))};
+addEventListener('click',()=>{if(sndOn&&!AC)try{initAudio();AC.resume()}catch(e){}},true);
 $('bSnd').onclick=()=>{sndOn=!sndOn;if(sndOn){try{initAudio();AC.resume()}catch(e){}}sndIcon();sfx.tap()};
 
 /* ───────── 지형 ───────── */

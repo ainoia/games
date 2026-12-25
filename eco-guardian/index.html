@@ -485,8 +485,8 @@ let tT;function toast(t,ms=2400){const e=$('#toast');e.textContent=t;e.classList
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function dlg(h,btns=[]){const d=document.createElement('div');d.className='dlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.innerHTML=`<div class="paper">${h}<div class="end"></div></div>`;for(const[t,c,f]of btns){const b=document.createElement('button');b.className='btn '+c;b.textContent=t;b.onclick=()=>{if(f&&f(d)===false)return;d.remove()};$('.end',d).append(b)}document.body.append(d);return d}
 const closeDlg=()=>$$('.dlg').forEach(d=>d.remove());
-/* ===== 소리 ===== 처음에는 음악 꺼짐, 효과음 작게 */
-const SND=Object.assign({m:0,f:1},LS.g('snd',{}));let AC,mG,fG,mT=0,mI=0;
+/* ===== 소리 ===== 음악과 효과음을 켜고 시작, 효과음 작게 */
+const SND=Object.assign({m:1,f:1},LS.g('snd',{}));let AC,mG,fG,mT=0,mI=0;
 function ac(){if(AC)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{AC=new C();mG=AC.createGain();mG.gain.value=SND.m?.13:0;mG.connect(AC.destination);fG=AC.createGain();fG.gain.value=.28;fG.connect(AC.destination);setInterval(tickM,200)}catch(e){AC=null}}
 addEventListener('pointerdown',()=>{ac();if(AC&&AC.state==='suspended')AC.resume()},{passive:true});document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
 function tone(n,t,v,d,out,ty='sine'){const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=440*2**((n-69)/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.05)}
