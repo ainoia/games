@@ -127,7 +127,7 @@ const ERR={big:'몫을 크게 잡음',small:'몫을 작게 잡음',mul:'곱셈 �
 const PICS=['🐶','🍎','⭐','🚗','🌈','🐟','🎈','🌙','🍀'];
 const PLN=[['별사탕 행성','별사탕','#ffb3c7'],['새싹 행성','화분','#8ed081'],['얼음고리 행성','담요','#a9dcf5'],['풍선 행성','풍선','#ffa07a'],['모래시계 행성','모래시계','#f2cf7a'],['구름빵 행성','구름빵','#fff0d0'],['도토리 행성','도토리','#c99762']];
 const COLS=['#ff6b57','#4fc3b0','#ffd65c','#f39ac0','#7fb2ff','#f5f0e6'];
-const UPS={eng:['엔진','나눔호가 더 빨리 쏴요'],bay:['화물칸','시작 에너지가 늘어요'],wing:['별가루','상자 에너지가 늘어요'],sat:['보호막','정거장이 튼튼해져요']},PRICE=[20,45,80,120];
+const UPS={eng:['엔진','나눔호가 더 빠르고 세게 쏴요'],bay:['화물칸','시작 에너지가 늘어요'],wing:['별가루','상자 에너지가 늘어요'],sat:['보호막','정거장이 튼튼해져요']},PRICE=[20,45,80,120];
 const MOD=[[0,'빈 우주'],[10,'중심 모듈'],[30,'태양광 날개'],[60,'우주 온실'],[100,'관측대'],[150,'놀이 고리'],[210,'우주 등대']];
 
 /* ===== 서버 ===== */
@@ -344,7 +344,7 @@ function mkDemo(){const o={};for(let i=1;i<=24;i++)o['n'+i]={g:Math.ceil(i/4),na
    가상 화면 1280×800. 5줄 9칸. 너구리단이 오른쪽에서 와서 x<300이면 택배를 훔친다. */
 const OL='stroke="#143240" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"',X0=392,CW=92,Y0=158,RH=102,CX=c=>X0+c*CW,CY=r=>Y0+r*RH;
 const TW={laser:{n:'레이저',c:100,hp:70,cd:1},ice:{n:'얼음',c:100,hp:70,cd:1.3},star:{n:'별 대포',c:150,hp:80,cd:2.1},wall:{n:'방패벽',c:50,hp:240,cd:9}};
-const EN={kid:{n:'꼬마 너구리',hp:42,v:34,d:16,e:9,s:88},scoot:{n:'씽씽 너구리',hp:30,v:70,d:14,e:9,s:112},big:{n:'덩치 너구리',hp:140,v:22,d:34,e:20,s:126},ball:{n:'풍선 너구리',hp:38,v:40,d:0,e:12,s:96,fly:1},boss:{n:'너구리 대장',hp:480,v:15,d:70,e:80,s:158,st:4}};
+const EN={kid:{n:'꼬마 너구리',hp:42,v:34,d:16,e:9,s:88},scoot:{n:'씽씽 너구리',hp:30,v:70,d:14,e:9,s:112},big:{n:'덩치 너구리',hp:140,v:22,d:34,e:20,s:126},ball:{n:'풍선 너구리',hp:38,v:40,d:0,e:12,s:96,fly:1},boss:{n:'너구리 대장',hp:1300,v:15,d:70,e:80,s:158,st:4}};
 function rac(k){const big=k==='big',boss=k==='boss',body=boss?'#5a4b8c':big?'#6f8f5a':k==='scoot'?'#e2683c':'#5a7fb0';
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${k==='ball'?-62:0} 130 ${k==='ball'?192:130}" width="260" height="${k==='ball'?384:260}">
 ${k==='ball'?`<path d="M64 22L40-20M66 22V-30M68 22L92-18" stroke="#143240" stroke-width="3"/><ellipse cx="38" cy="-28" rx="17" ry="20" fill="#ff8fb5" ${OL}/><ellipse cx="94" cy="-26" rx="17" ry="20" fill="#7fd6ff" ${OL}/><ellipse cx="66" cy="-36" rx="18" ry="22" fill="#ffd65c" ${OL}/>`:''}
@@ -367,19 +367,20 @@ function newDef(){const u=me.up,L=Math.max(1,me.dl||1);const hp=10+2*(u.sat||0);
 const weak=()=>{const v=[0,1,2,3,4].map(r=>D.tw.reduce((a,t)=>a+(t.r===r?(t.k==='wall'?.5:1):0),0)+(Math.abs(D.y-CY(r))<50?1:0)),m=Math.min(...v);return P([0,1,2,3,4].filter(r=>v[r]===m))};
 const cell=(r,c)=>D.tw.find(t=>t.r===r&&t.c===c);
 const say=(x,y,t,c='#fff')=>D.fl.push({x,y,t,c,l:1.1});
-function hurt(e,d,slow){if(e.out)return;e.hp-=d;e.hit=.12;if(slow)e.slow=2.2;if(e.hp<=0){e.out=1;const g=EN[e.k].e+D.dust*2;D.en+=g;D.got++;say(e.x,e.y-52,e.k==='boss'?'두고 보자!':P(['들켰다!','앗, 튀어!','다음에 봐!']));D.fx.push({k:'box',x:e.x-20,y:e.y,l:.8,g});beep(e.k==='boss'?330:520,.14,0,'triangle',.1)}}
+/* 대장은 장치 공격을 1/4만 받는다. 나눔호(own)로 쏴야 하고, 엔진을 키울수록 나눔호가 세진다 */
+function hurt(e,d,slow,own){if(e.out)return;if(e.k==='boss'&&!own)d*=.25;e.hp-=d;e.hit=.12;if(slow)e.slow=2.2;if(e.hp<=0){e.out=1;if(e.k==='boss')D.boss=1;const g=EN[e.k].e+D.dust*2;D.en+=g;D.got++;say(e.x,e.y-52,e.k==='boss'?'두고 보자!':P(['들켰다!','앗, 튀어!','다음에 봐!']));D.fx.push({k:'box',x:e.x-20,y:e.y,l:.8,g});beep(e.k==='boss'?330:520,.14,0,'triangle',.1)}}
 const front=(r,x)=>{let b=null;for(const e of D.es)if(!e.out&&e.r===r&&e.x>x&&e.x<1262&&(!b||e.x<b.x))b=e;return b};
 function stepD(dt){const d=D;d.t+=dt;d.shake=Math.max(0,d.shake-dt);
  d.y+=Math.max(-560*dt,Math.min(560*dt,d.ty-d.y));
  for(const f of d.fx)f.l-=dt;for(const f of d.fl){f.l-=dt;f.y-=26*dt}d.fx=d.fx.filter(f=>f.l>0);d.fl=d.fl.filter(f=>f.l>0);
  if(d.st!=='play')return;
- d.wt+=dt;const w=d.ws[d.wv];while(w.length&&w[0].t<=d.wt){const o=w.shift(),b=EN[o.k],h=b.hp*(1.3+0.2*(d.L-1));if(Math.random()<0.3+0.05*d.L)o.r=weak();d.es.push({k:o.k,r:o.r,x:1330,y:CY(o.r),hp:h,mx:h,slow:0,hit:0,p:Math.random()*6});if(o.k==='boss'){d.say='너구리 대장이 나타났다!';d.sayT=2.4;beep(160,.5,0,'sawtooth',.06)}}
+ d.wt+=dt;const w=d.ws[d.wv];while(w.length&&w[0].t<=d.wt){const o=w.shift(),b=EN[o.k],h=b.hp*(1.3+(o.k==='boss'?.3:.2)*(d.L-1));if(Math.random()<0.3+0.05*d.L)o.r=weak();d.es.push({k:o.k,r:o.r,x:1330,y:CY(o.r),hp:h,mx:h,slow:0,hit:0,p:Math.random()*6});if(o.k==='boss'){d.say='대장이다! 나눔호로 막아요!';d.sayT=2.8;beep(160,.5,0,'sawtooth',.06)}}
  d.sayT=(d.sayT||0)-dt;
  for(const t of d.tw){t.cd-=dt;t.kick=Math.max(0,(t.kick||0)-dt*5);if(t.k==='wall'||t.cd>0)continue;const e=front(t.r,CX(t.c)-30);if(!e)continue;t.cd=TW[t.k].cd;t.kick=1;const y=CY(t.r)-MY,x=CX(t.c)+38;
   if(t.k==='laser'){hurt(e,11);d.fx.push({k:'beam',x,y,x2:e.x-20,l:.13});beep(880,.05,0,'square',.02)}else d.sh.push({k:t.k,x,y,r:t.r,v:t.k==='ice'?430:330})}
  d.cd-=dt;const sr=Math.round((d.y-Y0)/RH);if(d.cd<=0&&Math.abs(d.y-CY(sr))<40){if(front(sr,300)){d.cd=.72-.09*d.eng;d.sh.push({k:'ship',x:352,y:d.y+4,r:sr,v:620});beep(700,.04,0,'triangle',.03)}}
  for(const s of d.sh){s.x+=s.v*dt;let e=null;for(const q of d.es)if(!q.out&&q.r===s.r&&Math.abs(q.x-14-s.x)<26&&(!e||q.x<e.x))e=q;
-  if(e){s.dead=1;if(s.k==='ship')hurt(e,12);else if(s.k==='ice'){hurt(e,6,1);d.fx.push({k:'ice',x:e.x,y:e.y,l:.35})}else{d.fx.push({k:'boom',x:e.x,y:e.y,l:.4});for(const q of d.es)if(!q.out&&Math.abs(q.r-s.r)<=1&&Math.abs(q.x-e.x)<96)hurt(q,q.r===s.r?17:8);beep(120,.18,0,'triangle',.1)}}else if(s.x>1320)s.dead=1}
+  if(e){s.dead=1;if(s.k==='ship')hurt(e,10+8*d.eng,0,1);else if(s.k==='ice'){hurt(e,6,1);d.fx.push({k:'ice',x:e.x,y:e.y,l:.35})}else{d.fx.push({k:'boom',x:e.x,y:e.y,l:.4});for(const q of d.es)if(!q.out&&Math.abs(q.r-s.r)<=1&&Math.abs(q.x-e.x)<96)hurt(q,q.r===s.r?17:8);beep(120,.18,0,'triangle',.1)}}else if(s.x>1320)s.dead=1}
  d.sh=d.sh.filter(s=>!s.dead);
  for(const e of d.es){e.hit=Math.max(0,e.hit-dt);if(e.out){e.x+=420*dt;e.o=(e.o??1)-dt*1.3;continue}const b=EN[e.k];e.slow=Math.max(0,e.slow-dt);
   const t=b.fly?null:d.tw.find(t=>t.r===e.r&&e.x-CX(t.c)<62&&e.x-CX(t.c)>-20);e.bite=!!t;
@@ -388,12 +389,12 @@ function stepD(dt){const d=D;d.t+=dt;d.shake=Math.max(0,d.shake-dt);
  d.tw=d.tw.filter(t=>!t.dead);d.es=d.es.filter(e=>!e.gone&&!(e.out&&(e.o<=0||e.x>1400)));
  if(!w.length&&!d.es.some(e=>!e.out)){if(d.wv===2)return endD();d.st='rest';d.rest=5}}
 function nextWave(){D.wv++;D.wt=0;D.st='play';D.say=['첫 번째 공격이 와요!','두 번째 공격이 와요!','마지막 공격이에요!'][D.wv];D.sayT=2;beep(392,.2);beep(523,.25,.2)}
-function endD(){const d=D,q=d.hp/d.mx;d.st='end';d.stars=d.hp<=0?0:q>=.8?3:q>=.4?2:1;d.coin=d.stars?10+d.stars*10:5;
+function endD(){const d=D,q=d.hp/d.mx;d.st='end';d.stars=d.hp<=0?0:!d.boss?1:q>=.8?3:q>=.4?2:1;d.coin=d.stars?10+d.stars*10:5;
  me.coin+=d.coin;if(d.stars){me.def=(me.def||0)+d.stars;me.dl=Math.min(12,(me.dl||1)+(d.stars>1?1:0));me.dz=Math.max(0,(me.dz||0)-1);me.en=0;win()}else me.dl=Math.max(1,(me.dl||1)-1);save();ovD()}
 const st3=n=>[0,1,2].map(i=>`<svg viewBox="0 0 24 24" style="width:${i===1?76:62}px;display:inline-block"><path d="M12 2l3 6.500 7 .9-5.200 4.800 1.400 7L12 17.700 5.800 21.200l1.400-7L2 9.400l7-.9z" fill="${i<n?'#ffcf4a':'#d5dfdc'}" stroke="#143240" stroke-width="1.400" stroke-linejoin="round"/></svg>`).join('');
 function ovD(){const o=$('#dov');if(!o)return;const d=D;
- if(d.st==='ready'&&!d.placed)o.innerHTML=`<div class="card"><div class="row" style="flex-wrap:nowrap"><div style="width:120px;flex:none">${robot(3)}</div><div><h2>택배 도둑 너구리단이 온다!</h2><p>에너지 <b>${d.en}</b>을 가지고 정거장을 지켜요. ${d.L}단계</p></div></div><ol><li>아래에서 장치를 고르고 빈칸을 눌러 놓아요.</li><li>너구리는 비어 있는 줄을 노려요. 나눔호를 위아래로 끌어 막아요.</li><li>떨어진 상자는 에너지가 돼요. 싸우는 동안에도 장치를 더 놓아요.</li></ol><div class="row" style="justify-content:space-between"><button data-a="home">다음에 하기</button><button class="go" data-a="dplace">장치 놓기</button></div></div>`;
- else if(d.st==='end')o.innerHTML=`<div class="card" style="text-align:center"><div>${st3(d.stars)}</div><h2>${d.stars===3?'완벽하게 지켰어요!':d.stars?'정거장을 지켰어요!':'택배를 많이 빼앗겼어요'}</h2><p>${d.stars?`너구리 ${d.got}마리를 돌려보냈어요. ${me.g}모둠 방어 별이 ${d.stars}개 늘었어요.`:'정거장은 무사해요. 에너지도 그대로 남아 있어요. 다음에는 조금 쉬워지니 다시 도전해요!'}</p><div class="row" style="justify-content:center;margin:12px 0"><span class="pill">${coin}코인 +${d.coin}</span></div><div class="row" style="justify-content:center"><button data-a="home">격납고로</button><button class="go" data-a="${d.stars?'start':'def'}">${d.stars?'다음 배달':'다시 도전'}</button></div></div>`;
+ if(d.st==='ready'&&!d.placed)o.innerHTML=`<div class="card"><div class="row" style="flex-wrap:nowrap"><div style="width:120px;flex:none">${robot(3)}</div><div><h2>택배 도둑 너구리단이 온다!</h2><p>에너지 <b>${d.en}</b>을 가지고 정거장을 지켜요. ${d.L}단계</p></div></div><ol><li>아래에서 장치를 고르고 빈칸을 눌러 놓아요.</li><li>너구리는 비어 있는 줄을 노려요. 나눔호를 위아래로 끌어 막아요.</li><li>떨어진 상자는 에너지가 돼요. 싸우는 동안에도 장치를 더 놓아요.</li><li>대장은 장치 공격을 잘 막아요. 나눔호로 쏘고, 엔진을 키우면 더 세져요.</li></ol><div class="row" style="justify-content:space-between"><button data-a="home">다음에 하기</button><button class="go" data-a="dplace">장치 놓기</button></div></div>`;
+ else if(d.st==='end')o.innerHTML=`<div class="card" style="text-align:center"><div>${st3(d.stars)}</div><h2>${d.stars===3?'완벽하게 지켰어요!':d.stars?'정거장을 지켰어요!':'택배를 많이 빼앗겼어요'}</h2><p>${d.stars?`너구리 ${d.got}마리를 돌려보냈어요. ${me.g}모둠 방어 별이 ${d.stars}개 늘었어요.${d.boss?'':'<br>대장은 놓쳤어요. 우주선을 키워서 다시 막아 봐요!'}`:'정거장은 무사해요. 에너지도 그대로 남아 있어요. 다음에는 조금 쉬워지니 다시 도전해요!'}</p><div class="row" style="justify-content:center;margin:12px 0"><span class="pill">${coin}코인 +${d.coin}</span></div><div class="row" style="justify-content:center"><button data-a="home">격납고로</button><button class="go" data-a="${d.stars?'start':'def'}">${d.stars?'다음 배달':'다시 도전'}</button></div></div>`;
  else o.innerHTML='';o.style.display=o.innerHTML?'grid':'none'}
 /* 그리기 */
 const rr=(x,a,b,w,h,r,f)=>{x.beginPath();x.roundRect(a,b,w,h,r);if(f){x.fillStyle=f;x.fill()}};
