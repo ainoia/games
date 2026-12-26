@@ -44,6 +44,12 @@ input[type=text]{font:20px Pretendard,sans-serif;padding:10px 14px;border:3px so
 #bub{position:absolute;inset:0;overflow:hidden;pointer-events:none}.qb,.hrt{position:absolute;left:-29px;top:-58px;width:58px;height:58px;padding:0}.qb{pointer-events:auto;border-radius:50%;background:var(--c);color:#fff;font-size:32px;border:4px solid #fff;box-shadow:0 3px 8px #0004}.qb:after{content:'';position:absolute;left:50%;bottom:-15px;margin-left:-8px;border:8px solid transparent;border-top-color:#fff}.qb:active{filter:brightness(1.15)}.hrt{color:var(--c);font-size:40px;text-align:center;line-height:58px;text-shadow:0 2px 0 #fff}
 .gs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.gs div{background:#fff;border-radius:12px;text-align:center;padding:6px 4px}.gs .por{width:100%;max-width:100px}.gs b{display:block;font:400 18px Jua,sans-serif}.gs small{display:block;font-size:14px;line-height:1.3}.gs .no .por{filter:brightness(0);opacity:.22}
 @media(max-width:720px){.gs{grid-template-columns:repeat(3,1fr)}.say>.por{width:76px;height:76px}}
+/* 지금 할 일 표시 */
+.card:has(.todo) .hd{position:sticky;top:-10px;z-index:2;background:var(--cream);margin:-18px -22px 4px;padding:16px 22px 8px}@media(max-height:620px){.card:has(.todo) .hd{margin:-12px -18px 4px;padding:14px 18px 6px}}.hc{position:relative}.hc>img{aspect-ratio:5/3}.hc .tag{position:absolute;left:8px;top:8px;padding:4px 12px;border-radius:999px;font:400 18px/1.4 Jua,sans-serif;background:#fff;color:#2F6B3A;box-shadow:0 2px 6px #0004}.hc .tag.t1{background:#B5432F;color:#fff;font-size:20px}.hc .tag.t2{background:var(--teal);color:#fff}
+.hc.todo{border-color:#B5432F;box-shadow:0 0 0 3px #B5432F;animation:td 1s infinite alternate}@keyframes td{to{box-shadow:0 0 0 7px #F2C14E}}.hc.todo small{color:#B5432F;font-weight:700}.pick:has(.todo) .hc:not(.todo):not(:disabled)>img{opacity:.6}
+#tray.s1 .it{border-color:#B5432F;animation:td 1s infinite alternate}#tray .hand{visibility:hidden;flex:none;width:36px;height:36px}#tray.s1 .hand{visibility:visible;animation:hd .6s infinite alternate}@keyframes hd{to{transform:translateX(-10px)}}#tray .step{font:400 20px/1.35 Jua,sans-serif;color:#B5432F;flex:1 1 110px}
+#tabs.s2 button:not(.lk){animation:pt 1s infinite alternate}@keyframes pt{to{box-shadow:0 0 0 5px #F2C14E}}
+.arr{position:absolute;left:-22px;top:-52px;width:44px;height:44px}.arr svg{display:block;width:44px;height:44px;animation:hop .5s infinite alternate;filter:drop-shadow(0 2px 2px #0006)}
 #ghost img{width:100%;height:100%;object-fit:contain;border-radius:10px}
 
 #net{margin-left:6px}#net.off{color:#FFD257}#hud.vm .stat:first-of-type{display:none}#vbar{display:none;gap:8px;padding:8px 12px;background:var(--cream);border-top:3px solid var(--brass)}#vbar button{flex:1;min-height:58px;font-size:21px}
@@ -4550,9 +4556,14 @@ function cellOK(x,y){if(x<0||y<0||x>=GW||y>=GH||y===3||((x===3||x===4)&&y>3))ret
 function drawRoom(){const a=GRADES[S.grade].a,H0=HALL[hall];GW=H0.w+a;GH=H0.h+a;W3.setRoom(hall,GW,GH,S.grade,slotsOf(hall));drawObjs();hint()}
 function goHall(k){if(hall===k)return;if(!hallOpen(k)){toast(`${KIND[k].n}은 선생님이 문을 열면 들어갈 수 있어요.`);return}hall=k;drawRoom();if(open)bubbles();tabs()}
 let tabKey='';
-function tabs(){const n=k=>open?open.vs.filter(v=>v.ask&&v.h===k).length:0,h=Object.keys(KIND).map(k=>{const c=Object.keys(S.shown).filter(i=>hallOf(i)===k).length,q=n(k),w=open&&open.care&&hallOf(open.care.id)===k;return `<button data-h="${k}" class="${k===hall?'on':''}" style="--c:${KIND[k].c}" aria-pressed="${k===hall}">${KIND[k].n}<small>${hallOpen(k)?c+'/'+slotsOf(k).length:'잠김'}</small>${q||w?`<b>${q?'?':''}${w?'!':''}</b>`:''}</button>`}).join('');if(h!==tabKey){tabKey=h;$('#tabs').innerHTML=h}}
+function tabs(){const n=k=>open?open.vs.filter(v=>v.ask&&v.h===k).length:0,h=Object.keys(KIND).map(k=>{const c=Object.keys(S.shown).filter(i=>hallOf(i)===k).length,q=n(k),w=open&&open.care&&hallOf(open.care.id)===k;return `<button data-h="${k}" class="${k===hall?'on':''}${hallOpen(k)?'':' lk'}" style="--c:${KIND[k].c}" aria-pressed="${k===hall}">${KIND[k].n}<small>${hallOpen(k)?c+'/'+slotsOf(k).length:'잠김'}</small>${q||w?`<b>${q?'?':''}${w?'!':''}</b>`:''}</button>`}).join('');if(h!==tabKey){tabKey=h;$('#tabs').innerHTML=h}}
 function drawObjs(){W3.clear();for(const id in S.shown)if(hallOf(id)===hall){const[x,y]=posOf(id);W3.exhibit(id,x,y,DATA[id].name)}S.deco.forEach((d,i)=>{if(d.h===hall)W3.deco(d.t,d.x,d.y,i)});if(open)open.vs.forEach(v=>W3.show(v.g,v.h===hall));W3.touch()}
-function hint(){const l=[];if(place){if(place.t==='ex')slotsOf(hall).forEach(([x,y],n)=>{if(!used(hall,n))l.push([x-.08,y-.05,2.96,2.5])});else for(let i=0;i<GW;i++)for(let j=0;j<GH;j++)if(cellOK(i,j))l.push([i+.05,j+.05,.9,.9])}W3.hint(l)}
+function hint(){const l=[];if(place){if(place.t==='ex')slotsOf(hall).forEach(([x,y],n)=>{if(!used(hall,n))l.push([x-.08,y-.05,2.96,2.5])});else for(let i=0;i<GW;i++)for(let j=0;j<GH;j++)if(cellOK(i,j))l.push([i+.05,j+.05,.9,.9])}W3.hint(l);placeGuide()}
+// 전시 순서 표시: 카드 고르기, 자리 고르기. 어느 전시관이 맞는지는 알려 주지 않으려고 열린 전시관을 모두 똑같이 표시해요.
+const ARR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8v10h5l-9 10-9-10h5z" fill="#F2C14E" stroke="#3A2B22" stroke-width="1.6" stroke-linejoin="round"/></svg>',HAND='<svg class="hand" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 8v8H12v5L2 12l10-9v5z" fill="#F2C14E" stroke="#3A2B22" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+function placeGuide(){const ex=trayOn==='ex',on=ex&&!!place,T=$('#tray'),p=T.querySelector('.step');T.classList.toggle('s1',ex&&!place&&!!p);$('#tabs').classList.toggle('s2',on);if(p)p.textContent=on?'2. 전시관을 고르고 빈자리를 눌러요':'1. 유산 카드를 눌러요';
+ document.querySelectorAll('#bub .arr').forEach(a=>a.remove());if(on)slotsOf(hall).forEach(([x,y],n)=>{if(used(hall,n))return;const q=W3.screen(x+1.4,y+1.2,.2),a=document.createElement('span');a.className='arr';a.innerHTML=ARR;a.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px)`;$('#bub').appendChild(a)})}
+addEventListener('resize',()=>setTimeout(placeGuide,150));
 const toRoom=(cx,cy)=>W3.ground(cx,cy);
 // ---------- 화면 ----------
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
@@ -4571,7 +4582,7 @@ const info=id=>S.inv[id]||[],ready=id=>info(id).length===3,hallOpen=k=>PV||!!VM|
 const nextLock=()=>IDS.find(i=>hallOpen(hallOf(i))&&!unlocked(i));
 const lockTxt=i=>!hallOpen(hallOf(i))?`${KIND[hallOf(i)].n}이 열리면 만날 수 있어요`:before(i).some(j=>!S.shown[j])?'앞의 유산을 먼저 전시해요':'관람객을 맞이하면 열려요';
 function goal(){const pd=pending(),bn=batch(),a=pd.find(i=>!ready(i)),b=IDS.find(i=>ready(i)&&!S.shown[i]);
- if(VM)return[`${S.name}에 놀러 왔어요. 유산을 눌러 설명을 읽고 방명록을 남겨 보세요.`,''];if(trayOn==='deco')return['장식을 끌어서 초록 칸에 놓아요. 놓은 장식을 누르면 되돌리고 값도 돌려받아요.',''];if(trayOn&&b)return['알맞은 전시관을 골라 들어간 다음, 끌어서 빈자리에 놓아요. 전시관 이름 위에 놓아도 돼요.',''];
+ if(VM)return[`${S.name}에 놀러 왔어요. 유산을 눌러 설명을 읽고 방명록을 남겨 보세요.`,''];if(trayOn==='deco')return['장식을 끌어서 초록 칸에 놓아요. 놓은 장식을 누르면 되돌리고 값도 돌려받아요.',''];if(trayOn&&b)return[place?`${josa(DATA[place.id].name,'은','는')} 어느 전시관에 어울릴까요?`:'아래에서 전시할 유산 카드를 눌러요.',''];
  if(open)return['물음표를 눌러 해설해 주세요. 전시관 이름에 표시가 뜨면 그곳으로 가요!',''];
  if(b)return[`${DATA[b].name} ${josa(DATA[b].form,'이','가')} 완성됐어요! 알맞은 전시관에 놓아 주세요.`,'ex'];
  if(a)return[`${PV||bn<2?'':`이번 유산 ${bn-pd.length+1}/${bn} · `}${josa(DATA[a].name,'을','를')} 조사해요. 정보 조각 ${info(a).length}/3`,'inv'];
@@ -4585,13 +4596,13 @@ function ui(){const g=goal();$('#nm').textContent=S.name||'우리 박물관';$('
 // ---------- 놓기 (끌기와 누르기 모두 가능) ----------
 let trayOn='';
 function tray(kind){trayOn=kind;const T=$('#tray');
- if(kind==='ex'){const l=IDS.filter(i=>ready(i)&&!S.shown[i]);T.innerHTML=(l.length?l.map(i=>`<button class="it" data-t="ex" data-id="${i}"><img src="${IMG['s_'+i]}" alt="" draggable="false">${DATA[i].name}</button>`).join('')+'<p></p>':'<p>지금 놓을 전시물이 없어요. 먼저 유산을 조사해 주세요.</p>')}
+ if(kind==='ex'){const l=IDS.filter(i=>ready(i)&&!S.shown[i]);T.innerHTML=(l.length?l.map(i=>`<button class="it" data-t="ex" data-id="${i}"><img src="${IMG['s_'+i]}" alt="" draggable="false">${DATA[i].name}</button>`).join('')+HAND+'<p class="step" aria-live="polite"></p>':'<p>지금 놓을 전시물이 없어요. 먼저 유산을 조사해 주세요.</p>')}
  else T.innerHTML=Object.keys(DECO).filter(k=>!DECO[k].tr||S.tier>=DECO[k].tr).map(k=>`<button class="it" data-t="deco" data-id="${k}" ${S.coin<DECO[k].c?'disabled':''}><img src="${IMG['d_'+k]}" alt="" draggable="false">${DECO[k].n}<br>${DECO[k].c}냥</button>`).join('');
- T.insertAdjacentHTML('beforeend','<button class="main" data-end>끝내기</button>');ui()}
+ T.insertAdjacentHTML('beforeend',`<button class="${kind==='ex'?'':'main'}" data-end>${kind==='ex'?'나중에 하기':'끝내기'}</button>`);placeGuide();ui()}
 function endTray(){place=null;trayOn='';$('#ghost').style.display='none';hint();ui()}
 let drag=null;
-$('#tray').addEventListener('pointerdown',e=>{const b=e.target.closest('.it');if(!b||b.disabled)return;e.preventDefault();place={t:b.dataset.t,id:b.dataset.id};document.querySelectorAll('.it').forEach(i=>i.classList.toggle('on',i===b));hint();drag={x:e.clientX,y:e.clientY,m:false,pid:e.pointerId};$('#ghost').innerHTML=b.querySelector('img').outerHTML});
-$('#tray').addEventListener('click',e=>{if(e.target.closest('[data-end]')){sfx('tap');endTray();return}const b=e.target.closest('.it');if(b&&e.detail===0&&!b.disabled){place={t:b.dataset.t,id:b.dataset.id};hint()}});
+$('#tray').addEventListener('pointerdown',e=>{const b=e.target.closest('.it');if(!b||b.disabled)return;e.preventDefault();place={t:b.dataset.t,id:b.dataset.id};document.querySelectorAll('.it').forEach(i=>i.classList.toggle('on',i===b));hint();ui();drag={x:e.clientX,y:e.clientY,m:false,pid:e.pointerId};$('#ghost').innerHTML=b.querySelector('img').outerHTML});
+$('#tray').addEventListener('click',e=>{if(e.target.closest('[data-end]')){sfx('tap');endTray();return}const b=e.target.closest('.it');if(b&&e.detail===0&&!b.disabled){place={t:b.dataset.t,id:b.dataset.id};document.querySelectorAll('.it').forEach(i=>i.classList.toggle('on',i===b));hint();ui()}});
 addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8)drag.m=true;if(drag.m){const g=$('#ghost');g.style.cssText=`display:block;left:${e.clientX}px;top:${e.clientY}px`}});
 addEventListener('pointercancel',()=>{drag=null;$('#ghost').style.display='none'});
 addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.pid)return;const m=drag.m;drag=null;$('#ghost').style.display='none';if(m)put(e.clientX,e.clientY)});
@@ -4600,7 +4611,7 @@ function setEx(k,n){const id=place.id;if(k!==DATA[id].kind){sfx('no');const w={u
 function put(cx,cy){const tb=document.elementFromPoint(cx,cy)?.closest('[data-h]');if(tb&&place&&place.t==='ex'){const k=tb.dataset.h,n=slotsOf(k).findIndex((_,i)=>!used(k,i));setEx(k,n);return}const r=$('#stage').getBoundingClientRect();if(!place||cy<r.top||cy>r.bottom)return;const p=toRoom(cx,cy);if(!p)return;
  if(place.t==='ex'){const n=slotsOf(hall).findIndex(([x,y])=>p[0]>x-.35&&p[0]<x+3.1&&p[1]>y-.9&&p[1]<y+2.5);if(n<0){toast('색깔 있는 자리 위에 놓아 주세요.');return}if(used(hall,n)){toast('이미 다른 유산이 있어요. 빈자리에 놓아 주세요.');return}setEx(hall,n)}
  else{const x=Math.floor(p[0]),y=Math.floor(p[1]);if(!cellOK(x,y)){toast('초록 칸에 놓아 주세요.');return}if(S.coin<DECO[place.id].c)return;S.coin-=DECO[place.id].c;S.deco.push({t:place.id,x,y,h:hall});save();sfx('coin');place=null;drawObjs();tray('deco');hint()}}
-$('#room').addEventListener('click',e=>{if(place){put(e.clientX,e.clientY);return}const h=W3.pick(e.clientX,e.clientY);if(!h)return;
+$('#room').addEventListener('click',e=>{if(place){put(e.clientX,e.clientY);return}if(trayOn==='ex'&&$('#tray .it')){toast('유산 카드를 먼저 눌러 주세요.');return}const h=W3.pick(e.clientX,e.clientY);if(!h)return;
  if(h.v&&open){const v=open.vs.find(v=>v.g===h.v);if(v&&v.ask){sfx('tap');ask(v)}return}
  if(h.deco!=null&&trayOn==='deco'){const o=S.deco.splice(h.deco,1)[0];S.coin+=DECO[o.t].c;save();drawObjs();tray('deco');toast('장식을 되돌렸어요. 값도 그대로 돌려받았어요.');return}
  if(h.ex&&!trayOn&&!open)book(h.ex)});
@@ -4612,7 +4623,7 @@ function book(id){sfx('tap');if(id){modal(head(DATA[id].name)+cardBody(id));retu
 function guests(){const n=Object.keys(S.guest).length,row=(t,k)=>`<h3 style="margin:12px 0 6px">${t}</h3><div class="gs">${Object.keys(GUEST).filter(i=>i[0]===k).map(i=>{const c=S.guest[i];return `<div class="${c?'':'no'}">${por('p_'+i)}<b>${c?GUEST[i][0]:'?'}</b><small>${c?`${GUEST[i][1]}<br>해설 ${c}번`:'해설에 성공하면 만나요'}</small></div>`}).join('')}</div>`;const c=modal(`<div class="hd"><h2>손님 도감 ${n}/12</h2><button data-bk>유산 도감</button><button class="x" data-x>닫기</button></div>`+row('특별 손님','a')+row('어린이 손님','k'));c.onclick=e=>{if(e.target.closest('[data-bk]')){sfx('tap');book()}}}
 // ---------- 조사 ----------
 const M=['답사하기','면담하기','자료 찾기'],MD=['현장에 가서 눈으로 살펴봐요','잘 아는 사람에게 물어봐요','글을 읽고 필요한 내용을 찾아요'];
-function invest(){const c=modal(head('어떤 유산을 조사할까요?')+`<div class="pick">${IDS.map(i=>{const d=DATA[i],u=unlocked(i);return `<button class="hc" data-i="${i}" ${u?'':'disabled'}>${scene(i)}<div><b>${u?d.name:'새 유산 소식'}</b><small>${u?(ready(i)?'조사를 모두 마쳤어요':`정보 조각 ${info(i).length}/3`):lockTxt(i)}</small></div></button>`}).join('')}</div>`);c.onclick=e=>{const b=e.target.closest('.hc');if(b){sfx('tap');how(b.dataset.i)}}}
+function invest(){const c=modal(head('어떤 유산을 조사할까요?')+`<div class="pick">${IDS.map(i=>{const d=DATA[i],u=unlocked(i),r=ready(i),t=!u?'':!r?['t1','조사해요!']:S.shown[i]?['','✓ 완료']:['t2','전시해요!'];return `<button class="hc${u&&!r?' todo':''}" data-i="${i}" ${u?'':'disabled'}>${scene(i)}${t?`<span class="tag ${t[0]}">${t[1]}</span>`:''}<div><b>${u?d.name:'새 유산 소식'}</b><small>${u?(ready(i)?'조사를 모두 마쳤어요':`정보 조각 ${info(i).length}/3`):lockTxt(i)}</small></div></button>`}).join('')}</div>`);c.onclick=e=>{const b=e.target.closest('.hc');if(b){sfx('tap');how(b.dataset.i)}};c.querySelector('.todo')?.scrollIntoView({block:'center'})}
 function how(id){const d=DATA[id],c=modal(head(`${d.name} 조사하기`)+`<p>세 가지 방법으로 정보 조각을 모두 모으면 전시할 ${josa(d.form,'이','가')} 완성돼요.</p><div class="opts">${M.map((m,i)=>`<button data-m="${i}" class="${info(id).includes(i)?'ok':''}">${m}${info(id).includes(i)?' (완료)':''}<small style="display:block;font:16px Pretendard,sans-serif">${MD[i]}</small></button>`).join('')}</div><div class="row">${PV&&!ready(id)?'<button data-sk>조사 건너뛰기</button>':''}<button data-bk>다른 유산 고르기</button></div>`);
  c.onclick=e=>{if(e.target.closest('[data-bk]'))return invest();if(e.target.closest('[data-sk]')){S.inv[id]=[0,1,2];close();if(!S.shown[id])tray('ex');return}const b=e.target.closest('[data-m]');if(b){sfx('tap');[field,talk,read][b.dataset.m](id)}}}
 function got(id,m,miss){const first=!info(id).includes(m);if(first){S.inv[id]=[...info(id),m];S.coin+=miss<2?20:10;save()}const r=ready(id);sfx(r&&first?'up':'coin');
