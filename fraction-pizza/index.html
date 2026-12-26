@@ -174,8 +174,116 @@ button{cursor:pointer;border:none;background:none}
     <button class="btn w" id="rList">단계 고르기</button>
     <button class="btn" id="rAgain">다시 하기</button>
     <button class="btn g" id="rNext">다음 단계 →</button>
+    <button class="btn g" id="rDuel">🍕 피자 채우기 대결</button>
   </div>
 </section>
+
+<!-- ===== 피자 채우기 대결 (8단계를 모두 끝내면 열림) ===== -->
+<style>
+.stg.duel{background:#fff0c9;box-shadow:0 5px 0 #e0b95c;grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:14px}
+.stg.duel .dtx{flex:1}.stg.duel .dtx p{margin-top:4px}
+.stg.duel img{width:74px;height:74px;object-fit:contain;flex:none}
+.stg.duel.lock{background:#f4ead6;box-shadow:0 5px 0 var(--line);opacity:1}
+.stg.duel.lock img{filter:grayscale(1);opacity:.5}
+.dlead{font-size:20px;line-height:1.5;margin:2px 0 12px}
+.rivals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.rv{background:#fff;border-radius:20px;padding:10px 8px 12px;box-shadow:0 5px 0 var(--line);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.rv img{height:92px;max-width:100%;object-fit:contain}
+.rv b{font-weight:normal;font-size:20px}.rv small{font-size:15px;color:#7a5a40}
+.rv.won{background:#eefaf0;box-shadow:0 5px 0 #a9d9b8}
+.rv.next{background:#fff0c9;box-shadow:0 5px 0 #e0a92f;outline:4px solid var(--red)}
+.rv.lock{background:#f4ead6;cursor:default}.rv.lock img{filter:brightness(0) opacity(.28)}
+.rv .tag{align-self:flex-start;margin-bottom:2px;background:var(--red);color:#fff;border-radius:999px;font-size:14px;padding:2px 10px}
+.rv.won .tag{background:var(--green)}
+.two{margin-top:16px;background:#fff;border-radius:20px;padding:14px 16px;box-shadow:0 5px 0 var(--line);display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap}
+.two p{flex:1 1 200px;font-size:19px}
+.two .btn{white-space:nowrap}.two.solo{margin:0 0 12px}
+.rv .go{margin-top:4px;background:var(--red);color:#fff;border-radius:12px;padding:5px 16px;font-size:18px;box-shadow:0 3px 0 var(--red2)}.rv.won .go{background:#fff;color:var(--ink);box-shadow:0 3px 0 #a9d9b8}
+@media(max-width:620px){.rivals{grid-template-columns:repeat(2,minmax(0,1fr))}.rv img{height:76px}.two .btn{flex:1 1 130px}}
+/* 대결 화면 */
+#sDuel .top{min-height:46px}
+.arena{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr);grid-template-areas:"me mid foe";gap:12px;align-items:stretch;min-height:min(calc(100vh - 92px),680px)}
+.side{background:rgba(255,255,255,.75);border:4px solid transparent;border-radius:22px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px}
+#dA{grid-area:me}#dB{grid-area:foe}
+.side.on{background:#fff;border-color:var(--c)}
+#dA{--c:#e2543a}#dB{--c:#2f7de1}
+.who{display:flex;align-items:center;gap:8px;width:100%}
+.who img{height:clamp(54px,11vh,92px);flex:none}
+.who .nm{font-size:20px;color:var(--c);line-height:1.2}
+.who .wn{font-size:15px;color:#7a5a40;line-height:1.4}
+.who .pz{display:inline-block;width:20px;height:20px;border-radius:50%;border:3px solid #d2b488;vertical-align:-4px;margin-right:3px}
+.who .pz.y{background:var(--cheese);border-color:#c97a1f}
+.hand{flex:1;max-height:380px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%}
+.cd{min-height:clamp(66px,13vh,104px);border-radius:14px;background:#fffaf0;border:3px solid #d9b57c;font-size:clamp(23px,2.9vw,34px);display:flex;align-items:center;justify-content:center;color:var(--ink);box-shadow:0 4px 0 #d9b57c;transition:transform .12s;cursor:default}
+.side.on .cd{border-color:var(--c);box-shadow:0 4px 0 var(--c)}
+.side.on button.cd.can{cursor:pointer}
+.cd.sel{background:var(--c);color:#fff;transform:translateY(-6px)}
+.cd.nil{background:none;border-style:dashed;box-shadow:none!important;opacity:.5}
+.mid{grid-area:mid;border-radius:24px;padding:10px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 3px,transparent 3px 9px),linear-gradient(#c98d55,#b37540);box-shadow:inset 0 0 0 4px rgba(90,50,20,.25);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px}
+.gauge{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.gauge span.g{background:#fff8ec;border-radius:999px;padding:4px 16px;font-size:20px;display:flex;align-items:center;gap:6px;min-height:46px}
+.gauge .g b{font-weight:normal;color:var(--red);font-size:25px}
+#dPies{flex:1;align-items:center;display:flex;justify-content:center;gap:10px;width:100%}
+#dPies svg{flex:0 1 auto;width:min(100%,max(130px,calc(100vh - 400px)),330px);height:auto;overflow:visible}
+#dPies.n2 svg{width:min(48%,260px)}#dPies.n3 svg{width:min(32%,220px)}
+@keyframes drop{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
+#dPies .new{animation:drop .45s both}
+#dLine{background:rgba(255,250,240,.97);border-radius:16px;padding:7px 14px;width:100%;min-height:58px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:20px;line-height:1.35;flex-wrap:wrap;gap:4px 8px}
+#dLine.bad{color:#b63a24}
+.dact{display:flex;gap:10px;width:100%;flex-wrap:wrap}
+.dact .btn{flex:1 1 120px;padding:6px 10px;min-height:56px;line-height:1.15}
+.dact .btn small{font-size:14px}
+.dact .minus{background:#2f6fb8;box-shadow:0 4px 0 #1f4f87}
+.dact .btn:disabled{opacity:1;background:#e6d3b3;color:#7d664c;box-shadow:0 4px 0 #cbb48d}
+#dSwap{flex:1 0 100%;min-height:44px;font-size:17px}
+.sheet{position:fixed;inset:0;background:rgba(60,30,12,.6);z-index:60;display:grid;place-items:center;padding:14px;overflow:auto}
+.sheet>div{background:#fffaf0;border-radius:26px;padding:20px 22px;width:min(520px,100%);text-align:center;box-shadow:0 8px 0 #7d4f24}
+.sheet h3{font-weight:normal;font-size:30px;color:var(--red);margin-bottom:8px}
+.sheet p{font-size:20px;line-height:1.6;margin-bottom:12px;word-break:keep-all}
+.sheet ol{list-style:none;text-align:left;display:grid;gap:10px;margin:4px 0 16px;font-size:19px;line-height:1.45;word-break:keep-all}
+.sheet li{background:#fff;border-radius:14px;padding:9px 14px;border:2px solid var(--line)}
+.sheet li b{font-weight:normal;color:var(--red)}
+.sheet .faces{display:flex;justify-content:center;align-items:flex-end;gap:16px}.sheet .faces img{height:110px;max-width:45%;object-fit:contain}
+.sheet .btn{width:100%}.sheet .btn+.btn{margin-top:12px}
+@media(orientation:portrait),(max-width:559px){
+ .arena{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;grid-template-areas:"foe" "mid" "me";gap:8px;min-height:min(calc(100vh - 92px),1000px)}
+ .side{padding:7px 9px;gap:6px}.hand{flex:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+ .who>div{display:flex;flex-wrap:wrap;gap:0 10px;align-items:center}
+ #dPies svg{width:min(60%,420px)}#dPies.n2 svg{width:min(48%,340px)}
+}
+@media(max-width:559px){.cd{min-height:62px;font-size:22px}.who img{height:44px}
+ .gauge span.g{font-size:17px;padding:2px 12px;min-height:42px}.gauge .g b{font-size:22px}
+ #dPies svg{width:min(56%,210px)}
+ #sDuel h2,#sDuelHome h2{font-size:18px;padding-right:100px;word-break:keep-all}}
+@media(max-width:620px){.sheet{padding-top:64px;place-items:start center}}
+@media(orientation:landscape) and (max-height:560px){.arena{min-height:0;gap:8px}.side{padding:7px;gap:6px}.who img{height:44px}.cd{min-height:54px;font-size:21px}.mid{padding:7px;gap:6px}
+ .gauge span.g{font-size:16px;padding:0 10px;min-height:38px}.gauge .g b{font-size:20px}
+ #dPies svg{width:min(100%,max(84px,calc(100vh - 262px)))}#dPies.n2 svg,#dPies.n3 svg{width:min(32%,max(84px,calc(100vh - 262px)))}
+ .dact{gap:6px}.dact .btn{min-height:44px;font-size:17px}#dSwap{min-height:36px;font-size:15px;padding:0 8px}#dLine{min-height:40px;font-size:17px;padding:4px 10px}}
+</style>
+<section id="sDuelHome" class="screen">
+  <div class="top"><button class="ib" id="dhBack" aria-label="단계 고르기로">←</button><h2>피자 채우기 대결</h2></div>
+  <p class="dlead">카드를 번갈아 놓아 피자를 <b style="font-weight:normal;color:var(--red)">딱 맞게 채우는 사람</b>이 이겨요!</p>
+  <div class="two solo"><p>🤖 혼자서 컴퓨터와 대결해요</p><button class="btn g" id="dhSolo"></button></div>
+  <div class="rivals" id="rivals"></div>
+  <div class="two"><p>👫 옆 친구와 태블릿 하나로 대결해요</p>
+    <button class="btn" data-two="1">한 판 채우기</button><button class="btn" data-two="2">두 판 채우기</button></div>
+  <div class="two"><p>처음이라면 놀이 방법부터 봐요</p><button class="btn w" id="dhRule">놀이 방법</button></div>
+</section>
+<section id="sDuel" class="screen">
+  <div class="top"><button class="ib" id="dBack" aria-label="그만두기">✕</button><h2 id="dTitle"></h2></div>
+  <div class="arena">
+    <div class="side" id="dA"></div>
+    <div class="mid">
+      <div class="gauge"><span class="g">목표 <b id="dGoal"></b></span><span class="g">담긴 피자 <b id="dCur"></b></span></div>
+      <div id="dPies"></div>
+      <div id="dLine" aria-live="polite"></div>
+      <div class="dact"><button class="btn" id="dPlus">＋ 얹기</button><button class="btn minus" id="dMinus"></button><button class="btn w" id="dSwap">낼 수 있는 카드가 없어요</button></div>
+    </div>
+    <div class="side" id="dB"></div>
+  </div>
+</section>
+<div id="dSheet" class="sheet hidden" role="dialog" aria-modal="true"><div id="dSheetIn"></div></div>
 
 <!-- ===== 참가하기 ===== -->
 <style>
@@ -734,9 +842,11 @@ function finishSingle(){
   $('rStars').textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);
   $('rTitle').textContent=stars===3?'완벽한 영업!':stars?'오늘 영업 끝!':'내일 다시 도전!';
   $('rBox').innerHTML=`맞게 준 손님 <b style="color:var(--green)">${n}</b> / ${G.total}명<br>번 돈 🪙 <b style="color:var(--red)">${G.coins}</b>`;
-  const s=save['s'+G.stage]||{st:0,c:0};
+  const wasOpen=duelOpen(),s=save['s'+G.stage]||{st:0,c:0};
   if(stars>s.st)s.st=stars;if(G.coins>s.c)s.c=G.coins;save['s'+G.stage]=s;store();
   $('rNext').classList.toggle('hidden',G.stage>=8||stars===0);
+  $('rDuel').classList.toggle('hidden',!duelOpen());
+  if(!wasOpen&&duelOpen())$('rBox').innerHTML+='<br><span style="color:var(--red)">🎉 새 놀이가 열렸어요: 피자 채우기 대결!</span>';
   show('sResult');
 }
 $('gQuit').addEventListener('click',()=>{
@@ -747,16 +857,237 @@ $('rList').addEventListener('click',()=>{renderStages();show('sStages')});
 $('rAgain').addEventListener('click',()=>startSingle(G.stage));
 $('rNext').addEventListener('click',()=>startSingle(G.stage+1));
 
+/* ---------- 피자 채우기 대결: 규칙 ----------
+   양은 모두 조각 수(분자)로 센다. d=분모, goal=채워야 할 조각 수, cur=지금 담긴 조각 수.
+   카드 한 장을 얹거나(+) 덜어 낸다(−). 정확히 goal이 되면 그 사람이 이긴다. */
+const HAND=4,SUBS=2;
+const duelMax=(d,T)=>T===1?Math.max(4,Math.ceil(d*.6)):Math.floor(d*1.3);
+function drawCard(P,hand){
+  const pool=[];for(let v=1;v<=duelMax(P.d,P.T);v++)if(v!==P.d&&!hand.includes(v))pool.push(v);
+  return pick(pool);
+}
+function fillHand(P,h,n=HAND){while(h.length<n)h.push(drawCard(P,h));return h}
+function newPizza(d,T,turn){
+  const P={d,T,goal:d*T,cur:0,hands:[[],[]],sub:[SUBS,SUBS],cap:[HAND,HAND],turn,moves:0};
+  P.hands.forEach(h=>fillHand(P,h));
+  // 첫 차례에 바로 끝나지 않는 양에서 시작
+  const ok=[];for(let c=1;c<P.goal*.45;c++){const r=P.goal-c;if(!P.hands[0].includes(r)&&!P.hands[1].includes(r))ok.push(c)}
+  P.cur=ok.length?pick(ok):1;return P;
+}
+function legalMoves(P,w){
+  const m=[];P.hands[w].forEach((v,i)=>{
+    if(P.cur+v<=P.goal)m.push({i,v,op:1});
+    if(P.sub[w]>0&&P.cur-v>=1)m.push({i,v,op:-1})});
+  return m;
+}
+/* 컴퓨터: see=이기는 카드를 알아볼 확률, safe=상대가 바로 끝낼 양을 피할 확률, plan=상대를 몰아넣을 확률 */
+function aiMove(P,w,sk){
+  const ms=legalMoves(P,w);if(!ms.length)return null;
+  const win=ms.find(m=>P.cur+m.op*m.v===P.goal);
+  if(win&&Math.random()<sk.see)return win;
+  let c=ms.filter(m=>m!==win);if(!c.length)return win;
+  const foe=P.hands[1-w];
+  if(Math.random()<sk.safe){const s=c.filter(m=>!foe.includes(P.goal-(P.cur+m.op*m.v)));if(s.length)c=s}
+  if(Math.random()<sk.plan){
+    let best=-1,b=[];
+    for(const m of c){
+      const cur=P.cur+m.op*m.v,mine=P.hands[w].filter((_,i)=>i!==m.i);let n=0,bad=0;
+      for(const v of foe){
+        if(cur+v<=P.goal){n++;if(mine.includes(P.goal-cur-v))bad++}
+        if(P.sub[1-w]>0&&cur-v>=1){n++;if(mine.includes(P.goal-cur+v))bad++}
+      }
+      const s=(n?bad/n:.3)-(m.op<0?.08:0);
+      if(s>best+1e-9){best=s;b=[m]}else if(Math.abs(s-best)<1e-9)b.push(m);
+    }
+    c=b;
+  }else{const plus=c.filter(m=>m.op>0);if(plus.length&&Math.random()<.75)c=plus}
+  return pick(c);
+}
+
+/* ---------- 피자 채우기 대결: 화면 ---------- */
+const RIVALS=[ // d: 나올 분모, T: 채울 판 수, blind: 조각 선이 안 보임
+  {k:'pig',n:'돼지',T:1,d:[8],see:.5,safe:.1,plan:0},
+  {k:'frog',n:'개구리',T:1,d:[8,9],see:.7,safe:.25,plan:0},
+  {k:'rabbit',n:'토끼',T:1,d:[9,10],see:.85,safe:.45,plan:0},
+  {k:'bear',n:'곰',T:2,d:[5,6,7],see:.9,safe:.55,plan:0},
+  {k:'panda',n:'판다',T:1,d:[11,12],see:1,safe:.7,plan:.2},
+  {k:'cat',n:'고양이',T:2,d:[8,9],see:1,safe:.8,plan:.3},
+  {k:'fox',n:'여우',T:2,d:[9,10,11],blind:true,see:1,safe:.93,plan:.6},
+  {k:'tiger',n:'호랑이',T:3,d:[7,8,9],blind:true,see:1,safe:1,plan:1}
+];
+const NEED=2; // 먼저 두 번 채우면 승리
+const DU={P:null,rv:-1,two:0,wins:[0,0],sel:-1,busy:true,run:0,first:0,last:0,left:null,ps:[]};
+const stagesDone=()=>STAGES.filter((s,i)=>(save['s'+(i+1)]||{}).st>0).length;
+const duelOpen=()=>stagesDone()>=STAGES.length;
+const duelWon=()=>Math.min(RIVALS.length,+save.duel||0);
+const duelType=(T,b)=>`${['한','두','세'][T-1]} 판 채우기${b?' · 조각 선 없음':''}`;
+function duelCard(){
+  const n=stagesDone(),o=duelOpen(),w=duelWon();
+  return `<button class="stg duel ${o?'':'lock'}" id="goDuel"><img src="${IMG.pep}" alt=""><span class="dtx"><h3>${o?'':'🔒 '}피자 채우기 대결</h3><p>${o?'분수 카드로 겨루는 놀이예요. 컴퓨터나 옆 친구와 해요.':`8단계까지 별을 하나씩 받으면 열려요. 지금 ${n}단계 완료!`}</p></span>${o?`<span class="st" style="font-size:18px;letter-spacing:0">🏅 ${w}/${RIVALS.length}</span>`:''}</button>`;
+}
+function openDuelHome(){
+  DU.run++;const w=duelWon();
+  $('rivals').innerHTML=RIVALS.map((r,i)=>{
+    const s=i<w?'won':i===w?'next':'lock';
+    return `<button class="rv ${s}" data-rv="${i}" ${s==='lock'?'disabled':''}>${s==='lock'?'':`<span class="tag">${s==='won'?'🏅 이겼어요':'도전!'}</span>`}<img src="${IMG[r.k+(s==='won'?'_s':'_n')]}" alt=""><b>${s==='lock'?'?':r.n}</b><small>${s==='lock'?'앞 친구를 이기면 나와요':duelType(r.T,r.blind)}</small>${s==='lock'?'':`<span class="go">${s==='won'?'다시 대결':'대결하기'}</span>`}</button>`}).join('');
+  const nx=RIVALS[Math.min(w,RIVALS.length-1)];$('dhSolo').textContent=`${nx.n}${jo(nx.n)==='을'?'과':'와'} 대결하기`;
+  show('sDuelHome');
+}
+function sheet(html){$('dSheetIn').innerHTML=html;$('dSheet').classList.remove('hidden');$('dSheet').scrollTop=0}
+function unsheet(){$('dSheet').classList.add('hidden')}
+function ruleSheet(go){
+  sheet(`<h3>놀이 방법</h3><ol>
+   <li>차례가 되면 카드 한 장을 골라 피자를 <b>얹거나 덜어 내요.</b> 덜어 내기는 피자마다 두 번만 할 수 있어요.</li>
+   <li>목표에 <b>딱 맞게 채우면</b> 이겨요. 먼저 두 번 채우면 승리!</li>
+   <li><b>넘치면</b> 차례를 잃고, 그 피자에서 쓸 카드가 한 장 줄어요.</li>
+   <li>상대 카드도 보여요. 내가 놓고 <b>남는 만큼의 카드</b>가 상대에게 있으면 위험해요!</li></ol>
+   <button class="btn g" id="shGo">알겠어요!</button>`);
+  $('shGo').onclick=()=>{unsheet();save.duelRule=1;store();if(go)go()};
+}
+function startDuel(rv,two){
+  DU.rv=rv;DU.two=two;DU.wins=[0,0];DU.first=Math.random()<.5?0:1;DU.ds=[];
+  const r=RIVALS[rv];
+  DU.ps=two?[{k:'rabbit',n:'빨강 요리사'},{k:'bear',n:'파랑 요리사'}]:[{k:'rabbit',n:'나'},{k:r.k,n:r.n}];
+  if(!two&&r.k==='rabbit')DU.ps[0]={k:'cat',n:'나'};
+  if(!two)DU.first=0;
+  const go=()=>{show('sDuel');nextPizza()};
+  if(!save.duelRule){show('sDuel');nextPizza(true);ruleSheet(()=>{show('sDuel');beginTurn()})}else go();
+}
+function nextPizza(hold){
+  DU.run++;unsheet();
+  const r=RIVALS[DU.rv],T=DU.two||r.T,all=DU.two?(T===1?[8,9,10,11,12]:[5,6,7,8,9,10]):r.d;
+  if(!DU.ds.length)DU.ds=shuffle(all);
+  DU.P=newPizza(DU.ds.pop(),T,DU.first);DU.blind=!DU.two&&!!r.blind;DU.first=1-DU.first;
+  DU.pz=pick(PIZZAS).k;DU.sel=-1;DU.left=[null,null];DU.faces=['n','n'];DU.busy=true;
+  $('dTitle').textContent=(DU.two?'옆 친구와 대결':`${r.n}와 대결`.replace(/([가-힣])와 대결/,(m,c)=>c+((c.charCodeAt(0)-44032)%28?'과':'와')+' 대결'));
+  drawPies(0);
+  if(!hold)beginTurn();else drawDuel();
+}
+const human=w=>!!DU.two||w===0;
+function line(h,bad){$('dLine').innerHTML=h;$('dLine').classList.toggle('bad',!!bad)}
+function beginTurn(){
+  const P=DU.P,w=P.turn;DU.sel=-1;DU.busy=!human(w);drawDuel();
+  if(human(w)){
+    line((DU.note?DU.note+' ':'')+`<span>${DU.two?`<span style="color:${w?'#2f6fb8':'#c4412a'}">${DU.ps[w].n}</span> 차례! `:'내 차례! '}카드를 골라요.</span>`);DU.note='';
+  }else{
+    if(DU.note){line(DU.note);DU.note=''}else line(`${DU.ps[w].n}의 차례예요…`);
+    const id=DU.run;
+    setTimeout(()=>{if(id!==DU.run)return;
+      const m=aiMove(P,w,RIVALS[DU.rv]);
+      if(!m){swapHand(w);return}
+      DU.sel=m.i;drawDuel();
+      setTimeout(()=>{if(id===DU.run)playCard(w,m.i,m.op)},900);
+    },1500);
+  }
+}
+function endTurn(ms){const id=DU.run;DU.P.turn=1-DU.P.turn;DU.busy=true;setTimeout(()=>{if(id===DU.run)beginTurn()},ms)}
+function playCard(w,i,op){
+  const P=DU.P,v=P.hands[w][i],old=P.cur,now=old+op*v;
+  if(op<0&&now<1){line(`담긴 피자가 ${fr(old,P.d)}판이라 그만큼 덜어 낼 수 없어요.`,true);return}
+  DU.busy=true;DU.sel=-1;P.hands[w].splice(i,1);
+  const ex=`${fr(old,P.d)} ${op>0?'+':'−'} ${fr(v,P.d)}`;
+  if(now>P.goal){ // 넘침: 차례와 카드 한 장을 잃음
+    beep(false);P.cap[w]=Math.max(2,P.cap[w]-1);fillHand(P,P.hands[w],P.cap[w]);DU.left[w]=null;
+    DU.faces[w]='s';DU.note=`<span>넘쳤어요! ${ex} = ${fr(now,P.d)}</span>`;
+    drawDuel();line(DU.note,true);DU.note='';endTurn(2600);DU.faces[w]='n';return}
+  P.cur=now;if(op<0)P.sub[w]--;P.moves++;
+  drawPies(old);
+  const eq=`<span>${ex} = ${fr(now,P.d)}</span>`;
+  if(now===P.goal){beep(true);DU.faces[w]='h';DU.faces[1-w]='s';drawDuel();line(eq);
+    const id=DU.run;setTimeout(()=>{if(id===DU.run)pizzaDone(w,eq)},1500);return}
+  fillHand(P,P.hands[w],P.cap[w]);
+  DU.left[w]={r:P.goal-now,had:P.hands[1-w].includes(P.goal-now),cur:now};
+  drawDuel();DU.note=human(1-w)?eq:'';line(eq);endTurn(human(1-w)?700:1100);
+}
+function swapHand(w){
+  const P=DU.P;P.hands[w]=fillHand(P,[],P.cap[w]);DU.left[w]=null;DU.busy=true;DU.sel=-1;drawDuel();
+  line(`${DU.two||w?DU.ps[w].n+': ':''}낼 카드가 없어서 새 카드로 바꿨어요.`);endTurn(1800);
+}
+function pizzaDone(w,eq){
+  DU.wins[w]++;drawDuel();
+  const P=DU.P,end=DU.wins[w]>=NEED,me=DU.ps[w],L=DU.left[1-w];
+  let tip='';
+  if(!DU.two&&w===1&&L&&L.had)tip=`<p>내가 놓은 뒤 남은 피자는 ${fr(P.goal,P.d)} − ${fr(L.cur,P.d)} = ${fr(L.r,P.d)}판이었어요. ${me.n}에게 ${fr(L.r,P.d)} 카드가 있었어요!</p>`;
+  let first=false,all=false;
+  if(end&&!DU.two&&w===0&&DU.rv===duelWon()){first=true;save.duel=DU.rv+1;store();all=save.duel>=RIVALS.length}
+  const title=end?(DU.two?`${me.n} 승리!`:w===0?`${DU.ps[1].n}${jo(DU.ps[1].n)} 이겼어요!`:'아쉬워요! 다시 도전해요'):`${w===0&&!DU.two?'내가':me.n+(((me.n.charCodeAt(me.n.length-1)-44032)%28)?'이':'가')} 딱 채웠어요!`;
+  sheet(`<div class="faces"><img src="${IMG[me.k+'_h']}" alt=""><img src="${IMG[DU.ps[1-w].k+'_s']}" alt="" style="height:80px"></div>
+    <h3>${title}</h3><p>${eq}</p>${tip}${all?'<p>🏆 여덟 친구를 모두 이겼어요! 이제 옆 친구와 겨뤄 봐요.</p>':first?`<p>🏅 새 상대 <b style="font-weight:normal;color:var(--red)">${RIVALS[DU.rv+1].n}</b>${((RIVALS[DU.rv+1].n.slice(-1).charCodeAt(0)-44032)%28)?'이':'가'} 나타났어요!</p>`:''}
+    <p style="color:#7a5a40">${DU.ps[0].n} ${DU.wins[0]} : ${DU.wins[1]} ${DU.ps[1].n}</p>
+    ${end?`<button class="btn g" id="shA">${first&&!all?'새 상대와 대결':'한 번 더 대결'}</button><button class="btn w" id="shB">상대 고르기</button>`:'<button class="btn g" id="shA">다음 피자</button>'}`);
+  $('shA').onclick=()=>{unsheet();if(!end)nextPizza();else startDuel(first&&!all?DU.rv+1:DU.rv,DU.two)};
+  if(end)$('shB').onclick=()=>{unsheet();openDuelHome()};
+}
+const jo=n=>(n.charCodeAt(n.length-1)-44032)%28?'을':'를';
+function drawDuel(){
+  const P=DU.P;
+  $('dGoal').innerHTML=P.T+'판';$('dCur').innerHTML=fr(P.cur,P.d)+'판';
+  ['dA','dB'].forEach((id,w)=>{
+    const on=P.turn===w,p=DU.ps[w],can=on&&human(w)&&!DU.busy;
+    $(id).className='side'+(on?' on':'');
+    let h='';for(let i=0;i<HAND;i++){const v=P.hands[w][i];
+      h+=v===undefined?'<span class="cd nil"></span>':`<button class="cd ${on&&DU.sel===i?'sel':''} ${can?'can':''}" data-w="${w}" data-i="${i}" ${can?'':'tabindex="-1"'}>${fr(v,P.d)}</button>`}
+    $(id).innerHTML=`<div class="who"><img src="${IMG[p.k+'_'+DU.faces[w]]}" alt=""><div><div class="nm">${p.n}</div><div class="wn">${[0,1].map(k=>`<i class="pz ${k<DU.wins[w]?'y':''}"></i>`).join('')}</div><div class="wn">덜어 내기 ${P.sub[w]}번 남음</div></div></div><div class="hand">${h}</div>`;
+  });
+  const me=human(P.turn)&&!DU.busy,has=me&&DU.sel>=0;
+  $('dPlus').disabled=!has;$('dMinus').disabled=!has||P.sub[P.turn]<1;
+  $('dMinus').innerHTML='− 덜어 내기';
+  $('dSwap').style.visibility=me?'':'hidden';
+}
+function drawPies(old){
+  const P=DU.P,d=P.d,R=48,img=IMG[DU.pz];
+  const arc=n=>{const a=(-90+n*360/d)*Math.PI/180;return n>=d?`M0 ${-R}A${R} ${R} 0 1 1 -.01 ${-R}Z`:`M0 0L0 ${-R}A${R} ${R} 0 ${n/d>.5?1:0} 1 ${(R*Math.cos(a)).toFixed(2)} ${(R*Math.sin(a)).toFixed(2)}Z`};
+  let h='';
+  for(let p=0;p<P.T;p++){
+    const n=Math.max(0,Math.min(d,P.cur-p*d));
+    let s=`<image href="${IMG.board}" x="-57" y="-57" width="114" height="114"/>`,
+      defs=`<filter id="dsh${p}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#5a2e0e" flood-opacity=".45"/></filter>`;
+    if(DU.blind){
+      s+=`<circle r="${R-1}" fill="rgba(255,245,225,.18)" stroke="rgba(100,55,20,.5)" stroke-width="1.3" stroke-dasharray="3.5 3"/>`;
+      if(n){defs+=`<clipPath id="dq${p}"><path d="${arc(n)}"/></clipPath>`;
+        s+=`<g filter="url(#dsh${p})"><image href="${img}" x="-${R}" y="-${R}" width="${R*2}" height="${R*2}" clip-path="url(#dq${p})" preserveAspectRatio="xMidYMid slice"/></g>`}
+    }else{
+      let g='';
+      for(let i=0;i<d;i++){
+        if(i>=n){s+=`<path d="${slicePath(i,d,R-1)}" fill="rgba(255,245,225,.18)" stroke="rgba(100,55,20,.5)" stroke-width="1.3" stroke-dasharray="3.5 3"/>`;continue}
+        defs+=`<clipPath id="dq${p}_${i}"><path d="${slicePath(i,d,R)}"/></clipPath>`;
+        const mid=(-90+(i+.5)*360/d)*Math.PI/180;
+        g+=`<g class="${old&&p*d+i>=old?'new':''}"><g transform="translate(${(1.6*Math.cos(mid)).toFixed(2)} ${(1.6*Math.sin(mid)).toFixed(2)})"><image href="${img}" x="-${R}" y="-${R}" width="${R*2}" height="${R*2}" clip-path="url(#dq${p}_${i})" preserveAspectRatio="xMidYMid slice"/><path d="${slicePath(i,d,R)}" fill="none" stroke="rgba(120,60,20,.35)" stroke-width=".8"/></g></g>`;
+      }
+      s+=`<g filter="url(#dsh${p})">${g}</g>`;
+    }
+    h+=`<svg viewBox="-58 -58 116 116" aria-hidden="true"><defs>${defs}</defs>${s}</svg>`;
+  }
+  $('dPies').className='n'+P.T;$('dPies').innerHTML=h;
+}
+$('sDuel').addEventListener('click',e=>{
+  const c=e.target.closest('.cd.can');if(!c||DU.busy)return;
+  DU.sel=+c.dataset.i;drawDuel();line('얹을까요, 덜어 낼까요?');
+});
+const act=op=>()=>{if(!DU.busy&&DU.sel>=0)playCard(DU.P.turn,DU.sel,op)};
+$('dPlus').addEventListener('click',act(1));$('dMinus').addEventListener('click',act(-1));
+$('dSwap').addEventListener('click',()=>{if(DU.busy)return;
+  if(legalMoves(DU.P,DU.P.turn).length)line('아직 낼 수 있는 카드가 있어요. 다시 계산해 봐요!',true);else swapHand(DU.P.turn)});
+$('dBack').addEventListener('click',openDuelHome);
+$('dhBack').addEventListener('click',()=>{renderStages();show('sStages')});
+$('dhSolo').addEventListener('click',()=>startDuel(Math.min(duelWon(),RIVALS.length-1),0));
+$('dhRule').addEventListener('click',()=>ruleSheet());
+$('rivals').addEventListener('click',e=>{const b=e.target.closest('.rv');if(b&&!b.disabled)startDuel(+b.dataset.rv,0)});
+document.querySelectorAll('[data-two]').forEach(b=>b.addEventListener('click',()=>startDuel(0,+b.dataset.two)));
+$('rDuel').addEventListener('click',openDuelHome);
+
 /* ---------- 단계 화면 ---------- */
 function renderStages(){
   let sum=0;
   $('stageList').innerHTML=STAGES.map((s,i)=>{
     const v=save['s'+(i+1)]||{st:0,c:0};sum+=v.st;
     return `<button class="stg" data-st="${i+1}"><b>${i+1}단계</b><h3>${s.t}</h3><p>${s.p}</p><span class="st">${'⭐'.repeat(v.st)}${'☆'.repeat(3-v.st)}</span></button>`;
-  }).join('');
+  }).join('')+duelCard();
   $('starSum').textContent=sum;
 }
-$('stageList').addEventListener('click',e=>{const b=e.target.closest('.stg');if(b)startSingle(+b.dataset.st)});
+$('stageList').addEventListener('click',e=>{const b=e.target.closest('.stg');if(!b)return;
+  if(b.id==='goDuel'){if(duelOpen())openDuelHome();return}
+  startSingle(+b.dataset.st)});
 $('goSingle').addEventListener('click',()=>{renderStages();show('sStages')});
 document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',()=>{leaveNet();show('sHome')}));
 
