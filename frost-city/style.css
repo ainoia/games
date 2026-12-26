@@ -172,3 +172,4 @@ input,select{height:54px;border-radius:14px;border:2px solid #8aa0dd;background:
 @media (max-height:740px) and (max-aspect-ratio:1/1){.sit{display:block}.sit b{margin-right:7px;font-size:.85rem;padding:0 7px}.hand .card{min-height:auto}.hand{grid-auto-rows:minmax(84px,auto)}.mid{padding:4px 8px;gap:3px 7px}.mine{gap:3px}.en{width:42px;height:42px}#end{min-height:46px;padding:3px 9px}.bt{gap:4px}.msg{font-size:.92rem}}
 @media (max-height:480px) and (min-aspect-ratio:1/1){.bar.me em{font-size:.8rem}}
 @media (max-height:480px) and (min-aspect-ratio:1/1){.hand .card .nm,.n4 .card .nm{font-size:.98rem;line-height:1.05}.hand .card .fx,.n4 .card .fx{font-size:.86rem;line-height:1.12}.hand .card{padding:3px 4px}}
+.sit b.s1{background:var(--s1)}.sit b.s2{background:var(--s2);color:#3a2503}.sit b.s3{background:var(--s3)}.sit.ok b{background:#1f7a58;color:#fff}.sit.bad b{background:#c8361f;color:#fff}

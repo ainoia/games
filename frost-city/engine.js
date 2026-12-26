@@ -5,7 +5,7 @@ const R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)];
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 let uid=1;const mk=(id,u)=>({id,u:u?1:0,k:uid++});
 const has=(S,g)=>S.gear.includes(g);
-function newRun(){const S={v:1,max:50,hp:50,zone:1,gear:[],deck:['stop','stop','stop','stop','look','look','look','act','act','act'].map(x=>mk(x)),fights:0,turns:0,pts:0,used:{},retry:0,phone:1,next:0,tut:1};enter(S);return S}
+function newRun(){const S={v:1,max:50,hp:50,zone:1,gear:[],deck:['stop','stop','adult','adult','look','look','sign','act','act','detour'].map(x=>mk(x)),fights:0,turns:0,pts:0,used:{},retry:0,phone:1,next:0,tut:1};enter(S);return S}
 function enter(S){S.hp=S.max;S.phone=1;S.next=0;S.map=genMap(S.zone);S.at=null;S.path=[];S.snap=JSON.stringify({max:S.max,gear:S.gear,deck:S.deck,pts:S.pts,turns:S.turns,fights:S.fights})}
 function retry(S){Object.assign(S,JSON.parse(S.snap));S.retry++;S.max+=4; /* 다시 도전할 때마다 조금씩 든든해진다 */uid=Math.max(uid,...S.deck.map(c=>c.k+1));enter(S)}
 /* 지도: 줄마다 갈림길. 위로 갈수록 우두머리에 가까워진다 */
@@ -25,13 +25,16 @@ function draw(B,n){for(let i=0;i<n;i++){if(!B.draw.length){if(!B.disc.length)ret
 function turn(S,B,first){B.turn++;if(!first)B.b=0;if(B.pw.vest)B.b+=4*B.pw.vest;B.en=3+B.nen+(first&&has(S,'battery')?1:0);B.nen=0;if(!has(S,'watch')){B.chain=0;B.seq=[]}
   draw(B,5+(first&&has(S,'boots')?2:0));
   if(B.fz){const L=shuf(B.hand.filter(c=>CARDS[c.id].s!==1&&!CARDS[c.id].bad));L.slice(0,B.fz).forEach(c=>c.ice=1);B.fz=0}
-  B.broke=0;situ(S,B)}
-/* 위험 상황: 지금 낼 수 있는 카드 가운데 하나가 답이 되게 고른다. 답이 아닌 카드도 손에 있어야 문제가 된다 */
-function situ(S,B){B.sit=null;B.ok=1;B.wrong=0;const H=B.hand.filter(c=>CARDS[c.id].s&&can(S,B,c)),ids=[...new Set(H.map(c=>c.id))],old=S.seen=S.seen||[];if(ids.length<2)return;
-  /* 답이 늘 준비 카드면 표시만 보고 내게 되니, 준비가 답인 때는 셋 중 하나쯤 */
-  const ord=shuf(ids).sort((a,b)=>(CARDS[a].s===1)-(CARDS[b].s===1));if(R()<.33)ord.reverse();
+  B.broke=0;B.wrong=0;situ(S,B)}
+/* 위험 상황: 지금 이을 단계(준비, 확인, 행동)의 카드끼리 견준다. 그 단계에 다른 카드가 둘 이상 있을 때만 나온다 */
+const solvable=(S,B)=>B.hand.some(c=>B.sit.a.includes(c.id)&&CARDS[c.id].s===B.sit.s&&can(S,B,c));
+function situ(S,B){B.sit=null;B.ok=1;const n=B.chain+1,ids=[...new Set(B.hand.filter(c=>CARDS[c.id].s===n&&can(S,B,c)).map(c=>c.id))],old=S.seen=S.seen||[];if(ids.length<2||S.tut&&n>1)return;
+  /* 이름난 연계를 잇는 카드가 있으면 이야기가 이어지게 먼저 고른다 */
+  const nx=id=>n>1&&COMBOS.some(q=>q.q[n-1]===id&&B.seq.every((x,j)=>x===q.q[j])),ord=shuf(ids);if(R()<.6)ord.sort((a,b)=>nx(b)-nx(a));
+  /* 지금 구역의 이야기가 있는 카드 먼저 */
+  const here=id=>SITS.some(q=>q.z===B.z&&q.a[0]===id&&ids.some(x=>!q.a.includes(x)));ord.sort((a,b)=>here(b)-here(a));
   for(const id of ord){let L=SITS.filter(q=>q.a[0]===id&&q.z<=B.z&&ids.some(x=>!q.a.includes(x)));const now=L.filter(q=>q.z===B.z);if(now.length)L=now;else if(B.z===4)continue;
-    const nw=L.filter(q=>!old.includes(q.i));if(nw.length)L=nw;if(!L.length)continue;const T=S.tut&&ids.includes('stop'),q=T?SITS[0]:pick(L);B.sit={i:q.i,t:q.t,a:q.a,id:T?'stop':id};B.ok=0;B.sn++;old.push(q.i);if(old.length>16)old.shift();return}}
+    const nw=L.filter(q=>!old.includes(q.i));if(nw.length)L=nw;if(!L.length)continue;const T=S.tut&&ids.includes('stop'),q=T?SITS[0]:pick(L);B.sit={i:q.i,t:q.t,a:q.a,id:T?'stop':id,s:n};B.ok=0;B.sn++;old.push(q.i);if(old.length>24)old.shift();return}}
 const plan=B=>{const P=FOES[B.e.id].p;return P[B.e.i%P.length]};
 /* 상대가 이번에 줄 힘. 큰 공격은 이번 차례에 연계를 완성했으면 절반 */
 function hit(B,n,big){n=n*ZONES[B.z].ax+B.e.str;if(B.e.weak)n*=.75;if(big&&B.broke)n*=.5;return Math.max(0,Math.floor(n))}
@@ -44,7 +47,7 @@ function calc(S,B,c){const o=base(c),lv=o.s&&o.s===B.chain+1&&o.s>1?o.s:0,m=lv==
   if(B.rope&&o.c===2)o.c=0;o.lv=lv;return o}
 const can=(S,B,c)=>!c.ice&&calc(S,B,c).c<=B.en;
 function hurtE(B,n){const s=Math.min(B.e.b,n);B.e.b-=s;B.e.hp=Math.max(0,B.e.hp-(n-s));return n-s}
-/* 상황에 맞는 카드는 2배이고 연계를 끊지 않는다. 풀기 전에 낸 다른 카드는 절반이고 답이 바로 나온다. 고를 기회는 차례마다 한 번. 도구는 그대로 */
+/* 상황에 맞는 카드는 2배이고 연계를 끊지 않는다. 풀기 전에 낸 다른 카드는 절반이고 답이 바로 나온다. 한 번 틀리면 그 차례는 끝까지 절반. 도구는 그대로 */
 function play(S,B,i){const c=B.hand[i];if(!c||!can(S,B,c))return null;const o=calc(S,B,c),ev=[];let fit=0;
   if(!B.ok){fit=!B.wrong&&B.sit.a.includes(c.id)?1:0;if(fit){B.ok=1;B.sok++;ev.push({k:'fit'})}else if(o.s){if(!B.wrong++){ev.push({k:'miss',id:B.sit.id})}}
     const f=fit?2:o.s&&B.wrong===1&&ev.length?.5:1;if(o.d)o.d=Math.ceil(o.d*f);if(o.b)o.b=Math.ceil(o.b*f)}
@@ -57,17 +60,16 @@ function play(S,B,i){const c=B.hand[i];if(!c||!can(S,B,c))return null;const o=ca
   if(o.clean)clean(B,o.clean);
   if(o.heal){S.hp=Math.min(S.max,S.hp+o.heal);ev.push({k:'h',n:o.heal})}
   if(o.en)B.en+=o.en;if(o.nen)B.nen+=o.nen;if(o.pw)B.pw[o.pw]=(B.pw[o.pw]||0)+1;
-  if(fit&&o.s===2&&B.chain<1){B.chain=2;B.seq=['',c.id]}
-  else if(o.s&&B.ok&&!(fit&&o.s!==B.chain+1)){if(o.s===1){B.chain=1;B.seq=[c.id]}else if(o.lv){B.chain=o.s;B.seq.push(c.id)}else{B.chain=0;B.seq=[]}}
+  if(o.s&&B.ok&&!(fit&&o.s!==B.chain+1)){if(o.s===1){B.chain=1;B.seq=[c.id]}else if(o.lv){B.chain=o.s;B.seq.push(c.id)}else{B.chain=0;B.seq=[]}}
   if(o.lv===3&&B.ok){B.full++;B.broke=1;const nm=COMBOS.find(q=>q.q.every((x,j)=>x===B.seq[j]));let ex=has(S,'whistle')?5:0;if(nm){ex+=8+nm.z*2;B.named++;S.used[nm.id]=(S.used[nm.id]||0)+1}
     B.hand.forEach(x=>x.ice=0);B.burn=0;B.e.str=Math.max(0,B.e.str-4);clean(B,9);if(B.pw.plan)draw(B,B.pw.plan);
     ev.push({k:'full',nm:nm||null});if(ex&&B.e.hp>0)ev.push({k:'d',n:hurtE(B,ex),lv:3});B.chain=0;B.seq=[]}
   if(o.w)draw(B,o.w);(o.x?B.gone:B.disc).push(c);
-  if(B.e.hp<=0)B.win=1;return{o,ev,c}}
+  if(B.e.hp<=0)B.win=1;else if(B.ok)situ(S,B);else if(!B.wrong&&!solvable(S,B)){B.sn--;situ(S,B)}return{o,ev,c}}
 function clean(B,n){for(const L of[B.hand,B.disc,B.draw])for(let i=L.length-1;i>=0&&n>0;i--)if(L[i].id==='junk'){L.splice(i,1);n--}}
 function lose(S,B,n,raw){if(!raw){const s=Math.min(B.b,n);B.b-=s;n-=s}S.hp-=n;if(S.hp<=0){if(has(S,'phone')&&S.phone){S.phone=0;S.hp=15;B.phoned=1}else{S.hp=0;B.over=1}}return n}
 /* 차례 마치기: 화상과 달콤한 말, 그다음 상대가 움직인다 */
-function end(S,B){const ev=[];if(!B.ok&&!B.wrong){B.wrong=1;ev.push({k:'miss',id:B.sit.id})}const J=B.hand.filter(c=>c.id==='junk').length;
+function end(S,B){const ev=[];if(!B.ok&&!B.wrong&&!solvable(S,B))B.sn--;else if(!B.ok&&!B.wrong){B.wrong=1;ev.push({k:'miss',id:B.sit.id})}const J=B.hand.filter(c=>c.id==='junk').length;
   if(J)ev.push({k:'junk',n:lose(S,B,J*3,1)});if(B.burn&&!B.over){ev.push({k:'burn',n:lose(S,B,B.burn,1)});B.burn--}
   B.hand.forEach(c=>c.ice=0);B.disc.push(...B.hand);B.hand=[];if(B.over)return ev;
   const p=plan(B),t=intent(B),g=has(S,'gloves')?1:0;B.e.b=0;

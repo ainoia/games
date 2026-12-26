@@ -50,7 +50,7 @@ function enter(at){const n=S.map[at[0]][at[1]],done=()=>{S.at=at;S.path.push(at.
 /* 전투 */
 let after=null,node=null;
 function battle(n,done){node=n;after=done;B=E.start(S,n.foe,n.t);busy=false;sel=-1;said='';
-  if(S.tut){const all=[...B.hand,...B.draw],want=['stop','look','act','stop','act'],h=want.map(w=>all.splice(all.findIndex(c=>c.id===w),1)[0]);B.hand=h;B.draw=all;B.sn=0;E.situ(S,B)}
+  if(S.tut){const all=[...B.hand,...B.draw],want=['stop','adult','look','act','act'],h=want.map(w=>all.splice(all.findIndex(c=>c.id===w),1)[0]);B.hand=h;B.draw=all;B.sn=0;E.situ(S,B)}
   tools(true);const F=FOES[n.foe];
   app.innerHTML=`<div class="bt"><div class="top"><b><span class="sub">${S.zone}구역</span><br>${B.e.n}</b></div><div class="foe${F.adult?' ad':''}" id="foe"><div class="int" id="int"></div><div class="pic">${A.foe(n.foe)}</div><div class="fn">${B.e.n}</div><div class="bar"><i id="eb"></i><em id="et"></em></div><div class="st" id="es"></div>${F.say?'<div class="say" id="say"></div>':''}</div><div class="mid"><div class="en" id="en"></div><div class="mine"><div class="bar me"><i id="mb"></i><em id="mt"></em></div><div class="ch" id="ch"></div></div><button class="btn" id="end">차례<br>마치기</button><div class="st" id="ms" style="grid-column:1/-1"></div><div class="msg" id="msg" role="status"></div></div><div class="sit" id="sit"></div><div class="hand" id="hand"></div></div>`;
   $('end').onclick=()=>endTurn();draw(true)}
@@ -61,26 +61,26 @@ function intents(){const t=E.intent(B),p=t.p,ad=FOES[B.e.id].adult,w=ad?'꾀기'
   return o.join('')||'<span>쉬는 중</span>'}
 function hint(){const t=E.intent(B),nx=B.chain+1,playable=B.hand.some(c=>E.can(S,B,c)&&c.id!=='junk');
   if(sel>=0&&B.hand[sel])return[CARDS[B.hand[sel].id].t,0];
-  if(S.tut)return[B.full?'상대가 할 일은 화면 위쪽에 나와요. [차례 마치기]를 눌러요.':['위험 상황에 맞는 카드를 두 번 눌러요.','노란 확인 카드가 빛나요. 순서를 이으면 1.5배!','빨간 행동 카드로 연계를 완성해요. 2배!'][B.chain],1];
+  if(S.tut)return[B.full?'상대가 할 일은 화면 위쪽에 나와요. [차례 마치기]를 눌러요.':['얼음판 앞에서 할 준비는? 맞는 카드를 두 번 눌러요.','노란 확인 카드가 빛나요. 순서를 이으면 1.5배!','빨간 행동 카드로 연계를 완성해요. 2배!'][B.chain],1];
   if(!playable)return['낼 카드가 없어요. [차례 마치기]를 눌러요.',1];
-  if(!B.ok&&st.get('sitn',0)<5)return[B.wrong?'이번 차례에는 카드 힘이 절반이에요.':'맞는 카드는 2배! 기회는 한 번이에요.',1];
+  if(!B.ok&&st.get('sitn',0)<5)return[B.wrong?'이번 차례에는 카드 힘이 절반이에요.':`맞는 ${SN[nx]} 카드를 고르면 2배!`,1];
   if(t.X)return[B.broke?'연계 완성! 큰 공격이 절반이 됐어요.':B.wrong&&!B.ok?'방어 카드로 큰 공격을 막아요.':'연계를 완성하면 큰 공격이 절반이 돼요!',1];
   if(B.hand.some(c=>c.ice))return['얼어붙은 카드는 준비 카드를 내면 녹아요.',0];
-  if(B.ok&&B.turn<3&&nx>1)return[`다음은 ${SN[nx]} 카드예요.`,0];return['',0]}
+  if(B.ok&&B.turn<3&&nx>1&&B.hand.some(c=>CARDS[c.id].s===nx&&E.can(S,B,c)))return[`다음은 ${SN[nx]} 카드예요.`,0];return['',0]}
 function draw(fresh){if(!B)return;const e=B.e;$('int').innerHTML=intents();$('eb').style.width=e.hp/e.max*100+'%';$('et').textContent=`위험도 ${e.hp}/${e.max}`;
   $('es').innerHTML=(e.b?`<span>방어 ${e.b}</span>`:'')+(e.str?`<span class="r">${S.zone===2?'속도':'세기'} +${e.str}</span>`:'')+(e.weak?`<span class="g">약하게 ${e.weak}</span>`:'')+(e.vuln?`<span class="g">빈틈 ${e.vuln}</span>`:'');
   $('mb').style.width=S.hp/S.max*100+'%';$('mt').textContent=`집중력 ${S.hp}/${S.max}`+(B.b?`  방어 ${B.b}`:'');
   $('en').innerHTML=`${B.en}<small>힘</small>`;$('en').classList.toggle('no',!B.en);
-  $('ch').innerHTML=[1,2,3].map(s=>`<i class="s${s} ${B.chain>=s?'on':B.ok&&B.chain+1===s?'nx':''}">${SN[s]}</i>`).join('');
+  $('ch').innerHTML=[1,2,3].map(s=>`<i class="s${s} ${B.chain>=s?'on':!(B.wrong&&!B.ok)&&B.chain+1===s?'nx':''}">${SN[s]}</i>`).join('');
   $('ms').innerHTML=(B.burn?`<span class="r">화상 ${B.burn}</span>`:'')+Object.keys(B.pw).map(k=>`<span class="g">${CARDS[k].n}</span>`).join('');
-  const h=$('hand');h.className='hand'+(B.hand.length>6?' n4':'')+(fresh?'':' still');h.innerHTML=B.hand.map((c,i)=>{const o=E.calc(S,B,c),can=E.can(S,B,c);return cardH(c,o,(c.ice?'ice ':'')+(can?'':'no ')+(can&&o.s&&o.s===B.chain+1&&(o.s>1||S.tut)&&(B.ok||S.tut)?'glow ':'')+(i===sel?'sel':''),0,`data-i="${i}" style="animation-delay:${i*50}ms"`)}).join('');
+  const h=$('hand');h.className='hand'+(B.hand.length>6?' n4':'')+(fresh?'':' still');h.innerHTML=B.hand.map((c,i)=>{const o=E.calc(S,B,c),can=E.can(S,B,c);return cardH(c,o,(c.ice?'ice ':'')+(can?'':'no ')+(can&&o.s&&o.s===B.chain+1&&(B.ok?o.s>1:S.tut&&!B.wrong&&B.sit.a.includes(c.id))?'glow ':'')+(i===sel?'sel':''),0,`data-i="${i}" style="animation-delay:${i*50}ms"`)}).join('');
   h.querySelectorAll('.card').forEach(b=>grab(b,+b.dataset.i));
   sitDraw();const m=hint();$('msg').textContent=m[0];$('msg').className='msg'+(m[1]?' t':'');$('end').classList.toggle('must',!busy&&!B.hand.some(c=>E.can(S,B,c)&&c.id!=='junk'));
   if($('say')){const L=FOES[e.id].say;$('say').textContent=L[e.i%L.length]}}
 /* 위험 상황 줄: 아직, 맞힘, 놓침 */
-function sitDraw(old){const q=old||B.sit,b=$('sit'),bad=old||B.wrong&&!B.ok;b.className='sit'+(!q?' none':bad?' bad':B.ok?' ok':'');
-  b.innerHTML=!q?'<span>이번에는 어떤 카드든 좋아요.</span>':`<b>${bad?'맞는 카드: '+CARDS[q.id].n:B.ok?'✓ 딱 맞았어요':'위험 상황'}</b><span>${q.t}</span>`}
-async function missed(id,old){sitDraw(old);anim($('sit'),'shake',360);fx.big();banner('이럴 땐 ‘'+CARDS[id].n+'’',CARDS[id].t);await wait(1500)}
+function sitDraw(q=B.sit,how=!q?'none':B.ok?'ok':B.wrong?'bad':''){const b=$('sit'),n=B.chain+1;b.className='sit '+how;
+  b.innerHTML=!q?`<span>${B.hand.some(c=>CARDS[c.id].s===n&&E.can(S,B,c))?`이번에는 ${SN[n]} 카드면 다 좋아요.`:'지금은 이을 카드가 없어요.'}</span>`:`<b class="s${q.s}">${how==='bad'?'맞는 카드: '+CARDS[q.id].n:how==='ok'?'✓ 딱 맞았어요':SN[q.s]+' 상황'}</b><span>${q.t}</span>`}
+async function missed(id,q){sitDraw(q,'bad');anim($('sit'),'shake',360);fx.big();banner('이럴 땐 ‘'+CARDS[id].n+'’',CARDS[id].t);await wait(1500)}
 /* 한 번 누르면 들고, 한 번 더 누르거나 위로 밀면 낸다 */
 function grab(b,i){let y0=null,mv=0;b.onpointerdown=v=>{if(busy)return;y0=v.clientY;mv=0;try{b.setPointerCapture(v.pointerId)}catch(e){}};
   b.onpointermove=v=>{if(y0==null)return;mv=v.clientY-y0;if(mv<-8)b.style.transform=`translateY(${mv}px) scale(1.05)`};
@@ -94,10 +94,10 @@ function banner(a,b){const n=D.createElement('div');n.className='ban';n.innerHTM
 function anim(el,c,ms){el.classList.remove(c);void el.offsetWidth;el.classList.add(c);setTimeout(()=>el.classList.remove(c),ms)}
 async function use(i){if(busy||!B)return;const c=B.hand[i];if(!c)return;
   if(!E.can(S,B,c)){sel=-1;draw();$('msg').textContent=c.ice?'얼어서 낼 수 없어요. 준비 카드를 먼저 내요.':'힘이 모자라요.';$('msg').className='msg t';return}
-  busy=true;const el=$('hand').children[i];el.classList.remove('sel');el.classList.add('out');fx.card();const seen0={...S.used},r=E.play(S,B,i);sel=-1;await wait(170);if(!B)return;
+  busy=true;const el=$('hand').children[i];el.classList.remove('sel');el.classList.add('out');fx.card();const seen0={...S.used},sit0=B.sit,r=E.play(S,B,i);sel=-1;await wait(170);if(!B)return;
   const foe=$('foe'),me=$('mt').parentNode;
-  for(const v of r.ev){if(v.k==='fit'){st.set('sitn',st.get('sitn',0)+1);sitDraw();anim($('sit'),'pop',400);num('딱 맞아요! 2배',pos(foe,.25),'g');fx.full();await wait(420);if(!B)return}
-    if(v.k==='miss'){st.set('sitn',st.get('sitn',0)+1);await missed(v.id);if(!B)return}
+  for(const v of r.ev){if(v.k==='fit'){st.set('sitn',st.get('sitn',0)+1);sitDraw(sit0,'ok');anim($('sit'),'pop',400);num('딱 맞아요! 2배',pos(foe,.25),'g');fx.full();await wait(420);if(!B)return}
+    if(v.k==='miss'){st.set('sitn',st.get('sitn',0)+1);await missed(v.id,sit0);if(!B)return}
     if(v.k==='d'){num(v.n?'−'+v.n:'막힘',pos(foe,.4),v.lv===3?'big':'');anim(foe,'hurt',330);fx.hit();await wait(v.lv===3?200:150)}
     if(v.k==='b'){num('방어 +'+v.n,pos(me),'b');fx.block()}if(v.k==='h')num('+'+v.n,pos(me),'g');
     if(v.k==='full'){fx.full();const nm=v.nm;if(nm){if(!seen0[nm.id]){const dx=st.get('dex',{});if(!dx[nm.id]){dx[nm.id]=1;st.set('dex',dx)}}banner(nm.n+'!',nm.q.map(q=>CARDS[q].n).join(' → '))}else banner('안전 연계!',ZONES[S.zone].fix);draw();await wait(nm?950:650)}
@@ -114,7 +114,7 @@ async function endTurn(){if(busy||!B)return;busy=true;sel=-1;if(S.tut===2)S.tut=
 async function win(){draw();$('foe').classList.add('gone');fx.win();await wait(850);const b=B,p=E.won(S,b),bs=node.t==='boss',ad=FOES[node.foe].adult;S.tut=0;
   if(bs){S.at=null;zoneClear(b,p);return}
   const go=after,el=node.t==='elite';pickCard(`${ad?'안전한 곳에 닿았어요!':'위험을 막았어요!'}`,`${b.sn?`상황 맞힘 ${b.sok}/${b.sn}, `:''}점수 +${p+b.bonus}`,()=>el?gearPick(go):go())}
-function lost(){fx.lose();const z=S.zone;E.retry(S);save();screen(`<h2>집중력이 다 떨어졌어요</h2><div class="party">${A.foe(node.foe)}</div><div class="pan"><p>구역 처음으로 돌아가요. 카드는 이 구역에 들어올 때로 돌아가고 길은 새로 바뀌어요.</p><p>다시 도전해서 최대 집중력이 4 늘었어요.</p></div><div class="pan"><h3>작전 도움말</h3><p>${S.retry%2?'위험 상황을 천천히 읽고 맞는 카드부터 내요. 힘이 2배가 되고 연계도 이을 수 있어요.':'모든 카드를 가질 필요는 없어요. 이름난 연계 하나를 정해 세 장을 모아 보세요.'}</p></div><div class="row"><button class="btn" id="g">다시 도전하기</button><button class="btn alt" id="t">첫 화면으로</button></div>`,{g:map,t:title})}
+function lost(){fx.lose();const z=S.zone;E.retry(S);save();screen(`<h2>집중력이 다 떨어졌어요</h2><div class="party">${A.foe(node.foe)}</div><div class="pan"><p>구역 처음으로 돌아가요. 카드는 이 구역에 들어올 때로 돌아가고 길은 새로 바뀌어요.</p><p>다시 도전해서 최대 집중력이 4 늘었어요.</p></div><div class="pan"><h3>작전 도움말</h3><p>${S.retry%2?'상황을 천천히 읽고 그 단계 카드에서 맞는 것을 골라요. 맞으면 2배, 틀리면 절반이에요.':'모든 카드를 가질 필요는 없어요. 이름난 연계 하나를 정해 세 장을 모아 보세요.'}</p></div><div class="row"><button class="btn" id="g">다시 도전하기</button><button class="btn alt" id="t">첫 화면으로</button></div>`,{g:map,t:title})}
 
 /* 보상과 사건 */
 const tag=c=>{const have=S.deck.map(x=>x.id);const q=inCombo(c.id).map(q=>[q,q.q.filter(x=>have.includes(x)&&x!==c.id).length]).sort((a,b)=>b[1]-a[1])[0];return q?`<p class="sub">「${q[0].n}」 ${q[1]+1}/3</p>`:'<p class="sub">언제든 낼 수 있어요</p>'};
@@ -134,7 +134,7 @@ function comboH(q){const have=S?S.deck.map(c=>c.id):null,ok=st.get('dex',{})[q.i
 function final(){bg(0);tools(false);const sc=E.score(S),best=Math.max(sc,st.get('best',0)),u=Object.keys(S.used).length;st.set('best',best);const S0=S;
   screen(`<h1>겨울 도시를 지켰어요!</h1><div class="pan"><p>최종 점수</p><p class="scn">${sc}</p><p class="sub">이 태블릿 최고 ${best}</p></div><div class="info"><span>상황 맞힘 ${(S.sit||[0])[0]}/${(S.sit||[0,0])[1]}</span><span>성공한 연계 ${u}/9</span><span>다시 도전 ${S.retry}번</span></div><div class="pan" id="up"></div><div class="pan"><p>게임에서 지킨 순서를 우리 집과 길에서도 지켜요.</p></div><div class="row"><button class="btn alt" id="dx">연계 도감</button><button class="btn" id="t">첫 화면으로</button></div>`,{dx:dex,t:title});upload($('up'),sc)}
 function deckView(){if(busy&&B)return;const L=S.deck.slice().sort((a,b)=>(CARDS[a.id].s||9)-(CARDS[b.id].s||9)||a.id.localeCompare(b.id));
-  over(`<h2>내 카드 ${L.length}장</h2><button class="btn stick" id="cl">닫기</button><p>위험 상황에 맞는 카드를 먼저 내면 2배예요. 그다음 준비, 확인, 행동 순서로 이으면 더 세져요.</p><div class="cmb">${COMBOS.filter(q=>q.z<=S.zone).map(comboH).join('')}</div>${S.gear.length?`<ul class="lst">${S.gear.map(g=>`<li><span class="w">${GEAR[g].n}: ${GEAR[g].t}</span></li>`).join('')}</ul>`:''}<div class="big">${L.map(c=>cardH(c,E.base(c),'',1,'tabindex="-1"')).join('')}</div>`,{cl:shut})}
+  over(`<h2>내 카드 ${L.length}장</h2><button class="btn stick" id="cl">닫기</button><p>준비, 확인, 행동 순서로 내요. 상황이 나오면 그 단계 카드에서 맞는 것을 골라요. 맞으면 2배예요.</p><div class="cmb">${COMBOS.filter(q=>q.z<=S.zone).map(comboH).join('')}</div>${S.gear.length?`<ul class="lst">${S.gear.map(g=>`<li><span class="w">${GEAR[g].n}: ${GEAR[g].t}</span></li>`).join('')}</ul>`:''}<div class="big">${L.map(c=>cardH(c,E.base(c),'',1,'tabindex="-1"')).join('')}</div>`,{cl:shut})}
 function dex(){over(`<h2>연계 도감</h2><p>세 장을 순서대로 내면 완성돼요. 성공한 연계는 노란 테두리가 생겨요.</p><button class="btn stick" id="cl">닫기</button><div class="cmb">${COMBOS.map(comboH).join('')}</div>`,{cl:shut})}
 
 /* ---------- 반 순위표: rooms/frost-city/반코드/rec/n번호 = {n 별명, s 점수, t 때}. 선생님 비밀번호는 바꾼 값만 cfg/pinh 에 둔다 ---------- */
