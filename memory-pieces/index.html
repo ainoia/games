@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../menu.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>기억의 조각 – 나의 특별한 순간</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-at="lobby">
+<canvas id="c"></canvas>
+<div id="boot"><p>기억의 조각을 꺼내는 중이에요</p></div>
+
+<!-- A. 기억의 광장 -->
+<main id="lobby" hidden>
+  <div class="hello">
+    <h1><span>기억의 조각</span><small>나의 특별한 순간</small></h1>
+    <p>기억 박물관의 견습 큐레이터가 되어, 마음에 남은 순간을 작은 섬으로 만들어 전시해요.</p>
+    <nav>
+      <button type="button" class="go" id="l-make"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3.5 20 7.700v8.600L12 20.500 4 16.300V7.700zM4 7.700l8 4.300 8-4.300M12 12v8.500"/></svg><span>나의 기억 만들기</span></button>
+      <button type="button" id="l-room"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM7.500 16.500l3-4 2.500 3 1.500-2 2.500 3zM9 8.500v.1"/></svg><span>나의 작품실</span></button>
+      <button type="button" id="l-museum"><svg class="ic" viewBox="0 0 24 24"><path d="M3 9.500 12 4l9 5.500zM5.500 9.500V18M10 9.500V18M14 9.500V18M18.500 9.500V18M3 20h18"/></svg><span>기억 박물관</span></button>
+      <button type="button" id="l-box"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9h16v11H4zM4 9l2.500-5h11L20 9M9.500 13h5"/></svg><span>작품 보관함</span></button>
+      <button type="button" id="l-how"><svg class="ic" viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4.500 2.600c-1 .600-1.500 1.200-1.500 2.400M12 17.500v.1"/></svg><span>게임 사용 방법</span></button>
+    </nav>
+  </div>
+</main>
+
+<!-- B. 기억 제작실 -->
+<div id="studio" hidden>
+  <div id="top">
+    <div class="grp"><button type="button" class="tb" id="exit"><svg class="ic" viewBox="0 0 24 24"><path d="M14.500 5 7.500 12l7 7"/></svg><span>나가기</span></button><button type="button" class="tb" id="undo"><svg class="ic" viewBox="0 0 24 24"><path d="M8.500 5 4 9.500 8.500 14M4.500 9.500H14a5.500 5.500 0 0 1 0 11h-4"/></svg><span>되돌리기</span></button><button type="button" class="tb" id="redo"><svg class="ic" viewBox="0 0 24 24"><path d="M15.500 5 20 9.500 15.500 14M19.500 9.500H10a5.500 5.500 0 0 0 0 11h4"/></svg><span>다시</span></button><button type="button" class="tb" id="save"><svg class="ic" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg><span>저장</span></button></div>
+    <div class="grp two"><button type="button" class="tb" id="t-card"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM7.500 9h6M7.500 12.500h9M7.500 16h5"/></svg><span>기억 카드</span></button><button type="button" class="tb" id="t-view"><svg class="ic" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 9.200a2.800 2.800 0 1 0 0 5.600 2.800 2.800 0 0 0 0-5.600z"/></svg><span>미리보기</span></button><button type="button" class="tb" id="t-photo"><svg class="ic" viewBox="0 0 24 24"><path d="M3.500 8h4l1.500-2.500h6L16.500 8h4v11h-17zM12 10a3.400 3.400 0 1 0 0 6.800 3.400 3.400 0 0 0 0-6.800z"/></svg><span>사진</span></button><button type="button" class="tb" id="t-reset"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.300-5.200M5 4.500V9h4.500"/></svg><span>초기화</span></button><button type="button" class="tb done" id="t-done"><svg class="ic" viewBox="0 0 24 24"><path d="M4.500 12.500 10 18 20 6.500"/></svg><span>완성</span></button></div>
+  </div>
+  <div id="cam" aria-label="화면 움직이기">
+    <button type="button" id="c-left" aria-label="화면 왼쪽으로 돌리기"><svg class="ic" viewBox="0 0 24 24"><path d="M5 5v5h5M5.500 9.700A7.500 7.500 0 1 1 5 15"/></svg></button><button type="button" id="c-right" aria-label="화면 오른쪽으로 돌리기"><svg class="ic" viewBox="0 0 24 24"><path d="M19 5v5h-5M18.500 9.700A7.500 7.500 0 1 0 19 15"/></svg></button><button type="button" id="c-in" aria-label="가까이"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="c-out" aria-label="멀리"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button type="button" id="c-pan" aria-pressed="false" aria-label="화면 옮기기"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3 9.500 5.500M12 3l2.500 2.500M12 21l-2.500-2.500M12 21l2.500-2.500M3 12l2.500-2.500M3 12l2.500 2.500M21 12l-2.500-2.500M21 12l-2.500 2.500"/></svg></button><button type="button" id="c-grid" aria-pressed="false" aria-label="격자"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16"/></svg></button><button type="button" id="c-home" aria-label="처음 시점"><svg class="ic" viewBox="0 0 24 24"><path d="M3.500 11.500 12 4.500l8.500 7M6 10v9.500h12V10"/></svg></button><button type="button" id="s-help" aria-label="게임 사용 방법"><svg class="ic" viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4.500 2.600c-1 .600-1.500 1.200-1.500 2.400M12 17.500v.1"/></svg></button>
+  </div>
+  <div id="quick" hidden><b id="qname"></b><div id="qbtns"></div></div>
+  <button type="button" id="stamptip" hidden><span></span><i>그만하기</i></button>
+  <section id="dock" aria-label="도구 상자">
+    <div id="tabs" role="tablist"><button type="button" role="tab" data-t="item"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3.500 20 7.700v8.600L12 20.500 4 16.300V7.700zM4 7.700l8 4.300 8-4.300M12 12v8.500"/></svg><span>물건</span></button><button type="button" role="tab" data-t="land"><svg class="ic" viewBox="0 0 24 24"><path d="M2.500 18.500 9 8l4 6 2.500-3.500 6 8zM5 5.500h3"/></svg><span>땅</span></button><button type="button" role="tab" data-t="mood"><svg class="ic" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300l1.700 1.700M17 17l1.700 1.700M5.300 18.700 7 17M17 7l1.700-1.700"/></svg><span>분위기</span></button><button type="button" role="tab" data-t="fix"><svg class="ic" viewBox="0 0 24 24"><path d="M14.500 4.500 20 10l-7.500 6.500-4.500-4.500zM8 12.500c-2.500.500-2.500 3-4.500 6.500 4 .500 7.500 0 8.500-3"/></svg><span>꾸미기</span></button></div>
+    <div id="pane"></div>
+  </section>
+  <aside id="side" aria-label="물건 꾸미기" hidden></aside>
+  <div id="frame" hidden></div><div id="flash"></div>
+  <div id="viewbar"><button type="button" class="main" id="v-exit">계속 만들기</button></div>
+  <div id="photobar"><div class="strip" id="strip"></div><div class="row"><button type="button" class="soft" id="p-exit">돌아가기</button><button type="button" class="soft sq" id="p-out" aria-label="멀리"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button type="button" id="p-shot" aria-label="사진 찍기"></button><button type="button" class="soft sq" id="p-in" aria-label="가까이"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
+</div>
+
+<!-- C. 나의 작품실, 작품 보관함 -->
+<div id="pages" hidden><header><button type="button" class="tb" id="p-back"><svg class="ic" viewBox="0 0 24 24"><path d="M14.500 5 7.500 12l7 7"/></svg><span>광장으로</span></button><h1 id="ptitle"></h1></header><main id="page"></main></div>
+
+<!-- D. 기억 박물관 -->
+<div id="museum" hidden>
+  <div id="mtop"><button type="button" class="tb" id="m-exit"><svg class="ic" viewBox="0 0 24 24"><path d="M14.500 5 7.500 12l7 7"/></svg><span>광장으로</span></button><button type="button" class="tb" id="m-list"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>작품 목록</span></button></div>
+  <div id="mbar"><button type="button" id="m-prev" aria-label="이전 작품"><svg class="ic" viewBox="0 0 24 24"><path d="M14.500 5 7.500 12l7 7"/></svg></button><div class="mid"><b id="mname"></b><span><i id="mby"></i> <i id="mcount"></i></span><div class="row"><button type="button" class="main" id="m-story">작품 이야기와 감상</button><button type="button" class="soft" id="m-in">작품 속으로</button></div></div><button type="button" id="m-next" aria-label="다음 작품"><svg class="ic" viewBox="0 0 24 24"><path d="M9.500 5l7 7-7 7"/></svg></button></div>
+  <div id="mdive"><button type="button" class="soft sq" id="m-out2" aria-label="멀리"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button type="button" class="main" id="m-rise">전시실로 돌아가기</button><button type="button" class="soft sq" id="m-in2" aria-label="가까이"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <aside id="mpanel" aria-label="작품 이야기와 감상" hidden><button type="button" class="close" id="m-close" aria-label="닫기"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div id="mbody"></div></aside>
+</div>
+
+<div id="wins"></div><div id="toast" role="status"></div>
+<script src="js/three.min.js"></script>
+<script src="js/shape.js"></script>
+<script src="js/people.js"></script>
+<script src="js/library.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/objects.js"></script>
+<script src="js/save.js"></script>
+<script src="js/samples.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/memory.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/gallery.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

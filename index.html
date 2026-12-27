@@ -205,7 +205,7 @@ a{color:inherit}
    games: 게임 카드 목록. 새 게임을 만들면 폴더를 하나 만들고(예: quiz) 아래 목록에 한 묶음을 더하면 돼요.
      folder: 게임이 들어 있는 폴더 이름, title: 게임 이름, desc: 한 줄 설명,
      tags: 작은 꼬리표, how: 노란 메모에 쓰이는 방법, color: 버튼 색, art: 그림('snow' 또는 'gaga' 또는 'none')
-     cat: 교과(math 수학, soc 사회, sci 과학, kor 국어, multi 여러 교과, play 놀이)
+     cat: 교과(math 수학, soc 사회, sci 과학, kor 국어, art 미술, multi 여러 교과, play 놀이)
      sem: 학기(1 또는 2), unit: 단원 번호 — 예) 2학기 수학 3단원이면 sem:2,unit:3 (여러 단원 게임은 비워 둬요) */
 const SITE={
   name:'배움 놀이터',
@@ -220,6 +220,7 @@ const SITE={
     math:{1:['큰 수','각도','곱셈과 나눗셈','삼각형','막대그래프','관계와 규칙'],2:['분수의 덧셈과 뺄셈','사각형','소수의 덧셈과 뺄셈','다각형','꺾은선그래프','평면도형의 이동']},
     soc:{1:['지도로 만나는 우리 지역','우리 지역의 국가유산','경제활동과 지역 간 교류'],2:['민주주의와 자치','지역문제를 해결하고 지역을 알리는 노력','다양한 환경과 삶의 모습']},
     sci:{1:['자석의 이용','물의 상태 변화','땅의 변화','다양한 생물과 우리 생활'],2:['밤하늘 관찰','생물과 환경','여러 가지 기체','기후변화와 우리 생활']},
+    art:{1:['나의 특별한 순간','캐릭터로 펼치는 세상']},
     kor:{1:['깊이 있게 읽어요','서로 다른 의견','자세하게 살펴요','뜻을 파악하며 읽어요','말과 글로 전하는 생각','경험을 표현해요'],2:['비교하며 읽어요','우리말 우리글','의견을 모아서','책 속의 길을 따라','오가는 마음','상상의 날개']}
   },
   notice:'선생님이 경기장을 열면, 화면에 나온 참가 코드 4자리를 넣고 들어와요!',
@@ -252,6 +253,10 @@ const SITE={
      tags:['4학년 다각형','최대 4명','봇과 연습'],how:'방향을 정하고<br>꾹 눌러 힘 조절!',color:'#d64a7a',art:'poly'},
     {folder:'byeolharang',sem:2,unit:6,cat:'math',title:'별하랑과 천 년의 거울',desc:'신라 고분에 갇혔어요! 문양을 밀고 뒤집고 돌려 봉인하며, 쓰러질 때마다 강해져서 탈출해요.',
      tags:['4학년 평면도형의 이동','모험·성장','반 기록판'],how:'난이도를 고르고 탐험 출발!<br>선생님 반 코드를 넣으면 기록판에 올라가요',color:'#b8402c',art:'byeol'},
+    {folder:'memory-pieces',sem:1,unit:1,cat:'art',title:'기억의 조각: 나의 특별한 순간',desc:'마음에 남은 순간을 떠올려 작은 섬으로 만들어요. 색과 재료, 날씨까지 골라 꾸미고 기억 박물관에 전시해요!',
+     tags:['4학년 나의 특별한 순간','혼자 만들고 함께 감상','3D 입체 작품'],how:'기억 카드를 쓰고<br>나만의 섬을 꾸며요',color:'#c93a56',art:'mempiece'},
+    {folder:'character-village',sem:1,unit:2,cat:'art',title:'캐릭터 빌리지: 캐릭터로 펼치는 세상',desc:'모든 것이 캐릭터로 살아 있는 마을을 탐험해요. 관찰한 특징으로 나만의 3D 캐릭터를 만들고 축제에서 소개해요!',
+     tags:['4학년 캐릭터로 펼치는 세상','혼자 만들고 함께 감상','3D 마을 탐험'],how:'번호를 고르고<br>마을 친구를 관찰해요',color:'#c93d30',art:'charvil'},
     {folder:'story-detective',sem:1,unit:1,cat:'kor',title:'이야기 탐정단과 글자 도둑',desc:'글자가 사라진 책 속으로 뛰어들어요! 이야기를 짐작하고 인물 관계도를 완성해 글자 도둑을 쫓아요.',
      tags:['4학년 깊이 있게 읽기','모둠 4명·혼자','달리기·추리'],how:'모둠과 탐정을 고르고<br>책을 한 권 펼쳐요',color:'#7a4fb0',art:'storydet'},
     {folder:'opinion-park',sem:1,unit:2,cat:'kor',title:'뚝딱뚝딱 의견 놀이공원',desc:'문 닫은 놀이공원을 되살려요! 편지를 읽고 의견을 모아 놀이 기구를 정한 뒤, 직접 짓고 신나게 타요.',
@@ -407,11 +412,13 @@ roboterr:`<img src="./robot-errand/thumb.webp" alt="" style="display:block;width
 fogisle:`<img src="./fog-island/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 storydet:`<img src="./story-detective/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 relay:`<img src="./story-relay/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
+charvil:`<img src="./character-village/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
+mempiece:`<img src="./memory-pieces/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 polyking:`<img src="./polygon-kingdom/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 poly:`<img src="./polyland/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`};
 const rot=[-1.6,1.2,-.6,1.8,-1.2];const pins=['#e5484d','#3d7bff','#2fb36b','#f2a516','#a35bd6'];
 const SECS={math:{t:'수학',i:'📐',c:'#3d7bff',d:'교과서 단원 차례대로 모았어요'},soc:{t:'사회',i:'🗺️',c:'#2f9e8f',d:'우리 지역과 사회를 배워요'},sci:{t:'과학',i:'🔬',c:'#2f9fe0',d:'실험하고 관찰하며 과학을 배워요'},
- kor:{t:'국어',i:'📖',c:'#e0703a',d:'문장과 이야기를 함께 만들어요'},multi:{t:'여러 교과',i:'🧠',c:'#a35bd6',d:'학년·학기·교과를 골라서 문제를 풀어요'},safe:{t:'안전',i:'⛑️',c:'#d9534f',d:'나를 지키는 방법을 배워요'},play:{t:'놀이 게임',i:'🎲',c:'#e0920a',d:'친구들과 함께 신나게 놀아요'}};
+ kor:{t:'국어',i:'📖',c:'#e0703a',d:'문장과 이야기를 함께 만들어요'},art:{t:'미술',i:'🎨',c:'#c93a56',d:'보고 느낀 것을 나만의 작품으로 만들어요'},multi:{t:'여러 교과',i:'🧠',c:'#a35bd6',d:'학년·학기·교과를 골라서 문제를 풀어요'},safe:{t:'안전',i:'⛑️',c:'#d9534f',d:'나를 지키는 방법을 배워요'},play:{t:'놀이 게임',i:'🎲',c:'#e0920a',d:'친구들과 함께 신나게 놀아요'}};
 let ci=0;
 function mkCard(g){const i=ci++,el=document.createElement('article');el.className='card';el.style.setProperty('--r',rot[i%rot.length]+'deg');el.style.setProperty('--pc',pins[i%pins.length]);
   const href='./'+String(g.folder).split('/').map(encodeURIComponent).join('/')+'/';

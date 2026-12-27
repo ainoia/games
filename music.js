@@ -124,6 +124,20 @@
     ch:'Am Dm E Am F Dm E E C G Am F C G E E',
     a:"A3 c e4|d3 f a4|^g3 e B4|c3 B A4|f3 a c'4|a3 f d4|e3 ^g b4|e4 z4",
     b:"g3 e c4|d3 g b4|a3 e c4|f3 c A4|e3 g c'4|b3 g d4|B3 e ^g4|e4 z4"},
+  /* ---------- 미술: 천천히 떠올리는 오르골 ---------- */
+  'memory-pieces':{n:'기억의 조각',bpm:88,m:6,tr:0,l:'box',l2:'fl',ac:'arp',dr:'',pad:1,
+    ch:'C Am F G Em Am Dm G F G Em Am F C G C',
+    a:"g4 e2|c'4 a2|a2 g f2|d6|g4 b2|a4 e2|f2 a2 f2|g6",
+    b:"a4 c'2|b4 g2|g2 e2 b2|a6|c'2 a2 f2|g4 e2|d2 g2 b2|c'6"},
+  /* 캐릭터 빌리지: 마을을 거니는 곡, 그리고 축제 때 게임이 직접 트는 곡 */
+  'character-village':{n:'캐릭터 빌리지',bpm:108,m:8,tr:-3,sw:1,l:'fl',l2:'mar',ac:'oom',dr:'brush',
+    ch:'C Am F G C Em Dm G F G Em Am Dm F G G',
+    a:"G2 c e g3 e|a2 g e c4|f2 e d c2 A2|d4 G4|G2 c e g3 a|b2 g e B4|d2 f a g2 f2|d4 z4",
+    b:"a2 c' a f2 c2|b2 g d g4|g2 b g e2 g2|a2 e c A4|d2 f d a2 f2|c'2 a f c4|d2 e f g2 b2|g4 z4"},
+  'character-village-fest':{n:'캐릭터 축제',bpm:132,m:8,tr:0,l:'brs',l2:'fl',ac:'eig',dr:'march',
+    ch:'C G Am Em F C Dm G Am F C G F C G C',
+    a:"c2 e g c'2 g2|b2 g d g4|a2 e c a2 c'2|b2 g e g4|a2 f a c'2 a2|g2 e c g4|f2 a f d2 f2|g4 z2 G2",
+    b:"c'2 a e a2 c'2|c'2 a f a4|g2 c' g e2 g2|b2 g d b4|a2 c' a f2 a2|g2 e g c'4|d'2 b g b2 d'2|c'4 z4"},
   /* ---------- 사회 ---------- */
   'daegu':{n:'대구 한 바퀴',bpm:116,m:8,tr:-3,sw:1,l:'fl',l2:'mar',ac:'oom',dr:'brush',
     ch:'C Am F G C Am Dm G F G Em Am F Fm C G',
@@ -267,6 +281,7 @@
   /* ---------- 게임에 원래 있던 소리 버튼: true면 꺼진 것 ---------- */
   var ls=function(k){try{return localStorage.getItem(k)}catch(e){return null}},js=function(k){try{return JSON.parse(ls(k))||{}}catch(e){return{}}},txt=function(q,re){return function(){var e=D.querySelector(q);return!!e&&re.test(e.textContent+(e.getAttribute('aria-label')||''))}},zero=function(k){return function(){return/^(0|false)$/.test(ls(k)||'')}};
   var MUTE={
+   'character-village':function(){return!!W.__cvQuiet},
    'angle-racing':txt('#snd',/켜기/),'bio-lab':function(){return ls('biolab-mute')==='1'},'nemo':function(){return!!js('nemo119').mute},'linerunner':txt('#soundBtn',/🔇/),
    'rewind-school':function(){return!!W.__bandOn||zero('rewsch.snd')()},
    'book-studio':zero('bstudio.snd'),'shadow-theater':function(){return ls('shadow6.snd')==='0'||!!W.__quiet},'chalk-school':zero('chalk4.snd'),'lantern-forest':zero('lantern4.snd'),'heart-train':zero('htrain4.snd'),'letter-island':zero('isle4.snd'),'memory-tower':zero('tower6.snd'),'opinion-park':zero('opark.snd'),'robot-errand':zero('robot4.snd'),'story-detective':zero('storydet.snd'),
