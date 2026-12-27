@@ -92,6 +92,10 @@
     ch:'C F G C Am F G G C F Em Am F G C C',
     a:"G2 c2 e2 c2|A2 c2 f4|B2 d2 g2 f2|e4 z4|A2 c2 e2 c2|f2 e2 d2 c2|B2 c2 d2 e2|d4 z4",
     b:"e2 g2 c'2 g2|f2 a2 c'4|b2 g2 e2 g2|a4 z4|f2 a2 c'2 a2|g2 b2 d'2 b2|c'2 g2 e2 d2|c4 z4"},
+  'book-path':{n:'책 속의 길을 따라',bpm:96,m:6,tr:0,l:'box',l2:'fl',ac:'waltz',dr:'',pad:1,
+    ch:'Am Em F C Dm Am E E F G Em Am Dm F E Am',
+    a:"e3 c2 B|e3 g2 e|f2 a c'2 a|g6|f2 e d2 f|e2 d c3|B2 ^G E2 B|e6",
+    b:"a2 b c'2 a|b2 a g2 d|g2 b e'2 b|c'6|a2 f d2 f|c'2 a f2 a|^g2 e B2 e|A6"},
   'lantern-forest':{n:'질문 등불 숲',bpm:84,m:6,tr:2,l:'box',l2:'fl',ac:'arp',dr:'',pad:1,
     ch:'C Am F G Em Am Dm G F G Em Am Dm G C C',
     a:"g3 e2 g|c'3 a3|a2 g f2 a|g6|b3 g2 e|a2 g e3|f2 e d2 f|d6",
@@ -108,7 +112,7 @@
     ch:'Am Am G Am C G Em Am C C Am G F C Em Am',
     a:"A3 c2 d|e3 e2 g|d2 e d2 B|A6|c3 e2 g|d2 B G3|e2 d B2 G|A6",
     b:"g3 a2 g|e2 g c'3|a2 g e2 c|d6|a3 c'2 a|g2 e c3|B2 d e2 B|A6"},
-  'dino-color':{n:'알록달록 공룡 마을',bpm:108,m:8,tr:0,l:'mar',l2:'box',ac:'oom',dr:'wood',
+  'dino-color':{n:'알록달록 친구들',bpm:108,m:8,tr:0,l:'mar',l2:'box',ac:'oom',dr:'wood',
     ch:'C F C G C F G C F C Dm G Em Am G G',
     a:"c2 e2 g2 e2|f2 a2 g4|e2 g2 e2 c2|d4 z4|c2 e2 g2 e2|f2 a2 c'4|b2 g2 d2 B2|c4 z4",
     b:"a2 f2 c2 f2|g2 e2 c4|f2 d2 A2 d2|B4 G4|g2 e2 B2 e2|a2 e2 c4|d2 e2 f2 a2|g4 z4"},
@@ -269,7 +273,7 @@
    'fog-island':zero('fogisland.snd'),'gold-city':zero('goldcity.snd'),'town-meeting':zero('townhall.snd'),'rune-forest':zero('rune-snd'),'frost-city':zero('fc-snd'),
    'magic-island':txt('#bSnd',/켜기/),'village-solver':function(){return!!js('village-solver-v1').mute},'winter-safety':function(){return js('winter-safety-v1').snd===false}}[K]||function(){return false};
   /* menu.js를 쓰지 않는 게임의 일시정지 창: 보이면 음악도 멈춘다 */
-  var HOLD={'magic-island':'#pause','village-solver':'#menu'}[K],PREF='baeum-music',LOUD=/^(story-detective|opinion-park|fog-island|robot-errand|book-studio|memory-tower|chalk-school|letter-island|shadow-theater|heart-train|lantern-forest|rewind-school|story-relay|town-meeting)$/.test(K)?.19:.25;
+  var HOLD={'magic-island':'#pause','village-solver':'#menu'}[K],PREF='baeum-music',LOUD=/^(story-detective|opinion-park|fog-island|robot-errand|book-studio|memory-tower|chalk-school|letter-island|shadow-theater|heart-train|lantern-forest|book-path|rewind-school|story-relay|town-meeting)$/.test(K)?.19:.25;
   var ac=null,out=null,src=null,busy=false,touched=false,btn=null;
   var on=function(){return!!HOLD||ls(PREF)!=='0'};
   function want(){if(D.hidden||!on()||MUTE())return false;if(HOLD){var h=D.querySelector(HOLD);if(h&&h.getClientRects().length)return false}return true}

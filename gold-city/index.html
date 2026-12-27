@@ -85,7 +85,7 @@ h1,h2,h3,p{margin:0;text-wrap:pretty}.big{font-size:calc(21px*var(--tz,1));line-
 
 </script>
 <script>
-const HAVE=["b0", "b1", "b2", "b3", "b4", "b5", "c0", "c1", "c2", "c3", "c4", "c5", "d0", "d1", "d2", "d3", "d4", "d5", "h0", "h1", "h2", "h3", "h4", "hall", "p0", "p1", "p2", "p3", "p4", "title"];
+const HAVE=["b0", "b1", "b2", "b3", "b4", "b5", "boat", "c0", "c1", "c2", "c3", "c4", "c5", "d0", "d1", "d2", "d3", "d4", "d5", "h0", "h1", "h2", "h3", "h4", "hall", "isle", "lot0", "lot1", "p0", "p1", "p2", "p3", "p4", "rock", "sea", "title"];
 /* ===== 수 읽기 ===== */
 const MAN=1e4,EOK=1e8,JO=1e12,UN=['','만','억','조'],DG='영일이삼사오육칠팔구',PV=['일','십','백','천'];
 const chunks=n=>{const a=[];while(n>0){a.push(n%10000);n=Math.floor(n/10000)}return a.length?a:[0]};
@@ -178,15 +178,25 @@ const IMG={};const bimg=b=>{if(IMG[b])return IMG[b];const i=new Image();i.onload
 /* ===== 도시 ===== */
 const cities=new Set();let rq=0;const repaint=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;cities.forEach(c=>{if(!c.cv.isConnected)cities.delete(c);else paintCity(c)})})};
 function city(cv,own,hot){let c=[...cities].find(q=>q.cv===cv);if(!c){c={cv};cities.add(c)}c.own=own;c.hot=hot;paintCity(c);return c}
+/* 배경 그림: g는 섬 그림에서 풀밭이 차지하는 네모, 터는 마름모의 가운데와 반너비 (그림 크기를 1로 본 값) */
+const ISLE={g:[.078,.046,.895,.793],g3:[.1,.046,.875,.82]},LOT={lot0:{x:.505,y:.585,w:.48},lot1:{x:.5,y:.49,w:.495}};
+const SC={};const scn=k=>{if(SC[k])return SC[k];const i=new Image();i.onload=()=>{i.ok=1;repaint()};i.src=url(k);return SC[k]=i};
 function paintCity(c){const r=c.cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!r.width)return;const W=Math.round(r.width*d),H=Math.round(r.height*d);if(c.cv.width!==W||c.cv.height!==H){c.cv.width=W;c.cv.height=H}
- const g=c.cv.getContext('2d'),n=c.own.length,cols=n>15?6:n>8?5:4,rows=n>8?3:2,TW=70,TH=36,RP=74,wx=(cols*2+1)*TW+50,hy=(rows-1)*RP+TH*2+130,z=Math.min(W/wx,H/hy);
- g.setTransform(1,0,0,1,0,0);const G=g.createLinearGradient(0,0,0,H);G.addColorStop(0,'#cdeaf0');G.addColorStop(.35,'#8fcbd8');G.addColorStop(1,'#6fb6c9');g.fillStyle=G;g.fillRect(0,0,W,H);
- g.setTransform(z,0,0,z,(W-wx*z)/2,(H-hy*z)/2);
- const at=i=>[25+TW+(i%cols)*TW*2+((i/cols|0)%2)*TW,118+TH*.6+(i/cols|0)*RP],isl=(k,f,dy)=>{g.fillStyle=f;g.beginPath();g.roundRect(8-k,96-k*.6+dy,wx-16+2*k,(rows-1)*RP+TH*2+20+k*1.2,70);g.fill()};
- isl(9,'rgba(255,255,255,.55)',14);isl(3,'#d9b47c',12);isl(3,'#efdba9',3);isl(-5,'#a5cb7b',0);
- for(let i=0;i<cols*rows;i++){const[x,y]=at(i);g.fillStyle=i<n?'#e6d2a2':'#93bd69';g.beginPath();g.moveTo(x,y-TH*.86);g.lineTo(x+TW*.86,y);g.lineTo(x,y+TH*.86);g.lineTo(x-TW*.86,y);g.closePath();g.fill()}
+ const g=c.cv.getContext('2d'),n=c.own.length,cols=n>15?6:n>8?5:4,rows=n>8?3:2,TW=70,TH=36,RP=74,wx=(cols*2+1)*TW+50,hy=(rows-1)*RP+TH*2+146,z=Math.min(W/wx,H/hy);
+ const put=(k,x,y,w,h)=>{const i=scn(k);if(i.ok)g.drawImage(i,x,y,w,h??w*i.naturalHeight/i.naturalWidth)};
+ g.setTransform(1,0,0,1,0,0);g.imageSmoothingQuality='high';g.fillStyle='#7cc2d2';g.fillRect(0,0,W,H);
+ const S=scn('sea');if(S.ok){const k=Math.max(W/S.naturalWidth,H/S.naturalHeight);g.drawImage(S,(W-S.naturalWidth*k)/2,(H-S.naturalHeight*k)/2,S.naturalWidth*k,S.naturalHeight*k)}
+ /* 위아래 여유가 적으면 아래로 붙여 이름표가 뒷줄 건물을 덜 가리게 한다 */
+ const sx=(W/z-wx)/2,sy=(H/z-hy)/2;g.setTransform(z,0,0,z,(W-wx*z)/2,(H-hy*z)*(sy>70?.5:1));
+ const at=i=>[25+TW+(i%cols)*TW*2+((i/cols|0)%2)*TW,118+TH*.6+(i/cols|0)*RP];
+ /* 양옆이나 아래가 비면 작은 섬과 돛단배를 둔다 */
+ if(sx>130){put('rock',-sx/2-62,40,124);put('boat',wx+sx/2-48,(rows-1)*RP+52,96)}else if(sy>70)put('boat',wx-150,hy+sy/2-58,96);
+ const G=rows>2?ISLE.g3:ISLE.g,gx=11,gy=97,gw=wx-22,gh=(rows-1)*RP+TH*2+16,iw=gw/(G[2]-G[0]),ih=gh/(G[3]-G[1]);put('isle',gx-G[0]*iw,gy-G[1]*ih,iw,ih);
+ const lot=(k,x,y)=>{const i=scn(k);if(!i.ok)return;const L=LOT[k],w=TW*.88/L.w,h=w*i.naturalHeight/i.naturalWidth;g.drawImage(i,x-w*L.x,y-h*L.y,w,h)};
+ for(let i=0;i<cols*rows;i++){const[x,y]=at(i);lot(i<n?'lot1':'lot0',x,y)}
  c.own.forEach((b,i)=>{const im=bimg(b);if(!im.ok)return;const[x,y]=at(i),w=126,h=w*im.naturalHeight/im.naturalWidth,k=Math.min(1,140/h);
-  if(c.hot===i){g.fillStyle='rgba(255,214,92,.95)';g.beginPath();g.ellipse(x,y,TW*.98,TH*1.02,0,0,7);g.fill()}g.drawImage(im,x-w*k/2,y+TH*.82-h*k,w*k,h*k)})}
+  if(c.hot===i){g.save();g.translate(x,y);g.scale(1,TH/TW);const q=g.createRadialGradient(0,0,TW*.45,0,0,TW*1.25);q.addColorStop(0,'rgba(255,221,110,.95)');q.addColorStop(.6,'rgba(255,214,92,.75)');q.addColorStop(1,'rgba(255,214,92,0)');g.fillStyle=q;g.beginPath();g.arc(0,0,TW*1.25,0,7);g.fill();g.restore()}
+  g.drawImage(im,x-w*k/2,y+TH*.82-h*k,w*k,h*k)})}
 /* 휴대폰의 글자 크기 설정이 화면 글자에 한 번 더 곱해지면 그만큼 되돌려 숫자 카드와 건물이 잘리지 않게 한다 */
 function fitText(){const d=document.createElement('div');d.style.cssText='position:absolute;visibility:hidden;font-size:100px;line-height:1;white-space:nowrap';d.textContent='가';document.body.append(d);const z=Math.max(parseFloat(getComputedStyle(d).fontSize)||100,d.getBoundingClientRect().height||100)/100;d.remove();document.documentElement.style.setProperty('--tz',z>.5&&z<4?1/z:1)}
 fitText();
