@@ -220,7 +220,7 @@ const SITE={
     math:{1:['큰 수','각도','곱셈과 나눗셈','삼각형','막대그래프','관계와 규칙'],2:['분수의 덧셈과 뺄셈','사각형','소수의 덧셈과 뺄셈','다각형','꺾은선그래프','평면도형의 이동']},
     soc:{1:['지도로 만나는 우리 지역','우리 지역의 국가유산','경제활동과 지역 간 교류'],2:['민주주의와 자치','지역문제를 해결하고 지역을 알리는 노력','다양한 환경과 삶의 모습']},
     sci:{1:['자석의 이용','물의 상태 변화','땅의 변화','다양한 생물과 우리 생활'],2:['밤하늘 관찰','생물과 환경','여러 가지 기체','기후변화와 우리 생활']},
-    art:{1:['나의 특별한 순간','캐릭터로 펼치는 세상']},
+    art:{1:['나의 특별한 순간','캐릭터로 펼치는 세상','호기심 톡톡 미술']},
     kor:{1:['깊이 있게 읽어요','서로 다른 의견','자세하게 살펴요','뜻을 파악하며 읽어요','말과 글로 전하는 생각','경험을 표현해요'],2:['비교하며 읽어요','우리말 우리글','의견을 모아서','책 속의 길을 따라','오가는 마음','상상의 날개']}
   },
   notice:'선생님이 경기장을 열면, 화면에 나온 참가 코드 4자리를 넣고 들어와요!',
@@ -257,6 +257,8 @@ const SITE={
      tags:['4학년 나의 특별한 순간','혼자 만들고 함께 감상','3D 입체 작품'],how:'기억 카드를 쓰고<br>나만의 섬을 꾸며요',color:'#c93a56',art:'mempiece'},
     {folder:'character-village',sem:1,unit:2,cat:'art',title:'캐릭터 빌리지: 캐릭터로 펼치는 세상',desc:'모든 것이 캐릭터로 살아 있는 마을을 탐험해요. 관찰한 특징으로 나만의 3D 캐릭터를 만들고 축제에서 소개해요!',
      tags:['4학년 캐릭터로 펼치는 세상','혼자 만들고 함께 감상','3D 마을 탐험'],how:'번호를 고르고<br>마을 친구를 관찰해요',color:'#c93d30',art:'charvil'},
+    {folder:'hogisim-art',sem:1,unit:3,cat:'art',title:'호기심 미술 탐험대: 사라진 명작의 비밀',desc:'감상 기록이 사라진 미술관을 탐험해요! 명작을 조사하고 그림 속 세계로 들어가 단서 다섯 개를 찾아 비밀을 풀어요.',
+     tags:['4학년 호기심 톡톡 미술','혼자 하기','3D 미술관 모험'],how:'탐험대원을 만들고<br>안내 로봇에게 말을 걸어요',color:'#bf3d29',art:'hogisim'},
     {folder:'story-detective',sem:1,unit:1,cat:'kor',title:'이야기 탐정단과 글자 도둑',desc:'글자가 사라진 책 속으로 뛰어들어요! 이야기를 짐작하고 인물 관계도를 완성해 글자 도둑을 쫓아요.',
      tags:['4학년 깊이 있게 읽기','모둠 4명·혼자','달리기·추리'],how:'모둠과 탐정을 고르고<br>책을 한 권 펼쳐요',color:'#7a4fb0',art:'storydet'},
     {folder:'opinion-park',sem:1,unit:2,cat:'kor',title:'뚝딱뚝딱 의견 놀이공원',desc:'문 닫은 놀이공원을 되살려요! 편지를 읽고 의견을 모아 놀이 기구를 정한 뒤, 직접 짓고 신나게 타요.',
@@ -321,11 +323,11 @@ const SITE={
      tags:['단체전·개인전','최대 30명','동물 30종'],how:'선생님: 「경기장 열기」<br>친구들: 코드 4자리 넣고 「참가하기」',color:'#3d7bff',art:'snow'},
     {folder:'rune-forest',cat:'multi',title:'룬의 숲 서바이벌',desc:'몰려오는 몬스터를 피해 살아남아요. 레벨업할 때 문제를 맞히면 능력을 2개나 얻어요!',
      tags:['혼자 하기','문제 풀며 성장','학년·과목 선택'],how:'학년·학기·과목을 고르고 시작!<br>맞히면 능력 2개, 틀려도 1개',color:'#2fb36b',art:'rune'},
-    {folder:'winter-safety',cat:'safe',title:'출동! 겨울 안전 대장',desc:'얼음 호수, 자전거길, 우리 집, 놀이터를 지키고 안전 대장 상장을 받아요!',
+    {folder:'winter-safety',cat:'safe',label:'1~2학년 겨울 안전 교육',title:'출동! 겨울 안전 대장',desc:'얼음 호수, 자전거길, 우리 집, 놀이터를 지키고 안전 대장 상장을 받아요!',
      tags:['1, 2학년','겨울방학 안전교육','혼자 하기'],how:'주인공을 고르고<br>마을 네 곳을 지켜요',color:'#2f8fd0',art:'winters'},
-    {folder:'safety-lab',cat:'safe',title:'겨울 안전 연구소',desc:'왜 위험할까? 얼음, 자전거, 난방, 메시지를 실험으로 밝히고 마을 관제실에서 신고를 해결해요!',
+    {folder:'safety-lab',cat:'safe',label:'3~4학년 겨울 안전 교육',title:'겨울 안전 연구소',desc:'왜 위험할까? 얼음, 자전거, 난방, 메시지를 실험으로 밝히고 마을 관제실에서 신고를 해결해요!',
      tags:['3~4학년','겨울방학 안전교육','혼자 하기'],how:'연구실 네 곳에서 실험하고<br>마을 관제실로 가요',color:'#ff7f32',art:'safelab'},
-    {folder:'frost-city',cat:'safe',title:'겨울 도시 수호대',desc:'위험이 괴수가 된 겨울 도시! 안전 행동 카드를 모으고 순서대로 이어 우두머리를 막아요.',
+    {folder:'frost-city',cat:'safe',label:'5~6학년 겨울 안전 교육',title:'겨울 도시 수호대',desc:'위험이 괴수가 된 겨울 도시! 안전 행동 카드를 모으고 순서대로 이어 우두머리를 막아요.',
      tags:['5~6학년','카드 전략','혼자·반 순위'],how:'길을 고르고 카드를 모아<br>구역 네 곳을 되찾아요',color:'#2f55c4',art:'frostc'},
     {folder:'dino-color',cat:'play',title:'알록달록 친구들',desc:'동물을 손가락으로 쓱쓱 칠하면 살아나요! 공룡, 바다, 육지, 하늘, 곤충 마을에서 퍼즐과 짝 찾기도 해요.',
      tags:['유아','색칠·퍼즐·짝 찾기','혼자'],how:'마을을 고르고 색칠, 퍼즐,<br>짝 찾기를 해요',color:'#ff6b4a',art:'dinocol'},
@@ -412,6 +414,7 @@ roboterr:`<img src="./robot-errand/thumb.webp" alt="" style="display:block;width
 fogisle:`<img src="./fog-island/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 storydet:`<img src="./story-detective/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 relay:`<img src="./story-relay/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
+hogisim:`<img src="./hogisim-art/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 charvil:`<img src="./character-village/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 mempiece:`<img src="./memory-pieces/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 polyking:`<img src="./polygon-kingdom/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
@@ -429,7 +432,7 @@ function mkCard(g){const i=ci++,el=document.createElement('article');el.classNam
   if(/^https?:/.test(location.protocol)&&window.QRCode){try{new QRCode(qb,{text:full,width:120,height:120,colorDark:'#2d2a26',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){}}else qb.textContent='QR';
   qb.addEventListener('click',()=>openBig(full,'📱 「'+g.title+'」 찍고 바로 들어가요!'));return el}
 const U=SITE.units||{};
-const uName=g=>{const l=U[g.cat]&&U[g.cat][g.sem];return g.unit&&l&&l[g.unit-1]?`${g.unit}단원 ${l[g.unit-1]}`:''};
+const uName=g=>{const l=U[g.cat]&&U[g.cat][g.sem];return g.label?g.label:g.unit&&l&&l[g.unit-1]?`${g.unit}단원 ${l[g.unit-1]}`:''};
 const ribbon=(el,txt,c)=>{const t=document.createElement('span');t.className='subj';t.style.setProperty('--sc',c);t.textContent=txt;el.prepend(t)};
 const ALL=[];/* {el,g,k,feat} */
 const st={sem:'all',sub:'all',q:'',small:true};
@@ -446,7 +449,7 @@ let featNow=(SITE.featured||[]).filter(byFolder);
 try{const c=localStorage.getItem('hubFeat');if(c!==null)featNow=splitF(c)}catch(e){}
 function drawFeat(){for(let i=ALL.length;i--;)if(ALL[i].feat)ALL.splice(i,1);fg.textContent='';
   featNow.forEach(f=>{const g=byFolder(f),el=mkCard(g),v=SECS[g.cat||'play'];
-    ribbon(el,v.i+' '+v.t+(g.unit?` · ${g.sem}학기 ${g.unit}단원`:''),v.c);fg.append(el);ALL.push({el,g,k:g.cat||'play',feat:true})})}
+    ribbon(el,v.i+' '+v.t+(g.unit?` · ${g.sem}학기 ${g.unit}단원`:g.label?' · '+g.label:''),v.c);fg.append(el);ALL.push({el,g,k:g.cat||'play',feat:true})})}
 drawFeat();
 /* 교과별 칸 */
 const SECEL={},BLOCKS=[];let playGrid=null;
