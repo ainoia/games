@@ -30,8 +30,14 @@ function go(m){if(mode==='color'&&m!=='color')leave();mode=m;for(const k of['tit
 $('#home').innerHTML=ico(I.home,26)+'처음';$('#home').onclick=()=>{S.tap();go('title')};
 $('#toBook').innerHTML=ico(I.book)+'내 그림첩';$('#toPics').innerHTML=ico(I.pic)+'내 도안 불러오기';$('#load').innerHTML=ico(I.pic)+'그림 고르기';$('#paintgo').innerHTML=ico(I.pencil)+'색칠하러 가기';
 $('#toBook').onclick=()=>{S.tap();go('book')};$('#toPics').onclick=()=>{S.tap();go('pics')};
-function title(){const none=!pics.length,on=st.q&&pics.some(p=>p.id===st.pic);$('#msg').textContent=none?'먼저 색칠할 도안을 넣어 주세요.':on&&st.i?`${st.i}문제 풀었어요. 이어서 해요!`:'덧셈 20문제를 풀면 도안이 나타나요!';$('#start').innerHTML=ico(I.pencil,40)+(on&&st.i?'이어서 풀기':'시작하기');$('#start').disabled=none;$('#start').classList.toggle('go',!none);$('#toPics').classList.toggle('go',none);$('#toPics').classList.toggle('y',none);$('#toBook').hidden=!works.length}
+const hasQuiz=()=>Array.isArray(st.q)&&st.q.length===N&&Array.isArray(st.o)&&st.o.length===N&&pics.some(p=>p.id===st.pic);
+function title(){const none=!pics.length,on=hasQuiz();
+  $('#msg').textContent=none?'먼저 색칠할 도안을 넣어 주세요.':on?st.i>=N?'덧셈을 다 풀었어요. 색칠을 시작해요!':st.i?`${st.i}문제 풀었어요. 이어서 하거나 새로 시작해요.`:'이어서 하거나 새로 시작해요.':'덧셈 20문제를 풀면 도안이 나타나요!';
+  $('#start').innerHTML=ico(I.pencil,40)+(on?'이어하기':'새로 시작하기');$('#start').disabled=none;$('#start').classList.toggle('go',!none);$('#newStart').hidden=!on;$('#toPics').classList.toggle('go',none);$('#toPics').classList.toggle('y',none);$('#toBook').hidden=!works.length}
+$('#newStart').innerHTML=ico(I.undo,34)+'새로 시작하기';
 $('#start').onclick=()=>{S.tap();begin()};
+$('#newStart').onclick=()=>{if(!hasQuiz())return;S.tap();dlg('<p>새로 시작할까요?<br>지금 풀고 있는 덧셈만 처음부터 시작해요.<br>내 그림첩과 도안은 그대로 남아요.</p><div class="row"><button class="b" data-x>취소</button><button class="b r" id="confirmFresh">새로 시작하기</button></div>');
+  $('#confirmFresh').onclick=()=>{S.tap();$('#dlg').hidden=true;begin(true)}};
 
 /* ---------- 덧셈 20문제 ---------- */
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -39,11 +45,14 @@ const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i]
 function quiz(){const A=[],B=[];for(let a=1;a<10;a++)for(let b=1;b<10;b++)(a+b>10?B:A).push([a,b]);const pick=(L,n)=>{const o=[],seen=new Set;for(const p of shuf(L)){const k=Math.min(...p)+'+'+Math.max(...p);if(seen.has(k))continue;seen.add(k);o.push(p);if(o.length===n)break}return o};
   const e=pick(A.filter(([a,b])=>a+b>3),8),h=pick(B,12);return[...e.slice(0,4),...shuf([...e.slice(4),...h])]}
 let R=null,ink=[],cur=null,read=null,miss=0,wipes=0,busy=false,keyed=null,penAt=-1e9,padIdle=0;
-async function begin(){if(!st.q||!pics.some(p=>p.id===st.pic)){const n={};works.forEach(w=>n[w.pic]=(n[w.pic]||0)+1);const m=Math.min(...pics.map(p=>n[p.id]||0)),L=pics.filter(p=>(n[p.id]||0)===m);
+async function begin(fresh=false){if(!pics.length)return;
+  if(fresh||!hasQuiz()){const prev=st.pic,n={};works.forEach(w=>n[w.pic]=(n[w.pic]||0)+1);const pool=fresh&&pics.length>1?pics.filter(p=>p.id!==prev):pics,m=Math.min(...pool.map(p=>n[p.id]||0)),L=pool.filter(p=>(n[p.id]||0)===m);
     st={q:quiz(),i:0,pic:L[Math.random()*L.length|0].id,o:shuf([...Array(N).keys()])};keep()}
-  go('math');$('#tiles').innerHTML=Array(N).fill(`<i><svg viewBox="0 0 24 24"><path d="M12 20C2 13 4 5 9 5c2 0 3 2 3 2s1-2 3-2c5 0 7 8-3 15z" fill="#fff"/></svg></i>`).join('');ask();
-  R=await part(st.pic);if(!R){dlg('<p>이 도안 그림을 열지 못했어요.</p><div class="row"><button class="b r" data-x>닫기</button></div>');const p=pics.find(p=>p.id===st.pic);pics=pics.filter(q=>q!==p);st={};keep();go('title');return}
+  const session=st;R=null;busy=false;go('math');$('#tiles').innerHTML=Array(N).fill(`<i><svg viewBox="0 0 24 24"><path d="M12 20C2 13 4 5 9 5c2 0 3 2 3 2s1-2 3-2c5 0 7 8-3 15z" fill="#fff"/></svg></i>`).join('');ask();
+  const partResult=await part(session.pic);if(mode!=='math'||st!==session)return;R=partResult;
+  if(!R){const p=pics.find(p=>p.id===session.pic);pics=pics.filter(q=>q!==p);st={};keep();go('title');dlg('<p>이 도안 그림을 열지 못했어요.</p><div class="row"><button class="b r" data-x>닫기</button></div>');return}
   paintCard();fit()}
+
 function paintCard(){if(!R)return;const c=$('#card canvas'),k=900/R.w;c.width=900;c.height=R.h*k;c.getContext('2d').drawImage(R.line,0,0,900,R.h*k)}
 function ask(){$$('#tiles i').forEach((t,k)=>t.classList.toggle('off',st.o.indexOf(k)<st.i));$('#cnt').innerHTML=st.i>=N?'다 풀었어요!':`<b>${st.i+1}</b> / ${N} 문제`;miss=wipes=0;keyed=null;keys(false);$('#swap').hidden=true;$('#hint').hidden=true;clearInk();if(st.i>=N)return finish();eq()}
 function eq(txt='',cls=''){const[a,b]=st.q[Math.min(st.i,N-1)];$('#eq').innerHTML=`<span class="a">${a}</span>+<span class="c">${b}</span>=<span class="ans ${cls}">${txt}</span>`}
@@ -78,9 +87,9 @@ function keys(on){$('#keys').hidden=!on;pad.style.visibility=on?'hidden':'';$('#
 $('#keys').innerHTML=[1,2,3,4,5,6,7,8,9,0].map(n=>`<button class="b" data-n="${n}">${n}</button>`).join('');
 $('#swap').onclick=()=>{if(busy)return;S.tap();const on=$('#keys').hidden;keyed=on?'':null;clearInk();keys(on)};
 $('#keys').onclick=e=>{const b=e.target.closest('[data-n]');if(!b||busy)return;S.tap();keyed=((keyed||'')+b.dataset.n).replace(/^0+(?=.)/,'').slice(-2);read=keyed;eq(keyed);$('#ok').disabled=false;$('#ok').classList.add('go')};
-$('#ok').onclick=()=>{if(busy||read==null)return;const[a,b]=st.q[st.i],v=+read;$('#ok').classList.remove('go');
-  if(v===a+b){busy=true;eq(v,'ok');S.ok();$('#ok').disabled=true;$('#hint').hidden=true;const t=$$('#tiles i')[st.o[st.i]];t.classList.add('off');const r=t.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,14);say('맞았어요!');st.i++;keep();$('#cnt').innerHTML=`<b>${st.i}</b>조각 열었어요`;setTimeout(()=>{busy=false;if(mode==='math')ask()},1050);return}
-  miss++;S.no();busy=true;eq(v,'no');setTimeout(()=>{busy=false;if(mode!=='math')return;clearInk();say('구슬을 보고 다시 써 봐요');hint(a,b,miss)},650)};
+$('#ok').onclick=()=>{if(busy||read==null)return;const session=st,[a,b]=st.q[st.i],v=+read;$('#ok').classList.remove('go');
+  if(v===a+b){busy=true;eq(v,'ok');S.ok();$('#ok').disabled=true;$('#hint').hidden=true;const t=$$('#tiles i')[st.o[st.i]];t.classList.add('off');const r=t.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,14);say('맞았어요!');st.i++;keep();$('#cnt').innerHTML=`<b>${st.i}</b>조각 열었어요`;setTimeout(()=>{if(st!==session)return;busy=false;if(mode==='math')ask()},1050);return}
+  miss++;S.no();busy=true;eq(v,'no');setTimeout(()=>{if(st!==session)return;busy=false;if(mode!=='math')return;clearInk();say('구슬을 보고 다시 써 봐요');hint(a,b,miss)},650)};
 
 /* 구슬 힌트. 1: 두 수를 따로 보여 준다. 2부터: 구슬을 옮겨 10을 먼저 채운다 */
 let hintN=0;
@@ -97,7 +106,9 @@ function hint(a,b,lv){const me=++hintN,H=$('#hint');H.hidden=false;const up=H.of
   for(let i=0;i<mv;i++)run(()=>{const e=q(lo-1-i),[x,y]=pos(big,hi+i);e.style.transform=`translate(${x}px,${y}px)`;S.bead(i)},1300+i*420);
   run(()=>{p.textContent=a+b>10?`10이 되었어요! 10이랑 ${lo-mv}은 얼마일까요?`:a+b===10?'한 판이 꽉 찼어요. 모두 몇 개일까요?':'모두 몇 개인지 세어 봐요.'},1700+mv*420)}
 
-async function finish(){busy=true;if(!R)R=await part(st.pic);setTimeout(()=>{busy=false;if(mode!=='math'||!R)return;const c=$('#open canvas'),k=1000/R.w;c.width=1000;c.height=R.h*k;c.getContext('2d').drawImage(R.line,0,0,1000,R.h*k);$('#open').hidden=false;S.yay();for(let i=0;i<4;i++)setTimeout(()=>burst(innerWidth*(.2+.2*i),innerHeight*.35,26),i*170)},500)}
+async function finish(){const session=st;busy=true;const r=R||await part(session.pic);if(st!==session||mode!=='math')return;
+  setTimeout(()=>{if(st!==session||mode!=='math')return;busy=false;if(!r)return;const c=$('#open canvas'),k=1000/r.w;c.width=1000;c.height=r.h*k;c.getContext('2d').drawImage(r.line,0,0,1000,r.h*k);$('#open').hidden=false;S.yay();for(let i=0;i<4;i++)setTimeout(()=>{if(st===session&&mode==='math')burst(innerWidth*(.2+.2*i),innerHeight*.35,26)},i*170)},500)}
+
 $('#paintgo').onclick=()=>{S.tap();const w={key:'w:'+Date.now(),pic:st.pic,paint:null,thumb:null,t:Date.now(),done:false};works.unshift(w);st={};keep();openWork(w)};
 
 /* ---------- 색칠하기 ---------- */

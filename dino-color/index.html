@@ -184,13 +184,16 @@ const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Mat
 const COL=['#f0402f','#ff8a1f','#ffd21f','#8fd13a','#2f9e4a','#5cc8f2','#2f6be0','#9a5be0','#ff7fb0','#8d5a34'],RB=10,ER=11;
 const HUES=Array.from({length:12},(_,i)=>`hsl(${i*30},92%,${i>1&&i<6?48:58}%)`);
 const NAMES=['빨강','주황','노랑','연두','초록','하늘','파랑','보라','분홍','갈색','무지개','지우개'];
-let noise=null;const pats=new Map();
-/* 크레파스 결: 같은 자리는 늘 같은 결이라 여러 번 문질러도 뭉개지지 않는다 */
-function crayon(c){if(pats.has(c))return pats.get(c);const n=192,t=mk(n,n),x=t.getContext('2d',{willReadFrequently:true});
-  if(!noise){noise=new Float32Array(n*n);const r=new Float32Array(n*n).map(()=>Math.random());for(let y=0;y<n;y++)for(let i=0;i<n;i++){const a=(p,q)=>r[((y+q+n)%n)*n+(i+p+n)%n];noise[y*n+i]=(a(0,0)*2+a(1,0)+a(0,1)+a(1,1)+a(2,1)+a(-1,1))/7}}
-  x.fillStyle=c;x.fillRect(0,0,n,n);const d=x.getImageData(0,0,n,n),a=d.data;for(let i=0;i<n*n;i++){const v=noise[i],k=v>.64?.3:v>.56?.13:v<.36?-.05:0;for(let j=0;j<3;j++){const o=a[i*4+j];a[i*4+j]=k>0?o+(255-o)*k:o*(1+k)}}
-  x.putImageData(d,0,0);const p=g.createPattern(t,'repeat');pats.set(c,p);return p}
-const paintOf=i=>crayon(i<20?COL[i]:HUES[i-20]);
+/* 크레파스 색을 픽셀로 만든다. 다른 캔버스의 CanvasPattern이나 색 읽기 결과에 의존하지 않는다. */
+const TEX=192,tilesOfColor=new Map();let noise=null;
+function colorRGB(i){if(i<20){const c=COL[i]||COL[0];return [1,3,5].map(k=>parseInt(c.slice(k,k+2),16))}
+  const h=i-20,l=h>1&&h<6?.48:.58,c=(1-Math.abs(2*l-1))*.92,x=c*(1-Math.abs((h/2)%2-1)),m=l-c/2;
+  return [[c,x,0],[x,c,0],[0,c,x],[0,x,c],[x,0,c],[c,0,x]][Math.floor(h/2)%6].map(v=>Math.round((v+m)*255))}
+function crayonTile(i){if(tilesOfColor.has(i))return tilesOfColor.get(i);
+  if(!noise){noise=new Float32Array(TEX*TEX);const a=new Float32Array(TEX*TEX).map(()=>Math.random());for(let y=0;y<TEX;y++)for(let x=0;x<TEX;x++){const at=(u,v)=>a[((y+v+TEX)%TEX)*TEX+(x+u+TEX)%TEX];noise[y*TEX+x]=(at(0,0)*2+at(1,0)+at(0,1)+at(-1,0)+at(0,-1)+at(-1,-1))/7}}
+  const rgb=colorRGB(i),tile=new Uint8ClampedArray(TEX*TEX*3);
+  for(let j=0;j<noise.length;j++){const v=noise[j],k=v>.64?.3:v>.56?.13:v<.36?-.05:0;for(let n=0;n<3;n++)tile[j*3+n]=k>0?rgb[n]+(255-rgb[n])*k:rgb[n]*(1+k)}
+  tilesOfColor.set(i,tile);return tile}
 
 /* ---------- 도안과 칸 ---------- */
 const MW=1000,MH=760,STEP=12,RES=1.2;
@@ -204,33 +207,84 @@ function prep(D){if(D.map)return;const M=D.map=new Uint8Array(MW*MH),t=DRAW[D.id
   D.reg=Array.from({length:n},(_,i)=>({k:i+1,pts:[],box:[1e4,1e4,0,0]}));
   for(let y=0,i=0;y<MH;y++)for(let q=0;q<MW;q++,i++)if(M[i]){const p=D.reg[M[i]-1],b=p.box;if(q<b[0])b[0]=q;if(q>b[2])b[2]=q;if(y<b[1])b[1]=y;if(y>b[3])b[3]=y;if(q%STEP===6&&y%STEP===6)p.pts.push(q,y)}
   D.reg=D.reg.filter(p=>p.pts.length);D.at={};D.reg.forEach(p=>D.at[p.k]=p)}
-function maskOf(D,p){if(p.mask)return p.mask;const b=p.box,w=b[2]-b[0]+1,h=b[3]-b[1]+1,c=mk(w,h),x=c.getContext('2d'),I=x.createImageData(w,h);for(let y=0;y<h;y++)for(let q=0;q<w;q++)if(D.map[(y+b[1])*MW+q+b[0]]===p.k)I.data[(y*w+q)*4+3]=255;x.putImageData(I,0,0);return p.mask=c}
-const dropMasks=D=>D.reg&&D.reg.forEach(p=>p.mask=null);
 function hitAt(D,x,y){x=Math.round(x);y=Math.round(y);return x<0||y<0||x>=MW||y>=MH?null:D.at[D.map[y*MW+x]]||null}
 function hitNear(D,x,y,m){let p=hitAt(D,x,y);if(p)return p;for(const r of[.35,.7,1])for(let a=0;a<8;a++){p=hitAt(D,x+Math.cos(a*PI/4)*r*m,y+Math.sin(a*PI/4)*r*m);if(p)return p}return null}
 
 /* ---------- 색칠한 그림 ----------
    art: {c: 칠한 색만 있는 그림, m: {칸 번호: 어디까지 칠했는지(점마다 색 번호+1)}} */
 const newArt=()=>({c:null,m:{}}),painted=a=>!!(a&&a.c);
-function paper(art){if(!art.c)art.c=mk(MW*RES,MH*RES);if(!art.x){art.x=art.c.getContext('2d');art.x.setTransform(RES,0,0,RES,0,0)}return art.x}
+function paper(art){if(!art.c)art.c=mk(MW*RES,MH*RES);if(!art.x){art.x=art.c.getContext('2d',{willReadFrequently:true})}return art.x}
 const marks=(art,p)=>{let m=art.m[p.k];if(!m||m.length!==p.pts.length/2)m=art.m[p.k]=new Uint8Array(p.pts.length/2);return m};
 const cover=(art,p)=>{const m=art.m[p.k];if(!m)return 0;let n=0;for(const v of m)if(v)n++;return n/m.length};
-let tmp=null,tx2=null;
-/* 칸 모양대로 오려서 얹는다. x0..y1은 바뀌는 자리만 */
-function stamp(D,art,p,op,draw,x0,y0,x1,y1){const b=p.box;x0=Math.max(b[0],Math.floor(x0));y0=Math.max(b[1],Math.floor(y0));x1=Math.min(b[2]+1,Math.ceil(x1));y1=Math.min(b[3]+1,Math.ceil(y1));if(x1<=x0||y1<=y0)return;
-  if(!tmp){tmp=mk(MW*RES,MH*RES);tx2=tmp.getContext('2d')}const t=tx2;t.setTransform(1,0,0,1,0,0);t.globalCompositeOperation='source-over';const X=Math.floor(x0*RES),Y=Math.floor(y0*RES),w=Math.ceil(x1*RES)-X,h=Math.ceil(y1*RES)-Y;
-  t.save();t.beginPath();t.rect(X,Y,w,h);t.clip();t.clearRect(X,Y,w,h);t.setTransform(RES,0,0,RES,0,0);t.lineCap=t.lineJoin='round';draw(t);t.globalCompositeOperation='destination-in';t.drawImage(maskOf(D,p),b[0],b[1]);t.restore();
-  const c=paper(art);c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation=op;c.drawImage(tmp,X,Y,w,h,X,Y,w,h);c.restore()}
-function rub(D,art,p,x0,y0,x1,y1,ci,r){stamp(D,art,p,ci===ER?'destination-out':'source-over',t=>{t.strokeStyle=ci===ER?'#000':paintOf(ci);t.lineWidth=r*2;t.beginPath();t.moveTo(x0,y0);t.lineTo(x1+.01,y1);t.stroke()},Math.min(x0,x1)-r,Math.min(y0,y1)-r,Math.max(x0,x1)+r,Math.max(y0,y1)+r);
+/* 갤럭시탭 등에서도 같은 칠이 보이도록 도안의 칸 지도와 RGBA 픽셀을 직접 사용한다.
+   현재 그림 하나만 픽셀 버퍼로 유지하고, 실제 변경된 사각형만 화면용 캔버스에 반영한다. */
+let pixelOwner=null,pixelBuffer=null;
+function pixelData(art){
+  if(pixelOwner===art&&pixelBuffer)return pixelBuffer;
+  const fresh=!art.c,c=paper(art);pixelBuffer=fresh?c.createImageData(art.c.width,art.c.height):c.getImageData(0,0,art.c.width,art.c.height);pixelOwner=art;return pixelBuffer}
+function dirtyArt(art,x0,y0,x1,y1){const q=art.dirty;art.dirty=q?[Math.min(q[0],x0),Math.min(q[1],y0),Math.max(q[2],x1),Math.max(q[3],y1)]:[x0,y0,x1,y1]}
+function stamp(D,art,p,ci,x0,y0,x1,y1,r,fill=false){
+  const b=p.box,pad=r+1,
+    X=Math.max(0,Math.floor(Math.max(b[0],fill?b[0]:Math.min(x0,x1)-pad)*RES)),
+    Y=Math.max(0,Math.floor(Math.max(b[1],fill?b[1]:Math.min(y0,y1)-pad)*RES)),
+    X1=Math.min(Math.ceil(MW*RES),Math.ceil(Math.min(b[2]+1,fill?b[2]+1:Math.max(x0,x1)+pad)*RES)),
+    Y1=Math.min(Math.ceil(MH*RES),Math.ceil(Math.min(b[3]+1,fill?b[3]+1:Math.max(y0,y1)+pad)*RES));
+  if(X1<=X||Y1<=Y)return;
+  const I=pixelData(art),a=I.data,w=I.width,dx=x1-x0,dy=y1-y0,l=dx*dx+dy*dy||1,erase=ci===ER,tile=erase?null:crayonTile(ci),rr=r+.5/RES,inner=Math.max(0,r-.5/RES),rr2=rr*rr,inner2=inner*inner;
+  let changed=false;
+  for(let y=Y;y<Y1;y++){const v=(y+.5)/RES,iy=Math.min(MH-1,Math.floor(v)),row=iy*MW,ty=iy%TEX*TEX;
+    for(let x=X;x<X1;x++){const u=(x+.5)/RES,ix=Math.min(MW-1,Math.floor(u));if(D.map[row+ix]!==p.k)continue;
+      const j=(y*w+x)*4,old=a[j+3]/255;if(fill&&old===1||erase&&old===0)continue;
+      let A=1;if(!fill){const t=clamp(((u-x0)*dx+(v-y0)*dy)/l,0,1),xx=u-x0-dx*t,yy=v-y0-dy*t,d2=xx*xx+yy*yy;if(d2>=rr2)continue;if(d2>inner2)A=clamp((rr-Math.sqrt(d2))*RES,0,1)}
+      if(erase){a[j+3]=Math.round(a[j+3]*(1-A));if(!a[j+3])a[j]=a[j+1]=a[j+2]=0}
+      else{const k=(ty+ix%TEX)*3;
+        if(fill){for(let n=0;n<3;n++)a[j+n]=a[j+n]*old+tile[k+n]*(1-old);a[j+3]=255}
+        else if(A>=1||old===0){a[j]=tile[k];a[j+1]=tile[k+1];a[j+2]=tile[k+2];a[j+3]=Math.round(A*255)}
+        else{const o=old*(1-A),alpha=A+o;for(let n=0;n<3;n++)a[j+n]=(tile[k+n]*A+a[j+n]*o)/alpha;a[j+3]=Math.round(alpha*255)}}
+      changed=true
+    }}
+  if(changed){paper(art).putImageData(I,0,0,X,Y,X1-X,Y1-Y);dirtyArt(art,X,Y,X1,Y1)}}
+function rub(D,art,p,x0,y0,x1,y1,ci,r){stamp(D,art,p,ci,x0,y0,x1,y1,r);
   const m=marks(art,p),dx=x1-x0,dy=y1-y0,l=dx*dx+dy*dy||1,P=p.pts,v=ci===ER?0:ci+1;for(let i=0;i<P.length;i+=2){const t=clamp(((P[i]-x0)*dx+(P[i+1]-y0)*dy)/l,0,1),u=P[i]-x0-dx*t,w=P[i+1]-y0-dy*t;if(u*u+w*w<r*r)m[i/2]=v}}
-function fillRest(D,art,p,ci){const b=p.box;stamp(D,art,p,'destination-over',t=>{t.fillStyle=paintOf(ci);t.fillRect(b[0],b[1],b[2]-b[0]+1,b[3]-b[1]+1)},...b.map((v,i)=>v+(i>1?1:0)));const m=marks(art,p);for(let i=0;i<m.length;i++)if(!m[i])m[i]=ci+1}
+function fillRest(D,art,p,ci){stamp(D,art,p,ci,0,0,0,0,0,true);const m=marks(art,p);for(let i=0;i<m.length;i++)if(!m[i])m[i]=ci+1}
+/* 예전 색칠 오류로 색은 비었는데 기록만 남은 도안은 기록한 칸의 색으로 복원한다. */
+function recoverBlank(D,art){if(!painted(art)||!Object.values(art.m).some(m=>m.some(v=>v)))return false;
+  const I=pixelData(art),a=I.data;if(a.some((v,i)=>i%4===3&&v>0))return false;
+  const gw=Math.ceil(MW/STEP),gh=Math.ceil(MH/STEP),gk=new Uint8Array(gw*gh),gc=new Uint8Array(gw*gh);
+  for(const p of D.reg){const m=art.m[p.k];if(!m)continue;for(let i=0;i<m.length;i++)if(m[i]){const k=Math.floor(p.pts[i*2]/STEP)+Math.floor(p.pts[i*2+1]/STEP)*gw;gk[k]=p.k;gc[k]=m[i]}}
+  for(let y=0;y<I.height;y++){const iy=Math.min(MH-1,Math.floor((y+.5)/RES)),row=iy*MW,gr=Math.floor(iy/STEP)*gw;
+    for(let x=0;x<I.width;x++){const ix=Math.min(MW-1,Math.floor((x+.5)/RES)),k=gr+Math.floor(ix/STEP);if(!gc[k]||D.map[row+ix]!==gk[k])continue;
+      const tile=crayonTile(gc[k]-1),t=((iy%TEX)*TEX+ix%TEX)*3,j=(y*I.width+x)*4;a[j]=tile[t];a[j+1]=tile[t+1];a[j+2]=tile[t+2];a[j+3]=255}}
+  paper(art).putImageData(I,0,0);dirtyArt(art,0,0,I.width,I.height);return true}
 function mainColor(art,p){const a=art.m[p.k];if(!a)return-1;const n={};let b=-1,m=0;for(const v of a)if(v){n[v]=(n[v]||0)+1;if(n[v]>m){m=n[v];b=v-1}}return b}
 /* 미리 칠한 공룡: 칸 번호 차례대로 색 번호 */
-function demoArt(D,cols){prep(D);const art=newArt();D.reg.forEach(p=>fillRest(D,art,p,cols[p.k-1]??cols[0]));dropMasks(D);return art}
+function demoArt(D,cols){prep(D);const art=newArt();D.reg.forEach(p=>fillRest(D,art,p,cols[p.k-1]??cols[0]));return art}
 
 /* ---------- 공룡 그리기 ---------- */
-/* 멈춘 도안. 색은 곱하기로 얹어 까만 선이 그대로 보인다 */
-function flat(c,D,art){if(!D.base)return;c.drawImage(D.base,0,0,MW,MH);if(painted(art)){c.save();c.globalCompositeOperation='multiply';c.drawImage(art.c,0,0,MW,MH);c.restore()}}
+/* 선과 색을 소프트웨어에서 직접 합성한다. 검은 선을 살리고 GPU의 multiply/destination-in에 의존하지 않는다. */
+let merged=null;
+function mergedArt(D,art){
+  const w=art.c.width,h=art.c.height;
+  if(!merged||merged.art!==art||merged.D!==D){
+    const c=mk(w,h),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(D.base,0,0,w,h);
+    let base;try{base=x.getImageData(0,0,w,h)}catch(_){merged=null;return null}
+    if(!base.data.some((v,i)=>i%4===3&&v>0)){merged=null;return null}
+    merged={D,art,c,x,base:base.data,out:x.createImageData(w,h)};art.dirty=[0,0,w,h]
+  }
+  if(art.dirty){
+    const m=merged,[X,Y,X1,Y1]=art.dirty,a=pixelData(art).data,b=m.base,o=m.out.data;
+    for(let y=Y;y<Y1;y++)for(let i=(y*w+X)*4,e=(y*w+X1)*4;i<e;i+=4){
+      const A=a[i+3]/255,B=b[i+3]/255;
+      if(!A){o[i]=b[i];o[i+1]=b[i+1];o[i+2]=b[i+2];o[i+3]=b[i+3];continue}
+      if(B===1){for(let k=0;k<3;k++)o[i+k]=b[i+k]*(1-A+A*a[i+k]/255);o[i+3]=255;continue}
+      const alpha=A+B*(1-A);for(let k=0;k<3;k++)o[i+k]=(A*(1-B)*a[i+k]+B*(1-A)*b[i+k]+A*B*a[i+k]*b[i+k]/255)/alpha;o[i+3]=Math.round(alpha*255)
+    }
+    m.x.putImageData(m.out,0,0,X,Y,X1-X,Y1-Y);art.dirty=null
+  }
+  return merged.c
+}
+function flat(c,D,art){if(!D.base)return;if(painted(art)){const im=mergedArt(D,art);if(im){c.drawImage(im,0,0,MW,MH);return}}
+  c.drawImage(D.base,0,0,MW,MH);if(painted(art))c.drawImage(art.c,0,0,MW,MH)}
 const Q=.72;
 function bake(D,art,q=Q){prep(D);const c=mk(MW*q,MH*q),x=c.getContext('2d');x.scale(q,q);flat(x,D,art);return{c,ec:D.eyes.map(e=>{const p=hitNear(D,e[0],e[1]-e[2]-9,20),k=p?mainColor(art,p):-1;return k<0?'#fff':k<20?COL[k]:HUES[k-20]})}}
 /* 한 장을 세로로 나눠 꼬리는 살랑, 머리는 끄덕이고, 배 아래는 다리마다 기울여 걷는다
@@ -276,7 +330,7 @@ async function loadAll(){await dbReady;const ks=await tx('readonly',s=>s.getAllK
   }catch(e){}}
   town.sort((a,b)=>a.key<b.key?-1:1);if(mode==='pick'||mode==='hub')go(mode);took=true;if(mode!=='title')thawWorks()}
 let took=false;
-async function thawWorks(){const v=vil;for(const D of KIN[v.id]){const w=kept[D.id];if(!w||painted(works[D.id]))continue;const im=await pic(w.u);if(vil!==v)return;if(!im||painted(works[D.id])||kept[D.id]!==w)continue;const a=newArt();for(const k in w.m)a.m[k]=w.m[k].slice();const x=paper(a);x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(im,0,0);x.restore();works[D.id]=a;if(cur===D&&mode==='color'&&!live){art=a;progress();dirty=true}}if(vil===v&&mode==='pick')cards()}
+async function thawWorks(){const v=vil;for(const D of KIN[v.id]){const w=kept[D.id];if(!w||painted(works[D.id]))continue;const im=await pic(w.u);if(vil!==v)return;if(!im||painted(works[D.id])||kept[D.id]!==w)continue;const a=newArt();for(const k in w.m)a.m[k]=w.m[k].slice();const x=paper(a);x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(im,0,0);x.restore();works[D.id]=a;if(cur===D&&mode==='color'&&!live){art=a;recoverBlank(D,art);progress();dirty=true}}if(vil===v&&mode==='pick')cards()}
 /* 마을에 들어가기: 다른 마을의 큰 그림은 내려놓는다 */
 function enterVill(v){if(v!==vil){for(const D of kin()){delete works[D.id];D.map=null;D.reg=null;D.at=null}cur=null;art=null;vil=v;foods=[];night=false;nk=0}
   $('#egg').innerHTML=eggSvg(v.id==='dino');need(v.id);go('hub');if(took)thawWorks();(async()=>{for(const D of KIN[v.id]){await load(D);if(vil!==v)return;if(mode==='pick')cards()}})()}
@@ -350,7 +404,7 @@ function cards(){const P=$('#pick');if(P.dataset.v!==vil.id){P.dataset.v=vil.id;
 $('#pick').onclick=e=>{const b=e.target.closest('.card');if(b){audio();S.pop();openColor(byId(b.dataset.id))}};
 
 /* ---------- 색칠하기 ---------- */
-function openColor(D){if(!D.base){load(D).then(()=>{if(D.base&&vil.id===D.v&&(mode==='pick'||mode==='puzzle'))openColor(D)});return}if(cur&&cur!==D)dropMasks(cur);cur=D;prep(D);art=works[D.id]||(works[D.id]=newArt());live=null;$('#color').classList.remove('live');setColor(ci);go('color');progress();if(!lastCi)used.clear()}
+function openColor(D){if(!D.base){load(D).then(()=>{if(D.base&&vil.id===D.v&&(mode==='pick'||mode==='puzzle'))openColor(D)});return}cur=D;prep(D);art=works[D.id]||(works[D.id]=newArt());recoverBlank(D,art);live=null;$('#color').classList.remove('live');setColor(ci);go('color');progress();if(!lastCi)used.clear()}
 const used=new Set;
 function setColor(i){ci=i;if(i!==ER)lastCi=i;document.querySelectorAll('#pal button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
 $('#pal').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;audio();idle=0;setColor(+b.dataset.i);S.pick(ci)});
