@@ -12,7 +12,7 @@
   var BASE=new URL('./',me?me.src:'https://ainoia.github.io/games/').href,HUB=W.__baeumHub||BASE,K=W.__baeumGameKey||location.pathname.replace(/\/(index\.html)?$/,'').split('/').pop();
 
   /* 게임 설명 버튼 (guide.js) */
-  (function(){var g=D.createElement('script');g.src=BASE+'guide.js'+(K==='meokbit-studio'?'?v=meokbit-20261228':['angle-kingdom','sentence-detective','starlight-library'].includes(K)?'?v=three-games-20261228-r2':'');(D.head||R).appendChild(g)})();
+  (function(){var g=D.createElement('script');g.src=BASE+'guide.js'+(K==='art4-2-7-dancheong'?'?v=dancheong-v3-20261229':K==='meokbit-studio'?'?v=meokbit-20261228':['angle-kingdom','sentence-detective','starlight-library'].includes(K)?'?v=three-games-20261228-r2':'');(D.head||R).appendChild(g)})();
 
   /* ---------- 시간 멈추기 ---------- */
   var nST=W.setTimeout.bind(W),nCT=W.clearTimeout.bind(W),nSI=W.setInterval.bind(W),nRA=W.requestAnimationFrame.bind(W),nCR=W.cancelAnimationFrame.bind(W),nPN=performance.now.bind(performance),nDN=Date.now.bind(Date);
@@ -89,6 +89,7 @@
    'opinion-park':{bg:'#fffdf6',bd:'4px solid #26324f',ink:'#26324f',tt:'#e2402a',p:'background:#e2402a;color:#fff;border:0;box-shadow:0 5px 0 #a32716',b:'background:#fff;border:2px solid #9fabc6',ic:'#1f8fb5',r:18},
    'story-detective':{bg:'#fbf3df',bd:'4px solid #33405a',ink:'#33251f',tt:'#c9402b',p:'background:#c9402b;color:#fff;border:0;box-shadow:0 5px 0 #86230f',b:'background:#fff;border:2px solid #c8ad7c',ic:'#7a4fb0',r:16},
    'story-relay':{bg:'#17493a',bd:'4px solid #ffd95a',ink:'#fff',tt:'#ffe48a',p:'background:#ffd23f;color:#20432f;border:0',b:'background:#f3ead0;color:#20432f;border:0',ic:'#20432f',r:14,v:'rgba(6,24,18,.66)'}};
+  TH['art4-2-7-dancheong']={bg:'#f8e8c9',bd:'4px solid #af8b55',ink:'#28584d',tt:'#2c5747',p:'background:#f3ca76;color:#362614;border:2px solid #a97b3b',b:'background:#fff2dc;border:2px solid #b89a61',ic:'#28584d',r:16,v:'rgba(7,27,22,.79)'};
   TH['starlight-library']={bg:'#fff9e9',bd:'4px solid #2d6570',ink:'#18363a',tt:'#2d6570',p:'background:#2d6570;color:#fff;border:2px solid #b89153;box-shadow:0 4px 0 #18363a',b:'background:#fff9e9;border:2px solid #dbcba8',ic:'#2d6570',r:18,v:'rgba(20,45,49,.72)'};
   TH['angle-kingdom']={bg:'#fff8e8',bd:'5px solid #75421e',ink:'#4f2e16',tt:'#a14a27',p:'background:#9b5a28;color:#fff;border:3px solid #75421e;box-shadow:0 5px 0 #603718',b:'background:#fff8e8;border:2px solid #ad8050',ic:'#75421e',r:18,v:'rgba(52,31,18,.68)'};
   TH['sentence-detective']={bg:'#fff9e9',bd:'4px solid #345848',ink:'#234c45',tt:'#345848',p:'background:#345848;color:#fff;border:2px solid #b89153;box-shadow:0 4px 0 #213e34',b:'background:#fff;border:2px solid #b89153',ic:'#345848',r:18,v:'rgba(23,62,56,.68)'};
