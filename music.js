@@ -13,6 +13,7 @@
   var OWN='imaginary-creature-lab angle-kingdom sentence-detective starlight-library hogisim-art byeolharang climate-machine decimal-fishing dongne drop-kingdom eco-guardian gas-balloon graph-truck gyoryu kkoma-museum magnet-lab nanum pair-cards rule-temple sandeul-village sketch10 sky-architect star-explorer'.split(' ');
 
   var SONG={
+  'lumi-village':{n:'햇살 공방',bpm:82,m:8,tr:0,l:'box',l2:'fl',ac:'arp',dr:'',pad:1,ch:'C Em Am F Dm C F G Am F Em C Dm F G C',a:"e2 z g a2 e2|B2 d2 g4|c2 e2 a2 g2|f3 e c4|a2 f2 d2 f2|e3 g c'4|a2 g2 f2 c2|d2 B2 G4",b:"a2 e2 c2 e2|f2 z a c'4|b2 g2 e2 g2|c'3 b g4|f2 d2 a2 f2|a3 c' f4|g2 d2 B2 d2|c6 z2"},
   'meokbit-studio':{n:'먹빛 공방',bpm:76,m:8,tr:0,l:'plk',l2:'fl',ac:'arp',dr:'soft',
     ch:'C Am F C G Am F C Am F C G F Am G C',
     a:"c2 g2 a2 g2|e2 d2 c3 z|F2 c2 d2 e2|g2 e2 d3 z|G2 d2 e2 g2|a2 e2 c3 z|f2 e2 d2 G2|c6 z2",
@@ -293,7 +294,7 @@
    'fog-island':zero('fogisland.snd'),'gold-city':zero('goldcity.snd'),'town-meeting':zero('townhall.snd'),'rune-forest':zero('rune-snd'),'frost-city':zero('fc-snd'),
    'magic-island':txt('#bSnd',/켜기/),'village-solver':function(){return!!js('village-solver-v1').mute},'winter-safety':function(){return js('winter-safety-v1').snd===false}}[K]||function(){return false};
   /* menu.js를 쓰지 않는 게임의 일시정지 창: 보이면 음악도 멈춘다 */
-  var HOLD={'magic-island':'#pause','village-solver':'#menu'}[K],PREF='baeum-music',LOUD=/^(meokbit-studio|story-detective|opinion-park|fog-island|robot-errand|book-studio|memory-tower|chalk-school|letter-island|shadow-theater|heart-train|lantern-forest|book-path|rewind-school|story-relay|town-meeting)$/.test(K)?.19:.25;
+  var HOLD={'magic-island':'#pause','village-solver':'#menu'}[K],PREF='baeum-music',LOUD=/^(lumi-village|meokbit-studio|story-detective|opinion-park|fog-island|robot-errand|book-studio|memory-tower|chalk-school|letter-island|shadow-theater|heart-train|lantern-forest|book-path|rewind-school|story-relay|town-meeting)$/.test(K)?.19:.25;
   var ac=null,out=null,src=null,busy=false,touched=false,btn=null;
   var on=function(){return!!HOLD||ls(PREF)!=='0'};
   function want(){if(D.hidden||!on()||MUTE())return false;if(HOLD){var h=D.querySelector(HOLD);if(h&&h.getClientRects().length)return false}return true}

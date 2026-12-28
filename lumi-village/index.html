@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>빛의 마을 ― 별빛 축제</title>
+<script>window.__baeumGameKey='lumi-village';window.__baeumFixedToolbar=true;window.__baeumHub='https://ainoia.github.io/games/';</script>
+<script src="../menu.js"></script>
+<style>
+:root{--ink:#302936;--muted:#75685e;--wood:#80533c;--cream:#fff9ea;--gold:#f4c76d;--teal:#216e6c;--night:#252945;--border:#e5d3b6;--village:url('village.webp');--studio:url('workshop.webp');--culture:url('culture.webp')}
+*{box-sizing:border-box}body{margin:0;background:#e9ddc6;color:var(--ink);font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;font-size:16px}button,input,select,textarea{font:inherit}button{cursor:pointer;touch-action:manipulation;border:1px solid #d7c4a7;border-radius:12px;padding:10px 15px;background:#fffaf0;color:var(--ink);font-weight:700;min-height:44px}button:hover{filter:brightness(.98)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f5c34a;outline-offset:2px}button:disabled{opacity:.45;cursor:default}.primary{background:#216e6c;color:white;border-color:#216e6c;box-shadow:0 3px 0 #174f4e}.gold{background:#f8ce76;color:#523b26;border-color:#dfb75b;box-shadow:0 3px 0 #a77934}.selected{outline:3px solid #237b76;outline-offset:1px;background:#dff3e9}.quiet{background:#f4ead8;color:#745a45}.small{font-size:14px;padding:7px 10px;min-height:40px}.danger{color:#9c383b}.header{height:66px;background:#fff9ec;border-bottom:2px solid #d8bea0;display:flex;align-items:center;padding:0 20px;position:sticky;top:0;z-index:10;box-shadow:0 3px 12px #50351b13}.brand{font-weight:900;color:#76503b;font-size:20px;display:flex;align-items:center;gap:10px;white-space:nowrap}.brand i{width:28px;height:28px;display:inline-block;transform:rotate(45deg);border:2px solid #98704e;background:conic-gradient(#ffb66a,#95d1c2,#7f9cdd,#df87ab,#ffb66a);border-radius:5px;box-shadow:inset 0 0 0 3px #fff8}.shell{max-width:1500px;margin:auto;padding:20px}.card{background:var(--cream);border:1px solid var(--border);border-radius:19px;padding:20px;box-shadow:0 4px 16px #77533813}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}.stack{display:grid;gap:12px}.muted{color:var(--muted);font-size:14px}.eyebrow{color:#896342;font-size:13px;font-weight:800;letter-spacing:.03em}h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,3vw,42px);line-height:1.22}h2{font-size:23px}h3{font-size:18px}p{line-height:1.65}.hero{min-height:calc(100dvh - 66px);position:relative;background:linear-gradient(90deg,#181e35c9,#26273566 48%,#282b3b0d),var(--village) center/cover;display:flex;align-items:center;padding:clamp(22px,6vw,95px)}.heroBox{max-width:500px;color:#fff;display:grid;gap:18px}.heroBox h1{font-size:clamp(42px,7vw,86px);letter-spacing:-.06em;line-height:1.04;text-shadow:0 3px 20px #171b2e}.heroBox h1 span{display:block;color:#ffe2a3;font-size:.59em;letter-spacing:-.025em;margin-top:14px}.heroBox p{font-size:18px;max-width:400px}.titleActions{display:flex;flex-wrap:wrap;gap:12px}.titleActions button{font-size:18px;padding:15px 32px}.pill{background:#f2e4c9;color:#71513a;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:800}.progress{height:9px;background:#e4d7bd;border-radius:9px;overflow:hidden}.progress b{display:block;height:100%;background:#4e9a84;transition:width .3s}.mapLayout{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:16px}.mapCard{padding:0;overflow:hidden}.map{aspect-ratio:16/9;position:relative;overflow:hidden;background:var(--village) center/100% 100% no-repeat;isolation:isolate}.map::before{content:"";position:absolute;inset:0;background:var(--tint,transparent);pointer-events:none;mix-blend-mode:multiply;z-index:1}.map button.hot{position:absolute;z-index:4;transform:translate(-50%,-50%);white-space:nowrap;background:#fff7e5ee;border:2px solid #a37842;box-shadow:0 4px 12px #2b1c1b55;font-size:14px;padding:8px 12px}.map button.hot.active{background:#ffdc83;box-shadow:0 0 0 4px #fff7ae80,0 5px 12px #3e302966;animation:breathe 2.4s infinite}.map .locked{filter:grayscale(.7);opacity:.72}.loc{display:grid;gap:7px;font-size:14px}.chapter{display:flex;gap:12px;align-items:center;text-align:left;background:#fdf6e6;padding:11px}.chapter .num{width:39px;height:39px;display:grid;place-items:center;border-radius:12px;background:#e4d1a8;color:#694b30;flex:none}.chapter.active{border:2px solid #cd9c3f;background:#fff0c6}.chapter.done .num{background:#d3e8d9;color:#216e6c}.chapter span:last-child{line-height:1.35}.chapter b{display:block}.chapter small{font-size:12px;color:#7b6d5c}.hide{display:none!important}.scenehead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.dialogue{border-left:4px solid #e1af50;background:#fff4d7;border-radius:12px;padding:13px 16px;display:grid;gap:4px}.dialogue b{color:#805e37}.dialogue p{font-size:16px}.labLayout{display:grid;grid-template-columns:230px minmax(0,1fr) 280px;gap:14px}.labNav{display:grid;gap:8px;align-content:start}.labNav button{text-align:left}.labNav button.done:after{content:" ✓";color:#237b76}.labCanvas{width:100%;display:block;background:#202d3e;border-radius:13px;aspect-ratio:720/440}.controls{display:grid;gap:13px;align-content:start}.controls label{font-weight:700;font-size:14px;display:grid;gap:7px}.range{display:flex;align-items:center;gap:8px}.range input{width:100%;accent-color:var(--teal)}.range output{min-width:43px;text-align:right;font-variant-numeric:tabular-nums}.choice{display:flex;gap:7px;flex-wrap:wrap}.choice button{min-height:42px;padding:8px 11px}.notice{background:#e5f1e6;border:1px solid #b5d4bc;border-radius:11px;padding:12px;color:#2d634f;font-size:14px;line-height:1.5}.tip{background:#f3e5cd;padding:12px;border-radius:11px;font-size:14px;line-height:1.5}.planGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.planBanner{height:245px;background:var(--studio) center/cover;border-radius:15px;position:relative;overflow:hidden}.planBanner div{position:absolute;bottom:0;left:0;right:0;padding:15px;color:white;background:linear-gradient(transparent,#211d29d9)}.examples{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.example{background:#efdfbd;border-radius:14px;padding:8px;text-align:center}.example canvas{display:block;width:100%;aspect-ratio:1;background:radial-gradient(#fffdf0,#eddaac);border-radius:10px}.example button{margin-top:5px;width:100%}input[type=text],textarea,select{border:1px solid #cdb893;background:#fffdf8;border-radius:9px;padding:10px 12px;color:#302936;width:100%;min-height:44px}textarea{resize:vertical;min-height:75px}.editor{display:grid;grid-template-columns:230px minmax(0,1fr) 255px;gap:12px;align-items:start}.pane{padding:14px;display:grid;gap:12px}.toolgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.toolgrid button{padding:8px;min-height:42px;font-size:14px}.templates{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:266px;overflow:auto;padding:4px}.templates button{display:grid;justify-items:center;gap:3px;min-height:62px;padding:4px;font-size:11px}.templates canvas{width:35px;height:35px}.mobileTools{display:none}.workbench{display:grid;gap:10px;padding:12px;background:#b78758;border:1px solid #8b5d37;border-radius:16px;box-shadow:inset 0 0 20px #73492433}.canvaswrap{position:relative;background:repeating-linear-gradient(0deg,#fffcf2,#fffcf2 44px,#f3e9d8 45px,#fff9eb 46px);border:4px solid #e2c69e;border-radius:12px;overflow:hidden}.artCanvas{width:100%;aspect-ratio:1;display:block;touch-action:none;cursor:crosshair;max-height: min(62vh,650px);object-fit:contain}.previewCanvas{width:100%;aspect-ratio:1.8;display:block;border-radius:10px;background:#e8d7af}.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.swatch{min-height:32px;height:32px;min-width:0;padding:0;border:2px solid #fff7;box-shadow:0 1px 3px #2b1e3255;border-radius:8px}.swatch.selected{outline:2px solid #216e6c}.editor .shadeLabel{font-size:13px;color:#76674f;font-weight:700}.editor .toolHint{color:#fff5d8;background:#89613f;padding:8px 10px;border-radius:9px;font-size:13px}.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.gallery .card{padding:14px}.gallery canvas{width:100%;aspect-ratio:1;background:radial-gradient(#fffdf7,#d9c8a6);border-radius:12px}.modal{position:fixed;inset:0;background:#1d2039aa;z-index:10000;display:grid;place-items:center;padding:15px}.modal .card{max-width:550px;width:100%;max-height:90dvh;overflow:auto}.numberGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#305e54;color:#fff;border-radius:14px;padding:12px 20px;z-index:10002;box-shadow:0 4px 16px #0004;text-align:center;max-width:90%;font-weight:700;pointer-events:none}.tabs{display:flex;flex-wrap:wrap;gap:8px}.divider{border:0;border-top:1px solid #e5d4b6;width:100%;margin:0}.status{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.book{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.book article{display:grid;gap:10px}.lockNote{background:#ede5d6;color:#8a7c67;border-radius:12px;padding:12px}.footer{padding:16px;text-align:center;font-size:12px;color:#796955}.obs{font-weight:800;color:#216e6c}.hintPulse{animation:breathe 2s infinite}@keyframes breathe{50%{filter:brightness(1.08);box-shadow:0 0 0 5px #ffdc8370}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:1100px){.labLayout{grid-template-columns:175px minmax(0,1fr)}.labLayout>.controls{grid-column:2}.labNav{grid-row:span 2}.editor{grid-template-columns:185px minmax(0,1fr)}.editor>.rightPane{grid-column:1/-1;grid-template-columns:repeat(2,1fr)}.mapLayout{grid-template-columns:minmax(0,1fr) 250px}.artCanvas{max-height:none}}
+@media(max-width:700px){.mobileTools{display:grid;gap:7px}.mobileTools .swatches{grid-template-columns:repeat(8,1fr)}.mobileTools .toolgrid{grid-template-columns:repeat(3,1fr)}.mobileTools .toolgrid button{min-height:40px}.leftPane{scroll-margin-top:100px}.header{height:94px;align-items:flex-end;padding:0 13px 10px}.brand{font-size:17px}.shell{padding:10px}.hero{min-height:calc(100dvh - 94px);padding:24px;background:linear-gradient(0deg,#181e35b8,#191c31a6),var(--village) center/cover}.mapLayout,.planGrid,.labLayout,.editor{grid-template-columns:1fr}.map{aspect-ratio:16/9}.map button.hot{font-size:11px;padding:5px 6px;min-height:35px}.mapLayout aside{order:-1}.labNav{grid-row:auto;display:grid;grid-template-columns:repeat(3,1fr);padding:9px}.labNav button{padding:6px;min-height:46px;font-size:12px}.labLayout>.controls{grid-column:auto}.labLayout>.card{padding:12px}.editor>.rightPane{grid-column:auto;grid-template-columns:1fr 1fr}.editor .leftPane{grid-template-columns:1fr;order:1}.editor .rightPane{order:2}.workbench{order:0}.templates{grid-template-columns:repeat(5,1fr);max-height:150px}.artCanvas{max-height:none}.scenehead{align-items:flex-start}.scenehead h2{font-size:19px}.card{padding:14px}.mapCard{padding:0}.examples{grid-template-columns:repeat(3,1fr)}.planBanner{height:190px}.status .pill{font-size:12px}.toolgrid{grid-template-columns:repeat(4,1fr)}.toolgrid button{font-size:12px;padding:5px}.row{gap:7px}.swatches{grid-template-columns:repeat(4,1fr)}}
+
+.labLayout{grid-template-columns:190px minmax(0,1fr) 270px;align-items:start}
+.labScene{min-width:0;padding:12px;gap:10px}
+.labCanvas{width:100%;aspect-ratio:18/11;box-shadow:0 4px 14px #3b2d2250;background:#203c36}
+.labObservation{min-height:48px;background:#f7eddb;border:1px solid #dfcba9;color:#5c4936;font-weight:600;line-height:1.45}
+.pathToggle{display:flex;align-items:center;flex-wrap:wrap;gap:7px;font-size:13px;color:#725c42;cursor:pointer}
+.pathToggle input{width:19px;height:19px;accent-color:#216e6c}
+.pathToggle small{font-size:12px;font-weight:400;color:#8a795f}
+.labDiscovery{grid-column:2/-1;margin-top:0}
+@media(max-width:1100px){.labLayout{grid-template-columns:160px minmax(0,1fr)}.labLayout>.controls{grid-column:2}.labNav{grid-row:span 3}.labDiscovery{grid-column:2}}
+@media(max-width:700px){.labLayout{grid-template-columns:minmax(0,1fr);gap:10px}.labNav{grid-row:auto;padding:7px!important}.labNav button{min-height:42px;padding:5px 4px;font-size:12px}.labLayout>.controls,.labDiscovery{grid-column:1}.labScene{padding:8px!important}.labScene .labObservation{padding:9px;font-size:14px}.pathToggle small{display:block;width:100%;padding-left:28px}.labLayout .controls{gap:9px}}
+.templateChoose{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.templateChoose button{display:grid;justify-items:center;gap:4px;padding:8px;min-width:0;text-align:center;font-size:13px;line-height:1.25}
+.templateChoose canvas{display:block;width:100%;max-width:100px;aspect-ratio:1;background:#fcf5e6;border-radius:8px}
+.blankChoice{width:100%;display:flex;align-items:center;gap:12px;text-align:left;min-height:82px;background:#e0f4e9;border:2px solid #218378;border-radius:13px;padding:12px}
+.blankChoice .blankPaper{flex:none;background:#fffdf4;border:2px dashed #b1b9a5;border-radius:7px;width:52px;height:52px;display:grid;place-items:center;font-size:27px}
+.blankChoice small{display:block;font-weight:500;color:#3e655c;margin-top:4px}
+.artModeBar{display:flex;align-items:center;gap:8px;justify-content:space-between;background:#f9efd9;border-radius:10px;padding:8px 10px;flex-wrap:wrap}
+.artModeBar strong{font-size:15px;color:#725438}.artModeBar button{flex:none;min-height:42px}
+.freePaper{background:#fffdf5}.freePaper .artCanvas{max-height:none}
+.mobileBrush{display:none}
+@media(max-width:700px){.mobileBrush{display:flex;align-items:center;gap:8px;background:#f7e7cc;border-radius:8px;padding:6px 10px}.mobileBrush input{flex:1;min-width:0}.mobileBrush output{min-width:30px;text-align:right}.templateChoose{gap:6px}.templateChoose button{font-size:12px}.blankChoice{min-height:76px}}
+ .previewControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;color:#fffaf0}
+.previewControls label{display:grid;gap:4px;min-width:0}
+.previewControls label span{display:flex;align-items:center;justify-content:space-between;gap:6px;white-space:nowrap;font-weight:700;font-size:14px}
+.previewControls output{font-size:13px;color:#fff3bf;white-space:nowrap}.previewControls input{width:100%;min-width:0;min-height:32px}
+.previewGuide{margin:0;padding:9px 10px;background:#6e492c77;border-radius:8px;color:#fff6df;font-size:13px;line-height:1.5}
+
+.lampDialogue{margin-bottom:14px}.lampStudyGrid,.lampEditorGrid{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:14px;align-items:start}
+.lampScene{aspect-ratio:900/660;overflow:hidden;border-radius:13px;background:var(--studio) center/cover;box-shadow:inset 0 0 25px #37242577}
+.lampScene canvas{display:block;width:100%;height:100%;aspect-ratio:900/660}
+.lampChoice,.lampMaterialRow,.lampTools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.lampTools{grid-template-columns:repeat(4,minmax(0,1fr))}.lampChoice button,.lampMaterialRow button{font-size:14px;padding:8px 5px;min-height:46px}
+.lampLightPresets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.lampLightPresets button{display:flex;align-items:center;justify-content:flex-start;gap:7px;padding:9px 5px;font-size:13px;min-height:44px;line-height:1.25}.lampLightPresets i{width:19px;height:19px;border:1px solid #65574388;flex:none;border-radius:50%;box-shadow:0 1px 3px #6d573a40}
+.lampWorkbench .artCanvas{max-height:none;display:block;aspect-ratio:1;width:100%;touch-action:none}
+.lampWorkTitle{font-weight:800;color:white}.lampSwatches{grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.lampBrushRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-radius:10px;background:#f9edd4;padding:8px}
+.lampCustomColor{display:grid;gap:4px;font-weight:700;font-size:13px;align-items:center;justify-items:center;min-width:68px}.lampCustomColor input{width:52px;min-height:30px}
+.lampSlider{display:grid;gap:5px;min-width:0}.lampSlider span{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:700}.lampSlider input{width:100%;min-width:0;min-height:33px}
+.lampOptions{display:grid;gap:9px;background:#f6e7c9;padding:11px;border:1px solid #d7c5a7;border-radius:10px;color:#574634}.lampOptions summary{cursor:pointer;font-weight:800;padding:2px 0}.lampOptions[open] .choice,.lampOptions[open] .lampSlider{margin-top:10px}
+.lampToggleRow{display:grid;grid-template-columns:1fr 1fr;gap:7px}.lampFormGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.lampFormGrid button{display:grid;justify-items:center;gap:6px;min-width:0;padding:7px;font-size:13px}.lampFormGrid canvas,.lampMini{background:radial-gradient(ellipse,#544251,#232438);border-radius:10px}.lampFormGrid canvas{width:100%;max-width:130px;aspect-ratio:1}.lampFormGrid small{font-size:11px}.lampMini canvas{display:block;width:100%;max-width:300px;aspect-ratio:1;margin:auto}
+
+@media(max-width:820px){.lampStudyGrid,.lampEditorGrid{grid-template-columns:minmax(0,1fr)}.lampLiveCard{margin-top:0}.lampWorkbench{padding:10px}.lampLightPresets button{min-height:44px}}
+@media(max-width:400px){.lampTools{grid-template-columns:repeat(2,minmax(0,1fr))}.lampChoice button,.lampMaterialRow button,.lampTools button{font-size:12px;padding:6px 3px}.lampLightPresets button{font-size:12px;gap:4px}.lampLightPresets i{width:16px;height:16px}.lampSwatches{gap:5px}.lampFormGrid{gap:5px}}
+
+.villageScene{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:2}
+.exhibitCrop{position:relative;width:100%;overflow:hidden;border-radius:14px;background-image:var(--village);background-size:var(--crop-bg-size);background-position:var(--crop-bg-pos);background-repeat:no-repeat;isolation:isolate;border:1px solid #d3b78c}
+.exhibitCrop:before{content:"";position:absolute;inset:0;background:var(--tint,transparent);mix-blend-mode:multiply;z-index:1;pointer-events:none}
+.exhibitCrop canvas{display:block;width:100%;height:100%;position:absolute;inset:0;z-index:2}
+
+.villageLight{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;mix-blend-mode:multiply;z-index:2}
+.villageScene{z-index:3}.exhibitCrop canvas.exhibitLight{mix-blend-mode:multiply;z-index:2}.exhibitCrop canvas:not(.exhibitLight){z-index:3}
+.standSunControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+.standSunControls label{display:grid;gap:5px;min-width:0}.standSunControls label span{display:flex;justify-content:space-between;gap:5px;font-size:14px;font-weight:700;white-space:nowrap}
+.standSunControls output{font-size:13px;color:#80613d}.standSunControls input{width:100%;min-width:0;min-height:32px}
+.outdoorWorkList{display:grid;gap:8px}.outdoorWorkList button{display:flex;align-items:center;gap:12px;text-align:left;min-height:65px}.outdoorWorkList canvas{width:64px;height:64px;background:#f4e6c7;border-radius:8px}.outdoorWorkList small{display:block;color:#74634b;font-size:12px;margin-top:5px}
+/* 6차시 - 빛 문화 탐방과 축제 만들기 */
+.festivalShell{max-width:1360px;margin:0 auto}
+.festivalSceneGrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.85fr);gap:14px;align-items:start}
+.festivalTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.festivalTabs button{display:grid;gap:3px;text-align:left;min-width:0;min-height:68px;padding:10px;font-size:15px;line-height:1.3}
+.festivalTabs small{font-size:12px;color:#6e5b47;font-weight:600}
+.festivalCulture{position:relative;aspect-ratio:2/1;isolation:isolate;overflow:hidden;border-radius:14px;background:var(--culture) center top/100% 300% no-repeat,#17354f}
+.festivalCulture[data-event="1"]{background-position:center center}
+.festivalCulture[data-event="2"]{background-position:center bottom}
+.festivalCulture canvas{width:100%;height:100%;position:absolute;inset:0;display:block}
+.festivalCulture[data-event="1"] canvas{mix-blend-mode:screen}
+.festivalSource{font-size:12px;line-height:1.5;color:#655749;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.festivalSource a{color:#216e6c;font-weight:700;text-underline-offset:3px}
+.festivalChoices{display:flex;flex-wrap:wrap;gap:7px}
+.festivalChoices button{flex:1 1 auto;min-height:44px;min-width:72px}
+.festivalPalette{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.festivalPalette button{min-width:0;padding:6px 2px;display:grid;justify-items:center;gap:5px;font-size:12px;min-height:56px}
+.festivalPalette i{width:24px;height:24px;display:block;border-radius:50%;border:1px solid #57433444;box-shadow:0 1px 5px #795e3840}
+.festivalBoard{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(285px,.8fr);gap:14px;align-items:start}
+.festivalMap{position:relative;aspect-ratio:1672/941;background:var(--village) center/100% 100%;border-radius:12px;overflow:hidden;isolation:isolate}
+.festivalMap::before{content:"";position:absolute;inset:0;background:var(--tint,#343f7b9c);mix-blend-mode:multiply;pointer-events:none;z-index:1}
+.festivalMap canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.festivalMap canvas.festivalSun{mix-blend-mode:multiply}
+.festivalMap canvas.festivalMain{z-index:3}
+.festivalMapPin{position:absolute;z-index:4;transform:translate(-50%, -50%);padding:4px 8px!important;min-height:29px!important;min-width:29px!important;font-size:12px!important;border:1px solid #d7bc8d!important;box-shadow:0 2px 6px #211e2580;border-radius:18px!important;white-space:nowrap;background:#fff3dc!important}
+.festivalMapPin.chosen{background:#ffda77!important;outline:2px solid #ffffff;box-shadow:0 0 16px #ffd76c}
+.festivalMapPin.built:not(.chosen){background:#ddf5e6!important}
+.festivalSlotGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.festivalSlotGrid button{text-align:left;min-width:0;min-height:53px;display:grid;gap:3px;line-height:1.35;font-size:14px}
+.festivalSlotGrid small{color:#675442;font-size:12px;font-weight:600}
+.festivalGoals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.festivalGoal{display:grid;gap:3px;background:#f3ead7;border:1px solid #e1d1b1;border-radius:10px;padding:8px;text-align:center;font-size:13px}
+.festivalGoal.complete{background:#e1f2e8;border-color:#a4cbb6;color:#285a49}
+.festivalClose{aspect-ratio:1.8;position:relative;isolation:isolate;background-image:var(--village);background-size:var(--crop-bg-size);background-position:var(--crop-bg-pos);border-radius:10px;overflow:hidden}
+.festivalClose::before{content:"";position:absolute;inset:0;background:#343f7b9c;mix-blend-mode:multiply;pointer-events:none}
+.festivalClose canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+.festivalFinal{background:linear-gradient(130deg,#253447,#253b3b);color:#fff3d9;padding:20px;border-radius:16px;box-shadow:0 7px 18px #44352536;text-align:center}
+@keyframes festivalIgnite{from{opacity:0}to{opacity:1}}
+#finalFestMapScene{animation:festivalIgnite 1.2s ease-out both}
+@media(prefers-reduced-motion:reduce){#finalFestMapScene{animation:none}}
+.festivalFinal h2{color:#ffda81;margin:5px 0;font-size:clamp(25px,4vw,44px)}
+.festivalFinal p{line-height:1.6;margin:.5em 0;color:#f4ebdb}
+.festivalReport{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.festivalReport>div{min-width:0;padding:12px;border:1px solid #e4d7be;border-radius:12px;background:#fcf7ec;line-height:1.5;overflow-wrap:anywhere}
+.festivalPlan{display:grid;gap:8px}
+.festivalPlan input,.festivalPlan textarea,#festivalArtSelect{width:100%;max-width:100%;min-width:0}
+.festivalBuildStatus{color:#43685e;font-size:14px;font-weight:700;line-height:1.5}
+.festivalNote{padding:10px;border-radius:9px;background:#f8eed7;color:#5e4a37;font-size:14px;line-height:1.5}
+.festivalCardArt{width:100%;aspect-ratio:2;display:block;border-radius:10px;overflow:hidden;background:var(--culture) center top/100% 300%}
+@media(max-width:850px){.festivalSceneGrid,.festivalBoard{grid-template-columns:minmax(0,1fr)}.festivalReport{grid-template-columns:minmax(0,1fr)}.festivalTabs button{font-size:13px;padding:8px;min-height:58px}.festivalShell{padding:10px}}
+@media(max-width:520px){.festivalTabs{gap:5px}.festivalTabs button{min-height:61px;font-size:12px;padding:6px}.festivalTabs small{font-size:11px}.festivalSlotGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.festivalMapPin{padding:2px 4px!important;font-size:10px!important;min-height:24px!important;min-width:24px!important}.festivalGoals{gap:4px}.festivalGoal{font-size:12px;padding:6px 3px}.festivalPalette{gap:5px}.festivalPalette button{font-size:11px}.festivalCulture{border-radius:10px}.festivalFinal{padding:12px}}
+
+
+.culturePlayback{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.culturePlayback button{min-height:44px}
+.cultureLiveState{font-size:13px;font-weight:700;color:#46675e;line-height:1.4}
+.cultureObservation{margin-top:8px;border-top:1px solid #dfcea9;padding-top:8px;color:#1f6056;font-weight:700}
+@media(max-width:520px){.culturePlayback{justify-content:space-between}.culturePlayback button{min-height:44px;flex:1}.cultureLiveState{font-size:12px}}
+</style></head><body><header class="header"><div class="brand" onclick="home()" role="button" tabindex="0"><i></i> 빛의 마을 <span id="studentBadge"></span></div></header><main id="app"></main><div id="overlay"></div><div id="toast" class="toast hide" role="status"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), app=$('#app'), clone=x=>JSON.parse(JSON.stringify(x)), clamp=(n,a,b)=>Math.max(a,Math.min(b,n)), uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='lumi-village-v1:', defaults=()=>({version:1,seen:false,discovered:[],plan:null,works:[],placements:{},coins:0,level:1,done:[false,false,false,false,false,false],festival:null,draft:null,lampStudy:null,lampPlan:null,lamps:[],lampDraft:null,lampFreeDraft:null,lampPlacements:{}});
+let student=null,S=null,screen='title',toastTimer,saveTimer,paused=false,free=false;
+function read(n){try{let data=JSON.parse(localStorage.getItem(KEY+n));if(!data)return null;let out={...defaults(),...data};out.done=Array.from({length:6},(_,i)=>!!data.done?.[i]);return out}catch{return null}}
+function save(){if(!student||!S)return;try{localStorage.setItem(KEY+student,JSON.stringify(S))}catch(e){toast('저장 공간이 부족해요. 작품을 줄여 주세요.');console.error(e)}}
+function update(){clearTimeout(saveTimer);saveTimer=setTimeout(save,160)}
+window.addEventListener('pagehide',save); document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+window.addEventListener('baeum-menu-open',()=>{paused=true;save()});window.addEventListener('baeum-menu-close',()=>paused=false);
+function toast(t){let el=$('#toast');el.textContent=t;el.classList.remove('hide');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.add('hide'),2600)}
+let fx;function sfx(ok=false){if(paused)return;try{if(localStorage.getItem('baeum-music')==='0')return;fx??=new AudioContext();if(fx.state!=='running')fx.resume();[0,...(ok?[4,7]:[])].forEach((n,i)=>{let o=fx.createOscillator(),g=fx.createGain(),t=fx.currentTime+i*.075;o.type='sine';o.frequency.value=523.25*2**(n/12);g.gain.setValueAtTime(.055,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(fx.destination);o.start(t);o.stop(t+.2)})}catch{}}
+function modal(content){$('#overlay').innerHTML='<div class="modal"><section class="card stack" role="dialog" aria-modal="true">'+content+'</section></div>'}
+function closeModal(){$('#overlay').innerHTML=''}
+function setScreen(name,html){if(screen==='cultureTour')stopFestivalAnimation();screen=name;app.innerHTML=html;$('#studentBadge').innerHTML=student?' <span class="pill">'+student+'번</span>':'';window.scrollTo(0,0)}
+function shell(html){return '<div class="shell">'+html+'</div>'}
+function head(title,subtitle,back='home()'){return '<div class="scenehead"><div><div class="eyebrow">'+subtitle+'</div><h2>'+title+'</h2></div><button onclick="'+back+'">← 마을</button></div>'}
+function title(){student=null;S=null;setScreen('title','<section class="hero"><div class="heroBox"><span class="eyebrow" style="color:#ffe3a4">4학년 미술 · 빛으로 담는 보물</span><h1>빛의 마을<span>별빛 축제</span></h1><p>잠든 공방의 문을 열고, 햇살을 담은 작품으로 마을을 밝혀요.</p><div class="titleActions"><button class="gold" onclick="choose(false)">공방 열기 · 이어하기</button><button onclick="choose(true)">새로 시작하기</button></div><p style="font-size:13px;color:#f6e6c9">1~6차시 · 빛 실험, 공방 창작과 별빛 축제</p></div></section>')}
+function choose(fresh){modal('<div class="row between"><h2>나의 공방 찾기</h2><button onclick="closeModal()">닫기</button></div><p>출석번호를 골라 주세요. 각 번호의 작품과 진행 기록은 이 기기에 저장돼요.</p><div class="numberGrid">'+Array.from({length:25},(_,i)=>'<button onclick="selectStudent('+(i+1)+','+fresh+')">'+(i+1)+(read(i+1)?' <small style="color:#25866d">●</small>':'')+'</button>').join('')+'</div>')}
+function selectStudent(n,fresh){let old=read(n);if(fresh&&old){modal('<h2>'+n+'번 공방을 새로 열까요?</h2><p>기존 작품과 진행 기록이 지워져요.</p><div class="row"><button class="danger" onclick="start('+n+',true)">기록 지우고 시작</button><button onclick="choose(true)">취소</button></div>');return}start(n,false)}
+function start(n,fresh){student=n;S=fresh?defaults():read(n)||defaults();save();closeModal();sfx();if(!S.seen){modal('<span class="eyebrow">오래된 공방에 도착했어요</span><h2>루미아 마을에 온 걸 환영해!</h2><p>예전에는 해마다 마을 사람들의 자랑과 소중한 추억을 빛으로 표현하는 축제가 열렸어. 지금은 공방이 잠들어 있어.</p><div class="dialogue"><b>루미 · 반딧불 안내자</b><p>공방의 새 주인인 네가 빛의 비밀을 발견해 줘. 그런 다음 네가 만든 선캐처로 거리를 다시 밝히자!</p></div><button class="gold" onclick="S.seen=true;save();closeModal();home()">공방의 문 열기</button>')}else home()}
+// Map image coordinates: each panel follows the *inside* edge of its real window.
+// Indices are retained so old saved exhibitions remain in the same building.
+const MAP_W=1672,MAP_H=941;
+let timeMode=1,sunAngle=55;
+const spots=[
+ {name:'공방 창문',quad:[[248,626],[394,597],[394,704],[249,740]],crop:[203,515,249,270]},
+ {name:'마을 카페',quad:[[549,359],[666,336],[666,413],[548,439]],crop:[515,295,190,183]},
+ {name:'꽃집',quad:[[788,320],[898,297],[898,371],[789,398]],crop:[755,256,190,185]},
+ {name:'도서관',quad:[[1003,288],[1077,273],[1077,334],[1003,351]],crop:[976,227,150,170]},
+ {name:'공방 작은 창문',quad:[[140,650],[225,631],[227,749],[142,770]],crop:[96,537,200,246]},
+ {name:'햇살 광장 전시대',kind:'stand',gx:775,gy:626,width:104,height:130,crop:[610,447,385,342],ground:[[710,513],[990,475],[960,558],[923,595],[900,647],[922,708],[888,771],[670,831],[700,760],[720,710],[701,635]]},
+ {name:'별빛 정원 전시대',kind:'stand',gx:1374,gy:234,width:66,height:82,crop:[1249,108,262,233],ground:[[1195,173],[1320,151],[1518,157],[1626,184],[1602,271],[1512,313],[1337,325],[1250,291],[1203,263]]}
+];
+const villageArtCache=new Map();
+function mapTint(mode=timeMode){return ['#f3dba745','transparent','#ef9c6055','#343f7b9c'][mode]}
+function alphaBounds(c){
+ let w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,x0=w,y0=h,x1=-1,y1=-1;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>25){if(x<x0)x0=x;if(y<y0)y0=y;if(x>x1)x1=x;if(y>y1)y1=y}
+ return x1<0?null:{x:x0,y:y0,w:x1-x0+1,h:y1-y0+1,data:d,stride:w}
+}
+function villageArt(w){
+ // Cached by the artwork's actual saved data, so moving the sun slider does not re-read every pixel.
+ let old=villageArtCache.get(w.id);
+ if(old&&old.work===w)return old;
+ let c=document.createElement('canvas');c.width=c.height=400;drawArt(c,w);
+ let a=alphaBounds(c);let r={work:w,c,a};if(villageArtCache.size>16)villageArtCache.clear();villageArtCache.set(w.id,r);return r
+}
+function paneDimensions(quad){
+ let [a,b,c,d]=quad;return{w:Math.hypot(b[0]-a[0],b[1]-a[1]),h:Math.hypot(d[0]-a[0],d[1]-a[1])}
+}
+function topAttachment(a,f){
+ let tx=Math.round(a.x+(a.w-1)*f),best=null;
+ for(let d=0;d<a.w;d++){for(let xx of [tx-d,tx+d]){if(xx<a.x||xx>=a.x+a.w)continue;for(let yy=a.y;yy<a.y+a.h;yy++){if(a.data[(yy*a.stride+xx)*4+3]>80){best=[xx,yy];break}}if(best)break}if(best)break}
+ return best||[a.x+a.w*.5,a.y]
+}
+function fitHangingArtwork(w,p){
+ let src=villageArt(w);if(!src.a)return null;
+ let {a}=src,{w:pw,h:ph}=paneDimensions(p.quad);
+ const foreshorten=.91,scale=Math.min(pw*.84/(a.w*foreshorten),ph*.80/a.h);
+ let dw=a.w*foreshorten*scale,dh=a.h*scale,left=(pw-dw)/2,top=.10*ph+(ph*.80-dh)*.32;
+ return{...src,pw,ph,dw,dh,left,top,attach:[.28,.72].map(f=>{let pt=topAttachment(a,f);return[left+(pt[0]-a.x)/a.w*dw,top+(pt[1]-a.y)/a.h*dh]})}
+}
+function clipQuad(x,q){x.beginPath();q.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.clip()}
+function drawVillageWindow(x,w,p,mode=timeMode,angle=sunAngle){
+ let fit=fitHangingArtwork(w,p);if(!fit)return;
+ let {c,a,pw,ph,dw,dh,left,top,attach}=fit,q=p.quad,[tl,tr,,bl]=q;
+ x.save();clipQuad(x,q);
+ // Affine plane of the window: both horizontal edges lean with the building.
+ x.transform((tr[0]-tl[0])/pw,(tr[1]-tl[1])/pw,(bl[0]-tl[0])/ph,(bl[1]-tl[1])/ph,tl[0],tl[1]);
+ // An actual hanger, not a floating sticker. Keep all pixels inside the glass.
+ let nighttime=mode===3;
+ x.lineWidth=Math.max(1,pw*.008);x.strokeStyle=nighttime?'#4d4144bd':'#6c4b2ec7';x.beginPath();
+ for(let [u,v] of attach){x.moveTo(pw*.5,2.8);x.lineTo(u,v)}
+ x.stroke();x.fillStyle=nighttime?'#6d5749':'#9c7249';x.beginPath();x.arc(pw*.5,3,Math.max(1.3,pw*.012),0,Math.PI*2);x.fill();
+ // Subtle contact shadow and warm ambient colour, applied to the displayed artwork only.
+ x.save();x.shadowOffsetX=1.0;x.shadowOffsetY=2.0;x.shadowBlur=2.4;x.shadowColor='rgba(54,35,20,.37)';
+ x.globalAlpha=nighttime?.65:mode===2?.91:.94;
+ if('filter'in x)x.filter=nighttime?'brightness(.56) saturate(.69)':mode===2?'brightness(.92) saturate(.88) sepia(.12)':'brightness(1.03) saturate(.87) sepia(.065)';
+ x.drawImage(c,a.x,a.y,a.w,a.h,left,top,dw,dh);x.restore();
+ // The soft reflection follows the same glass plane and is masked to the real artwork.
+ if(!nighttime){
+  let glint=document.createElement('canvas');glint.width=glint.height=400;
+  let gx=glint.getContext('2d');let t=clamp((angle-10)/80,0,1),pos=-80+t*510;
+  let g=gx.createLinearGradient(pos-90,0,pos+95,170);g.addColorStop(0,'rgba(255,244,212,0)');g.addColorStop(.47,'rgba(255,250,232,.08)');g.addColorStop(.53,'rgba(255,250,232,.20)');g.addColorStop(.67,'rgba(255,250,232,.035)');g.addColorStop(1,'rgba(255,244,212,0)');
+  gx.fillStyle=g;gx.fillRect(0,0,400,400);
+  // Clip the reflection to the artwork's alpha, without adding another copy of the design.
+  gx.globalCompositeOperation='destination-in';gx.drawImage(c,0,0);
+  x.save();x.globalAlpha=.92;x.globalCompositeOperation='screen';x.drawImage(glint,a.x,a.y,a.w,a.h,left,top,dw,dh);x.restore()
+ }
+ x.restore()
+}
+// ---- Outdoor sun-catcher stands (real vertical-to-floor ray projection) ----
+// The stand's plane and its ground plane share one simple 3D oblique camera.
+// Coordinates are in the same units as the original 1672 x 941 village painting.
+let sunHeight=45;
+const standOpticalCache=new Map();
+function isStand(p){return p?.kind==='stand'}
+function standGeometry(p,angle=sunAngle,elevation=sunHeight){
+ const az=(clamp(angle,10,90)-50)*.55*Math.PI/180,theta=clamp(elevation,30,75)*Math.PI/180;
+ const cot=1/Math.tan(theta),rayU=Math.sin(az)*cot,rayD=Math.cos(az)*cot;
+ const point=(u,d,z)=>[p.gx+u+.25*d,p.gy-.14*u+.54*d-z];
+ const project=(u,d,z)=>point(u+z*rayU,d+z*rayD,0);
+ return{point,project,rayU,rayD,theta}
+}
+function standFit(w,p){
+ let src=villageArt(w);if(!src.a)return null;let a=src.a;
+ let maxW=p.width*.77,maxH=p.height*.60,foreshorten=.92,scale=Math.min(maxW/(a.w*foreshorten),maxH/a.h);
+ let dw=a.w*foreshorten*scale,dh=a.h*scale,left=-dw/2,top=p.height*.82-(maxH-dh)*.24;
+ let attach=[.27,.73].map(f=>{let pt=topAttachment(a,f);return[left+(pt[0]-a.x)/a.w*dw,top-(pt[1]-a.y)/a.h*dh]});
+ return{...src,dw,dh,left,top,attach}
+}
+function opticalStandArt(w){
+ let old=standOpticalCache.get(w.id);if(old?.work===w)return old.c;
+ let c=document.createElement('canvas');c.width=c.height=400;drawArt(c,w,true);
+ if(standOpticalCache.size>18)standOpticalCache.clear();standOpticalCache.set(w.id,{work:w,c});return c
+}
+function standMembers(p){
+ let u=p.width/2,h=p.height,t=Math.max(5,p.width*.072),dep=t*.93,fw=t*2.4,fd=p.width*.30,bh=Math.max(3,t*.68);
+ return [
+  {u0:-u-fw/2,u1:-u+fw/2,d0:-fd/2,d1:fd/2,z0:0,z1:bh},
+  {u0:u-fw/2,u1:u+fw/2,d0:-fd/2,d1:fd/2,z0:0,z1:bh},
+  {u0:-u-t/2,u1:-u+t/2,d0:-dep/2,d1:dep/2,z0:bh,z1:h},
+  {u0:u-t/2,u1:u+t/2,d0:-dep/2,d1:dep/2,z0:bh,z1:h},
+  {u0:-u-t*1.01,u1:u+t*1.01,d0:-dep*.66,d1:dep*.66,z0:h-t*.72,z1:h+t*.2}
+ ]
+}
+function polygonPath(ctx,pts){ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath()}
+function convexHull(pts){
+ let q=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]),cross=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+ let lo=[],hi=[];for(let p of q){while(lo.length>=2&&cross(lo.at(-2),lo.at(-1),p)<=0)lo.pop();lo.push(p)}
+ for(let p of q.slice().reverse()){while(hi.length>=2&&cross(hi.at(-2),hi.at(-1),p)<=0)hi.pop();hi.push(p)}
+ return lo.slice(0,-1).concat(hi.slice(0,-1))
+}
+function drawStandProjection(x,w,p,mode=timeMode,angle=sunAngle,elevation=sunHeight){
+ if(mode===3)return;const g=standGeometry(p,angle,elevation);
+ x.save();if(p.ground)clipQuad(x,p.ground);
+ // Both the coloured light pattern and the timber shadows intersect the SAME ground plane.
+ let f=w?standFit(w,p):null;
+ if(f){
+  let {a,dw,dh,left,top}=f,q0=g.project(left,0,top),q1=g.project(left+dw,0,top),q3=g.project(left,0,top-dh);
+  x.save();x.globalAlpha=mode===1?.84:mode===0?.72:.65;if("filter" in x)x.filter="blur(0.9px)";
+  x.transform((q1[0]-q0[0])/dw,(q1[1]-q0[1])/dw,(q3[0]-q0[0])/dh,(q3[1]-q0[1])/dh,q0[0],q0[1]);
+  // Top of the hanging picture lands farther from the stand; its horizontal plane is not a sticker.
+  x.drawImage(opticalStandArt(w),a.x,a.y,a.w,a.h,0,0,dw,dh);x.restore();
+ }
+ x.fillStyle=mode===1?'rgba(84,63,43,.28)':'rgba(91,63,47,.24)';if('filter' in x)x.filter='blur(0.65px)';
+ x.beginPath();for(let m of standMembers(p)){
+  let pts=[];for(let u of [m.u0,m.u1])for(let d of [m.d0,m.d1])for(let z of [m.z0,m.z1])pts.push(g.project(u,d,z));
+  let hull=convexHull(pts);if(hull.length>2){hull.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath()}
+ }
+ x.fill();x.restore()
+}
+function drawWoodMember(x,g,m,mode){
+ const P=g.point,{u0,u1,d0,d1,z0,z1}=m,night=mode===3;
+ const front=[P(u0,d1,z0),P(u1,d1,z0),P(u1,d1,z1),P(u0,d1,z1)],
+   side=[P(u0,d0,z0),P(u0,d1,z0),P(u0,d1,z1),P(u0,d0,z1)],
+   top=[P(u0,d0,z1),P(u1,d0,z1),P(u1,d1,z1),P(u0,d1,z1)];
+ const fill=(pts,col)=>{polygonPath(x,pts);x.fillStyle=col;x.fill()};
+ fill(side,night?'#534233':'#87542e');
+ let ga=x.createLinearGradient(...front[0],...front[1]);ga.addColorStop(0,night?'#6e543d':'#a96c39');ga.addColorStop(.32,night?'#9a7852':'#d0a066');ga.addColorStop(.80,night?'#886946':'#bd854c');ga.addColorStop(1,night?'#604834':'#996033');
+ fill(front,ga);fill(top,night?'#9c7c55':'#e8bd84');
+ // Small bevel and hand-carved grain along the actual long axis of the timber.
+ x.save();clipQuad(x,front);x.globalAlpha=night?.28:.42;x.lineWidth=.65;x.strokeStyle=night?'#3c2e28':'#805032';
+ const tall=z1-z0>u1-u0;
+ for(let j=1;j<=4;j++){
+  let f=j/5;x.beginPath();
+  if(tall){let u=u0+(u1-u0)*f;x.moveTo(...P(u,d1,z0+1));x.bezierCurveTo(...P(u+.6,d1,z0+(z1-z0)*.35),...P(u-.6,d1,z0+(z1-z0)*.64),...P(u+.15,d1,z1-1))}
+  else {let z=z0+(z1-z0)*f;x.moveTo(...P(u0+1,d1,z));x.bezierCurveTo(...P(u0+(u1-u0)*.32,d1,z+.4),...P(u0+(u1-u0)*.68,d1,z-.4),...P(u1-1,d1,z))}
+  x.stroke()
+ }
+ x.restore();x.lineWidth=.85;x.strokeStyle=night?'#bd98649c':'#ffdfaa';x.beginPath();x.moveTo(...front[3]);x.lineTo(...front[2]);x.stroke();
+ x.lineWidth=.65;x.strokeStyle=night?'#342d29':'#895934';x.beginPath();x.moveTo(...front[0]);x.lineTo(...front[1]);x.stroke()
+}
+function drawStandStructure(x,w,p,mode=timeMode,angle=sunAngle,elevation=sunHeight){
+ let g=standGeometry(p,angle,elevation),P=g.point,night=mode===3,members=standMembers(p),f=w?standFit(w,p):null;
+ x.save();
+ // Contact shadows on the ground remain soft, including at night.
+ for(let s of [-1,1]){let [a,b]=P(s*p.width/2,0,0);x.fillStyle=night?'#251e1b65':'#51371955';x.beginPath();x.ellipse(a+1,b+1,p.width*.14,p.width*.075,-.12,0,Math.PI*2);x.fill()}
+ // Ground feet and posts are real 3-D elements, with a timber header above the art.
+ members.slice(0,4).forEach(m=>drawWoodMember(x,g,m,mode));
+ if(f){let {a,c,dw,dh,left,top,attach}=f,hook=P(0,0,members[4].z0-1),q=P(left,0,top),q1=P(left+dw,0,top),q3=P(left,0,top-dh);
+  x.lineWidth=Math.max(.85,p.width*.010);x.strokeStyle=night?'#7c6444':'#9d7549';x.beginPath();for(let [u,z] of attach){x.moveTo(...hook);x.lineTo(...P(u,0,z))}x.stroke();
+  x.save();x.transform((q1[0]-q[0])/dw,(q1[1]-q[1])/dw,(q3[0]-q[0])/dh,(q3[1]-q[1])/dh,q[0],q[1]);
+  x.globalAlpha=night?.68:.94;if('filter'in x)x.filter=night?'brightness(.60) saturate(.7)':mode===2?'brightness(.94) saturate(.9) sepia(.08)':'brightness(1.04) saturate(.94)';
+  x.drawImage(c,a.x,a.y,a.w,a.h,0,0,dw,dh);x.restore();
+  x.fillStyle=night?'#927653':'#cfad75';x.beginPath();x.arc(hook[0],hook[1],Math.max(1,p.width*.018),0,Math.PI*2);x.fill()
+ }
+ drawWoodMember(x,g,members[4],mode);
+ // End grain and small bolt heads on the header, consistent with the village timber.
+ x.fillStyle=night?'#443a2e':'#83582f';for(let u of [-p.width/2,p.width/2]){let z=P(u,members[4].d1,p.height-p.width*.02);x.beginPath();x.arc(z[0],z[1],Math.max(.85,p.width*.013),0,Math.PI*2);x.fill()}
+ x.restore()
+}
+
+function renderVillageScene(c,mode=timeMode,angle=sunAngle,view=null,override=null,lightCanvas=null,elevation=sunHeight,festivalOverride=null){
+ if(!c)return;let x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.save();
+ const [cx,cy,cw,ch]=view||[0,0,MAP_W,MAP_H];x.scale(c.width/cw,c.height/ch);x.translate(-cx,-cy);
+ const placements={...S.placements};if(override)placements[override.index]=override.id;
+ const standList=spots.map((p,index)=>({p,index,w:S.works.find(o=>o.id===placements[index])})).filter(z=>isStand(z.p)&&(S.done[1]||z.w||override?.index===z.index));
+ // Use a dedicated multiply layer for transmitted patterns, so the stone/grass remains visible underneath.
+ let light=lightCanvas?.getContext('2d');if(light){light.clearRect(0,0,lightCanvas.width,lightCanvas.height);light.save();light.scale(lightCanvas.width/cw,lightCanvas.height/ch);light.translate(-cx,-cy)}
+ for(let {p,w} of standList)drawStandProjection(light||x,w,p,mode,angle,elevation);
+ if(light)light.restore();
+ for(let [key,id] of Object.entries(placements)){let w=S.works.find(o=>o.id===id),p=spots[+key];if(w&&p&&!isStand(p))drawVillageWindow(x,w,p,mode,angle)}
+ for(let {p,w} of standList.sort((a,b)=>a.p.gy-b.p.gy))drawStandStructure(x,w,p,mode,angle,elevation);
+ renderLampVillage(x,mode);festivalObjects(x,mode,festivalOverride);x.restore()
+}
+function renderVillage(){
+ let box=$('#village');if(!box)return;
+ box.style.setProperty('--tint',mapTint());
+ syncSunValues('vSun');
+ let c=box.querySelector?.('#villageScene'),light=box.querySelector?.('#villageLight');
+ if(!c||!c.getContext||!light||!light.getContext){box.querySelectorAll('canvas').forEach(n=>n.remove());
+ light=document.createElement('canvas');light.id='villageLight';light.width=MAP_W;light.height=MAP_H;light.className='villageLight';light.setAttribute?.('aria-hidden','true');box.append(light);
+ c=document.createElement('canvas');c.id='villageScene';c.width=MAP_W;c.height=MAP_H;c.className='villageScene';c.setAttribute?.('aria-hidden','true');box.append(c)}
+ renderVillageScene(c,timeMode,sunAngle,null,null,light);
+ let tip=$('#standLightTip');if(tip)tip.textContent=timeMode===3?'밤에는 햇빛이 없어 야외 전시대의 색무늬가 나타나지 않아요.':'전시대에 햇빛이 통과하면 바닥에 색무늬가 생겨요. 높이와 방향을 바꾸어 보세요.';
+ let t=$('#villageLampTip');if(t)t.textContent=timeMode===3?'밤의 별빛 조명을 감상해요.':'밤을 선택하면 작품이 빛나는 모습을 볼 수 있어요.'
+}
+function installedWorks(){return Object.entries(S.placements||{}).filter(([k,id])=>spots[+k]&&S.works.some(w=>w.id===id))}
+function installedLamps(){return Object.entries(S.lampPlacements||{}).filter(([k,id])=>lampSites[+k]&&S.lamps.some(w=>w.id===id))}
+function hasExhibits(){return installedWorks().length+installedLamps().length>0}
+function villageCrop(which,index){
+ if(which==='window')return spots[index].crop;
+ let p=lampSites[index],w=Math.max(230,p.size*3.6),h=w*.82;let left=clamp(p.gx-w*.5,0,MAP_W-w),top=clamp(p.gy-h*.70,0,MAP_H-h);return [left,top,w,h]
+}
+function cropStyle(view,mode){let [x,y,w,h]=view;return 'aspect-ratio:'+w+'/'+h+';--crop-bg-size:'+(MAP_W/w*100)+'% '+(MAP_H/h*100)+'%;--crop-bg-pos:'+(x/(MAP_W-w)*100)+'% '+(y/(MAP_H-h)*100)+'%;--tint:'+mapTint(mode)}
+let activeExhibit=null;
+function exhibitMarkup(view,mode,title='전시 작품'){
+ let w=Math.round(view[2]*2),h=Math.round(view[3]*2);
+ return '<div id="exhibitCrop" class="exhibitCrop" style="'+cropStyle(view,mode)+'"><canvas class="exhibitLight" id="exhibitLight" width="'+w+'" height="'+h+'" aria-hidden="true"></canvas><canvas id="exhibitScene" width="'+w+'" height="'+h+'" aria-label="'+esc(title)+'"></canvas></div>'
+}
+function sunControls(prefix,modalView=false){
+ let fn=modalView?'changeExhibitSun':'changeVillageSun';
+ return '<div class="standSunControls"><label><span>햇빛 방향 <output id="'+prefix+'Dir">'+sunAngle+'°</output></span><input id="'+prefix+'DirSlider" type="range" aria-label="햇빛 방향" min="10" max="90" value="'+sunAngle+'" oninput="'+fn+'(\'direction\',+this.value)"></label><label><span>햇빛 높이 <output id="'+prefix+'Height">'+sunHeight+'°</output></span><input id="'+prefix+'HeightSlider" type="range" aria-label="햇빛 높이" min="30" max="75" value="'+sunHeight+'" oninput="'+fn+'(\'height\',+this.value)"></label></div>'
+}
+function syncSunValues(prefix){for(let [k,v] of [['Dir',sunAngle],['Height',sunHeight]]){let o=$('#'+prefix+k),i=$('#'+prefix+k+'Slider');if(o)o.textContent=v+'°';if(i)i.value=v}}
+function changeVillageSun(k,v){if(k==='direction')sunAngle=v;else sunHeight=v;syncSunValues('vSun');renderVillage()}
+function changeExhibitSun(k,v){if(k==='direction')sunAngle=v;else sunHeight=v;syncSunValues('eSun');syncSunValues('vSun');if(screen==='home')renderVillage();refreshActiveExhibit()}
+function setExhibitDay(n){if(!activeExhibit)return;activeExhibit.mode=n;refreshActiveExhibit()}
+function refreshActiveExhibit(){if(!activeExhibit)return;
+ let q=activeExhibit,c=$('#exhibitScene'),l=$('#exhibitLight');if(!c)return;
+ let box=$('#exhibitCrop');if(box)box.style.setProperty('--tint',mapTint(q.mode));let tip=$('#exhibitSunHint');if(tip)tip.textContent=q.mode===3?'밤에는 햇빛이 없어 바닥에 색무늬가 나타나지 않아요.':'위쪽을 통과한 빛은 더 멀리 가서 바닥에 닿아요.';
+ renderVillageScene(c,q.mode,sunAngle,q.view,q.override||null,l,sunHeight)
+}
+function standViewerControls(mode){
+ return sunControls('eSun',true)+'<div class="row"><button class="small" onclick="setExhibitDay(1)">낮 감상</button><button class="small" onclick="setExhibitDay(3)">밤 감상</button></div><p class="tip" id="exhibitSunHint">'+(mode===3?'밤에는 햇빛이 없어 바닥에 색무늬가 나타나지 않아요.':'위쪽을 통과한 빛은 더 멀리 가서 바닥에 닿아요.')+'</p>'
+}
+function exhibitCloseup(which=null,index=null){
+ let list=[...installedWorks().map(([k,id])=>({which:'window',index:+k,id,name:spots[+k].name,w:S.works.find(w=>w.id===id)})),...installedLamps().map(([k,id])=>({which:'lamp',index:+k,id,name:lampSites[+k].name,w:S.lamps.find(w=>w.id===id)}))];
+ if(!list.length){toast('마을에 작품을 먼저 전시해 주세요.');return}
+ let cur=list.find(z=>z.which===which&&z.index===index)||list[0],mode=cur.which==='lamp'?3:timeMode,view=villageCrop(cur.which,cur.index),stand=cur.which==='window'&&isStand(spots[cur.index]);
+ activeExhibit={view,mode};
+ modal('<div class="row between"><h2>전시 작품 가까이 보기</h2><button onclick="closeModal()">닫기</button></div>'+exhibitMarkup(view,mode,cur.name+'에 전시한 '+cur.w.title)+(stand?standViewerControls(mode):'')+'<h3>'+esc(cur.w.title||'나의 작품')+'</h3><p class="muted">'+esc(cur.name)+' · '+esc(cur.w.subject||'')+'</p><div class="choice">'+list.map(z=>'<button class="'+(z===cur?'selected':'')+'" onclick="exhibitCloseup(\''+z.which+'\','+z.index+')">'+esc(z.name)+'</button>').join('')+'</div>');refreshActiveExhibit()
+}
+function previewWindowPlacement(id,i){
+ let w=S.works.find(o=>o.id===id),p=spots[i];if(!w||!p)return;let view=p.crop,stand=isStand(p);
+ activeExhibit={view,mode:1,override:{index:i,id}};
+ modal('<div class="row between"><h2>'+esc(p.name)+'</h2><button onclick="placeWork(\''+id+'\')">다른 장소</button></div>'+exhibitMarkup(view,1,p.name+'에 전시할 '+w.title)+(stand?standViewerControls(1):'')+'<p>「'+esc(w.title)+'」을 이 '+(stand?'야외 전시대':'창문')+'에 걸까요?'+(S.placements[i]&&S.placements[i]!==id?' 기존 작품 대신 걸려요.':'')+'</p><div class="row"><button class="gold" onclick="install(\''+id+'\','+i+')">여기에 전시하기</button><button onclick="placeWork(\''+id+'\')">다른 장소 고르기</button></div>');refreshActiveExhibit()
+}
+function openOutdoorExhibit(){
+ if(!S.done[1]){toast('먼저 선캐처 작품 계획을 완성해 주세요.');return}
+ if(!S.works.length){launchEditor(false);return}
+ modal('<div class="row between"><h2>야외 전시대에 걸 작품 고르기</h2><button onclick="closeModal()">닫기</button></div><div class="outdoorWorkList">'+S.works.map(w=>'<button onclick="chooseOutdoorPlace(\''+w.id+'\')"><canvas data-outdoor-id="'+w.id+'" width="100" height="100"></canvas><span><b>'+esc(w.title||'나의 작품')+'</b><small>'+esc(w.subject||'')+'</small></span></button>').join('')+'</div>');
+ document.querySelectorAll('[data-outdoor-id]').forEach(c=>drawArt(c,S.works.find(w=>w.id===c.dataset.outdoorId)))
+}
+function chooseOutdoorPlace(id){
+ let w=S.works.find(o=>o.id===id);if(!w)return;
+ modal('<h2>야외 전시대 고르기</h2><p>「'+esc(w.title)+'」을 걸 곳을 선택해요.</p>'+spots.map((p,i)=>isStand(p)?'<button onclick="previewWindowPlacement(\''+id+'\','+i+')">'+esc(p.name)+(S.placements[i]?' · 작품 전시 중':'')+'</button>':'').join('')+'<button onclick="openOutdoorExhibit()">다른 작품 고르기</button>')
+}
+
+function getNext(){let i=S.done.findIndex(v=>!v);return i<0?6:i}
+function home(){
+ if(screen==='editor'&&art&&S)saveDraft();
+ if(screen==='lampEditor'&&lamp&&S)lampSaveDraft();
+ if(!S){title();return}save();let next=getNext();
+ const desc=['루미와 빛의 특징을 찾아 공방을 다시 열어요.','토리의 의뢰를 듣고 자랑스러운 대상을 생각해요.','나만의 선캐처를 만들고 햇살 거리에 걸어요.','밤에도 마을을 밝힐 조명 재료와 색빛을 탐색해요.','소중한 대상을 나만의 조명으로 표현하고 별빛 정원에 전시해요.','이제 다른 지역의 빛 행사를 탐방하고 나만의 별빛 축제를 열어요.','빛의 마을을 모두 밝혔어요! 축제를 다시 꾸미거나 작품을 더 만들어요.'];
+ const chapters=['빛의 도화지 위에서 놀기','햇살에 담은 나의 자랑','햇살이 그림을 그리는 거리','조명의 비밀을 찾아요','별빛 조명 공방','빛으로 물든 문화 행사'];
+ const actions=['lab()','plan()','launchEditor(false)','lampStudy()','launchLamp(false)','festivalOpen()','festivalShow()'];
+ setScreen('home',shell('<div class="scenehead"><div><div class="eyebrow">루미아 마을</div><h2>나의 빛 공방</h2></div><div class="status"><span class="pill">공방 Lv. '+S.level+'</span><span class="pill">빛 결정 '+S.coins+'</span></div></div><div class="mapLayout"><div class="card mapCard"><div id="village" class="map"><button class="hot '+(next===0?'active':'')+'" style="left:23%;top:52%" onclick="lab()">빛의 실험실</button><button class="hot '+(next===1||next===2?'active':'')+'" style="left:41%;top:72%" onclick="S.done[0]?openWorkshop():lab()">선캐처 공방</button><button class="hot '+(S.done[1]?'':'locked')+'" style="left:65%;top:63%" onclick="openSunStreet()">햇살 거리</button><button class="hot '+(S.done[2]?(next===3||next===4?'active':''):'locked')+'" style="left:80%;top:24%" onclick="openLamp()">조명 공방</button>'+(S.done[3]?'<button class="hot" style="left:81%;top:48%" onclick="lampGallery()">별빛 정원</button>':'')+(S.done[4]?'<button class="hot '+(next===5?'active':'')+'" style="left:89%;top:10%" onclick="festivalOpen()">별빛 축제</button>':'')+'</div><div class="card" style="border:0;border-radius:0;box-shadow:none"><div class="row between"><div class="row"><span class="eyebrow">시간</span>'+['아침','낮','노을','밤'].map((x,i)=>'<button class="small '+(timeMode===i?'selected':'')+'" onclick="setTime('+i+',this)">'+x+'</button>').join('')+'</div><div class="row"><button onclick="book()">빛 도감 '+S.discovered.length+'/6</button><button onclick="gallery()">선캐처 '+S.works.length+'</button>'+(S.done[2]?'<button onclick="lampGallery()">조명 '+S.lamps.length+'</button>':'')+(S.done[1]?'<button onclick="openOutdoorExhibit()">야외 전시대</button>':'')+(hasExhibits()?'<button class="primary" onclick="exhibitCloseup()">전시 작품 가까이 보기</button>':'')+'</div></div>'+(S.done[1]?sunControls('vSun')+'<p id="standLightTip" class="tip" style="margin-top:8px">전시대에 햇빛이 통과하면 바닥에 색무늬가 생겨요.</p>':'')+''+(S.lamps.length?'<p id="villageLampTip" class="tip" style="margin-top:8px">'+(timeMode===3?'밤의 별빛 조명을 감상해요.':'밤을 선택하면 작품이 빛나는 모습을 볼 수 있어요.')+'</p>':'')+'</div></div><aside class="card stack"><div class="eyebrow">오늘의 이야기</div><div class="dialogue"><b>루미</b><p>'+desc[next]+'</p></div><div class="progress"><b style="width:'+(S.done.filter(Boolean).length/6*100)+'%"></b></div><div class="muted">핵심 학습 '+S.done.filter(Boolean).length+'/6차시</div>'+chapters.map((t,i)=>'<button class="chapter '+(S.done[i]?'done':next===i?'active':'')+'" onclick="chapter('+i+')"><span class="num">'+(S.done[i]?'✓':i+1)+'</span><span><b>'+t+'</b><small>'+(i+1)+'차시 · '+(S.done[i]?'완료':next===i?'진행하기':'준비 중')+'</small></span></button>').join('')+'<button class="primary" onclick="'+actions[next]+'">'+(next===6?'내 축제 감상하기':next===5?'빛 문화 행사와 축제 시작':'오늘의 활동 시작')+'</button><button onclick="more()" '+(!S.done[0]?'disabled':'')+'>더 놀기 · 자유 창작</button><button class="quiet small" onclick="save();title()">학생 바꾸기</button></aside></div>'));renderVillage()
+}
+function chapter(i){if(i===0)lab();else if(i===1&&S.done[0])plan();else if(i===2&&S.done[1])launchEditor(false);else if(i===3&&S.done[2])lampStudy();else if(i===4&&S.done[3])launchLamp(false);else if(i===5&&S.done[4])festivalOpen();else toast('앞 차시부터 진행해 주세요.')}
+function openSunStreet(){if(S.done[1])showInstall();else toast('먼저 선캐처를 계획하고 만들어 보세요!')}
+function openWorkshop(){if(S.done[1])launchEditor(false);else plan()}
+function setTime(i,b){timeMode=i;if(i!==3)sunHeight=[32,55,30,45][i];b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('selected',x===b));syncSunValues('vSun');renderVillage()}
+const labs=[
+ {name:'색유리와 햇살',goal:'두 가지 이상의 색유리를 빛에 비추어 스크린에 나타나는 색을 비교해요.',fact:'색유리를 통과한 빛은 유리 색에 따라 달라져요.',art:'선캐처의 여러 색을 골라 알록달록한 빛을 만들 수 있어요.',opts:['빨간 유리','파란 유리','초록 유리','투명 유리']},
+ {name:'투명도 실험',goal:'유리, 한지, 나무판을 바꾸며 빛이 얼마나 통과하는지 관찰해요.',fact:'투명한 유리는 빛을 많이 통과시키고, 한지는 빛을 통과시키면서 여러 방향으로 퍼뜨리고, 나무판은 빛을 막아요.',art:'빛을 통과시키는 부분과 가리는 부분을 함께 사용해요.',opts:['투명 유리','한지','나무판']},
+ {name:'그림자 놀이',goal:'공과 손전등 사이 거리를 바꾸어 작은 그림자와 큰 그림자를 만들어요. 광원의 높이와 바닥 그림자도 비교해 보세요.',fact:'빛을 가리면 그림자가 생겨요. 벽에서는 물체가 광원에 가까울수록 그림자가 커지고 광원이 높아지면 주로 그림자가 아래로 이동해요. 바닥에서는 해가 높을수록 같은 막대의 그림자가 짧아져요.',art:'그림자를 이용해 벽이나 바닥에 무늬를 만들 수 있어요.'},
+ {name:'거울 놀이',goal:'거울을 돌려 빛이 비치는 방향을 바꾸어 보세요.',fact:'빛이 거울에 닿으면 반사돼 방향이 달라져요.',art:'거울로 빛을 원하는 방향에 보내 작품을 꾸밀 수 있어요.'},
+ {name:'무지개 만들기',goal:'프리즘을 빛 앞에 놓고 각도를 바꾸어 여러 색의 띠를 관찰해요.',fact:'흰빛에는 여러 색의 빛이 들어 있어요. 프리즘을 통과하면 색마다 다르게 꺾여 색띠가 보일 수 있어요.',art:'빛이 색으로 나뉘는 모습을 작품의 소재로 사용해요.'},
+ {name:'색빛 혼합',goal:'빨강·초록·파랑 조명을 두 가지 이상 켜 보고, 모두 켜서 색을 비교해요.',fact:'다른 색의 빛을 겹치면 새로운 색의 빛이 보여요. 빨강·초록은 노랑, 세 가지 빛을 알맞게 겹치면 흰빛이 돼요.',art:'빛 조명의 색을 섞어 다양한 분위기를 표현해요.'}
+];
+let li=0,ls,seenSet=new Set(),lRanges=new Set();
+const rgb=['#ef5a65','#5c9afa','#5acb87','#fff9e1'];
+function lab(i=0){if(!labAssets.room)loadLabAssets();li=i;ls={opt:0,bright:80,dist:50,angle:0,prism:false,r:100,g:0,b:0,showPath:true,height:50,sunHeight:45,shadowMode:'wall'};seenSet=new Set([0]);lRanges=new Set();let L=labs[i];setScreen('lab',shell(head('빛의 실험실','1차시 · 빛의 도화지 위에서 놀기')+'<div class="dialogue" style="margin-bottom:12px"><b>루미의 부탁</b><p>'+L.goal+'</p></div><div class="labLayout"><nav class="card labNav">'+labs.map((l,j)=>'<button class="'+(j===i?'selected ':'')+(S.discovered.includes(j)?'done':'')+'" onclick="lab('+j+')">'+(j+1)+'. '+l.name+'</button>').join('')+'</nav><div class="card stack labScene"><div class="row between"><h3>'+L.name+'</h3><span class="pill">'+S.discovered.length+'/6 발견</span></div><canvas id="labCanvas" class="labCanvas" width="1080" height="660" aria-label="빛 실험 장면"></canvas><div class="tip labObservation" id="labTip" role="status" aria-live="polite">도구를 조작해서 달라지는 모습을 관찰해요.</div><label class="pathToggle"><input type="checkbox" checked onchange="ls.showPath=this.checked;drawLab()"> 빛이 지나가는 길 표시 <small>이해를 돕기 위해 표시한 빛의 경로예요.</small></label></div><aside class="card controls" id="labControls"></aside><div id="discovery" class="notice labDiscovery hide"></div></div>'));labControls();drawLab();checkLab(false)}
+function rangeControl(k,l,min,max,val,unit=''){return '<label>'+l+'<span class="range"><input type="range" aria-label="'+l+'" min="'+min+'" max="'+max+'" value="'+val+'" oninput="labChange(\''+k+'\',+this.value);this.nextElementSibling.textContent=this.value+\''+unit+'\'"><output>'+val+unit+'</output></span></label>'}
+function labControls(){let L=labs[li],s=ls,html='<h3>실험 도구</h3>';if(L.opts)html+='<div class="choice">'+L.opts.map((x,i)=>'<button class="'+(s.opt===i?'selected':'')+'" onclick="labChange(\'opt\','+i+');this.parentElement.querySelectorAll(\'button\').forEach((b,j)=>b.classList.toggle(\'selected\',j==='+i+'))">'+x+'</button>').join('')+'</div>'+rangeControl('bright','광원의 밝기',0,100,s.bright,'%')+'<button class="small" onclick="labChange(\'bright\',ls.bright>0?0:100);labControls()">'+(s.bright>0?'광원 끄기':'광원 켜기')+'</button>';
+if(li===2){html+='<div class="choice"><button class="'+(s.shadowMode==='floor'?'':'selected')+'" onclick="setShadowMode(\'wall\')">벽 그림자</button><button class="'+(s.shadowMode==='floor'?'selected':'')+'" onclick="setShadowMode(\'floor\')">바닥 그림자</button></div>';if(s.shadowMode==='floor')html+=rangeControl('sunHeight','햇빛의 높이 (각도)',20,78,s.sunHeight??45,'°')+'<p class="muted">막대의 길이는 그대로 두고 해의 높이만 바꿔요.</p>';else html+=rangeControl('dist','광원과 물체 사이 거리',20,90,s.dist,'%')+rangeControl('height','광원 높이 (낮음 ↔ 높음)',0,100,s.height??50,'%')+'<p class="muted">거리는 그림자 크기를, 광원 높이는 주로 위치를 바꿔요.</p>';}
+if(li===3)html+=rangeControl('angle','거울 돌리기',-55,55,s.angle,'°');
+if(li===4)html+='<button class="'+(s.prism?'selected':'')+'" onclick="labChange(\'prism\',!ls.prism);this.textContent=ls.prism?\'프리즘 빼기\':\'프리즘 놓기\'">'+(s.prism?'프리즘 빼기':'프리즘 놓기')+'</button>'+rangeControl('angle','프리즘 돌리기',-30,30,s.angle,'°');
+if(li===5)html+=rangeControl('r','빨간 조명',0,100,s.r,'%')+rangeControl('g','초록 조명',0,100,s.g,'%')+rangeControl('b','파란 조명',0,100,s.b,'%')+'<button onclick="ls.r=ls.g=ls.b=100;labControls();labChange(\'mix\',1)">세 조명 모두 켜기</button>';
+html+='<div id="obsStatus" class="tip"></div><button id="discoverBtn" class="gold" onclick="discover()" disabled>발견 기록하기</button><button class="primary" id="labNext" onclick="nextLab()" disabled>다음 실험</button>';$('#labControls').innerHTML=html}
+function labChange(k,v){ls[k]=v;if(li===0||li===1){if(ls.bright>=30)seenSet.add(ls.opt)}else if(li===2){if(ls.shadowMode!=='floor'){if(ls.dist<42)lRanges.add('near');if(ls.dist>68)lRanges.add('far')}}else if(li===3){if(ls.angle<-20)lRanges.add('left');if(ls.angle>20)lRanges.add('right')}else if(li===4){if(ls.prism&&ls.angle<-9)lRanges.add('left');if(ls.prism&&ls.angle>9)lRanges.add('right')}else {let a=[ls.r,ls.g,ls.b].filter(x=>x>=65).length;if(a===2)lRanges.add('two');if(a===3)lRanges.add('three')};drawLab();checkLab(true)}
+function checkLab(){let count=li<2?seenSet.size:lRanges.size,need=li===1?3:2,done=S.discovered.includes(li);$('#obsStatus').textContent=done?'발견 도감에 기록했어요.':count+' / '+need+' 비교 관찰'+(li===2&&ls.shadowMode==='floor'?' · 벽 그림자에서 거리 비교를 마쳐요.':'');$('#discoverBtn').disabled=done||count<need;$('#discoverBtn').textContent=done?'발견 완료 ✓':'발견 기록하기';$('#labNext').disabled=!done;$('#labNext').textContent=S.discovered.length===6?'공방으로 돌아가기':li===5?'남은 실험으로':'다음 실험';let d=$('#discovery');d.classList.toggle('hide',!done);d.innerHTML='<b>발견!</b> '+labs[li].fact+'<br><b>작품에 활용</b> '+labs[li].art;if(!done&&count>=need)$('#discoverBtn').classList.add('hintPulse')}
+function discover(){if(S.discovered.includes(li)||$('#discoverBtn').disabled)return;S.discovered.push(li);S.coins+=10;if(S.discovered.length===6&&!S.done[0]){S.done[0]=true;S.level=2;S.coins+=40;toast('햇살 작업대가 열렸어요! +100 빛 결정')}else toast('빛 도감에 새로운 발견을 기록했어요. +10');save();sfx(true);checkLab()}
+function nextLab(){if(S.discovered.length===6){home();return}let n=Array.from({length:6},(_,i)=>(li+1+i)%6).find(i=>!S.discovered.includes(i));lab(n)}
+// Light workshop. All effects are rendered from the live instrument state.
+const labAssets={room:null,props:null};
+const labRects=[[34,82,467,370],[596,39,337,442],[1043,101,460,338],[111,532,318,461],[570,562,385,398],[1094,532,354,460]];
+function loadLabAssets(){
+  if(typeof Image==='undefined')return;
+  for(let [k,src] of [['room','lab-room.webp'],['props','lab-props.webp']]){
+    let im=new Image();labAssets[k]=im;im.onload=()=>{if(screen==='lab'&&ls)drawLab()};im.src=src;
+  }
+}
+// Point-source projection of a sphere onto a vertical plane. All coordinates share one side-view plane.
+function wallShadowGeometry(s){
+  const height=clamp(s.height??50,0,100),sx=20+178*.918,by=207,sy=by-(height-50)*.38;
+  const bx=270+clamp(s.dist,20,90)*1.9,r=16,wallX=568,dx=bx-sx,dy=by-sy,L=wallX-sx;
+  const D=Math.hypot(dx,dy),a=Math.atan2(dy,dx),b=Math.asin(r/D),d=Math.sqrt(D*D-r*r);
+  const u=a-b,v=a+b,upper=sy+L*Math.tan(u),lower=sy+L*Math.tan(v);
+  const tangentTop={x:sx+d*Math.cos(u),y:sy+d*Math.sin(u)},tangentBottom={x:sx+d*Math.cos(v),y:sy+d*Math.sin(v)};
+  const cy=(upper+lower)/2,ry=(lower-upper)/2,rx=L*r/Math.sqrt(dx*dx-r*r),spotY=sy+L*dy/dx;
+  return {height,sx,sy,bx,by,r,wallX,upper,lower,cy,rx,ry,spotY,tangentTop,tangentBottom};
+}
+// Ground shadow from an upright rod illuminated by parallel sunlight.
+function floorShadowGeometry(s){
+  const angle=clamp(s.sunHeight??45,20,78)*Math.PI/180,rodH=104,baseX=318,baseY=314;
+  return {angle,rodH,baseX,baseY,length:rodH/Math.tan(angle)*.9};
+}
+function setShadowMode(mode){ls.shadowMode=mode;labControls();drawLab();checkLab(false)}
+
+function drawLab(){
+  let c=$('#labCanvas');if(!c)return;
+  let x=c.getContext('2d'),s=ls,W=720,H=440;
+  x.setTransform(c.width/W,0,0,c.height/H,0,0);x.clearRect(0,0,W,H);
+  const ready=im=>im&&(im.complete===undefined||im.complete)&&im.width>0;
+  function grad(x1,y1,x2,y2,stops){let g=x.createLinearGradient(x1,y1,x2,y2);stops.forEach(([t,col])=>g.addColorStop(t,col));return g}
+  function ellipse(a,b,rx,ry,col){x.fillStyle=col;x.beginPath();x.ellipse(a,b,rx,ry,0,0,Math.PI*2);x.fill()}
+  function roundPath(ctx,a,b,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();if(ctx.roundRect){ctx.roundRect(a,b,w,h,r);return}ctx.moveTo(a+r,b);ctx.lineTo(a+w-r,b);ctx.quadraticCurveTo(a+w,b,a+w,b+r);ctx.lineTo(a+w,b+h-r);ctx.quadraticCurveTo(a+w,b+h,a+w-r,b+h);ctx.lineTo(a+r,b+h);ctx.quadraticCurveTo(a,b+h,a,b+h-r);ctx.lineTo(a,b+r);ctx.quadraticCurveTo(a,b,a+r,b);ctx.closePath()}
+  function rrect(a,b,w,h,r,col){x.fillStyle=col;roundPath(x,a,b,w,h,r);x.fill()}
+  function soft(a,b,rx,ry,col,alpha=1){
+    if(alpha<=0||rx<=0||ry<=0)return;
+    x.save();x.translate(a,b);x.scale(rx,ry);x.globalAlpha*=alpha;let g=x.createRadialGradient(0,0,0,0,0,1);
+    g.addColorStop(0,col);g.addColorStop(.58,col);g.addColorStop(1,'transparent');ellipse(0,0,1,1,g);x.restore();
+  }
+  function ground(a,b,rx=60){x.save();x.globalAlpha=.66;soft(a,b,rx,11,'#1b100c');x.restore()}
+  function sprite(idx,a,b,w,h){
+    let rect=labRects[idx];if(ready(labAssets.props)){x.drawImage(labAssets.props,...rect,a,b,w,h);return}
+    // Graceful fallback while the original imagery is loading.
+    rrect(a+w*.09,b+h*.07,w*.82,h*.79,10,grad(a,b,a+w,b+h,[[0,'#ad8557'],[.48,'#f0d19a'],[1,'#65482e']]));
+    rrect(a+w*.16,b+h*.14,w*.68,h*.65,7,idx===2?'#d4c4aa':idx===3?'#aa7145':'#455c62');
+    ground(a+w/2,b+h*.95,w*.38);
+  }
+  function label(t,a,b,size=25){
+    x.save();x.font='700 '+size+'px "Noto Sans KR","Malgun Gothic",sans-serif';x.textAlign='center';x.textBaseline='middle';let w=Math.min(240,x.measureText(t).width+26);
+    rrect(a-w/2,b-17,w,34,14,'#281e18b8');x.fillStyle='#fff2d5';x.fillText(t,a,b);x.restore();
+  }
+  function caption(t,a,b){x.save();x.font='700 22px "Noto Sans KR",sans-serif';x.textAlign='center';x.textBaseline='middle';x.strokeStyle='#17231e99';x.lineWidth=4;x.strokeText(t,a,b);x.fillStyle='#ffefd0';x.fillText(t,a,b);x.restore()}
+  // Beam is a translucent teaching overlay. It is skipped entirely when transmission is zero.
+  // It always respects intensity, including a switched-off source.
+  function cone(a,b,c,d,r1,r2,col,strength,guide=s.showPath!==false){
+    if(strength<=.001||!guide)return;
+    const dx=c-a,dy=d-b,len=Math.hypot(dx,dy);if(len<1)return;let nx=-dy/len,ny=dx/len;
+    const poly=(r,t)=>{x.beginPath();x.moveTo(a+nx*r1*r,b+ny*r1*r);x.lineTo(c+nx*r2*r,d+ny*r2*r);x.lineTo(c-nx*r2*r,d-ny*r2*r);x.lineTo(a-nx*r1*r,b-ny*r1*r);x.closePath();x.globalAlpha=t*strength;x.fillStyle=col;x.fill()};
+    x.save();x.globalCompositeOperation='screen';
+    for(let j=14;j>=1;j--){let f=j/14;poly(f*1.36,.028+(1-f)*.014)}
+    x.globalAlpha=.42*strength;x.strokeStyle=col;x.lineWidth=1.4;x.setLineDash([5,9]);x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();x.restore();
+  }
+  function lamp(a=25,b=168,w=188,h=149,col='#fff2cd',strength=1){
+    ground(a+w*.49,b+h-1,w*.43);sprite(0,a,b,w,h);
+    let lx=a+w*.918,ly=b+h*.337;if(strength>0){x.save();x.globalCompositeOperation='screen';soft(lx,ly,w*.11,h*.31,col,.52*strength);soft(lx,ly,w*.047,h*.17,col,.95*strength);x.restore()}
+    return [lx,ly];
+  }
+  const surface={a:469,b:145,w:233,h:196,inner:[480,157,212,151],cx:563,cy:225};
+  function screenBoard(){
+    let z=surface;ground(z.a+z.w*.5,z.b+z.h-2,z.w*.46);sprite(2,z.a,z.b,z.w,z.h);
+    // The unilluminated paper keeps its material color in ambient room light.
+    x.save();x.beginPath();x.rect(...z.inner);x.clip();x.fillStyle='rgba(14,27,25,.53)';x.fillRect(...z.inner);x.restore();
+  }
+  function litPaper(fn){x.save();x.beginPath();x.rect(...surface.inner);x.clip();fn();x.restore()}
+  function litSpot(a,b,rx,ry,col,strength,diffuse=false){
+    if(strength<=0)return;
+    litPaper(()=>{x.globalCompositeOperation='screen';soft(a,b,rx*1.55,ry*1.55,col,strength*.24);soft(a,b,rx,ry,col,strength*(diffuse?.57:.92));if(!diffuse)soft(a,b,rx*.66,ry*.7,col,strength*.6)});
+  }
+  function filterView(idx,material,strength){
+    // Original transparent wooden frame sprite. Clear material is composited between the rails.
+    let a=282,b=125,w=158,h=213;
+    ground(a+w*.5,b+h-1,w*.4);
+    if(material==='wood'){sprite(3,a,b,w,h);if(strength>0){x.save();x.globalCompositeOperation='screen';soft(a+w*.12,b+h*.37,18,47,'#fff2cd',strength*.12);x.restore()}return}
+    let u=a+w*.072,v=b+h*.054,ww=w*.86,hh=h*.565;
+    x.save();x.beginPath();x.rect(u,v,ww,hh);x.clip();
+    if(material==='paper'){
+      x.fillStyle=grad(u,v,u+ww,v+hh,[[0,'#c8b99b'],[.44,'#eadfc6'],[1,'#aa9b7b']]);x.fillRect(u,v,ww,hh);
+      x.globalAlpha=.19;for(let i=0;i<85;i++){let q=(i*31.7)%ww,j=(i*17.9)%hh;x.strokeStyle=i%2?'#f4e7d7':'#806e57';x.lineWidth=.7;x.beginPath();x.moveTo(u+q,v+j);x.lineTo(u+q+6+i%5,v+j+1.5);x.stroke()}x.globalAlpha=1;
+      x.globalCompositeOperation='screen';soft(u+ww*.32,v+hh*.75,ww*.54,hh*.52,'#fff7d5',strength*.32);
+    }else{
+      let col=['#fd3554','#257aff','#25c77b','#cbe7dc'][idx]||'#cbe7dc';
+      x.fillStyle=col;x.globalAlpha=idx===3?.12:.39;x.fillRect(u,v,ww,hh);x.globalAlpha=1;
+      x.fillStyle=grad(u,v,u+ww,v+hh,[[0,'#ffffff70'],[.28,'#ffffff04'],[.57,'#ffffff06'],[.7,'#ffffff55'],[.74,'#ffffff03'],[1,'#fff9da44']]);x.fillRect(u,v,ww,hh);
+      x.strokeStyle='#e2f6e6aa';x.lineWidth=2;x.strokeRect(u+2,v+2,ww-4,hh-4);
+      x.globalCompositeOperation='screen';soft(u+ww*.35,v+hh*.77,ww*.64,hh*.5,col,strength*.42);
+    }
+    x.restore();sprite(1,a,b,w,h);
+  }
+  // Painted room, used as the common setting for all six experiments.
+  if(ready(labAssets.room)){x.drawImage(labAssets.room,0,0,W,H)}else{x.fillStyle=grad(0,0,W,H,[[0,'#1c3836'],[1,'#23312e']]);x.fillRect(0,0,W,H);x.fillStyle=grad(0,280,0,440,[[0,'#805435'],[1,'#b08049']]);x.fillRect(0,280,W,160)}
+  let result='';
+  if(li===0||li===1){
+    const bright=s.bright/100,colors=['#ff2550','#367bff','#29d77f','#fff9ee'];
+    const mat=li===0?'glass':['glass','paper','wood'][s.opt],ci=li===0?s.opt:3,col=li===0?colors[s.opt]:'#fff5db';
+    const tr=li===0?[.76,.72,.75,.94][s.opt]:[.94,.39,0][s.opt];
+    const lampPos=lamp(26,170,185,147,'#fff2ce',bright);
+    screenBoard();
+    // Light physically stops at the board. No dark-coloured ray and no synthetic black patch.
+    cone(lampPos[0],lampPos[1],338,225,9,27,'#fff6db',bright);
+    if(tr>0&&bright>0){let diffuse=mat==='paper';cone(365,225,573,225,28,diffuse?84:49,col,bright*tr);litSpot(573,225,diffuse?67:46,diffuse?53:48,col,bright*tr,diffuse)}
+    filterView(ci,mat,bright);
+    label('광원',117,368);label(labs[li].opts[s.opt],360,368);label('스크린',585,368);
+    if(bright===0){result='광원을 껐어요. 스크린에 직접 비치는 빛이 없어요.'}
+    else if(mat==='wood')result='나무판이 빛을 막았어요. 뒤쪽으로 직접 지나가는 빛은 없고 스크린에는 주변에서 오는 빛만 남아요.';
+    else if(mat==='paper')result='한지를 통과한 빛이 여러 방향으로 퍼져요. 스크린의 빛이 흐리고 넓게 보여요.';
+    else if(li===1)result='투명 유리를 지나온 빛이 스크린을 밝게 비춰요.';
+    else result=(s.opt===3?'투명 유리를 통과한 흰빛이 보여요.':labs[0].opts[s.opt]+'를 통과한 색빛이 스크린에 나타났어요.');
+  }else if(li===2){
+    if(s.shadowMode==='floor'){
+      const {angle,length,baseX,baseY,rodH}=floorShadowGeometry(s);
+      const tipX=baseX+length,topY=baseY-rodH;
+      // The wooden tabletop supports a small mat used for the sunlight-height model.
+      ground(376,348,249);
+      x.save();x.beginPath();x.moveTo(95,275);x.lineTo(622,275);x.lineTo(685,351);x.lineTo(44,351);x.closePath();x.fillStyle=grad(0,276,0,351,[[0,'#bfaa83'],[1,'#eadbb8']]);x.fill();x.strokeStyle='#ad8860';x.lineWidth=2.5;x.stroke();x.restore();
+      // Parallel rays: the shadow from the fixed-height rod gets shorter as elevation rises.
+      const len=Math.max(3,length),sunX=baseX-159*Math.cos(angle)*.9,sunY=topY-159*Math.sin(angle);
+      x.save();x.globalCompositeOperation='screen';soft(sunX,sunY,37,37,'#ffd885',.45);soft(sunX,sunY,20,20,'#fff0b2',.95);x.restore();
+      x.save();x.fillStyle='#5d5649a5';x.shadowColor='#594a36aa';x.shadowBlur=3;
+      x.beginPath();x.moveTo(baseX-2,baseY-9);x.lineTo(tipX,baseY-6);x.quadraticCurveTo(tipX+7,baseY,tipX,baseY+6);x.lineTo(baseX-2,baseY+9);x.closePath();x.fill();x.restore();
+      // The vertical rod is anchored on the mat; the shadow starts at the same foot.
+      ground(baseX,baseY,12);
+      rrect(baseX-7,topY,14,rodH,6,grad(baseX-7,topY,baseX+7,topY,[[0,'#7f5634'],[.32,'#e3b87d'],[.63,'#bb8451'],[1,'#785034']]));
+      ellipse(baseX,topY,7,3.5,'#f2d19c');
+      if(s.showPath!==false){
+        // The end of the top ray is the exact tip of the projected ground shadow.
+        x.save();x.strokeStyle='#fff6d9d4';x.lineWidth=1.8;x.setLineDash([6,7]);x.beginPath();x.moveTo(sunX,sunY);x.lineTo(baseX,topY);x.lineTo(tipX,baseY);x.stroke();x.restore();
+        x.save();x.strokeStyle='#795c3c';x.lineWidth=2;x.setLineDash([4,4]);x.beginPath();x.moveTo(baseX,baseY+17);x.lineTo(tipX,baseY+17);x.stroke();x.setLineDash([]);for(let xx of [baseX,tipX]){x.beginPath();x.moveTo(xx,baseY+11);x.lineTo(xx,baseY+23);x.stroke()}x.restore()
+      }
+      label('햇빛의 높이 '+Math.round(angle*180/Math.PI)+'°',clamp(sunY<88?sunX+120:sunX,125,595),sunY<88?sunY+5:sunY-36,22);
+      label('막대',baseX,376,24);label('바닥 그림자',Math.min(601,(baseX+tipX)/2+94),409,23);
+      result=s.sunHeight<=32?'해가 낮게 비칠수록 같은 막대의 바닥 그림자가 길어져요.':s.sunHeight>=63?'해가 높이 비칠수록 같은 막대의 바닥 그림자가 짧아져요.':'해의 높이를 바꾸면서 바닥에 드리워진 그림자의 길이를 비교해요.';
+    }else{
+      const g=wallShadowGeometry(s),{sx,sy,bx,by,r,wallX,upper,lower,cy,rx,ry,spotY,tangentTop,tangentBottom}=g;
+      // A tall paper screen keeps the full projected shadow visible at the slider extremes.
+      Object.assign(surface,{a:467,b:66,w:235,h:289,inner:[478,84,214,215],cx:568,cy:207});
+      const lampW=178,lampH=141,lampY=sy-lampH*.337,foot=lampY+lampH;
+      // Adjustable pedestal: its base stays planted on the workbench when the source is raised.
+      ground(109,342,68);
+      rrect(63,334,93,10,4,grad(63,334,63,344,[[0,'#e0b178'],[1,'#774725']]));
+      rrect(100,foot-4,18,Math.max(8,338-foot+4),4,grad(100,foot,118,338,[[0,'#9a703e'],[.4,'#f4da98'],[.7,'#c09356'],[1,'#78512e']]));
+      rrect(76,foot-5,66,8,4,'#8f5934');
+      screenBoard();
+      if(s.showPath!==false){
+        // Two illuminated wedges surround an unilluminated shadow volume.
+        x.save();x.beginPath();x.rect(0,38,surface.a,295);x.clip();x.globalCompositeOperation='screen';
+        const nearWidth=43,farWidth=116;
+        const outerTop=spotY-farWidth,outerBottom=spotY+farWidth;
+        for(let j=1;j<=12;j++){const f=j/12,alpha=.026;
+          x.fillStyle='#fff3cf';x.globalAlpha=alpha;
+          x.beginPath();x.moveTo(sx,sy);x.lineTo(bx,by-nearWidth*f);x.lineTo(tangentTop.x,tangentTop.y);x.lineTo(bx,by+nearWidth*f);x.closePath();x.fill();
+          // Use tangent rays and the broad cone boundary. No light is painted between the tangents.
+          if(upper>outerTop){x.beginPath();x.moveTo(sx,sy);x.lineTo(wallX,upper);x.lineTo(wallX,upper+(outerTop-upper)*f);x.closePath();x.fill()}
+          if(lower<outerBottom){x.beginPath();x.moveTo(sx,sy);x.lineTo(wallX,lower);x.lineTo(wallX,lower+(outerBottom-lower)*f);x.closePath();x.fill()}
+        }x.restore();
+      }
+      // Draw light on a separate layer first, then subtract the exact shadow mask.
+      // Ambient paper colour is visible wherever the direct light is blocked.
+      // Compute opacity directly in the screen's local pixel coordinates. This avoids
+      // inconsistent transformed blend modes in different browsers and never paints black.
+      const [ix,iy,iw,ih]=surface.inner,lc=document.createElement('canvas');lc.width=iw;lc.height=ih;const l=lc.getContext('2d'),pixels=l.createImageData(iw,ih),buf=pixels.data;
+      const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+      for(let yy=0;yy<ih;yy++)for(let xx=0;xx<iw;xx++){
+        let X=ix+xx+.5,Y=iy+yy+.5;
+        const lightD=Math.hypot((X-wallX)/112,(Y-spotY)/116);
+        const shadowD=Math.hypot((X-wallX)/rx,(Y-cy)/ry);
+        const lit=1-smooth((lightD-.68)/.32);
+        const through=smooth((shadowD-.965)/.07);
+        const i=(yy*iw+xx)*4;buf[i]=255;buf[i+1]=246;buf[i+2]=219;buf[i+3]=Math.round(247*lit*through);
+      }
+      l.putImageData(pixels,0,0);
+      litPaper(()=>{x.globalCompositeOperation='screen';x.drawImage(lc,ix,iy)});
+      if(s.showPath!==false){
+        // These are the exact tangents used for the projected silhouette.
+        x.save();x.strokeStyle='#fff7ddd0';x.lineWidth=1.35;x.setLineDash([5,7]);
+        for(let endY of [upper,lower]){x.beginPath();x.moveTo(sx,sy);x.lineTo(wallX,endY);x.stroke()}x.restore();
+      }
+      // Point-source position moves in the same direction as the height slider.
+      lamp(20,lampY,lampW,lampH,'#fff2ce',1);
+      ground(bx,337,36);rrect(bx-5,by+r-1,10,337-by-r,4,grad(bx-5,by,bx+5,by,[[0,'#d0a56b'],[.5,'#9e693c'],[1,'#5d3928']]));ellipse(bx,335,31,7,'#68432a');ellipse(bx,331,31,7,'#bc8e55');
+      let ball=x.createRadialGradient(bx-7,by-7,1,bx,by,r+2);ball.addColorStop(0,'#f0c48c');ball.addColorStop(.48,'#b97a48');ball.addColorStop(1,'#66402a');ellipse(bx,by,r,r,ball);
+      label('손전등',113,368);label('나무 공',bx,368);label('벽 스크린',585,368);
+      let sizeNote=s.dist<42?'공이 광원에 가까워 그림자가 커졌어요.':s.dist>68?'공이 광원에서 멀어 그림자가 작아졌어요.':'공과 광원 사이 거리를 바꾸면 그림자 크기가 달라져요.';
+      let heightNote=g.height>58?'광원이 높아져 그림자가 아래로 이동했어요.':g.height<42?'광원이 낮아져 그림자가 위로 이동했어요.':'높이를 조절하며 그림자의 위아래 위치도 살펴봐요.';
+      result=sizeNote+' '+heightNote;
+    }
+  }else if(li===3){
+    // A top-view light path on the real wooden mirror turntable.
+    const mx=367,my=222,px=18+185*.918,py=170+147*.337,a=(90+s.angle)*Math.PI/180;
+    const theta=2*a-Math.atan2(my-py,mx-px),dx=Math.cos(theta),dy=Math.sin(theta);
+    const t=Math.min(dx>0?(681-mx)/dx:dx<0?(37-mx)/dx:1e6,dy>0?(316-my)/dy:dy<0?(41-my)/dy:1e6);
+    const ex=mx+dx*t,ey=my+dy*t;
+    const p=lamp(18,170,185,147,'#fff2ce',1);
+    // A wooden movable circular target base, viewed at a shallow angle.
+    ground(mx,330,104);
+    ellipse(mx,278,106,65,'#31251b');ellipse(mx,269,105,65,grad(mx-100,220,mx+100,320,[[0,'#f1c88d'],[.42,'#a57542'],[1,'#6a3a20']]));
+    x.save();x.beginPath();x.ellipse(mx,265,96,57,0,0,Math.PI*2);x.clip();
+    if(ready(labAssets.props))x.drawImage(labAssets.props,136,560,255,257,mx-96,208,192,115);else ellipse(mx,265,96,57,'#987144');
+    x.restore();x.save();x.strokeStyle='#c89b5c';x.lineWidth=3;x.beginPath();x.ellipse(mx,265,96,57,0,0,Math.PI*2);x.stroke();x.restore();x.save();x.strokeStyle='#f3d6a977';x.lineWidth=1.5;for(let i=0;i<24;i++){let q=i*Math.PI/12;x.beginPath();x.moveTo(mx+77*Math.cos(q),265+43*Math.sin(q));x.lineTo(mx+85*Math.cos(q),265+49*Math.sin(q));x.stroke()}x.restore();
+    cone(p[0],p[1],mx,my,6,9,'#fff6dc',.88);cone(mx,my,ex,ey,9,20,'#fff3c4',.9);
+    x.save();x.globalCompositeOperation='screen';soft(ex,ey,28,25,'#ffefb2',.8);x.restore()
+    // Accurate mirror orientation in the same plane as the ray diagram.
+    x.save();x.translate(mx,my);x.rotate(a);x.shadowColor='#140f09aa';x.shadowBlur=5;x.shadowOffsetY=7;let mr=grad(0,-11,0,11,[[0,'#795334'],[.12,'#e4bd83'],[.25,'#5c777a'],[.42,'#f1fbf8'],[.68,'#9abdc2'],[1,'#8b613a']]);rrect(-83,-10,166,20,5,mr);x.shadowColor='transparent';x.fillStyle='#eefbff';rrect(-77,-5,154,4,2,'#e7fafb');rrect(-78,6,156,3,1,'#ab753f');x.restore();
+    label('손전등',113,368);label('거울 '+s.angle+'°',367,368);label('위에서 본 모형',582,368,22);
+    caption('반사된 빛',clamp((mx+ex)/2+12,105,640),clamp((my+ey)/2-24,54,325));
+    result='거울을 돌리면 반사되는 빛의 방향도 함께 달라져요.';
+  }else if(li===4){
+    const p=lamp(22,170,188,149,'#fffdf2',1),cy=225;
+    screenBoard();
+    if(!s.prism){cone(p[0],p[1],535,cy,8,29,'#fff9ea',.95);litSpot(570,cy,42,43,'#fff9f0',.96)}
+    else{
+      const px=340,py=225,shift=s.angle*.95,arr=['#ff3b3b','#ff971e','#ffe842','#4ae070','#37b7ff','#636bff','#ba58ff'];
+      cone(p[0],p[1],px-14,py,8,13,'#fff9ed',.98);
+      ground(px,338,65);x.save();x.translate(px,py+16);x.rotate(s.angle*Math.PI/180*.48);sprite(4,-75,-79,150,155);x.restore();
+      for(let i=0;i<arr.length;i++){let ey=171+i*16+shift;cone(px+26,py+5,568,ey,3,8,arr[i],.88)}
+      litPaper(()=>{let top=162+shift,h=119;
+        // A smooth band of spectral colour, feathered where light falls off at the sides.
+        const cc=document.createElement('canvas');cc.width=160;cc.height=220;const z=cc.getContext('2d');
+        let rainbow=z.createLinearGradient(0,0,0,220);arr.forEach((v,i)=>rainbow.addColorStop(i/(arr.length-1),v));z.fillStyle=rainbow;z.fillRect(0,0,160,220);
+        z.globalCompositeOperation='destination-in';let mask=z.createLinearGradient(0,0,160,0);[[0,'transparent'],[.17,'#fff'],[.83,'#fff'],[1,'transparent']].forEach(([a,b])=>mask.addColorStop(a,b));z.fillStyle=mask;z.fillRect(0,0,160,220);
+        let v=z.createLinearGradient(0,0,0,220);[[0,'transparent'],[.065,'#fff'],[.935,'#fff'],[1,'transparent']].forEach(([a,b])=>v.addColorStop(a,b));z.fillStyle=v;z.fillRect(0,0,160,220);
+        x.globalCompositeOperation='screen';x.globalAlpha=.97;x.drawImage(cc,518,top,100,h);
+      })
+      x.save();x.globalCompositeOperation='screen';soft(px+17,py+2,27,30,'#e7efff',.27);x.restore();
+    }
+    label('흰빛',112,368);label(s.prism?'프리즘':'프리즘 자리',340,368);label('스크린',585,368);
+    result=s.prism?'프리즘에서 흰빛이 색에 따라 서로 다른 방향으로 꺾여 색띠가 나타나요.':'프리즘을 놓기 전에는 스크린에 흰빛이 비쳐요.';
+  }else{
+    // Separate red, green and blue contributions add on the same matte screen.
+    const rgbVals=[s.r/100,s.g/100,s.b/100],cols=['#ff0000','#00ff00','#0000ff'];
+    let sz={a:227,b:79,w:455,h:280};ground(sz.a+sz.w*.5,sz.b+sz.h,sz.w*.42);sprite(2,sz.a,sz.b,sz.w,sz.h);
+    const clip=[sz.a+18,sz.b+16,sz.w-36,sz.h-50];
+    let srcs=[[38,82],[38,175],[38,268]],targets=[[424,171],[488,171],[456,224]];
+    // The three physical light sources sit on a handmade wooden rack.
+    ground(84,353,59);
+    rrect(43,119,13,232,4,grad(43,110,56,350,[[0,'#c69863'],[.55,'#815231'],[1,'#5a3923']]));
+    for(let yy of [165,258,351]){rrect(25,yy,133,8,3,grad(25,yy,25,yy+8,[[0,'#d3a46c'],[1,'#704327']]))}
+
+    srcs.forEach(([a,b],i)=>{let p=lamp(a,b,104,83,cols[i],rgbVals[i]);cone(p[0],p[1],targets[i][0]-25,targets[i][1],4,51,cols[i],rgbVals[i]*.65);label(['빨강','초록','파랑'][i],93,b+72,21)});
+    x.save();x.beginPath();x.rect(...clip);x.clip();x.fillStyle='#121414';x.fillRect(...clip);x.globalCompositeOperation='lighter';
+    targets.forEach(([a,b],i)=>{x.save();x.translate(a,b);x.scale(91,85);x.globalAlpha=rgbVals[i];let g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,cols[i]);g.addColorStop(.82,cols[i]);g.addColorStop(1,'transparent');ellipse(0,0,1,1,g);x.restore()});
+    x.restore();
+    label('색빛이 만나는 스크린',455,382,25);
+    let n=rgbVals.filter(v=>v>.05).length;
+    result=n===0?'모든 조명이 꺼져 있어요.':n===1?'한 가지 색빛만 스크린에 비쳐요.':'겹치는 부분에서 다른 색의 빛이 더해져 새로운 색이 보여요.';
+  }
+  const t=$('#labTip');if(t)t.textContent=result;
+  x.setTransform(1,0,0,1,0,0);
+}
+
+function book(){setScreen('book',shell(head('빛 도감','발견한 빛의 특징')+'<div class="book">'+labs.map((l,i)=>'<article class="card"><span class="pill">'+(S.discovered.includes(i)?'발견 완료':'아직 발견하지 못했어요')+'</span><h3>'+l.name+'</h3><p>'+ (S.discovered.includes(i)?l.fact:'실험실에서 직접 관찰해 보세요.')+'</p>'+(S.discovered.includes(i)?'<p class="muted">'+l.art+'</p>':'')+'<button onclick="lab('+i+')">실험하러 가기</button></article>').join('')+'</div>'))}
+const BLANK='자유 도화지';
+const names=[BLANK,'가족','우리 집','학교','책','축구공','원','네모','세모','육각형','마름모','꽃','나비','나뭇잎','물방울','해','고양이','강아지','토끼','물고기','새','별','달','하트','왕관','트로피','태극','한옥','연꽃','풍경','자유 틀'];
+const colors=['#ff6874','#f58e45','#ffce50','#b0d245','#51ba7d','#36c7ba','#3ea8de','#667ad8','#a27ad9','#de87c6','#f6b5a9','#f5dda1','#d2f2ef','#a8c1fb','#c9b1ed','#f5f3ed','#91745d','#5c5264','#cf4860','#cc7b29','#42a267','#2867bd','#8b4eb5','#292b40'];
+const shapes=['원','네모','세모','마름모','별','하트','나뭇잎','꽃','물방울'];
+function geom(name){let p=new Path2D();if(!p.roundRect)p.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};let poly=pts=>{p.moveTo(...pts[0]);pts.slice(1).forEach(a=>p.lineTo(...a));p.closePath()};let reg=(n,r=170,inner=r)=>poly(Array.from({length:n},(_,i)=>{let a=-Math.PI/2+i*2*Math.PI/n,rr=i%2?inner:r;return[250+rr*Math.cos(a),250+rr*Math.sin(a)]}));
+switch(name){case'자유 도화지':p.rect(0,0,500,500);break;case'가족':p.roundRect(55,65,390,370,42);break;case'우리 집':poly([[50,222],[250,48],[450,222],[408,222],[408,435],[92,435],[92,222]]);break;case'학교':p.roundRect(48,85,404,350,15);break;case'책':p.moveTo(250,132);p.quadraticCurveTo(154,65,51,104);p.lineTo(51,391);p.quadraticCurveTo(159,357,250,423);p.quadraticCurveTo(341,357,449,391);p.lineTo(449,104);p.quadraticCurveTo(346,65,250,132);p.closePath();break;case'축구공':p.arc(250,250,185,0,Math.PI*2);break;case'원':p.arc(250,250,177,0,Math.PI*2);break;case'네모':p.roundRect(83,83,334,334,15);break;case'세모':poly([[250,60],[440,411],[60,411]]);break;case'육각형':reg(6,190);break;case'마름모':poly([[250,53],[440,250],[250,447],[60,250]]);break;case'별':reg(10,196,89);break;case'해':reg(32,192,145);break;case'하트':p.moveTo(250,420);p.bezierCurveTo(70,315,30,170,120,110);p.bezierCurveTo(180,72,235,110,250,160);p.bezierCurveTo(265,110,320,72,380,110);p.bezierCurveTo(470,170,430,315,250,420);p.closePath();break;
+case'나비':p.moveTo(250,200);p.bezierCurveTo(140,35,50,65,55,170);p.bezierCurveTo(60,250,150,270,190,260);p.bezierCurveTo(75,310,100,431,187,392);p.quadraticCurveTo(230,370,250,280);p.quadraticCurveTo(270,370,313,392);p.bezierCurveTo(400,431,425,310,310,260);p.bezierCurveTo(350,270,440,250,445,170);p.bezierCurveTo(450,65,360,35,250,200);p.closePath();break;
+case'꽃':case'연꽃':for(let i=0;i<10;i++){let a=i*Math.PI/5,r=i%2?128:196;let px=250+r*Math.cos(a),py=250+r*Math.sin(a);if(i===0)p.moveTo(px,py);else p.quadraticCurveTo(250+190*Math.cos(a-.31),250+190*Math.sin(a-.31),px,py)}p.closePath();break;
+case'나뭇잎':p.moveTo(95,400);p.bezierCurveTo(60,120,250,50,420,80);p.bezierCurveTo(420,260,300,430,95,400);p.closePath();break;case'물방울':p.moveTo(250,55);p.bezierCurveTo(206,145,70,251,95,340);p.ellipse(250,306,158,137,0,Math.PI*.9,-Math.PI*.0,true);p.bezierCurveTo(415,240,300,140,250,55);p.closePath();break;
+case'고양이':poly([[80,220],[85,65],[200,135],[300,135],[415,65],[420,220],[409,355],[340,422],[160,422],[91,355]]);break;case'강아지':p.moveTo(130,143);p.quadraticCurveTo(57,85,43,244);p.quadraticCurveTo(33,365,122,309);p.quadraticCurveTo(130,431,250,431);p.quadraticCurveTo(370,431,378,309);p.quadraticCurveTo(467,365,457,244);p.quadraticCurveTo(443,85,370,143);p.quadraticCurveTo(250,69,130,143);p.closePath();break;
+case'토끼':p.moveTo(151,213);p.bezierCurveTo(59,22,160,9,202,166);p.lineTo(293,166);p.bezierCurveTo(335,9,437,22,349,213);p.ellipse(250,303,170,137,0,-.6,Math.PI*1.2);p.closePath();break;
+case'물고기':p.moveTo(315,175);p.lineTo(444,102);p.lineTo(444,398);p.lineTo(315,325);p.bezierCurveTo(155,470,20,240,85,196);p.bezierCurveTo(170,97,260,108,315,175);p.closePath();break;
+case'새':p.moveTo(60,250);p.lineTo(145,210);p.quadraticCurveTo(130,91,250,124);p.quadraticCurveTo(330,75,380,160);p.lineTo(447,185);p.lineTo(385,216);p.quadraticCurveTo(405,410,205,410);p.quadraticCurveTo(98,407,60,250);p.closePath();break;
+case'달':p.moveTo(329,67);p.bezierCurveTo(50,15,0,420,280,442);p.quadraticCurveTo(412,433,444,318);p.bezierCurveTo(244,410,157,171,329,67);p.closePath();break;
+case'왕관':poly([[62,128],[155,239],[250,65],[345,239],[438,128],[382,405],[118,405]]);break;
+case'트로피':poly([[75,95],[425,95],[425,220],[350,280],[290,310],[280,390],[350,390],[350,440],[150,440],[150,390],[220,390],[210,310],[150,280],[75,220]]);break;
+case'한옥':poly([[35,230],[250,65],[465,230],[403,230],[403,426],[97,426],[97,230]]);break;case'풍경':p.roundRect(58,108,384,285,25);break;case'태극':p.arc(250,250,182,0,7);break;default:p.roundRect(55,55,390,390,30)}
+return p}
+// Themed panes align with visible subject contours rather than radial slices.
+function themedPanels(name){
+ const circle=(x,y,r)=>{let p=new Path2D();p.arc(x,y,r,0,Math.PI*2);return p},
+ rect=(x,y,w,h,r=8)=>{let p=new Path2D();if(p.roundRect)p.roundRect(x,y,w,h,r);else p.rect(x,y,w,h);return p},
+ poly=pts=>{let p=new Path2D();p.moveTo(...pts[0]);pts.slice(1).forEach(a=>p.lineTo(...a));p.closePath();return p},
+ body=(x,y,w,h)=>{let p=new Path2D();p.moveTo(x-w/2,y+h);p.lineTo(x-w/2,y+h*.56);p.quadraticCurveTo(x-w/2,y,x,y);p.quadraticCurveTo(x+w/2,y,x+w/2,y+h*.56);p.lineTo(x+w/2,y+h);p.closePath();return p};
+ if(name==='가족')return [geom(name),body(153,220,139,157),body(347,220,139,157),circle(153,168,53),circle(347,168,53),body(250,300,119,110),circle(250,260,39)];
+ if(name==='우리 집')return [geom(name),poly([[50,222],[250,48],[450,222]]),rect(111,252,91,78),rect(298,252,91,78),rect(218,298,64,137,6)];
+ if(name==='학교')return [geom(name),rect(70,151,360,251,2),poly([[70,151],[250,93],[430,151]]),circle(250,192,30),rect(217,325,66,77),...([110,190,310,390].map(x=>rect(x-26,248,52,53,4)))];
+ if(name==='책'){let l=new Path2D(),r=new Path2D();l.moveTo(250,132);l.quadraticCurveTo(154,65,51,104);l.lineTo(51,391);l.quadraticCurveTo(159,357,250,423);l.closePath();r.moveTo(250,132);r.quadraticCurveTo(346,65,449,104);r.lineTo(449,391);r.quadraticCurveTo(341,357,250,423);r.closePath();return [l,r]}
+ if(name==='축구공'){let verts=(x,y,r,n=5)=>Array.from({length:n},(_,i)=>[x+r*Math.cos(-Math.PI/2+i*Math.PI*2/n),y+r*Math.sin(-Math.PI/2+i*Math.PI*2/n)]);return [geom(name),poly(verts(250,250,79)),...Array.from({length:5},(_,i)=>{let a=-Math.PI/2+i*2*Math.PI/5;return poly(verts(250+168*Math.cos(a),250+168*Math.sin(a),62))})]}
+ return null
+}
+function recommendedTemplates(){if(free)return ['가족','우리 집','꽃','별','하트','나뭇잎'];let t=S?.plan?.subject||'',idea=S?.plan?.idea||'',r=[];
+ const include=(re,a)=>{if(re.test(t+' '+idea))r.push(...a)};
+ include(/가족|부모|엄마|아빠|할머니|할아버지|형제|자매|동생|언니|오빠|누나|형|집/,['가족','우리 집','하트']);
+ include(/학교|우리 반|친구|선생님|학급/,['학교','책','하트']);
+ include(/운동|축구|체육|스포츠|경기/,['축구공','트로피','별']);
+ include(/책|독서|공부|읽기/,['책','별']);
+ include(/고장|문화|전통|우리나라|마을/,['한옥','태극','풍경']);
+ include(/고양이|강아지|토끼|동물|반려/,['강아지','고양이','토끼']);
+ include(/꽃|식물|숲|나무|자연/,['꽃','나뭇잎','풍경']);
+ include(/성취|이룬|잘하는|상장|노력|대회/,['트로피','별','왕관']);
+ return [...new Set([...r,'하트','별','꽃','원','자유 틀'])].slice(0,6)
+}
+function newArt(template=BLANK){return{id:uid(),template,regions:Array.from({length:12},()=>null),pieces:[],title:'',reason:'',subject:S?.plan?.subject||'',created:Date.now()}}
+function hexRgb(c){return[c.slice(1,3),c.slice(3,5),c.slice(5,7)].map(x=>parseInt(x,16))}
+function drawArt(canvas,w,optical=false,selected=-1){let ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.save();ctx.scale(canvas.width/500,canvas.height/500);let p=geom(w.template);ctx.save();ctx.clip(p);if(w.template!==BLANK){ctx.fillStyle=optical?'#fffbe8':'#fff4d963';ctx.fillRect(0,0,500,500);const panels=themedPanels(w.template);
+ if(panels){panels.forEach((panel,i)=>{let r=w.regions[i];ctx.globalAlpha=r?(optical&&r.material==='opaque'?1:r.opacity):1;ctx.fillStyle=r?(optical&&r.material==='opaque'?'#25222b':r.color):(optical?'#fffbe8':'#fff4db');ctx.fill(panel);ctx.globalAlpha=1;ctx.strokeStyle=optical?'#4b4350':'#71564e';ctx.lineWidth=optical?3:5;ctx.stroke(panel)})}
+ else{
+for(let i=0;i<12;i++){let a=(i/12)*Math.PI*2,b=((i+1)/12)*Math.PI*2,r=w.regions[i];ctx.beginPath();ctx.moveTo(250,250);ctx.lineTo(250+600*Math.cos(a),250+600*Math.sin(a));ctx.lineTo(250+600*Math.cos(b),250+600*Math.sin(b));ctx.closePath();if(r){ctx.globalAlpha=optical&&r.material==='opaque'?1:r.opacity;ctx.fillStyle=optical&&r.material==='opaque'?'#25222b':r.color;ctx.fill();ctx.globalAlpha=1}if(w.template!=='자유 틀'){ctx.strokeStyle=optical?'#4b4350':'#71564e';ctx.lineWidth=optical?3:5;ctx.stroke()}}}}
+for(let o of w.pieces){if(o.type==='decor')continue;ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.rot*Math.PI/180);ctx.scale(o.size*(o.flip?-1:1)/500,o.size/500);ctx.translate(-250,-250);ctx.globalAlpha=optical&&o.material==='opaque'?1:o.opacity;ctx.globalCompositeOperation=o.type==='piece'?'multiply':'source-over';ctx.fillStyle=optical&&o.material==='opaque'?'#25222b':o.color;ctx.strokeStyle=optical&&o.material==='opaque'?'#25222b':o.color;if(o.type==='piece'){let pp=geom(o.shape);ctx.fill(pp);if(!optical){ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.strokeStyle='#634b4c88';ctx.lineWidth=6;ctx.stroke(pp)}}else if(o.type==='stroke'){ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=o.width;ctx.beginPath();o.points.forEach((a,i)=>i?ctx.lineTo(...a):ctx.moveTo(...a));if(o.points.length===1)ctx.lineTo(o.points[0][0]+.1,o.points[0][1]+.1);ctx.stroke()}ctx.restore()}ctx.restore();
+if(w.template!==BLANK){ctx.strokeStyle=optical?'#493f46':'#634d42';ctx.lineWidth=optical?5:9;ctx.stroke(p);if(!optical){ctx.lineWidth=1.5;ctx.strokeStyle='#fff7ce';ctx.stroke(p)}}
+for(let o of w.pieces.filter(o=>o.type==='decor')){ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.rot*Math.PI/180);ctx.scale(o.size/500,o.size/500);ctx.translate(-250,-250);ctx.globalAlpha=o.opacity;let pp=geom(o.shape);ctx.fillStyle=o.color;ctx.fill(pp);ctx.strokeStyle=optical?'#53433c':'#c2974b';ctx.lineWidth=14;ctx.stroke(pp);ctx.restore()}
+if(!optical&&selected>=0&&w.pieces[selected]){let o=w.pieces[selected];ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.rot*Math.PI/180);ctx.strokeStyle='#147b73';ctx.lineWidth=3;ctx.setLineDash([8,5]);ctx.strokeRect(-o.size/2,-o.size/2,o.size,o.size);ctx.setLineDash([]);for(let a of [-1,1])for(let b of [-1,1]){ctx.fillStyle='#fff';ctx.fillRect(a*o.size/2-5,b*o.size/2-5,10,10);ctx.strokeRect(a*o.size/2-5,b*o.size/2-5,10,10)}ctx.restore()}ctx.restore()}
+function exampleArt(t,i){let w=newArt(t);w.regions=w.regions.map((_,j)=>({color:colors[(j*2+i*3)%18],opacity:.67}));return w}
+let trialOn=true;
+function plan(){if(!S.done[0]){lab();return}let P=S.plan||{};setScreen('plan',shell(head('햇살에 담은 나의 자랑','2차시 · 선캐처 감상과 작품 계획')+'<div class="dialogue" style="margin-bottom:14px"><b>토리의 편지</b><p>내가 자랑스러워하는 꽃밭을 햇살에 담고 싶어. 너도 자랑스럽게 생각하는 대상을 떠올려 볼래?</p></div><div class="planGrid"><section class="card stack"><div class="planBanner"><div><h3>햇살을 모으는 선캐처</h3><p>빛을 통과시키는 재료로 만든 장식이에요.</p></div></div><h3>작품 감상</h3><p>햇빛을 비추고 가리며 색과 밝기가 달라지는 모습을 살펴봐요.</p><div class="examples">'+['나비','꽃','별'].map((t,i)=>'<div class="example"><canvas class="ex" width="220" height="220" data-t="'+t+'" data-i="'+i+'"></canvas><b>'+t+'</b></div>').join('')+'</div><button id="sunToggle" class="primary" onclick="trialOn=!trialOn;examples();this.textContent=trialOn?\'햇빛 가리기\':\'햇빛 비추기\'">햇빛 가리기</button><p class="muted">빛을 통과시키는 유리와 빛을 가리는 테두리를 함께 사용하면 무늬가 생겨요.</p></section><section class="card stack"><h3>나의 작품 계획</h3><label>무엇이 자랑스러운가요?</label><div class="choice">'+['우리 가족','우리 학교','우리 반','우리 고장','내가 잘하는 것','내가 이룬 것','우리 문화'].map(x=>'<button onclick="$(\'#subject\').value=\''+x+'\';planAutosave();this.parentElement.querySelectorAll(\'button\').forEach(b=>b.classList.toggle(\'selected\',b===this))">'+x+'</button>').join('')+'</div><input id="subject" type="text" placeholder="직접 입력해도 좋아요" maxlength="45" value="'+esc(P.subject)+'" oninput="planAutosave()"><label>왜 자랑스러운가요?</label><textarea id="reason" maxlength="160" placeholder="예) 함께 노력해서 아름다운 꽃밭을 만들었기 때문에" oninput="planAutosave()">'+esc(P.reason)+'</textarea><div class="choice">'+['함께 노력했어요','정말 좋아해요','멋진 추억이에요','열심히 이루었어요'].map(x=>'<button class="small" onclick="$(\'#reason\').value=\''+x+'\';planAutosave()">'+x+'</button>').join('')+'</div><label>어떤 모양이나 색의 빛을 만들고 싶나요?</label><input id="idea" type="text" maxlength="100" placeholder="예) 초록 잎과 노란 햇살" value="'+esc(P.idea)+'" oninput="planAutosave()"><button class="gold" onclick="finishPlan()">계획을 마치고 작품 모양 고르기</button></section></div>'));trialOn=true;examples()}
+function examples(){document.querySelectorAll('.ex').forEach(c=>{drawArt(c,exampleArt(c.dataset.t,+c.dataset.i));c.style.filter=trialOn?'brightness(1.08) drop-shadow(0 7px 7px #c9994266)':'brightness(.54) saturate(.65)';c.style.background=trialOn?'radial-gradient(#fffdf0,#eddaac)':'#8e897e'})}
+function planAutosave(){S.plan={subject:$('#subject').value,reason:$('#reason').value,idea:$('#idea').value};update()}
+function finishPlan(){planAutosave();if(!S.plan.subject.trim()||!S.plan.reason.trim()||!S.plan.idea.trim()){toast('대상, 이유, 표현 아이디어를 모두 적어 주세요.');return}if(!S.done[1]){S.done[1]=true;S.level=3;S.coins+=50;sfx(true);toast('작품 계획 완성! +50 빛 결정')}save();launchEditor(false)}
+let art,mode='fill',color=colors[0],opacity=.72,materialKind='glass',brushSize=13,shape='원',selection=-1,undo=[],redo=[],previewAngle=42,previewBright=90,previewTime=1,drag=null,editExisting=false;
+function launchEditor(isFree=false,id=null){if(!S.done[0]){lab();return}if(!isFree&&!S.done[1]){plan();return}free=isFree;editExisting=!!id;art=id?clone(S.works.find(w=>w.id===id)):S.draft&&S.draft.free===isFree?clone(S.draft.art):null;selection=-1;undo=[];redo=[];if(!art){chooseTemplate(true);return}mode=art.template===BLANK?'draw':'fill';renderEditor()}
+function chooseTemplate(start=false){
+ let options=recommendedTemplates(), rows=arr=>'<div class="templateChoose">'+arr.map(n=>'<button onclick="selectTemplate('+names.indexOf(n)+','+start+')"><canvas width="100" height="100" data-template="'+names.indexOf(n)+'"></canvas>'+esc(n)+'</button>').join('')+'</div>';
+ modal('<div class="row between"><h2>어떤 작품을 만들까요?</h2><button onclick="closeModal()">닫기</button></div>'+(free?'':'<p><b>나의 자랑: '+esc(S.plan?.subject)+'</b></p>')+'<button class="blankChoice" onclick="selectTemplate(0,'+start+')"><span class="blankPaper">✎</span><span><b>빈 도화지에서 자유롭게 그리기</b><small>정해진 틀 없이 내가 원하는 모양을 직접 그려요.</small></span></button><h3>'+(free?'추천 도안':'주제에 어울리는 추천 도안')+'</h3>'+rows(options)+'<details><summary style="cursor:pointer;font-weight:800;padding:10px 2px">모든 도안 보기</summary>'+rows(names.filter(n=>n!==BLANK&&!options.includes(n)))+'</details>'+(!start?'<p class="muted">도안을 바꾸면 영역 색칠은 초기화되며, 내가 그린 선과 조각은 남아요. 취소 버튼으로 되돌릴 수 있어요.</p><button onclick="confirmBlank()">완전히 빈 도화지로 새로 그리기</button>':''));
+ document.querySelectorAll('canvas[data-template]').forEach(c=>drawArt(c,exampleArt(names[+c.dataset.template],2)))
+}
+function selectTemplate(i,start){if(start){art=newArt(names[i]);mode=i===0?'draw':'fill';undo=[];redo=[];selection=-1;closeModal();renderEditor();return}closeModal();setTemplate(i)}
+function confirmBlank(){modal('<h2>빈 도화지로 새로 그릴까요?</h2><p>현재 작업의 색칠과 조각, 그린 선을 지우고 다시 시작해요. 취소 버튼으로 이전 작업을 되돌릴 수 있어요.</p><div class="row"><button class="gold" onclick="resetBlank()">새 도화지</button><button onclick="chooseTemplate(false)">돌아가기</button></div>')}
+function resetBlank(){historyPush();art.template=BLANK;art.regions=Array(12).fill(null);art.pieces=[];mode='draw';selection=-1;closeModal();refreshArt();editTools();sfx()}
+function syncTemplateUI(){let b=$('#artTemplateLabel');if(b)b.textContent=art.template;let w=$('#artPaper');if(w)w.classList.toggle('freePaper',art.template===BLANK);if(art.template===BLANK&&mode==='fill')mode='draw';}
+
+function historyPush(){undo.push(clone(art));if(undo.length>35)undo.shift();redo=[]}
+function restore(direction){let a=direction==='undo'?undo:redo,b=direction==='undo'?redo:undo;if(!a.length)return;b.push(clone(art));art=a.pop();selection=-1;syncTemplateUI();refreshArt();editTools()}
+function renderEditor(){setScreen('editor',shell(head('선캐처 공방',free?'자유 창작 · 마음껏 빛을 만들어요':'3차시 · 햇살이 그림을 그리는 거리')+'<div class="dialogue" style="margin-bottom:12px"><b>루미</b><p>'+(free?'새로운 선캐처를 만들어 마을에 걸어 보세요.':'나의 자랑은 '+esc(S.plan.subject)+'! 표현 아이디어: '+esc(S.plan.idea)+'. 내가 원하는 모양과 색으로 그려 보세요.')+'</p></div><div class="editor"><aside class="card pane leftPane"><h3>모양과 도구</h3><div class="toolgrid" id="tools">'+[['fill','영역 색칠'],['piece','조각 놓기'],['draw','자유 그리기'],['select','선택·이동'],['erase','지우기'],['decor','장식 달기']].map(([v,l])=>'<button data-mode="'+v+'" class="'+(v===mode?'selected':'')+'" onclick="setMode(\''+v+'\')">'+l+'</button>').join('')+'</div><div class="shadeLabel">조각 / 장식 모양</div><div class="choice">'+shapes.map((n,i)=>'<button class="small '+(shape===n?'selected':'')+'" onclick="setShape('+i+',this)">'+n+'</button>').join('')+'</div></aside><section class="workbench"><div class="row between"><span style="color:white;font-weight:800">나의 작업대</span><div class="row"><button class="small" onclick="restore(\'undo\')">↶ 취소</button><button class="small" onclick="restore(\'redo\')">↷ 다시</button></div></div><div class="artModeBar"><strong id="artTemplateLabel">'+esc(art.template)+'</strong><button onclick="chooseTemplate(false)">도안 바꾸기 · 빈 도화지</button></div><div class="mobileTools"><div class="toolgrid" id="quickTools">'+[['fill','영역 색칠'],['piece','조각 놓기'],['draw','자유 그리기'],['select','선택·이동'],['erase','지우기'],['decor','장식 달기']].map(([v,l])=>'<button data-mode="'+v+'" class="'+(v===mode?'selected':'')+'" onclick="setMode(\''+v+'\')">'+l+'</button>').join('')+'</div><div class="swatches">'+colors.map(c=>'<button aria-label="색상 '+c+'" class="swatch '+(color===c?'selected':'')+'" style="background:'+c+'" onclick="setColor(\''+c+'\',this)"></button>').join('')+'</div><label class="mobileBrush">붓 굵기 <input aria-label="빠른 붓 굵기" type="range" min="4" max="65" value="'+brushSize+'" oninput="setBrush(+this.value)"><output>'+brushSize+'</output></label></div><div id="artPaper" class="canvaswrap '+(art.template===BLANK?'freePaper':'')+'"><canvas id="artCanvas" width="570" height="570" class="artCanvas" aria-label="선캐처 작품 작업대"></canvas></div><div id="toolHint" class="toolHint"></div><div class="row"><button class="gold" onclick="finishDialog()">작품 완성하기</button><button onclick="saveDraft();home()">임시 저장하고 마을</button></div><h3 style="color:#fff9e5">햇빛 감상 창</h3><canvas id="preview" class="previewCanvas" width="720" height="400" aria-label="선캐처에 빛을 비춘 모습"></canvas><div class="previewControls"><label><span>햇빛 높이 <output id="previewAngleOut">'+previewAngle+'°</output></span><input type="range" aria-label="햇빛 높이" min="30" max="75" value="'+previewAngle+'" oninput="previewAngle=+this.value;drawPreview()"></label><label><span>밝기 <output id="previewBrightOut">'+previewBright+'%</output></span><input type="range" aria-label="햇빛 밝기" min="0" max="100" value="'+previewBright+'" oninput="previewBright=+this.value;drawPreview()"></label></div><p class="previewGuide">창문 위쪽을 통과한 빛은 바닥의 더 먼 곳에 닿아요. 햇빛 높이를 바꾸며 무늬를 관찰해요.</p></section><aside class="card pane rightPane"><div class="stack"><h3>색과 재료</h3><div class="swatches">'+colors.map(c=>'<button aria-label="색상 '+c+'" class="swatch '+(color===c?'selected':'')+'" style="background:'+c+'" onclick="setColor(\''+c+'\',this)"></button>').join('')+'</div><label class="range">자유 색 <input aria-label="자유 색" type="color" value="'+color+'" oninput="setColor(this.value)"></label><label>투명도 / 색 농도<span class="range"><input aria-label="색 농도" type="range" min="10" max="100" value="'+opacity*100+'" oninput="opacity=+this.value/100;this.nextElementSibling.textContent=this.value+\'%\';selection>=0&&applyProp(\'opacity\',opacity,false)"><output>'+Math.round(opacity*100)+'%</output></span></label><div class="choice"><button class="small" onclick="material(.45,\'glass\')">맑은 유리</button><button class="small" onclick="material(.85,\'glass\')">진한 유리</button><button class="small" onclick="material(1,\'opaque\')">불투명 재료</button></div><label>붓 굵기 <input aria-label="붓 굵기" type="range" min="4" max="65" value="'+brushSize+'" oninput="setBrush(+this.value)"></label></div><div id="selectionTools" class="stack"></div><div class="tip">색유리 조각을 겹치면 빛이 일부 줄어들면서 색이 달라져요. 그림자를 보고 비교해 봐요.</div></aside></div>'));bindCanvas();refreshArt();editTools()}
+function setTemplate(i){if(!names[i]||art.template===names[i])return;historyPush();art.template=names[i];art.regions=Array(12).fill(null);selection=-1;mode=art.template===BLANK?'draw':'fill';syncTemplateUI();refreshArt();editTools();sfx()}
+function setMode(v){if(v==='fill'&&art.template===BLANK){toast('빈 도화지에서는 자유 그리기나 조각 놓기를 사용해요.');v='draw'}mode=v;selection=-1;editTools();refreshArt()}
+function setBrush(v){brushSize=v;document.querySelectorAll('input[aria-label="붓 굵기"],input[aria-label="빠른 붓 굵기"]').forEach(e=>{e.value=v;if(e.nextElementSibling?.tagName==='OUTPUT')e.nextElementSibling.textContent=v})}
+function setShape(i,b){shape=shapes[i];b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('selected',x===b));if(mode!=='decor')setMode('piece')}
+function setColor(c,b){color=c;document.querySelectorAll('.swatch').forEach(x=>x.classList.toggle('selected',x.getAttribute('aria-label')==='색상 '+c));if(selection>=0){historyPush();art.pieces[selection].color=c;refreshArt()}}
+function material(o,k){opacity=o;materialKind=k;if(selection>=0){historyPush();art.pieces[selection].material=k;applyProp('opacity',o,false)}let range=document.querySelector('input[aria-label="색 농도"]');if(range){range.value=o*100;range.nextElementSibling.textContent=Math.round(o*100)+'%'}toast(k==='opaque'?'빛을 가리는 불투명 재료를 선택했어요.':'유리 농도를 바꿨어요.')}
+function editTools(){let hints={fill:'영역을 눌러 색유리를 채워요.',piece:'조각 모양과 색을 선택하고 작업대에 톡 놓아요.',draw:art.template===BLANK?'빈 도화지에 손가락이나 마우스로 원하는 그림을 그려요.':'틀 안에 손가락이나 마우스로 자유롭게 무늬를 그려요.',select:'조각이나 장식을 선택한 뒤 드래그해 이동해요.',erase:'조각 또는 영역을 눌러 지워요.',decor:'원하는 장식 모양을 골라 작업대에 놓아요.'};$('#toolHint').textContent=hints[mode];syncTemplateUI();document.querySelectorAll('[data-mode]').forEach(b=>{b.classList.toggle('selected',b.dataset.mode===mode);b.disabled=b.dataset.mode==='fill'&&art.template===BLANK});let o=art.pieces[selection];$('#selectionTools').innerHTML=o?'<h3>선택한 조각 편집</h3><label>크기<span class="range"><input aria-label="조각 크기" type="range" min="22" max="460" value="'+o.size+'" onchange="commitProp()" oninput="applyProp(\'size\',+this.value,true)"><output>'+Math.round(o.size)+'</output></span></label><label>회전<span class="range"><input aria-label="회전" type="range" min="-180" max="180" value="'+o.rot+'" onchange="commitProp()" oninput="applyProp(\'rot\',+this.value,true)"><output>'+Math.round(o.rot)+'°</output></span></label><div class="toolgrid"><button onclick="pieceAct(\'flip\')">뒤집기</button><button onclick="pieceAct(\'copy\')">복사</button><button onclick="pieceAct(\'front\')">맨 앞으로</button><button onclick="pieceAct(\'back\')">맨 뒤로</button><button class="danger" onclick="pieceAct(\'delete\')">삭제</button></div>':'<h3>조각 편집</h3><p class="muted">선택·이동 도구에서 조각을 누르면 크기, 회전, 복사 등을 사용할 수 있어요.</p>'}
+let propSnapshot=null;
+function applyProp(k,v,track){if(selection<0)return;if(track&&!propSnapshot)propSnapshot=clone(art);art.pieces[selection][k]=v;if(track&&document.activeElement?.nextElementSibling)document.activeElement.nextElementSibling.textContent=Math.round(v)+(k==='rot'?'°':'');refreshArt()}
+function commitProp(){if(propSnapshot){undo.push(propSnapshot);redo=[];propSnapshot=null}}
+function pieceAct(v){if(selection<0)return;historyPush();let list=art.pieces,o=list[selection];if(v==='flip')o.flip=!o.flip;if(v==='copy'){list.push({...clone(o),x:clamp(o.x+20,0,500),y:clamp(o.y+20,0,500)});selection=list.length-1}if(v==='delete'){list.splice(selection,1);selection=-1}if(v==='front'){list.splice(selection,1);list.push(o);selection=list.length-1}if(v==='back'){list.splice(selection,1);list.unshift(o);selection=0}refreshArt();editTools()}
+function coord(e,c){let b=c.getBoundingClientRect(),side=Math.min(b.width,b.height);return{x:clamp((e.clientX-b.left-(b.width-side)/2)/side*500,0,500),y:clamp((e.clientY-b.top-(b.height-side)/2)/side*500,0,500)}}
+function inside(p){let c=$('#artCanvas').getContext('2d');return c.isPointInPath(geom(art.template),p.x,p.y)}
+function region(p){let panels=themedPanels(art.template);if(panels){let c=$('#artCanvas').getContext('2d');for(let i=panels.length-1;i>=0;i--)if(c.isPointInPath(panels[i],p.x,p.y))return i;return 0}return Math.floor(((Math.atan2(p.y-250,p.x-250)+Math.PI*2)%(Math.PI*2))/(Math.PI*2)*12)%12}
+function hit(p){return art.pieces.findLastIndex(o=>{let dx=p.x-o.x,dy=p.y-o.y,a=-o.rot*Math.PI/180,lx=(dx*Math.cos(a)-dy*Math.sin(a))*500/o.size+250,ly=(dx*Math.sin(a)+dy*Math.cos(a))*500/o.size+250;if(o.type==='stroke')return o.points.some(([x,y])=>Math.hypot(lx-x,ly-y)<Math.max(22,o.width));return $('#artCanvas').getContext('2d').isPointInPath(geom(o.shape),lx,ly)})}
+function bindCanvas(){let c=$('#artCanvas');c.addEventListener('pointerdown',e=>{if(paused)return;e.preventDefault();let p=coord(e,c);c.setPointerCapture(e.pointerId);if(mode==='fill'){if(!inside(p))return;historyPush();art.regions[region(p)]={color,opacity,material:materialKind};sfx();refreshArt()}else if(mode==='piece'||mode==='decor'){if(mode==='piece'&&!inside(p))return;if(art.pieces.filter(o=>o.type!=='stroke').length>=100){toast('조각과 장식은 최대 100개까지 사용할 수 있어요.');return}historyPush();art.pieces.push({type:mode,shape,x:p.x,y:p.y,size:mode==='decor'?80:142,rot:0,color,material:materialKind,opacity:mode==='decor'?1:opacity});selection=art.pieces.length-1;refreshArt();editTools();sfx()}else if(mode==='draw'){if(!inside(p))return;if(art.pieces.filter(o=>o.type==='stroke').length>=400){toast('그린 선이 많아요. 작품을 저장하거나 일부 선을 지워 주세요.');return}historyPush();art.pieces.push({type:'stroke',x:250,y:250,size:500,rot:0,color,material:materialKind,opacity,width:brushSize,points:[[p.x,p.y]]});drag={type:'draw',id:e.pointerId};refreshArt()}else if(mode==='select'){selection=hit(p);if(selection>=0){historyPush();let o=art.pieces[selection];drag={type:'move',id:e.pointerId,dx:p.x-o.x,dy:p.y-o.y}}refreshArt();editTools()}else{let i=hit(p);if(i>=0){historyPush();art.pieces.splice(i,1)}else if(art.template!==BLANK&&inside(p)){historyPush();art.regions[region(p)]=null}selection=-1;refreshArt();editTools()}});
+c.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;let p=coord(e,c);if(drag.type==='draw'){let o=art.pieces.at(-1);if(o.points.length<1800&&Math.hypot(p.x-o.points.at(-1)[0],p.y-o.points.at(-1)[1])>=1)o.points.push([p.x,p.y]);else if(o.points.length>=1800){o.points=o.points.filter((_,i)=>i%2===0||i===o.points.length-1);o.points.push([p.x,p.y])}}else{let o=art.pieces[selection];if(o){o.x=clamp(p.x-drag.dx,0,500);o.y=clamp(p.y-drag.dy,0,500)}}refreshArt(false)});for(let ev of ['pointerup','pointercancel','lostpointercapture'])c.addEventListener(ev,()=>{if(drag){drag=null;refreshArt()}})}
+let projection=document.createElement('canvas');projection.width=projection.height=500;let display=document.createElement('canvas');display.width=display.height=500;
+function refreshArt(doSave=true){if(!$('#artCanvas'))return;drawArt($('#artCanvas'),art,false,selection);drawPreview();if(doSave)saveDraft(false)}
+// Parallel sunlight: a point (u,v) on a vertical window lies h = floorY-v above the floor.
+// Intersect the ray at elevation theta with z=0. Project the floor into the oblique room view,
+// so a higher point travels farther inward and lands lower (closer to the viewer) on screen.
+function previewGeometry(angle){
+ const theta=clamp(angle,30,75)*Math.PI/180,cot=1/Math.tan(theta),floorY=235,
+   kx=.45*cot,ky=Math.sqrt(1-.45*.45)*.478*cot;
+ const window={x:35,y:33,w:262,h:184},painting={x:78,y:43,size:168};
+ const project=(u,v)=>[u+(floorY-v)*kx,floorY+(floorY-v)*ky];
+ return {floorY,kx,ky,window,painting,project};
+}
+function drawPreview(){
+ let c=$('#preview');if(!c||!art)return;
+ let x=c.getContext('2d'),b=clamp(previewBright,0,100)/100,angle=clamp(previewAngle,30,75),
+   geo=previewGeometry(angle),{floorY,kx,ky,window:w,painting:a,project}=geo;
+ let ao=$('#previewAngleOut'),bo=$('#previewBrightOut');if(ao)ao.textContent=angle+'°';if(bo)bo.textContent=Math.round(b*100)+'%';
+ let poly=pts=>{x.beginPath();pts.forEach(([u,v],i)=>i?x.lineTo(u,v):x.moveTo(u,v));x.closePath()};
+ let g=x.createLinearGradient(0,0,0,floorY);g.addColorStop(0,'#f1e2bb');g.addColorStop(.62,'#e0c599');g.addColorStop(1,'#c39a70');x.fillStyle=g;x.fillRect(0,0,720,400);
+ g=x.createLinearGradient(0,floorY,0,400);g.addColorStop(0,'#9d704b');g.addColorStop(.66,'#bf9369');g.addColorStop(1,'#ac7c54');x.fillStyle=g;x.fillRect(0,floorY,720,400);
+ x.fillStyle='#875b3c';x.fillRect(0,floorY-7,720,7);
+ x.strokeStyle='#8b603d5c';x.lineWidth=1.4;for(let j of [13,32,57,89,129]){x.beginPath();x.moveTo(0,floorY+j);x.lineTo(720,floorY+j);x.stroke()}
+ // The rectangular window creates a parallelogram on the floor; use the same transform for the art.
+ const corners=[[w.x,w.y],[w.x+w.w,w.y],[w.x+w.w,w.y+w.h],[w.x,w.y+w.h]],foot=corners.map(([u,v])=>project(u,v));
+ if(b>0){
+  x.save();x.globalAlpha=b*.69;x.fillStyle='#fff3bc';poly(foot);x.fill();x.restore();
+  // A faint transparent illustration of the light travelling from the window.
+  x.save();x.globalAlpha=b*.075;x.fillStyle='#fff5ce';poly([corners[0],corners[1],foot[1],foot[2],foot[3],corners[3]]);x.fill();x.restore();
+ }
+ // Window, scene outside and wooden frame.
+ x.fillStyle='#835b3c';x.fillRect(w.x-11,w.y-11,w.w+22,w.h+22);
+ g=x.createLinearGradient(0,w.y,0,w.y+w.h);g.addColorStop(0,'#a4d5e9');g.addColorStop(1,'#dcebd3');x.fillStyle=g;x.fillRect(w.x,w.y,w.w,w.h);
+ x.save();x.beginPath();x.rect(w.x,w.y,w.w,w.h);x.clip();x.fillStyle='#94b783';x.beginPath();x.moveTo(w.x,w.y+w.h-30);x.quadraticCurveTo(135,125,w.x+w.w,w.y+w.h-41);x.lineTo(w.x+w.w,w.y+w.h);x.lineTo(w.x,w.y+w.h);x.fill();
+ x.globalAlpha=.22+b*.78;x.fillStyle='#fff7b9';x.beginPath();x.arc(65,132-(angle-30)*1.55,21,0,Math.PI*2);x.fill();x.restore();
+ x.strokeStyle='#9b724c';x.lineWidth=6;x.beginPath();x.moveTo(162,w.y);x.lineTo(162,w.y+w.h);x.moveTo(w.x,w.y+92);x.lineTo(w.x+w.w,w.y+92);x.stroke();
+ drawArt(display,art);drawArt(projection,art,true);
+ x.strokeStyle='#77583d';x.lineWidth=2.2;x.beginPath();x.moveTo(a.x+a.size/2,w.y-9);x.lineTo(a.x+a.size/2,a.y+5);x.stroke();x.drawImage(display,a.x,a.y,a.size,a.size);
+ if(b>0){
+  const origin=project(a.x,a.y);
+  // A 2D affine map from the vertical canvas to the horizontal floor.
+  // Negative vertical term: the upper edge of the image falls farther away.
+  x.save();poly(foot);x.clip();x.transform(1,0,-kx,-ky,...origin);x.globalAlpha=b*.94;x.globalCompositeOperation='multiply';x.drawImage(projection,0,0,a.size,a.size);x.restore();
+ }
+ if(b<.2){x.fillStyle='rgba(41,42,62,'+(.2-b)+')';x.fillRect(0,0,720,400)}
+}
+function saveDraft(explicit=true){if(!art||!S)return;S.draft={free,art:clone(art)};if(explicit)save();else update()}
+function finishDialog(){if(!art.regions.some(Boolean)&&!art.pieces.length){toast('선을 그리거나 색유리, 조각을 작품에 넣어 주세요.');return}modal('<h2>작품을 빛에 담아요</h2><p>제목과 표현한 이유를 적으면 미술관에 보관할 수 있어요.</p><label>작품 제목<input type="text" id="artTitle" maxlength="45" placeholder="예) 우리 반의 햇살" value="'+esc(art.title)+'"></label><label>표현한 대상<input type="text" id="artSubject" maxlength="45" value="'+esc(art.subject||S.plan?.subject||'')+'"></label><label>표현한 이유<textarea id="artReason" maxlength="160" placeholder="이 모양과 색으로 무엇을 표현했나요?">'+esc(art.reason||S.plan?.reason||'')+'</textarea></label><div class="row"><button class="gold" onclick="finishArt()">작품 보관하고 전시하기</button><button onclick="closeModal()">계속 편집</button></div>')}
+function finishArt(){let title=$('#artTitle').value.trim(),subject=$('#artSubject').value.trim(),reason=$('#artReason').value.trim();if(!title||!subject||!reason){toast('제목, 대상, 이유를 모두 적어 주세요.');return}art.title=title;art.subject=subject;art.reason=reason;art.free=free;art.created=Date.now();let i=S.works.findIndex(w=>w.id===art.id);if(i>=0)S.works[i]=clone(art);else {S.works.push(clone(art));S.coins+=25}S.draft=null;screen='finished';save();sfx(true);closeModal();placeWork(art.id)}
+function placeWork(id){
+ let w=S.works.find(o=>o.id===id);if(!w)return;
+ let button=(p,i)=>'<button onclick="previewWindowPlacement(\''+id+'\','+i+')">'+esc(p.name)+(S.placements[i]?' · 기존 작품 교체':'')+'</button>';
+ modal('<h2>햇살 거리에 작품 걸기</h2><p>「'+esc(w.title)+'」을 어디에 걸어 볼까요?</p><canvas id="placeImg" width="180" height="180" style="width:120px;align-self:center;aspect-ratio:1;margin:auto;background:#f6e6bf;border-radius:14px"></canvas><h3>야외 전시대 · 바닥에 빛무늬 관찰</h3><div class="stack">'+spots.map((p,i)=>isStand(p)?button(p,i):'').join('')+'</div><h3>창문 전시</h3><div class="stack">'+spots.map((p,i)=>!isStand(p)?button(p,i):'').join('')+'</div><button onclick="closeModal();gallery()">나중에 설치하기</button>');drawArt($('#placeImg'),w)
+}
+function install(id,i){let work=S.works.find(w=>w.id===id);if(!work||!spots[i])return;S.placements[i]=id;if(isStand(spots[i]))timeMode=1;if(!S.done[2]&&S.done[1]&&!work.free){S.done[2]=true;S.level=4;S.coins+=75;toast('햇살 거리를 밝혔어요! 1~3차시 완료 +75')}else toast('작품을 '+spots[i].name+'에 걸었어요.');save();sfx(true);closeModal();home()}
+function showInstall(){if(!S.works.length){launchEditor(false);return}gallery()}
+function gallery(){setScreen('gallery',shell(head('나만의 빛 미술관','작품 앨범 · 편집하고 다시 전시해요')+'<div class="row" style="margin-bottom:14px"><button class="primary" onclick="S.draft=null;launchEditor(true)">새 작품 만들기</button><button onclick="home()">마을 감상하기</button>'+(S.done[2]?'<button onclick="lampGallery()">조명 앨범</button>':'')+'</div>'+(S.works.length?'<div class="gallery">'+S.works.map(w=>'<article class="card stack"><canvas width="300" height="300" data-id="'+w.id+'"></canvas><h3>'+esc(w.title)+'</h3><div class="muted">'+esc(w.subject)+' · '+esc(w.reason)+'</div><div class="row"><button class="small" onclick="placeWork(\''+w.id+'\')">전시</button><button class="small" onclick="launchEditor('+!!w.free+',\''+w.id+'\')">편집</button><button class="small" onclick="duplicate(\''+w.id+'\')">복제</button><button class="small" onclick="downloadArt(\''+w.id+'\')">이미지 저장</button><button class="small danger" onclick="removeWork(\''+w.id+'\')">삭제</button></div></article>').join('')+'</div>':'<div class="card stack"><p>아직 보관된 작품이 없어요. 선캐처 공방에서 첫 작품을 만들어요!</p><button onclick="launchEditor(false)">공방으로 가기</button></div>')));document.querySelectorAll('canvas[data-id]').forEach(c=>drawArt(c,S.works.find(w=>w.id===c.dataset.id)))}
+function duplicate(id){let w=clone(S.works.find(w=>w.id===id));w.id=uid();w.title+=' (복제)';S.works.push(w);save();gallery()}
+function downloadArt(id){let w=S.works.find(w=>w.id===id),c=document.createElement('canvas');c.width=c.height=1000;drawArt(c,w);let a=document.createElement('a');a.download=(w.title||'선캐처')+'.png';a.href=c.toDataURL('image/png');a.click()}
+function removeWork(id){modal('<h2>이 작품을 지울까요?</h2><p>마을에 설치되어 있다면 함께 회수돼요.</p><div class="row"><button class="danger" onclick="S.works=S.works.filter(w=>w.id!==\''+id+'\');Object.keys(S.placements).forEach(k=>{if(S.placements[k]===\''+id+'\')delete S.placements[k]});save();closeModal();gallery()">삭제</button><button onclick="closeModal()">취소</button></div>')}
+function more(){setScreen('more',shell(head('더 놀기','학습을 마친 친구를 위한 자유 활동')+'<div class="book">'+(S.done[4]?'<article class="card stack"><h3>나만의 빛 축제</h3><p>빛 문화 행사를 다시 체험하고 새로운 빛 축제를 꾸며요.</p><button class="primary" onclick="festivalOpen()">축제 놀러 가기</button>'+(S.done[5]?'<button onclick="festivalBuilder()">축제 자유 꾸미기</button>':'')+'</article>':'')+(S.done[2]?'<article class="card stack"><h3>자유 조명 공방</h3><p>다양한 색빛과 재료를 마음껏 실험하며 새로운 조명을 만들어 보세요.</p><button class="primary" onclick="launchLamp(true)">조명 자유 창작</button></article>':'')+'<article class="card stack"><h3>자유 창작 공방</h3><p>주제를 자유롭게 정하고 색유리와 장식을 사용해 선캐처를 만들어요.</p><button class="primary" onclick="launchEditor(true)">자유 창작 시작</button></article><article class="card stack"><h3>빛의 실험실</h3><p>빛을 마음껏 조작해 새로운 현상을 다시 탐색해요.</p><button onclick="lab()">실험하기</button></article><article class="card stack"><h3>빛 미술관</h3><p>나의 작품을 수정하거나 새로운 장소에 전시해요.</p><button onclick="gallery()">작품 감상</button></article></div>'))}
+// ---- 4–5차시 : 밤을 밝히는 조명 공방 ----
+// A vertical lamp panel is back-lit. The transmitted RGB at each pixel is the
+// incident RGB multiplied by that pixel's material transmission (a simplified model).
+const lampMats={glass:{name:'맑은 색유리',t:.94},paper:{name:'반투명 한지',t:.68},opaque:{name:'빛을 막는 종이',t:.02}};
+const lampForms=['빛 상자','둥근 조명','집 조명','별 조명','하트 조명','나만의 모양'];
+const lampPreset=[['따뜻한 빛',100,78,43],['하얀 빛',100,100,100],['빨간 빛',100,0,0],['초록 빛',0,100,0],['파란 빛',0,0,100],['보랏빛',100,0,100],['푸른 하늘빛',0,100,100]];
+const lampColors=['#fff7cf','#ffffff','#f55e71','#ff9a51','#ffd44e','#afd45a','#46b981','#43c6c1','#59a2ff','#6665cc','#aa7ddb','#e98dbf','#915c39','#262936','#b1d7ec','#f7cfa4'];
+const lampShapes=['원','네모','세모','별','하트','나뭇잎','꽃','물방울'];
+const lampSites=[{name:'정원 입구',gx:1228,gy:241,size:48},{name:'축제 무대 앞',gx:1483,gy:183,size:38},{name:'강가 산책로',gx:909,gy:594,size:56},{name:'공방 앞',gx:551,gy:812,size:70}];
+const lampMap=document.createElement('canvas'),lampFace=document.createElement('canvas'),lampEmission=document.createElement('canvas'),lampReflect=document.createElement('canvas');
+for(const c of [lampMap,lampFace,lampEmission,lampReflect])c.width=c.height=300;
+let lamp=null,lampMode='draw',lampColor=lampColors[2],lampMat='glass',lampBrush=18,lampStamp='별',lampSize=150,lampUndo=[],lampRedo=[],lampDrag=null,lampEditFree=false,lampSessionDirty=false;
+function lampDefaults(){return {id:uid(),title:'',subject:S?.lampPlan?.subject||'',reason:S?.lampPlan?.reason||'',idea:S?.lampPlan?.idea||'',expression:'',form:'빛 상자',base:'paper',marks:[],r:100,g:78,b:43,power:95,lightX:50,on:true,dark:true,free:false,created:Date.now()}}
+function studyDefaults(){return {material:'glass',color:0,power:85,matSeen:['glass'],colorSeen:[0],subject:'',reason:'',idea:''}}
+function lampBody(form){if(form==='나만의 모양'){let p=new Path2D();p.rect(0,0,500,500);return p}
+ if(form==='빛 상자'){let p=new Path2D();p.roundRect?p.roundRect(36,36,428,428,42):p.rect(36,36,428,428);return p}
+ return geom({'둥근 조명':'원','집 조명':'우리 집','별 조명':'별','하트 조명':'하트'}[form]||'원')
+}
+function shadeTransmission(color,mat){
+ let T=lampMats[mat]||lampMats.glass;
+ if(mat==='opaque')return '#050505';
+ const rgb=hexRgb(color).map(c=>Math.round(c*T.t));return '#'+rgb.map(c=>c.toString(16).padStart(2,'0')).join('')
+}
+function lampMarkPath(o){
+ if(o.type==='stamp')return geom(o.shape);
+ let p=new Path2D(),pts=o.points||[];if(!pts.length)return p;p.moveTo(...pts[0]);pts.slice(1).forEach(pt=>p.lineTo(...pt));if(pts.length===1)p.lineTo(pts[0][0]+.1,pts[0][1]+.1);return p
+}
+function drawLampMaterial(l){
+ let body=lampBody(l.form);
+ for(let optical of [true,false]){
+  let c=(optical?lampMap:lampReflect).getContext('2d');c.clearRect(0,0,300,300);c.save();c.scale(.6,.6);c.clip(body);
+  if(l.form!=='나만의 모양'){c.fillStyle=optical?shadeTransmission('#ffffff',l.base):({glass:'#d2e5ea',paper:'#f4e1b6',opaque:'#b38b65'})[l.base];c.fill(body)}
+  for(let o of l.marks){c.save();if(o.type==='stamp'){c.translate(o.x,o.y);c.scale(o.size/500,o.size/500);c.translate(-250,-250)}
+   let path=lampMarkPath(o),t=optical?shadeTransmission(o.color,o.mat):o.color;
+   c.globalCompositeOperation=optical?'multiply':'source-over';c.globalAlpha=optical||o.mat==='opaque'?1:.85;c.strokeStyle=t;c.fillStyle=t;c.lineWidth=o.width||15;c.lineCap='round';c.lineJoin='round';if(o.type==='stamp')c.fill(path);else c.stroke(path);c.restore();}
+  c.restore();
+ }
+}
+function makeLampFace(l,glow=true){
+ drawLampMaterial(l);
+ let src=lampMap.getContext('2d').getImageData(0,0,300,300),reflect=lampReflect.getContext('2d').getImageData(0,0,300,300),face=lampFace.getContext('2d'),emit=lampEmission.getContext('2d');
+ let fm=face.createImageData(300,300),em=emit.createImageData(300,300),power=glow&&l.on?clamp(l.power,0,100)/100:0,
+  light=[l.r,l.g,l.b].map(c=>clamp(c,0,100)/100),ambient=l.dark?.12:.68;
+ let sums=[0,0,0],vals=[0,0,0],n=0;for(let i=0;i<src.data.length;i+=4){
+  let a=src.data[i+3];if(!a)continue;let max=0;n++;
+  let px=(i/4%300)/299,py=Math.floor(i/1200)/299,dx=px-(l.lightX??50)/100,dy=py-.5;
+  // Moving a point source behind the panel changes the incident light. Paper diffuses the hotspot.
+  let depth=l.base==='paper'?.90:.52,fall=Math.pow(depth*depth/(depth*depth+dx*dx+dy*dy),1.5);
+
+  // Preserve physical RGB transmission and relative wavelengths; brighten only its display.
+  // The same exposure curve applies to all channels so coloured light stays coloured.
+  for(let k=0;k<3;k++){let val=src.data[i+k]/255*light[k]*power*fall;vals[k]=val;max=Math.max(max,val);sums[k]+=val*a/255}
+  let exposure=max<.025?1:3.2/(1+2.2*max);
+  for(let k=0;k<3;k++){let val=vals[k],surface=reflect.data[i+k]/255*ambient*.81+.025;
+   fm.data[i+k]=Math.min(255,Math.round(255*(surface+(1-surface)*val*exposure)));
+   em.data[i+k]=max>0?Math.min(255,Math.round(255*val/max)):0;}
+  fm.data[i+3]=a;em.data[i+3]=Math.round(a*Math.min(1,max*exposure*1.35));
+ }
+ face.putImageData(fm,0,0);emit.putImageData(em,0,0);let levels=sums.map(v=>v/Math.max(1,n)),energy=Math.max(...levels);return{energy:energy<.025?0:energy,rgb:levels.map(v=>energy>0?Math.round(v/energy*255):0)};
+}
+function drawLampDesign(c,l){
+ if(!c)return;let x=c.getContext('2d'),sz=c.width;
+ x.clearRect(0,0,sz,sz);x.save();x.scale(sz/500,sz/500);
+ x.fillStyle='#fffcef';x.fillRect(0,0,500,500);
+ if(l.form==='나만의 모양'){x.strokeStyle='#c6af875e';x.lineWidth=1;for(let q=25;q<500;q+=25){x.beginPath();x.moveTo(q,0);x.lineTo(q,500);x.moveTo(0,q);x.lineTo(500,q);x.stroke()}}
+ let body=lampBody(l.form);x.save();x.clip(body);
+ if(l.form!=='나만의 모양'){x.fillStyle=l.base==='paper'?'#f8e6ba':'#e7f2ef';x.fill(body)}
+ for(let o of l.marks){x.save();if(o.type==='stamp'){x.translate(o.x,o.y);x.scale(o.size/500,o.size/500);x.translate(-250,-250)}
+  x.strokeStyle=o.color;x.fillStyle=x.strokeStyle;x.lineCap='round';x.lineJoin='round';x.lineWidth=o.width||15;x.globalAlpha=o.mat==='glass'?.70:o.mat==='paper'?.82:1;
+  let p=lampMarkPath(o);if(o.type==='stamp')x.fill(p);else x.stroke(p);x.restore();}
+ x.restore();if(l.form!=='나만의 모양'){x.lineWidth=8;x.strokeStyle='#8d613b';x.stroke(body);x.lineWidth=2;x.strokeStyle='#efcf93';x.stroke(body)}
+ x.restore()
+}
+function lightRGB(l){return [l.r,l.g,l.b].map(c=>Math.round(clamp(c,0,100)*2.55))}
+// Soft light falloff for display. No glow is produced by an off or light-blocking lamp.
+function lampVisualEnergy(energy){return energy<.025?0:1-Math.exp(-2.8*energy)}
+function lampHalo(x,cx,cy,rx,ry,rgb,strength){
+ if(strength<=0)return;
+ x.save();x.translate(cx,cy);x.scale(rx,ry);
+ let col='rgba('+rgb.join(',')+',',g=x.createRadialGradient(0,0,0,0,0,1);
+ g.addColorStop(0,col+Math.min(.92,strength)+')');
+ g.addColorStop(.25,col+(strength*.73)+')');g.addColorStop(.55,col+(strength*.34)+')');
+ g.addColorStop(.82,col+(strength*.06)+')');g.addColorStop(1,col+'0)');
+ x.fillStyle=g;x.fillRect(-1,-1,2,2);x.restore()
+}
+function drawLampScene(c,l,stand=true){
+ if(!c||!l)return;let emitted=makeLampFace(l);
+ let x=c.getContext('2d'),w=c.width,h=c.height;
+ x.clearRect(0,0,w,h);x.save();x.scale(w/900,h/660);
+ let darkness=l.dark?.76:.12;
+ let g=x.createLinearGradient(0,0,0,660);g.addColorStop(0,'rgba(17,25,39,'+darkness+')');g.addColorStop(.7,'rgba(32,25,36,'+(darkness*.90)+')');g.addColorStop(1,'rgba(42,26,28,'+(darkness*.74)+')');x.fillStyle=g;x.fillRect(0,0,900,660);
+ let {rgb,energy}=emitted,visual=lampVisualEnergy(energy);
+ // A brighter, diffused glow on the room and a wider pool on the wooden table.
+ if(visual>0){x.save();x.globalCompositeOperation='screen';
+  lampHalo(x,450,254,375,295,rgb,.55*visual);
+  lampHalo(x,450,505,400,151,rgb,.91*visual);
+  x.restore()
+ }
+ const a={x:245,y:52,size:410};
+ if(stand){
+  x.save();let grd=x.createLinearGradient(0,460,0,540);grd.addColorStop(0,'#d0a66e');grd.addColorStop(.4,'#8a573b');grd.addColorStop(1,'#4b2f28');
+  x.fillStyle='#3c2626';x.beginPath();x.ellipse(450,531,193,29,0,0,7);x.fill();
+  x.fillStyle=grd;x.beginPath();x.roundRect?x.roundRect(275,483,350,45,15):x.rect(275,483,350,45);x.fill();
+  x.fillStyle='#c9a272';x.beginPath();x.ellipse(450,484,175,18,0,0,7);x.fill();
+  x.fillStyle='#63412e';x.fillRect(436,385,28,100);x.fillStyle='#b88b56';x.fillRect(439,385,6,98);x.restore()
+ }
+ if(visual>0){
+  // Two soft bloom scales, each follows the actual artwork rather than a solid rectangle.
+  x.save();x.globalCompositeOperation='screen';x.globalAlpha=.84;x.filter='blur('+(l.base==='paper'?34:24)+'px)';
+  x.drawImage(lampEmission,a.x-14,a.y-14,a.size+28,a.size+28);
+  x.globalAlpha=.92;x.filter='blur(9px)';x.drawImage(lampEmission,a.x,a.y,a.size,a.size);x.restore()
+ }
+ // Clear acrylic support only; custom drawings remain the glowing shape.
+ if(l.form==='나만의 모양'){
+  x.save();x.strokeStyle=l.dark?'#b9d9df4d':'#b9d9df9c';x.lineWidth=2;x.beginPath();x.roundRect?x.roundRect(a.x,a.y,a.size,a.size,22):x.rect(a.x,a.y,a.size,a.size);x.stroke();x.restore()
+ }
+ x.drawImage(lampFace,a.x,a.y,a.size,a.size);
+ if(l.form!=='나만의 모양'){
+  x.save();x.translate(a.x,a.y);x.scale(a.size/500,a.size/500);let body=lampBody(l.form);
+  x.lineWidth=9;x.strokeStyle=l.dark&&energy<.025?'#4e392e':'#775039';x.stroke(body);x.lineWidth=2;x.strokeStyle=l.dark&&energy<.025?'#816447':'#e4bd85';x.stroke(body);x.restore()
+ }
+ x.restore()
+}
+function renderLampThumb(c,l){
+ makeLampFace(l);let x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.save();x.drawImage(lampFace,0,0,c.width,c.height);x.restore()
+}
+// Lamp sites are ground points (not floating centers) with distance-appropriate sizes.
+function renderLampVillage(x,mode=timeMode){
+ let items=Object.entries(S.lampPlacements||{}).map(([key,id])=>({l:(S.lamps||[]).find(w=>w.id===id),p:lampSites[+key]})).filter(z=>z.l&&z.p).sort((a,b)=>a.p.gy-b.p.gy);
+ for(let {l,p} of items){
+  let night=mode===3||mode===2,view={...l,on:l.on&&night,dark:night},em=makeLampFace(view),a=alphaBounds(lampFace);if(!a)continue;
+  let {gx,gy,size}=p,scale=Math.min(size/a.w,(size*.93)/a.h),w=a.w*scale,h=a.h*scale,top=gy-size*.23-h;
+  x.save();x.translate(gx,gy);
+  let visual=night?lampVisualEnergy(em.energy):0;
+  if(visual>0){
+   // Warm/coloured light is visible on the stones around the lamp, not only the panel.
+   lampHalo(x,0,0,size*2.05,size*.88,em.rgb,.98*visual);
+   lampHalo(x,0,top-gy+h*.50,size*1.36,size*1.30,em.rgb,.65*visual);
+  }
+  let baseW=Math.max(w*.65,size*.36),baseH=Math.max(3,size*.09);
+  x.fillStyle=night?'#211b2490':'#54361d66';x.beginPath();x.ellipse(size*.04,1,baseW*.62,baseH*.75,0,0,Math.PI*2);x.fill();
+  let wood=x.createLinearGradient(0,-baseH*2,0,1);wood.addColorStop(0,night?'#b68d60':'#e0bd84');wood.addColorStop(1,night?'#634832':'#8f5f37');
+  x.fillStyle=wood;x.fillRect(-baseW*.5,-baseH,baseW,baseH);x.beginPath();x.ellipse(0,-baseH,baseW*.5,baseH*.62,0,0,Math.PI*2);x.fill();
+  let bw=Math.max(2,size*.055);x.fillStyle=night?'#806044':'#ac7644';x.fillRect(-bw/2,-size*.26,bw,size*.26-baseH);
+  if(visual>0){
+   x.save();x.shadowColor='rgba('+em.rgb.join(',')+','+Math.min(.94,visual)+')';
+   x.shadowBlur=size*.37;x.globalAlpha=.94;
+   x.drawImage(lampEmission,a.x,a.y,a.w,a.h,-w/2,top-gy,w,h);x.restore()
+  }
+  x.drawImage(lampFace,a.x,a.y,a.w,a.h,-w/2,top-gy,w,h);
+  if(l.form!=='나만의 모양'){x.save();x.translate(-w/2-a.x*scale,top-gy-a.y*scale);x.scale(scale*300/500,scale*300/500);x.lineWidth=Math.max(5,7);x.strokeStyle=night?'#876244':'#9a6b3c';x.stroke(lampBody(l.form));x.restore()}
+  x.restore()
+ }
+}
+
+function openLamp(){if(!S.done[2]){toast('먼저 햇살 거리에 선캐처를 전시해 주세요.');return}if(S.done[3])launchLamp(false);else lampStudy()}
+function lampStudy(){
+ if(!S.done[2]){toast('먼저 선캐처를 전시해 주세요.');return}
+ let d=S.lampStudy||(S.lampStudy=studyDefaults());
+ setScreen('lampStudy',shell(head('조명의 비밀을 찾아요','4차시 · 빛으로 소중한 대상 표현하기')+
+ '<div class="dialogue lampDialogue"><b>루미</b><p>햇살 거리가 밝아졌어! 이제 해가 진 뒤에도 소중한 추억을 빛으로 표현할 조명을 만들어 줘.</p></div>'+
+ '<div class="lampStudyGrid"><section class="card stack"><div class="row between"><h3>조명 재료 실험</h3><span class="pill" id="studyBadge"></span></div><div class="lampScene"><canvas id="studyScene" width="900" height="660" aria-label="조명 재료와 색빛 실험"></canvas></div><div class="notice" id="studyExplain"></div><h3>빛이 통과하는 재료</h3><div class="lampChoice" id="studyMats">'+Object.entries(lampMats).map(([k,v])=>'<button data-study-mat="'+k+'" onclick="studyChange(\'material\',\''+k+'\')">'+v.name+'</button>').join('')+'</div><h3>조명 색</h3><div class="lampLightPresets">'+lampPreset.map((v,i)=>'<button data-study-color="'+i+'" onclick="studyChange(\'color\','+i+')"><i style="background:rgb('+v.slice(1).map(n=>Math.round(n*2.55)).join(',')+')"></i>'+v[0]+'</button>').join('')+'</div><label class="lampSlider"><span>밝기 <output id="studyPowerOut">'+d.power+'%</output></span><input type="range" min="0" max="100" value="'+d.power+'" aria-label="실험 조명 밝기" oninput="studyChange(\'power\',+this.value)"></label><div class="tip" id="studyTip"></div></section>'+
+ '<section class="card stack"><h3>내가 표현하고 싶은 소중한 대상</h3><p class="muted">빛의 색과 재료가 주는 느낌을 생각해 보세요.</p><div class="choice">'+['우리 가족','나의 친구','반려동물','우리 추억','내가 좋아하는 장소','나의 꿈'].map(t=>'<button onclick="setStudySubject(\''+t+'\')">'+t+'</button>').join('')+'</div><label>소중한 대상<input id="lampSubject" value="'+esc(d.subject)+'" maxlength="45" placeholder="직접 입력해도 좋아요" oninput="studyPlan()"></label><label>소중한 이유<textarea id="lampReason" maxlength="160" placeholder="예) 함께 있을 때 행복해서" oninput="studyPlan()">'+esc(d.reason)+'</textarea></label><label>빛으로 어떻게 표현할까요?<textarea id="lampIdea" maxlength="120" placeholder="예) 따뜻한 노란빛과 가족의 모습을 그릴래요." oninput="studyPlan()">'+esc(d.idea)+'</textarea></label><div class="tip">두 가지 재료와 두 가지 색빛을 직접 비교한 뒤 계획을 완성해요.</div><button id="studyFinish" class="gold" onclick="finishLampStudy()">계획 완성하고 조명 만들기</button></section></div>'));
+ drawLampStudy()
+}
+function setStudySubject(t){$('#lampSubject').value=t;studyPlan()}
+function studyPlan(){let d=S.lampStudy;d.subject=$('#lampSubject').value;d.reason=$('#lampReason').value;d.idea=$('#lampIdea').value;update()}
+function studyChange(k,v){let d=S.lampStudy;d[k]=v;if(k==='material'&&!d.matSeen.includes(v))d.matSeen.push(v);if(k==='color'&&!d.colorSeen.includes(v))d.colorSeen.push(v);if(k!=='power')sfx();drawLampStudy();update()}
+function drawLampStudy(){
+ let d=S.lampStudy,p=lampPreset[d.color];let sample={form:'빛 상자',base:d.material,marks:[{type:'stamp',shape:'별',x:250,y:250,size:280,color:'#ff4b60',mat:'glass'}],r:p[1],g:p[2],b:p[3],power:d.power,on:true,dark:true};
+ drawLampScene($('#studyScene'),sample);
+ document.querySelectorAll('[data-study-mat]').forEach(b=>b.classList.toggle('selected',b.dataset.studyMat===d.material));
+ document.querySelectorAll('[data-study-color]').forEach(b=>b.classList.toggle('selected',+b.dataset.studyColor===d.color));
+ $('#studyBadge').textContent=Math.min(2,d.matSeen.length)+'/2 재료 · '+Math.min(2,d.colorSeen.length)+'/2 색';
+ $('#studyPowerOut').textContent=d.power+'%';
+ $('#studyExplain').textContent=({glass:'맑은 유리는 빛을 많이 통과시켜 선명한 빛과 색이 보여요.',paper:'한지는 빛을 여러 방향으로 퍼뜨려 부드러운 빛을 만들어요.',opaque:'불투명 종이는 빛을 거의 통과시키지 않아 어둡게 보여요.'})[d.material];
+ $('#studyTip').textContent=d.power===0?'빛을 끄면 재료가 스스로 빛나지 않아요.':d.matSeen.length<2?'다른 재료를 골라 같은 빛이 어떻게 달라지는지 살펴봐요.':d.colorSeen.length<2?'이번에는 색빛을 바꾸어 보세요. 빨간 무늬도 달라질까요?':'빛과 재료의 차이를 관찰했어요. 내 작품에 사용할 빛을 생각해 보세요.';
+ $('#studyFinish').classList.toggle('hintPulse',d.matSeen.length>=2&&d.colorSeen.length>=2)
+}
+function finishLampStudy(){
+ studyPlan();let d=S.lampStudy;if(d.matSeen.length<2||d.colorSeen.length<2){toast('두 가지 재료와 두 가지 색빛을 비교해 주세요.');return}
+ if(!d.subject.trim()||!d.reason.trim()||!d.idea.trim()){toast('대상, 이유, 표현 아이디어를 모두 적어 주세요.');return}
+ S.lampPlan={subject:d.subject.trim(),reason:d.reason.trim(),idea:d.idea.trim()};
+ if(!S.done[3]){S.done[3]=true;S.level=Math.max(S.level,5);S.coins+=60;sfx(true);toast('조명 계획 완성! +60 빛 결정')}
+ save();launchLamp(false)
+}
+function launchLamp(isFree=false,id=null){
+ if(!S.done[2]){toast('먼저 선캐처를 전시해 주세요.');return}
+ if(!isFree&&!S.done[3]){lampStudy();return}
+ lampEditFree=isFree;lamp=id?clone(S.lamps.find(w=>w.id===id)):(isFree?S.lampFreeDraft:S.lampDraft)?clone(isFree?S.lampFreeDraft:S.lampDraft):null;
+ if(!lamp){lamp=lampDefaults();lamp.free=isFree;lampMode='draw';lampUndo=[];lampRedo=[];chooseLampForm(true);return}
+ lampMode='draw';lampUndo=[];lampRedo=[];lampSessionDirty=false;renderLampEditor()
+}
+function chooseLampForm(start=false){
+ modal('<div class="row between"><h2>어떤 조명을 만들까요?</h2><button onclick="closeModal()">닫기</button></div><p>직접 그린 무늬와 색빛으로 나만의 조형물을 만들어요.</p><button class="blankChoice" onclick="chooseLampBody(5,'+start+')"><span class="blankPaper">✎</span><span><b>나만의 모양을 자유롭게 그리기</b><small>그림을 직접 그려 빛나는 조명판을 만들어요.</small></span></button><div class="lampFormGrid">'+lampForms.slice(0,5).map((f,i)=>'<button onclick="chooseLampBody('+i+','+start+')"><canvas width="150" height="150" data-lamp-form="'+i+'"></canvas><b>'+f+'</b>'+(i===5?'<small>틀 없이 자유롭게 그리기</small>':'')+'</button>').join('')+'</div>'+(start?'':'<p class="muted">모양을 바꿔도 그린 선은 남아요. 취소 버튼으로 되돌릴 수 있어요.</p>'));
+ document.querySelectorAll('[data-lamp-form]').forEach(c=>{let l=lampDefaults();l.form=lampForms[+c.dataset.lampForm];if(l.form==='나만의 모양')l.marks=[{type:'stamp',shape:'별',x:250,y:250,size:340,color:'#ffd34d',mat:'glass'}];renderLampThumb(c,l)})
+}
+function chooseLampBody(i,start){if(!lampForms[i])return;if(!start)lampHistory();lamp.form=lampForms[i];lampSessionDirty=true;closeModal();if(start)renderLampEditor();else {lampRefresh();lampSync()}}
+function lampHistory(){lampUndo.push(clone(lamp));if(lampUndo.length>30)lampUndo.shift();lampRedo=[]}
+function lampRestore(dir){let a=dir==='undo'?lampUndo:lampRedo,b=dir==='undo'?lampRedo:lampUndo;if(!a.length)return;b.push(clone(lamp));lamp=a.pop();lampRefresh();lampSync()}
+function lampSaveDraft(){if(!S||!lamp)return;S[lamp.free?'lampFreeDraft':'lampDraft']=clone(lamp);update()}
+function lampSync(){
+ const c=$('#lampFormLabel');if(c)c.textContent=lamp.form;
+ document.querySelectorAll('[data-lamp-tool]').forEach(b=>b.classList.toggle('selected',b.dataset.lampTool===lampMode));
+ document.querySelectorAll('[data-lamp-mat]').forEach(b=>b.classList.toggle('selected',b.dataset.lampMat===lampMat));
+ document.querySelectorAll('[data-lamp-color]').forEach(b=>b.classList.toggle('selected',b.dataset.lampColor===lampColor));
+ document.querySelectorAll('[data-lamp-base]').forEach(b=>{b.classList.toggle('selected',b.dataset.lampBase===lamp.base);b.disabled=lamp.form==='나만의 모양'});
+ document.querySelectorAll('[data-lamp-prop]').forEach(b=>{let k=b.dataset.lampProp;b.value=lamp[k]??50;let out=b.previousElementSibling?.querySelector('output');if(out)out.textContent=(lamp[k]??50)+'%'});
+ let on=$('#lampPowerBtn'),room=$('#lampRoomBtn');if(on)on.textContent=lamp.on?'조명 끄기':'조명 켜기';if(room)room.textContent=lamp.dark?'공방 불 켜기':'공방 불 끄기';
+ let tip=$('#lampToolTip');if(tip)tip.textContent=lampMode==='draw'?'손가락이나 마우스로 자유롭게 그려요.':lampMode==='stamp'?'원하는 모양을 선택한 뒤 조명판에 놓아요.':lampMode==='move'?'선이나 조각을 누른 채 원하는 곳으로 옮겨요.':'지우고 싶은 선이나 조각을 눌러요.';
+ let note=$('#lampLightNote');if(note)note.textContent=!lamp.on||lamp.power===0||Math.max(lamp.r,lamp.g,lamp.b)===0?'광원을 끄면 작품은 스스로 빛나지 않아요.':lamp.form==='나만의 모양'?'직접 그린 부분이 빛을 통과시키며 조명의 모양이 돼요.':'조명 색과 재료 색에 따라 통과하는 빛의 색과 밝기가 달라져요.';
+ let count=$('#lampMarkCount');if(count)count.textContent=lamp.marks.length+'개 무늬';
+}
+function lampRefresh(doSave=true){drawLampDesign($('#lampCanvas'),lamp);if(doSave){drawLampScene($('#lampLive'),lamp);lampSaveDraft();lampSessionDirty=true}}
+function lampSetTool(v){lampMode=v;let o=$('#lampStampOptions');if(o&&v==='stamp')o.open=true;lampSync()}
+function lampSetMat(v){lampMat=v;lampSync()}
+function lampSetColor(v){lampColor=v;lampSync()}
+function lampSetBase(v){if(lamp.form==='나만의 모양'||lamp.base===v)return;lampHistory();lamp.base=v;lampRefresh();lampSync()}
+function lampSetStamp(i){lampStamp=lampShapes[i];document.querySelectorAll('[data-lamp-stamp]').forEach(b=>b.classList.toggle('selected',b.dataset.lampStamp===lampStamp));lampSetTool('stamp')}
+function lampSetProp(k,v){lamp[k]=v;lampRefresh();lampSync()}
+function setLampLight(i){lampHistory();let p=lampPreset[i];[lamp.r,lamp.g,lamp.b]=p.slice(1);lamp.on=true;lampRefresh();lampSync();sfx()}
+function lampToggle(k){lampHistory();lamp[k]=!lamp[k];lampRefresh();lampSync();sfx()}
+function resetLampArt(){modal('<h2>무늬를 모두 지울까요?</h2><p>조명 모양과 색빛 설정은 남아요. 취소로 되돌릴 수 있어요.</p><div class="row"><button class="danger" onclick="lampHistory();lamp.marks=[];closeModal();lampRefresh();lampSync()">무늬 지우기</button><button onclick="closeModal()">계속 만들기</button></div>')}
+function renderLampEditor(){
+ let tools=[['draw','자유 그리기'],['stamp','조각 놓기'],['move','선택·이동'],['erase','지우기']],lightSliders=[['power','밝기'],['r','빨강빛'],['g','초록빛'],['b','파랑빛']];
+ setScreen('lampEditor',shell(head('별빛 조명 공방','5차시 · 소중한 대상을 조명으로 표현하기')+
+ '<div class="dialogue lampDialogue"><b>루미</b><p>'+(lampEditFree?'새 조명으로 밤의 마을을 꾸며요.':'소중한 대상: '+esc(lamp.subject)+'. '+esc(lamp.idea)+' 직접 모양과 빛을 만들어 보세요.')+'</p></div>'+
+ '<div class="lampEditorGrid"><section class="workbench lampWorkbench"><div class="row between"><span class="lampWorkTitle">나의 조명판</span><div class="row"><button class="small" onclick="lampRestore(\'undo\')">↶ 취소</button><button class="small" onclick="lampRestore(\'redo\')">↷ 다시</button></div></div><div class="artModeBar"><strong id="lampFormLabel">'+lamp.form+'</strong><button onclick="chooseLampForm(false)">조명 모양 바꾸기</button></div><div class="toolgrid lampTools">'+tools.map(([k,n])=>'<button data-lamp-tool="'+k+'" onclick="lampSetTool(\''+k+'\')">'+n+'</button>').join('')+'</div><div class="lampMaterialRow">'+Object.entries(lampMats).map(([k,v])=>'<button data-lamp-mat="'+k+'" onclick="lampSetMat(\''+k+'\')">'+v.name+'</button>').join('')+'</div><div class="swatches lampSwatches">'+lampColors.map(c=>'<button class="swatch" data-lamp-color="'+c+'" style="background:'+c+'" aria-label="색상 '+c+'" onclick="lampSetColor(\''+c+'\')"></button>').join('')+'</div><div class="lampBrushRow"><label class="lampSlider"><span>붓 굵기 <output id="lampBrushOut">'+lampBrush+'</output></span><input type="range" min="5" max="72" value="'+lampBrush+'" aria-label="조명판 붓 굵기" oninput="lampBrush=+this.value;$(\'#lampBrushOut\').textContent=this.value"></label><label class="lampCustomColor">자유 색 <input type="color" value="'+lampColor+'" aria-label="자유 색" oninput="lampSetColor(this.value)"></label></div><details class="lampOptions" id="lampStampOptions"><summary>조각 모양과 크기</summary><div class="choice">'+lampShapes.map((v,i)=>'<button class="small '+(v===lampStamp?'selected':'')+'" data-lamp-stamp="'+v+'" onclick="lampSetStamp('+i+')">'+v+'</button>').join('')+'</div><label class="lampSlider"><span>조각 크기 <output id="lampSizeOut">'+lampSize+'</output></span><input type="range" min="40" max="420" value="'+lampSize+'" oninput="lampSize=+this.value;$(\'#lampSizeOut\').textContent=this.value" aria-label="조각 크기"></label></details><div class="canvaswrap"><canvas id="lampCanvas" width="600" height="600" class="artCanvas" aria-label="자유롭게 그리는 조명판"></canvas></div><div class="toolHint" id="lampToolTip"></div><div class="row between"><span class="lampWorkTitle" id="lampMarkCount"></span><button class="small" onclick="resetLampArt()">무늬 지우기</button></div><div class="lampOptions"><b>조명판 바탕</b><div class="choice"><button data-lamp-base="paper" onclick="lampSetBase(\'paper\')">반투명 한지</button><button data-lamp-base="glass" onclick="lampSetBase(\'glass\')">투명 유리</button></div></div></section>'+
+ '<section class="card stack lampLiveCard"><div class="row between"><h3>조명 감상실</h3><span class="pill">실시간</span></div><div class="lampScene"><canvas id="lampLive" width="900" height="660" aria-label="완성될 조명의 모습"></canvas></div><div class="lampToggleRow"><button id="lampPowerBtn" class="primary" onclick="lampToggle(\'on\')">조명 끄기</button><button id="lampRoomBtn" onclick="lampToggle(\'dark\')">공방 불 켜기</button></div><div class="tip" id="lampLightNote"></div><h3>빛의 색</h3><div class="lampLightPresets">'+lampPreset.map((v,i)=>'<button onclick="setLampLight('+i+')"><i style="background:rgb('+v.slice(1).map(n=>Math.round(n*2.55)).join(',')+')"></i>'+v[0]+'</button>').join('')+'</div><label class="lampSlider"><span>밝기 <output>'+lamp.power+'%</output></span><input data-lamp-prop="power" type="range" min="0" max="100" value="'+lamp.power+'" oninput="lampSetProp(\'power\',+this.value)" aria-label="조명 밝기"></label><label class="lampSlider"><span>내부 광원 위치 <output>'+(lamp.lightX??50)+'%</output></span><input data-lamp-prop="lightX" type="range" min="10" max="90" value="'+(lamp.lightX??50)+'" oninput="lampSetProp(\'lightX\',+this.value)" aria-label="내부 광원 위치"></label><details class="lampOptions"><summary>빨강 · 초록 · 파랑빛 직접 섞기</summary>'+lightSliders.slice(1).map(([k,n])=>'<label class="lampSlider"><span>'+n+' <output>'+lamp[k]+'%</output></span><input data-lamp-prop="'+k+'" type="range" min="0" max="100" value="'+lamp[k]+'" oninput="lampSetProp(\''+k+'\',+this.value)" aria-label="'+n+' 세기"></label>').join('')+'</details><button class="gold" onclick="finishLampDialog()">조명 작품 완성하기</button><button onclick="lampSaveDraft();home()">임시 저장하고 마을</button></section></div>'));
+ bindLampCanvas();lampRefresh();lampSync()
+}
+function lampCoord(e,c){let b=c.getBoundingClientRect();return {x:clamp((e.clientX-b.left)/b.width*500,0,500),y:clamp((e.clientY-b.top)/b.height*500,0,500)}}
+function lampInside(p){return $('#lampCanvas').getContext('2d').isPointInPath(lampBody(lamp.form),p.x,p.y)}
+function lampHit(p){let ctx=$('#lampCanvas').getContext('2d');for(let i=lamp.marks.length-1;i>=0;i--){let o=lamp.marks[i];if(o.type==='stamp'){if(ctx.isPointInPath(geom(o.shape),(p.x-o.x)*500/o.size+250,(p.y-o.y)*500/o.size+250))return i}else if(o.points.some(([x,y])=>Math.hypot(p.x-x,p.y-y)<Math.max(18,o.width)))return i}return -1}
+function bindLampCanvas(){
+ let c=$('#lampCanvas');c.addEventListener('pointerdown',e=>{if(paused||lampDrag)return;e.preventDefault();let p=lampCoord(e,c);if(!lampInside(p))return;
+  if(lampMode==='move'){let i=lampHit(p);if(i>=0){lampHistory();c.setPointerCapture(e.pointerId);lampDrag={id:e.pointerId,type:'move',i,x:p.x,y:p.y};}return}
+  if(lampMode==='erase'){let i=lampHit(p);if(i>=0){lampHistory();lamp.marks.splice(i,1);lampRefresh();lampSync()}return}
+  if(lamp.marks.length>=260){toast('무늬가 많아요. 일부를 지우거나 작품을 완성해 주세요.');return}lampHistory();
+  if(lampMode==='stamp'){lamp.marks.push({type:'stamp',shape:lampStamp,x:p.x,y:p.y,size:lampSize,color:lampColor,mat:lampMat});lampRefresh();lampSync();sfx();return}
+  c.setPointerCapture(e.pointerId);lamp.marks.push({type:'stroke',points:[[p.x,p.y]],width:lampBrush,color:lampColor,mat:lampMat});lampDrag={id:e.pointerId,type:'draw'};lampRefresh(false)
+ });
+ c.addEventListener('pointermove',e=>{if(!lampDrag||e.pointerId!==lampDrag.id)return;let p=lampCoord(e,c);if(lampDrag.type==='move'){let o=lamp.marks[lampDrag.i],dx=p.x-lampDrag.x,dy=p.y-lampDrag.y;if(o.type==='stamp'){o.x=clamp(o.x+dx,0,500);o.y=clamp(o.y+dy,0,500)}else{o.points=o.points.map(([x,y])=>[x+dx,y+dy])}lampDrag.x=p.x;lampDrag.y=p.y;lampRefresh(false);return}let pts=lamp.marks.at(-1).points,last=pts.at(-1);if(Math.hypot(p.x-last[0],p.y-last[1])>=1){if(pts.length>1200)lamp.marks.at(-1).points=pts.filter((_,i)=>i%2===0);lamp.marks.at(-1).points.push([p.x,p.y]);lampRefresh(false)}});
+ for(let ev of ['pointerup','pointercancel','lostpointercapture'])c.addEventListener(ev,()=>{if(lampDrag){lampDrag=null;lampRefresh();lampSync()}})
+}
+function finishLampDialog(){
+ if(!lamp.marks.some(o=>o.mat!=='opaque')&&lamp.form==='나만의 모양'){toast('빛을 통과시키는 재료로 빛날 모양을 그려 보세요.');return}
+ if(!lamp.marks.length){toast('소중한 대상을 선이나 조각으로 표현해 보세요.');return}
+ if(!lamp.on||lamp.power===0||!Math.max(lamp.r,lamp.g,lamp.b)){toast('조명을 켜고 빛이 비치는 모습을 감상해 주세요.');return}
+ modal('<h2>조명 작품을 보관해요</h2><label>작품 제목<input id="lampTitle" maxlength="45" value="'+esc(lamp.title)+'" placeholder="예) 함께 빛나는 가족"></label><label>표현한 대상<input id="lampDoneSubject" maxlength="45" value="'+esc(lamp.subject)+'"></label><label>어떤 빛으로 표현했나요?<textarea id="lampDoneReason" maxlength="160" placeholder="예) 따뜻한 빛으로 행복한 느낌을 표현했어요.">'+esc(lamp.expression||'')+'</textarea></label><div class="row"><button class="gold" onclick="finishLamp()">보관하고 전시하기</button><button onclick="closeModal()">계속 만들기</button></div>')
+}
+function finishLamp(){
+ let title=$('#lampTitle').value.trim(),subject=$('#lampDoneSubject').value.trim(),reason=$('#lampDoneReason').value.trim();if(!title||!subject||!reason){toast('제목, 대상, 빛의 표현을 모두 적어 주세요.');return}
+ Object.assign(lamp,{title,subject,expression:reason,created:Date.now()});let i=S.lamps.findIndex(w=>w.id===lamp.id);if(i>=0)S.lamps[i]=clone(lamp);else{S.lamps.push(clone(lamp));S.coins+=25}
+ S[lamp.free?'lampFreeDraft':'lampDraft']=null;lampSessionDirty=false;screen='lampFinished';save();closeModal();sfx(true);placeLamp(lamp.id)
+}
+function placeLamp(id){
+ let l=S.lamps.find(w=>w.id===id);if(!l)return;
+ modal('<h2>별빛 정원에 조명 놓기</h2><p>「'+esc(l.title)+'」을 어디에 전시할까요?</p><div class="lampMini"><canvas id="lampPlaceThumb" width="250" height="250"></canvas></div>'+lampSites.map((p,i)=>'<button onclick="installLamp(\''+id+'\','+i+')">'+p.name+(S.lampPlacements[i]?' · 기존 작품 교체':'')+'</button>').join('')+'<button onclick="closeModal();lampGallery()">나중에 전시하기</button>');renderLampThumb($('#lampPlaceThumb'),l)
+}
+function installLamp(id,i){
+ let l=S.lamps.find(w=>w.id===id);if(!l||!lampSites[i])return;
+ Object.keys(S.lampPlacements).forEach(k=>{if(S.lampPlacements[k]===id)delete S.lampPlacements[k]});S.lampPlacements[i]=id;
+ if(!S.done[4]&&S.done[3]&&!l.free){S.done[4]=true;S.level=Math.max(S.level,6);S.coins+=100;toast('별빛 정원이 밝혀졌어요! 4~5차시 완료 +100 빛 결정')}else toast('조명을 전시했어요!');
+ timeMode=3;save();closeModal();sfx(true);home()
+}
+function lampGallery(){
+ setScreen('lampGallery',shell(head('별빛 조명 미술관','나만의 조명 작품 앨범')+'<div class="row"><button class="primary" onclick="launchLamp(true)">새 조명 만들기</button><button onclick="gallery()">선캐처 앨범</button></div>'+
+ (S.lamps.length?'<div class="gallery">'+S.lamps.map(l=>'<article class="card stack"><div class="lampMini"><canvas width="300" height="300" data-lamp-id="'+l.id+'"></canvas></div><h3>'+esc(l.title)+'</h3><p class="muted">'+esc(l.subject)+' · '+esc(l.expression||l.reason)+'</p><div class="row"><button class="small" onclick="placeLamp(\''+l.id+'\')">전시</button><button class="small" onclick="launchLamp('+!!l.free+',\''+l.id+'\')">편집</button><button class="small" onclick="saveLampImage(\''+l.id+'\')">이미지 저장</button><button class="small danger" onclick="removeLamp(\''+l.id+'\')">삭제</button></div></article>').join('')+'</div>':'<div class="card stack"><p>아직 조명 작품이 없어요. 조명 공방에서 첫 작품을 만들어요.</p><button class="primary" onclick="openLamp()">조명 공방으로</button></div>')));
+ document.querySelectorAll('[data-lamp-id]').forEach(c=>renderLampThumb(c,S.lamps.find(l=>l.id===c.dataset.lampId)))
+}
+function saveLampImage(id){let l=S.lamps.find(w=>w.id===id),c=document.createElement('canvas');c.width=c.height=700;renderLampThumb(c,l);let a=document.createElement('a');a.download=(l.title||'조명')+'.png';a.href=c.toDataURL('image/png');a.click()}
+function removeLamp(id){modal('<h2>이 조명을 지울까요?</h2><p>정원에 전시된 작품도 함께 회수돼요.</p><div class="row"><button class="danger" onclick="S.lamps=S.lamps.filter(l=>l.id!==\''+id+'\');Object.keys(S.lampPlacements).forEach(k=>{if(S.lampPlacements[k]===\''+id+'\')delete S.lampPlacements[k]});save();closeModal();lampGallery()">삭제</button><button onclick="closeModal()">취소</button></div>')}
+
+// ---- 6차시 : 빛으로 물든 문화 행사 · 나만의 빛 축제 ----
+const festivalColors=[
+ {name:'금빛',hex:'#ffce72'},{name:'분홍빛',hex:'#ff82b5'},{name:'하늘빛',hex:'#6dd9ff'},{name:'연둣빛',hex:'#a2ed9b'},{name:'보랏빛',hex:'#bc9cff'}];
+const festivalEvents=[
+ {name:'진주남강유등축제',short:'강물의 유등',place:'경상남도 진주 · 남강',kind:'river',source:'https://yudeung.com/festival/history?lang=ko',sourceName:'진주남강유등축제 공식 누리집',story:'진주에서는 강 위에 등불을 띄우던 오랜 전통을 이어 유등축제를 열어요. 등불에 평화와 소망을 담고, 물에 비친 빛과 모양을 함께 감상해요.',observe:'물에 비친 등불의 색빛을 살펴보세요. 잔잔할 때는 빛이 길게 이어지고, 물결이 많을 때는 잘게 나뉘어 흔들려 보여요.',apply:'우리 마을의 강에 소망을 담은 유등을 띄워 보세요.',forms:['둥근 등','연꽃 등','네모 등'],varyLabel:'등불의 배치',options:['한 줄로','모아 놓기','엇갈리게'],feel:['따뜻하고 포근해요','물에 비친 빛이 아름다워요','소망을 전하고 싶어요']},
+ {name:'서울라이트 DDP',short:'건물 외벽의 빛',place:'서울 · 동대문디자인플라자',kind:'screen',source:'https://mediahub.seoul.go.kr/archives/1501753',sourceName:'서울시 공식 미디어',story:'건물의 넓은 외벽을 거대한 화면처럼 사용해 빛과 영상으로 새로운 모습을 만들어요. 이런 표현을 미디어 파사드라고 해요.',observe:'건물 위를 색빛과 무늬가 움직여요. 정지 화면과 움직이는 영상을 비교하면 같은 건물도 분위기가 바뀌는 것을 볼 수 있어요.',apply:'우리 축제 무대에 빛무늬를 비추는 화면을 설치해 보세요.',forms:['잔잔한 물결','피어나는 꽃','별이 흐르는 밤'],varyLabel:'무늬의 크기',options:['작게','보통','크게'],feel:['건물이 새로운 공간 같아요','빛의 무늬가 움직여요','이야기를 빛으로 표현하고 싶어요']},
+ {name:'광안리 M 드론라이트쇼',short:'하늘을 수놓는 빛',place:'부산 · 광안리 해변',kind:'points',source:'https://www.suyeong.go.kr/board/view.suyeong?boardId=BBS_0000287&categoryCode1=suyeong&dataSid=209249&menuCd=DOM_000000103001011000&startPage=1&type=calendar',sourceName:'부산 수영구 공식 누리집',story:'광안리에서는 여러 드론의 작은 빛을 공중에 배열해 밤하늘에 그림과 이야기를 표현해요. 점 하나하나가 모여 큰 모양을 만들어요.',observe:'작은 빛점들이 자리에서 다른 자리로 이동해 하트, 별, 나무 같은 큰 그림을 만들어요. 빛점의 수가 달라지면 그림의 촘촘함도 달라져요.',apply:'우리 마을 정원에도 빛점이 모여 만든 빛 조형물을 설치해 보세요.',forms:['하트','별','나무'],varyLabel:'빛점 수',options:['적게','보통','많이'],feel:['작은 점들이 모여 그림이 돼요','모양이 바뀌는 모습이 신기해요','밤하늘에 마음을 표현하고 싶어요']}
+];
+const festivalSlots=[
+ {name:'강 하류',short:'하류',kind:'river',gx:1220,gy:836,size:44,price:25},
+ {name:'강 가운데',short:'강 가운데',kind:'river',gx:1365,gy:754,size:35,price:25},
+ {name:'다리 아래 강물',short:'강 상류',kind:'river',gx:1475,gy:610,size:29,price:25},
+ {name:'별빛 축제 무대',short:'무대',kind:'screen',gx:1492,gy:139,size:106,price:45},
+ {name:'정원 꽃길',short:'꽃길',kind:'points',gx:1280,gy:204,size:49,price:35},
+ {name:'정원 잔디밭',short:'잔디밭',kind:'points',gx:1527,gy:275,size:57,price:35}
+];
+const festivalKinds={river:'유등',screen:'빛무늬 무대',points:'빛점 조형물'};
+function festivalDefaults(){return {records:{},settings:{},builds:{},title:'',message:'',funded:false,celebrated:false}}
+function festivalState(){
+ if(!S)return festivalDefaults();
+ if(!S.festival||typeof S.festival!=='object')S.festival=festivalDefaults();
+ for(const [k,v] of Object.entries(festivalDefaults()))if(S.festival[k]==null)S.festival[k]=v;
+ return S.festival
+}
+function festivalCount(){return festivalEvents.filter((_,i)=>!!festivalState().records[i]).length}
+function festivalUnlocked(){return !!S?.done?.[4]}
+function festivalCondition(){let f=festivalState();return Object.keys(festivalKinds).map(kind=>festivalSlots.some((p,i)=>p.kind===kind&&!!f.builds[i]))}
+function festivalReady(){let f=festivalState();return festivalCount()===3&&festivalCondition().every(Boolean)&&!!f.title.trim()&&!!f.message.trim()}
+let festivalEventIndex=0,festivalSlotIndex=0,festivalDraft=null,festivalAnimationId=0,festivalMoving=true,festivalMode=3,festivalPreview=true;
+function festivalOpen(){
+ if(!festivalUnlocked()){toast('먼저 조명 작품을 완성하고 전시해 주세요.');return}
+ if(S.done[5]){festivalShow();return}
+ if(festivalCount()===3){festivalBuilder();return}
+ let i=festivalEvents.findIndex((_,k)=>!festivalState().records[k]);cultureTour(Math.max(0,i))
+}
+function cultureSetting(i=festivalEventIndex){
+ let f=festivalState(),d=f.settings[i]||(f.settings[i]={color:0,form:0,vary:1,changed:[],feel:''});
+ if(d.power==null)d.power=100;
+ if(d.effect==null)d.effect=1;
+ if(!Array.isArray(d.changed))d.changed=[];
+ d.effect=clamp(d.effect,0,i===2?1:2);return d
+}
+function stopFestivalAnimation(){
+ if(festivalAnimationId&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(festivalAnimationId);
+ festivalAnimationId=0
+}
+function festivalColorButtons(sel,fn){return '<div class="festivalPalette">'+festivalColors.map((p,i)=>'<button class="'+(sel===i?'selected':'')+'" onclick="'+fn+'('+i+')" aria-label="'+p.name+'" aria-pressed="'+(sel===i)+'"><i style="background:'+p.hex+'"></i>'+p.name+'</button>').join('')+'</div>'}
+function festivalOptionButtons(arr,sel,fn){return '<div class="festivalChoices">'+arr.map((p,i)=>'<button class="'+(sel===i?'selected':'')+'" onclick="'+fn+'('+i+')" aria-pressed="'+(sel===i)+'">'+esc(p)+'</button>').join('')+'</div>'}
+function cultureTour(i=0){
+ if(!festivalUnlocked()){toast('먼저 조명을 전시해 주세요.');return}
+ festivalEventIndex=clamp(Number(i)||0,0,2);i=festivalEventIndex;
+ let e=festivalEvents[i],f=festivalState();
+ cultureClock=0;cultureCue=0;cultureMorph=null;festivalMoving=typeof matchMedia!=='function'||!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ setScreen('cultureTour',shell('<div class="festivalShell">'+head('빛 문화 행사 탐방','6차시 · 빛으로 물든 문화 행사')+
+ '<div class="dialogue"><b>루미</b><p>다른 지역에서는 빛으로 어떤 이야기를 만들까? 세 행사를 둘러보고, 마음에 드는 빛의 표현을 마을 축제에 가져오자!</p></div>'+
+ '<div class="festivalTabs">'+festivalEvents.map((t,k)=>'<button class="'+(i===k?'selected':'')+'" onclick="cultureTour('+k+')"><b>'+t.name+(f.records[k]?' ✓':'')+'</b><small>'+t.place+'</small></button>').join('')+'</div>'+
+ '<div class="festivalSceneGrid"><section class="card stack"><div class="row between"><h3>'+e.name+'</h3><span class="pill" id="cultureCount">'+festivalCount()+'/3 탐방 기록</span></div>'+
+ '<div class="festivalCulture" data-event="'+i+'"><canvas id="cultureScene" width="1024" height="512" aria-label="'+esc(e.name)+' 가상 빛 체험"></canvas></div>'+
+ '<div class="festivalSource"><span>실제 행사에 바탕을 둔 가상 체험 장면</span><a href="'+esc(e.source)+'" target="_blank" rel="noopener noreferrer">공식 행사 소개 ↗</a></div>'+
+ '<div class="culturePlayback"><button id="cultureMotion" class="small" onclick="cultureToggleMotion()">'+(festivalMoving?'움직임 멈추기':'움직임 시작하기')+'</button><span id="cultureMotionStatus" class="cultureLiveState">'+(festivalMoving?'움직이는 장면':'멈춘 장면')+'</span></div><p>'+e.story+'</p><div class="festivalNote"><b>관찰할 점</b> · '+e.observe+'<div id="cultureObservation" class="cultureObservation"></div></div><div class="tip">'+e.apply+'</div></section>'+
+ '<section class="card stack"><h3>빛을 직접 바꾸어 보기</h3><div id="cultureControls"></div><div id="cultureRecord"></div></section></div></div>'));
+ renderCultureControls();renderCultureScene();startCultureAnimation()
+}
+function renderCultureControls(){
+ let i=festivalEventIndex,d=cultureSetting(),e=festivalEvents[i],f=festivalState(),box=$('#cultureControls'),record=$('#cultureRecord');
+ if(!box||!record)return;
+ let effect=cultureEffects[i];box.innerHTML='<div class="stack"><b>빛의 색</b>'+festivalColorButtons(d.color,'cultureColor')+'<b>빛의 밝기</b>'+festivalOptionButtons(['끄기','은은하게','밝게'],[0,45,100].indexOf(d.power),'culturePower')+'<b>표현할 모양</b>'+festivalOptionButtons(e.forms,d.form,'cultureForm')+'<b>'+e.varyLabel+'</b>'+festivalOptionButtons(e.options,d.vary,'cultureVary')+'<b>'+effect.label+'</b>'+festivalOptionButtons(effect.options,d.effect,'cultureEffect')+'<div class="festivalBuildStatus">비교한 조작 '+Math.min(2,d.changed.length)+'/2 · 빛 표현을 두 가지 이상 바꾸어 보세요.</div></div>';
+ updateCultureObservation();
+ record.innerHTML='<div class="stack"><h3>어떤 점이 인상 깊었나요?</h3><div class="stack">'+e.feel.map((t,k)=>'<button class="'+(d.feel===t?'selected':'')+'" onclick="cultureFeel('+k+')">'+t+'</button>').join('')+'</div><button class="gold" '+(d.changed.length<2||!d.feel?'disabled':'')+' onclick="recordCulture()">'+(f.records[i]?'감상 기록 다시 저장':'감상 기록하기')+'</button>'+
+ (festivalCount()===3?'<button class="primary" onclick="festivalBuilder()">나만의 축제 만들기 →</button>':'')+'</div>'
+}
+function updateCultureObservation(){
+ const d=cultureSetting(),el=$('#cultureObservation');if(!el)return;
+ let detail=festivalEventIndex===0?['빛의 반사 모양이 길게 이어져요.','물결에 따라 반사된 빛이 좌우로 움직여요.','빛이 여러 갈래로 잘게 나뉘어 보여요.'][d.effect]:
+ festivalEventIndex===1?['무늬가 한곳에 멈춘 상태예요.','무늬가 건물 표면을 지나가요.','무늬가 더 빠르게 이동해요.'][d.effect]:
+ (d.effect===0?'빛점 '+[40,75,120][d.vary]+'개가 '+festivalEvents[2].forms[d.form]+' 모양을 이루어요.':'빛점 '+[40,75,120][d.vary]+'개가 자리 사이를 이동해 다음 그림을 만들어요.');
+ el.textContent=d.power===0?'현재 빛을 껐어요. 빛을 다시 켰을 때 달라지는 모습을 비교해 보세요.':detail
+}
+function cultureChange(key,v){
+ let d=cultureSetting();
+ if(d[key]!==v){
+  let from=festivalEventIndex===2&&festivalMoving&&(key==='form'||key==='effect'||key==='vary')?droneFrame(d,cultureClock):null;
+  d[key]=v;if(!d.changed.includes(key))d.changed.push(key);
+  if(key==='form'||key==='effect'||key==='vary'){cultureCue=cultureClock;cultureMorph=from?{from,start:cultureClock}:null}
+  save();sfx()
+ }
+ renderCultureControls();renderCultureScene()
+}
+function culturePower(i){cultureChange('power',[0,45,100][clamp(i,0,2)])}
+function cultureEffect(i){cultureChange('effect',clamp(i,0,festivalEventIndex===2?1:2))}
+function cultureColor(i){cultureChange('color',clamp(i,0,4))}
+function cultureForm(i){cultureChange('form',clamp(i,0,2))}
+function cultureVary(i){cultureChange('vary',clamp(i,0,2))}
+function cultureFeel(i){let d=cultureSetting();d.feel=festivalEvents[festivalEventIndex].feel[i]||'';save();renderCultureControls()}
+function recordCulture(){
+ let f=festivalState(),d=cultureSetting(),i=festivalEventIndex;
+ if(d.changed.length<2||!d.feel){toast('빛 표현을 두 가지 이상 바꾸고 감상 느낌을 골라 주세요.');return}
+ f.records[i]={feel:d.feel,color:d.color,form:d.form,vary:d.vary,power:d.power,effect:d.effect};
+ let count=festivalCount();
+ if(count===3&&!f.funded){f.funded=true;S.coins+=120;toast('탐방 완료! 축제 준비 지원 +120 빛 결정')}else toast('감상 기록을 보관했어요.');
+ save();sfx(true);renderCultureControls();let badge=$('#cultureCount');if(badge)badge.textContent=count+'/3 탐방 기록';
+ let next=festivalEvents.findIndex((_,k)=>!f.records[k]);
+ modal('<h2>감상 기록 완료</h2><p>「'+festivalEvents[i].name+'」에서 발견했어요.</p><div class="festivalNote">'+esc(d.feel)+'</div><p>'+festivalEvents[i].apply+'</p><button class="gold" onclick="closeModal();'+(next<0?'festivalBuilder()':'cultureTour('+next+')')+'">'+(next<0?'마을 축제 만들기':'다음 행사 체험하기')+'</button><button onclick="closeModal()">조금 더 감상하기</button>')
+}
+function culturePlaybackStatus(){
+ let b=$('#cultureMotion'),status=$('#cultureMotionStatus');
+ if(b)b.textContent=festivalMoving?'움직임 멈추기':'움직임 시작하기';
+ if(status)status.textContent=festivalMoving?'움직이는 장면':'멈춘 장면';
+}
+function cultureToggleMotion(){
+ festivalMoving=!festivalMoving;culturePlaybackStatus();
+ if(festivalMoving)startCultureAnimation();else{stopFestivalAnimation();renderCultureScene()}
+}
+function startCultureAnimation(){
+ stopFestivalAnimation();
+ if(!festivalMoving)return;
+ if(typeof requestAnimationFrame!=='function'){festivalMoving=false;culturePlaybackStatus();return}
+ let prev=null,lastDraw=-Infinity;
+ const step=ts=>{
+  if(screen!=='cultureTour'||!festivalMoving)return;
+  let dt=prev===null?0:Math.max(0,Math.min(.12,(ts-prev)/1000));prev=ts;
+  if(!paused&&!document.hidden){
+   cultureClock+=dt;
+   if(ts-lastDraw>=30){renderCultureScene(cultureClock);lastDraw=ts}
+  }
+  festivalAnimationId=requestAnimationFrame(step)
+ };
+ festivalAnimationId=requestAnimationFrame(step)
+}
+function festivalRgb(i){return hexRgb(festivalColors[clamp(Number(i)||0,0,4)].hex)}
+function rgba(rgb,a){return 'rgba('+rgb.join(',')+','+clamp(a,0,1)+')'}
+function mixLight(rgb,t){return rgb.map(v=>Math.round(v+(255-v)*t))}
+function softLight(x,cx,cy,rx,ry,rgb,a){
+ if(a<=0||rx<=0||ry<=0)return;x.save();x.translate(cx,cy);x.scale(rx,ry);
+ let g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,rgba(rgb,a));g.addColorStop(.36,rgba(rgb,a*.50));g.addColorStop(.75,rgba(rgb,a*.11));g.addColorStop(1,rgba(rgb,0));
+ x.fillStyle=g;x.fillRect(-1,-1,2,2);x.restore()
+}
+function drawFestivalLanternFallback(x,cx,cy,s,form,rgb,power=1,lit=true,phase=0,drawReflection=true){
+ // cx,cy is the actual float's contact point on the water.
+ let p=lit?clamp(power,0,1):0,hot=mixLight(rgb,.62);
+ x.save();x.translate(cx,cy);x.scale(s/100,s/100);
+ if(p>0&&drawReflection){
+  softLight(x,0,5,61,35,rgb,.62*p);softLight(x,0,-38,70,75,rgb,.46*p);
+  // Water reflection broken into horizontal strips by ripples, below the float.
+  for(let j=0;j<13;j++){let y=5+j*4.3,w=(30+j*2.5)*(1+.20*Math.sin(j*1.7+phase)),off=Math.sin(j*.92+phase)*6;
+   x.fillStyle=rgba(j%3?rgb:hot,p*(1-j/14)*.29);x.beginPath();x.ellipse(off,y,w/2,1.5+j*.06,0,0,Math.PI*2);x.fill()}
+ }
+ x.fillStyle=lit?'#544032bf':'#526251aa';x.beginPath();x.ellipse(0,1,44,8,-.04,0,Math.PI*2);x.fill();
+ let dim=rgb.map(v=>Math.round(v*.24+18)),lampTone=(col)=>dim.map((v,k)=>Math.round(v+(col[k]-v)*p));let grad=x.createRadialGradient(-11,-41,2,0,-34,54);grad.addColorStop(0,lit?rgba(lampTone(hot),1):'#cfbda4');grad.addColorStop(.56,lit?rgba(lampTone(rgb),1):'#ab8c6b');grad.addColorStop(1,lit?rgba(lampTone(rgb.map(v=>Math.round(v*.44))),1):'#6f604a');
+ if(form===1){
+  for(let j=0;j<7;j++){x.save();x.translate((j-3)*11,-10-Math.abs(j-3)*1.6);x.rotate((j-3)*.22);x.fillStyle=grad;x.strokeStyle=lit?rgba(hot,.65):'#a3846d';x.lineWidth=1.5;x.beginPath();x.moveTo(0,7);x.bezierCurveTo(-27,-15,-18,-45,0,-62);x.bezierCurveTo(18,-45,27,-15,0,7);x.fill();x.stroke();x.restore()}
+ }else if(form===2){
+  x.fillStyle=grad;x.fillRect(-35,-65,70,60);x.strokeStyle='#9f774b';x.lineWidth=3;x.strokeRect(-35,-65,70,60);
+  x.lineWidth=2;x.beginPath();x.moveTo(-12,-65);x.lineTo(-12,-5);x.moveTo(12,-65);x.lineTo(12,-5);x.stroke();
+  x.fillStyle='#a16e3f';x.beginPath();x.moveTo(-42,-65);x.lineTo(0,-82);x.lineTo(42,-65);x.closePath();x.fill()
+ }else{
+  x.fillStyle=grad;x.beginPath();x.ellipse(0,-39,37,36,0,0,Math.PI*2);x.fill();x.strokeStyle=lit?rgba(hot,.55):'#84664b';x.lineWidth=1.7;x.stroke();
+  for(let j=-2;j<=2;j++){let k=j*11;x.beginPath();x.moveTo(0,-74);x.quadraticCurveTo(k*2.3,-39,0,-4);x.stroke()}
+  x.fillStyle='#a47748';x.fillRect(-13,-79,26,6)
+ }
+ x.fillStyle='#a97946';x.beginPath();x.ellipse(0,-3,40,7,0,0,Math.PI*2);x.fill();x.fillStyle=rgba(hot,p*.55);x.beginPath();x.ellipse(0,-5,33,4,0,0,Math.PI*2);x.fill();x.restore()
+}
+function festivalShapePoints(form,n){
+ let points=[];for(let i=0;i<n;i++){let t=i/n*2*Math.PI,a=t-Math.PI/2,px,py;
+ if(form===0){px=16*Math.sin(t)**3/17;py=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/17}
+ else if(form===1){let q=i/n*10,k=Math.floor(q),f=q-k,a0=k*Math.PI/5-Math.PI/2,a1=(k+1)*Math.PI/5-Math.PI/2,r0=k%2?.44:1,r1=k%2?1:.44;px=Math.cos(a0)*r0*(1-f)+Math.cos(a1)*r1*f;py=Math.sin(a0)*r0*(1-f)+Math.sin(a1)*r1*f}
+ else {let path=[[0,-1],[.48,-.25],[.23,-.25],[.74,.44],[.19,.44],[.19,.94],[-.19,.94],[-.19,.44],[-.74,.44],[-.23,-.25],[-.48,-.25]],j=i/n*path.length,k=Math.floor(j),f=j-k;px=path[k][0]*(1-f)+path[(k+1)%path.length][0]*f;py=path[k][1]*(1-f)+path[(k+1)%path.length][1]*f}
+ points.push([px,py])}return points
+}
+function festivalPointArt(x,cx,cy,r,form,count,rgb,power=1,lit=true,t=0){
+ let n=Math.max(12,count),p=lit?power:0,points=festivalShapePoints(form,n),hot=mixLight(rgb,.72),dot=Math.max(1.2,r*.022);
+ if(p>0)softLight(x,cx,cy,r*1.35,r*1.28,rgb,.28*p);
+ for(let [k,[a,b]] of points.entries()){
+  let xx=cx+a*r,yy=cy+b*r;let intensity=.87+.13*Math.sin(t*1.4+k*.27);
+  if(p>0)softLight(x,xx,yy,dot*4.9,dot*4.9,rgb,.62*p*intensity);
+  x.fillStyle=p>0?rgba(hot,.40+.60*p*intensity):'#c0aa82';x.beginPath();x.arc(xx,yy,dot*(p>0?1:.83),0,Math.PI*2);x.fill();
+  if(p>0){x.fillStyle=rgba([255,249,224],p*.78);x.beginPath();x.arc(xx,yy,dot*.38,0,Math.PI*2);x.fill()}
+ }
+}
+// ---- Culture display: sprite materials, real animated light reflections, moving projections ----
+const cultureEffects=[
+ {label:'물결의 상태',options:['잔잔한 물','잔물결','큰 물결']},
+ {label:'영상 움직임',options:['정지 화면','천천히 흐르기','빠르게 흐르기']},
+ {label:'드론 공연',options:['한 모양 감상','모양이 바뀌는 공연']}
+];
+let cultureClock=0,cultureCue=0,cultureMorph=null,cultureMotionWanted=true;
+let festivalSprites=[],festivalSpriteCache=new Map(),droneLayoutCache=new Map(),droneDotCache=new Map();
+function prepareFestivalLanterns(im){
+ if(!im||!im.width||!im.height)return;
+ const sheet=document.createElement('canvas');sheet.width=im.width;sheet.height=im.height;let sx=sheet.getContext('2d');sx.drawImage(im,0,0);
+ let cellW=Math.floor(im.width/3),all=sx.getImageData(0,0,im.width,im.height);
+ let arr=[];
+ for(let k=0;k<3;k++){
+  let minX=(k+1)*cellW,maxX=k*cellW,minY=im.height,maxY=0;
+  for(let y=0;y<im.height;y++)for(let xx=k*cellW;xx<(k===2?im.width:(k+1)*cellW);xx++){let a=all.data[(y*im.width+xx)*4+3];if(a>24){minX=Math.min(minX,xx);maxX=Math.max(maxX,xx);minY=Math.min(minY,y);maxY=Math.max(maxY,y)}}
+  if(maxX<=minX||maxY<=minY){arr.push(null);continue}
+  let w=maxX-minX+1,h=maxY-minY+1,scale=Math.min(1,260/Math.max(w,h));
+  let c=document.createElement('canvas');c.width=Math.max(2,Math.round(w*scale));c.height=Math.max(2,Math.round(h*scale));let x=c.getContext('2d');x.drawImage(sheet,minX,minY,w,h,0,0,c.width,c.height);
+  arr.push({c,px:x.getImageData(0,0,c.width,c.height)})
+ }
+ festivalSprites=arr;festivalSpriteCache.clear()
+}
+function loadFestivalLanterns(){
+ if(typeof Image==='undefined')return;
+ let im=new Image();im.onload=()=>{
+  try{prepareFestivalLanterns(im);if(screen==='cultureTour')renderCultureScene();else if(screen==='festivalBuild')refreshFestivalMap();else if(screen==='home')renderVillage()}catch(e){console.warn('Festival sprite fallback',e)}
+ };im.src='lanterns.webp'
+}
+function tintedFestivalLantern(form,rgb,power,lit){
+ let src=festivalSprites[form];if(!src)return null;
+ let p=lit?Math.round(clamp(power,0,1)*20)/20:0,key=form+':'+rgb.join(',')+':'+p+':'+lit;
+ let old=festivalSpriteCache.get(key);if(old)return old;
+ let c=document.createElement('canvas'),em=document.createElement('canvas');c.width=em.width=src.c.width;c.height=em.height=src.c.height;
+ let x=c.getContext('2d'),ex=em.getContext('2d'),face=x.createImageData(c.width,c.height),glow=ex.createImageData(c.width,c.height),data=src.px.data;
+ for(let j=0;j<data.length;j+=4){
+  let a=data[j+3];if(!a)continue;
+  let r=data[j],g=data[j+1],b=data[j+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b),lum=.2126*r+.7152*g+.0722*b,sat=(hi-lo)/Math.max(hi,1);
+  // Neutral bright paper transmits the selected light; stained wooden frame stays wooden.
+  let mask=clamp((lum-83)/95,0,1)*clamp((.48-sat)/.33,0,1);
+  let tex=clamp(lum/255,.15,1),base=[r,g,b],paper=mixLight(rgb,.27);
+  for(let k=0;k<3;k++){
+   let reflected=base[k]*(lit?.53:1),off=base[k]*.27,illuminated=paper[k]*(.38+.62*tex);
+   face.data[j+k]=lit?Math.round(reflected*(1-mask)+mask*(off+(illuminated-off)*p)):base[k];
+   glow.data[j+k]=Math.round(rgb[k]*.73+255*.27)
+  }
+  face.data[j+3]=a;glow.data[j+3]=Math.round(a*mask*tex*p)
+ }
+ x.putImageData(face,0,0);ex.putImageData(glow,0,0);
+ let out={face:c,em};if(festivalSpriteCache.size>45)festivalSpriteCache.clear();festivalSpriteCache.set(key,out);return out
+}
+// Render the reflected emissive layer through a continuously changing water surface.
+// A smooth per-pixel mask makes the crests look like actual water, not stacked rectangular bars.
+let waterReflectCanvas=null,waterReflectPixels=null;
+const waterEmissionCache=new WeakMap();
+function waterReflection(x,rgb,power,t,wave=1,em=null,w=84,h=72,scale=1){
+ if(power<=0)return;
+ const p=clamp(power,0,1),hot=mixLight(rgb,.30),rough=[.07,.48,1][clamp(wave,0,2)],len=(h*(1.59-rough*.15)+25)*scale;
+ x.save();x.globalCompositeOperation='screen';
+ softLight(x,0,len*.25,w*.70,len*.62,rgb,.32*p);
+ softLight(x,0,len*.12,w*.44,len*.42,rgb,.27*p);
+ const rw=144,rh=148;
+ if(!waterReflectCanvas){waterReflectCanvas=document.createElement('canvas');waterReflectCanvas.width=rw;waterReflectCanvas.height=rh;waterReflectPixels=waterReflectCanvas.getContext('2d').createImageData(rw,rh)}
+ let xx=waterReflectCanvas.getContext('2d'),out=waterReflectPixels.data,src=null,sw=0,sh=0;
+ if(em){
+  src=waterEmissionCache.get(em);
+  if(!src){src=em.getContext('2d').getImageData(0,0,em.width,em.height);waterEmissionCache.set(em,src)}
+  sw=src.width;sh=src.height
+ }
+ let cur=0,offsets=Array.from({length:rw},(_,i)=>Math.sin(i*.078+t*.92)*2.1+Math.cos(i*.19-t*.65)*.76);
+ for(let row=0;row<rh;row++){
+  let f=row/(rh-1),sy=(1-f)*(sh-1),row0=Math.max(0,Math.floor(sy)),row1=Math.min(sh-1,row0+1),fy=sy-row0,
+      shift=rough*((3+f*19)*Math.sin(t*2.1-f*17)+5*Math.sin(t*3.2+f*44)),
+      stretch=w*(1+f*.33)*(1+rough*.14*Math.sin(f*48-t*2.7)),fade=Math.pow(1-f,.69),
+      wavePhase=f*112-t*5.3,depthMask=(.68+.32*Math.sin(f*61+t*2.1));
+  for(let col=0;col<rw;col++,cur+=4){
+   let u=(col/(rw-1)-.5)*w*2.15,sx=(u-shift)/stretch+.5,alpha=0;
+   if(sx>0&&sx<1){
+    if(src){
+     let fxx=sx*(sw-1),c0=Math.floor(fxx),c1=Math.min(sw-1,c0+1),fx=fxx-c0,
+         a0=src.data[(row0*sw+c0)*4+3],a1=src.data[(row0*sw+c1)*4+3],
+         a2=src.data[(row1*sw+c0)*4+3],a3=src.data[(row1*sw+c1)*4+3];
+     alpha=((a0+(a1-a0)*fx)*(1-fy)+(a2+(a3-a2)*fx)*fy)/255
+    }else alpha=p*Math.pow(Math.max(0,1-((sx-.5)*2.15)**2),.66)*(.80+.20*Math.sin(f*3.14));
+   }
+   let bend=offsets[col],crest=.5+.5*Math.sin(wavePhase+bend*rough),ripple=1-rough*.78+rough*.78*Math.pow(crest,1.65),grain=.83+.17*Math.cos(f*53+col*.16+t*1.4);
+   alpha*=fade*ripple*grain*depthMask*(1.14-.09*rough);
+   // Luminous broken wave crests carry a little light beyond the reflected paper edge.
+   let rim=Math.max(0,1-Math.abs(u-shift)/(stretch*.70)),extra=p*fade*rim*rim*Math.pow(crest,5)*(.06+.14*rough);
+   let total=clamp(alpha+extra,0,.88),shine=clamp(crest*.28+.23,0,1);
+   out[cur]=Math.round(rgb[0]+(hot[0]-rgb[0])*shine);out[cur+1]=Math.round(rgb[1]+(hot[1]-rgb[1])*shine);out[cur+2]=Math.round(rgb[2]+(hot[2]-rgb[2])*shine);out[cur+3]=Math.round(total*255)
+  }
+ }
+ xx.putImageData(waterReflectPixels,0,0);x.drawImage(waterReflectCanvas,-w*1.075,2,w*2.15,len);
+ x.restore()
+}
+
+function festivalLantern(x,cx,cy,s,form,rgb,power=1,lit=true,phase=0,wave=1,reflectionScale=1){
+ let p=lit?clamp(power,0,1):0,sprite=tintedFestivalLantern(form,rgb,power,lit),wid=88,hei=sprite?wid*sprite.face.height/sprite.face.width:form===1?59:82;
+ // Contact point is exactly at the water, and color on the water is computed independently of the body.
+ x.save();x.translate(cx,cy);x.scale(s/100,s/100);
+ waterReflection(x,rgb,p,phase,wave,sprite?.em||null,wid,hei,reflectionScale);
+ if(p>0){softLight(x,0,-hei*.50,wid*.96,hei*.90,rgb,.36*p);softLight(x,0,-1,wid*.70,13,rgb,.48*p)}
+ // Dim contact edge keeps the lantern attached to the surface even when its light is off.
+ x.fillStyle='#0f243340';x.beginPath();x.ellipse(0,0,wid*.49,4.2,0,0,Math.PI*2);x.fill();
+ if(sprite)x.drawImage(sprite.face,-wid/2,-hei,wid,hei);
+ else{
+  // Graceful fallback during image loading or unsupported image decode.
+  drawFestivalLanternFallback(x,0,0,100,form,rgb,power,lit,phase,false)
+ }
+ // Tiny animated ripples at the floating base, strongest with rough water.
+ let amp=[.15,.52,1][wave]||.52;
+ for(let i=0;i<3;i++){
+  let q=(phase*.55+i/3)%1,r=wid*(.36+q*.50),a=(1-q)*(.09+.12*amp);
+  x.strokeStyle=rgba(p>0?mixLight(rgb,.45):[166,187,199],a*(p>0?1:.45));x.lineWidth=.9;
+  x.beginPath();x.ellipse(0,2,r,2+q*7,0,.04,Math.PI-.04);x.stroke()
+ }
+ x.restore()
+}
+function uniformShape(form,n){
+ let key=form+':'+n;if(droneLayoutCache.has(key))return droneLayoutCache.get(key);
+ let raw=festivalShapePoints(form,720),path=[...raw,raw[0]],sums=[0];
+ for(let i=1;i<path.length;i++)sums[i]=sums[i-1]+Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);
+ let total=sums.at(-1),result=[];let j=1;
+ for(let i=0;i<n;i++){let target=total*i/n;while(j<path.length-1&&sums[j]<target)j++;let u=(target-sums[j-1])/Math.max(.0001,sums[j]-sums[j-1]);result.push([path[j-1][0]+(path[j][0]-path[j-1][0])*u,path[j-1][1]+(path[j][1]-path[j-1][1])*u])}
+ droneLayoutCache.set(key,result);return result
+}
+function droneFormation(form,amount){
+ let n=[40,75,120][clamp(amount,0,2)],outer=amount===2?82:n,points=uniformShape(form,outer).map(a=>a.slice());
+ if(n>outer)points.push(...uniformShape(form,n-outer).map(([x,y])=>[x*.67,y*.67]));
+ return points
+}
+function smoothMotion(u){u=clamp(u,0,1);return u*u*(3-2*u)}
+function interpolateFormation(a,b,u){
+ let q=smoothMotion(u);return b.map(([x,y],i)=>{let old=a[i%Math.max(1,a.length)]||[x,y];return [old[0]+(x-old[0])*q,old[1]+(y-old[1])*q]})
+}
+function droneFrame(d,t){
+ let elapsed=Math.max(0,t-cultureCue),form=d.form,phase=0;
+ // First let the chosen picture appear. Then the same points gradually rearrange into the next figure.
+ if(d.effect===1){let cycle=4.8,idx=Math.floor(elapsed/cycle)%3,local=elapsed%cycle;form=(d.form+idx)%3;phase=clamp((local-1.7)/2.35,0,1)}
+ let a=droneFormation(form,d.vary),b=droneFormation((form+1)%3,d.vary);
+ let points=phase?interpolateFormation(a,b,phase):a;
+ if(cultureMorph&&t-cultureMorph.start<1.35&&cultureMorph.from.length){
+  points=interpolateFormation(cultureMorph.from,points,(t-cultureMorph.start)/1.35)
+ }
+ return points
+}
+function droneLightSprite(rgb){
+ let key=rgb.join(',');let c=droneDotCache.get(key);if(c)return c;
+ c=document.createElement('canvas');c.width=c.height=48;let x=c.getContext('2d'),g=x.createRadialGradient(24,24,0,24,24,24);
+ g.addColorStop(0,'#fffdf9');g.addColorStop(.13,rgba(mixLight(rgb,.70),1));g.addColorStop(.24,rgba(rgb,.9));g.addColorStop(.39,rgba(rgb,.4));g.addColorStop(.65,rgba(rgb,.09));g.addColorStop(1,rgba(rgb,0));x.fillStyle=g;x.fillRect(0,0,48,48);droneDotCache.set(key,c);return c
+}
+function drawDronePerformance(x,d,rgb,t,power){
+ if(power<=0)return;let points=droneFrame(d,t),scale=160,centerY=176,glow=droneLightSprite(rgb),radius=d.vary===2?9.8:d.vary===1?11.2:13;
+ // Pinpoint sources, not a neon solid shape; each dot follows its own interpolated course.
+ x.save();x.globalCompositeOperation='screen';x.globalAlpha=.98*power;
+ points.forEach(([a,b],j)=>{let drift=festivalMoving?.65*Math.sin(t*.85+j*.8):0,xx=512+a*scale,yy=centerY+b*scale+drift;x.drawImage(glow,xx-radius,yy-radius,radius*2,radius*2)});
+ x.restore()
+}
+function projectionPattern(x,w,h,form,rgb,power=1,t=0,size=1){
+ let p=clamp(power,0,1);if(p<=0)return;
+ x.save();x.scale(w/1024,h/512);let white=mixLight(rgb,.55),accent=mixLight(rgb,.33),deep=rgb.map(v=>Math.round(v*.56));
+ let arr=rgb.join(','),bg=x.createLinearGradient(0,70,1024,410);bg.addColorStop(0,rgba(deep,p*.36));bg.addColorStop(.45,rgba(rgb,p*.15));bg.addColorStop(1,rgba(rgb,p*.30));x.fillStyle=bg;x.fillRect(0,0,1024,512);
+ if(form===0){
+  // Thick flowing ribbons, with an unmistakable travelling crest along the curved facade.
+  for(let l=0;l<7;l++){
+   let phase=l*.73-t*1.12;
+   x.beginPath();for(let a=-20;a<=1050;a+=10){let y=88+l*48+Math.sin(a/(105*size)+phase)*48*size+Math.cos(a/190-t*.83+l*.4)*25; a===-20?x.moveTo(a,y):x.lineTo(a,y)}
+   let g=x.createLinearGradient(0,0,1024,0);for(let k=0;k<=8;k++){let v=.5+.5*Math.sin(k*.94-t*1.7+l*.4);g.addColorStop(k/8,rgba(v>.68?white:rgb,p*(.33+.57*v)))}
+   x.strokeStyle=g;x.lineWidth=(23+l%3*8)*size;x.lineCap='round';x.stroke();x.strokeStyle=rgba(white,p*.68);x.lineWidth=3.0*size;x.stroke()
+  }
+ }else if(form===1){
+  // Light blossoms open and turn, and drift across the surface.
+  for(let j=0;j<10;j++){
+   let cx=((j*142+20+t*46)%1320)-148,cy=160+(j%3)*69+Math.sin(t*1.15+j*1.7)*27,r=(42+19*(.5+.5*Math.sin(t*1.45+j)))*size;
+   softLight(x,cx,cy,r*1.65,r*1.65,rgb,p*.35);
+   x.save();x.translate(cx,cy);x.rotate(t*.62+j*.8);
+   for(let k=0;k<8;k++){x.save();x.rotate(k*Math.PI/4);let pg=x.createLinearGradient(0,0,0,-r*1.2);pg.addColorStop(0,rgba(white,p*.96));pg.addColorStop(.55,rgba(accent,p*.77));pg.addColorStop(1,rgba(rgb,p*.37));x.fillStyle=pg;x.beginPath();x.moveTo(0,0);x.bezierCurveTo(-r*.48,-r*.30,-r*.39,-r*.90,0,-r*1.12);x.bezierCurveTo(r*.39,-r*.90,r*.48,-r*.30,0,0);x.fill();x.strokeStyle=rgba(white,p*.75);x.lineWidth=1.8;x.stroke();x.restore()}
+   x.fillStyle=rgba(white,p);x.beginPath();x.arc(0,0,r*.21,0,Math.PI*2);x.fill();x.restore()
+  }
+ }else{
+  // Broad clearly moving star trails; their glow fades smoothly, without flicker.
+  for(let j=0;j<28;j++){
+   let speed=66+(j%4)*13,cx=((j*127+32+t*speed)%1300)-130,cy=105+(j*79)%270+Math.sin(t*.8+j)*15,r=(10+j%5*8)*size;
+   let trail=x.createLinearGradient(cx-r*4,0,cx+r,0);trail.addColorStop(0,rgba(rgb,0));trail.addColorStop(.80,rgba(rgb,.26*p));trail.addColorStop(1,rgba(white,.66*p));
+   x.strokeStyle=trail;x.lineWidth=Math.max(2,r*.23);x.beginPath();x.moveTo(cx-r*4,cy+11);x.quadraticCurveTo(cx-r,cy+3,cx,cy);x.stroke();
+   softLight(x,cx,cy,r*1.8,r*1.8,rgb,p*.28);
+   let pts=festivalShapePoints(1,10);x.fillStyle=rgba(j%3?white:accent,p*.92);x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(cx+a*r,cy+b*r):x.moveTo(cx+a*r,cy+b*r));x.closePath();x.fill()
+  }
+ }
+ x.restore()
+}
+function renderCultureScene(t=cultureClock){
+ let c=$('#cultureScene');if(!c||!c.getContext)return;let x=c.getContext('2d'),i=festivalEventIndex,d=cultureSetting(),rgb=festivalRgb(d.color),power=clamp(d.power/100,0,1);
+ x.clearRect(0,0,c.width,c.height);x.save();x.scale(c.width/1024,c.height/512);
+ if(i===0){
+  // A range of depths leaves space for long reflections in the foreground.
+  let positions=d.vary===0?[[130,336],[320,336],[512,336],[700,336],[890,336]]:d.vary===1?[[340,306],[510,308],[670,306],[432,375],[595,374]]:[[135,303],[300,371],[510,310],[710,373],[875,304]];
+  let amp=[.44,.75,1][d.effect],drift=14+12*amp;
+  positions.slice().sort((a,b)=>a[1]-b[1]).forEach(([px,py],j)=>{
+   let xx=px+Math.sin(t*.72+j*1.77)*drift+Math.sin(t*1.25+j*.96)*7*amp,
+       yy=py+Math.sin(t*(1.23+amp*.66)+j*1.52)*(3+amp*5.5);
+   festivalLantern(x,xx,yy,py>350?106:85,d.form,rgb,power,true,t+j*.83,d.effect,1.08)
+  })
+ }else if(i===1){
+  if(power>0){
+   // Precisely restrict projected light to the architecture, clear of the foreground.
+   x.save();x.beginPath();x.moveTo(85,201);x.bezierCurveTo(288,116,536,66,744,70);x.bezierCurveTo(888,70,966,84,1024,111);x.lineTo(1024,357);x.lineTo(793,373);x.bezierCurveTo(728,280,609,289,543,381);x.bezierCurveTo(368,388,201,365,100,322);x.lineTo(85,201);x.closePath();x.clip();
+   let local=Math.max(0,t-cultureCue)*[0,1,2.15][d.effect]+.7;
+   projectionPattern(x,1024,512,d.form,rgb,power,local,[.67,1,1.42][d.vary]);x.restore();
+   x.save();x.globalCompositeOperation='destination-in';let edge=x.createLinearGradient(0,0,1024,0);
+   edge.addColorStop(0,'#0000');edge.addColorStop(.09,'#0000');edge.addColorStop(.21,'#000');edge.addColorStop(.88,'#000');edge.addColorStop(.98,'#0000');edge.addColorStop(1,'#0000');x.fillStyle=edge;x.fillRect(0,0,1024,512);
+   let ground=x.createLinearGradient(0,0,0,512);ground.addColorStop(0,'#000');ground.addColorStop(.61,'#000');ground.addColorStop(.71,'#0000');ground.addColorStop(1,'#0000');x.fillStyle=ground;x.fillRect(0,0,1024,512);x.restore()
+  }
+ }else drawDronePerformance(x,d,rgb,t,power)
+ x.restore()
+}
+
+function festivalDraftFor(i){
+ let p=festivalSlots[i],kind=p.kind,f=festivalState(),old=f.builds[i];
+ if(old)return clone(old);
+ let e=festivalEvents.findIndex(o=>o.kind===kind),record=f.records[e];
+ return {kind,color:record?.color??0,form:record?.form??0,power:92,amount:kind==='river'?2:1,artId:'',price:p.price}
+}
+function festivalObjects(x,mode=3,override=null){
+ if(!S?.festival)return;let f=festivalState(),builds={...f.builds};
+ if(override)builds[override.index]=override.draft;
+ let lit=mode===2||mode===3;
+ // All objects remain attached to the surface they occupy.
+ for(let [key,o] of Object.entries(builds).sort((a,b)=>(festivalSlots[a[0]]?.gy||0)-(festivalSlots[b[0]]?.gy||0))){
+  let p=festivalSlots[+key];if(!p||!o)continue;
+  let rgb=festivalRgb(o.color),power=clamp((o.power??92)/100,0,1),{gx,gy,size}=p;
+  if(p.kind==='river'){
+   let count=clamp(o.amount||1,1,3),positions=count===1?[[0,0]]:count===2?[[-size*.52,-size*.12],[size*.52,size*.25]]:[[-size*.76,-size*.05],[0,size*.25],[size*.77,-size*.14]];
+   positions.sort((a,b)=>a[1]-b[1]).forEach(([a,b],j)=>festivalLantern(x,gx+a,gy+b,size*(count===3?.82:1),o.form,rgb,power,lit,j*.77,1,.72))
+  }else if(p.kind==='screen'){
+   // A wooden stage-mounted projection panel, in the same oblique plane as the existing stage.
+   let w=size,h=size*.57,top=gy-h-14;
+   x.save();
+   if(lit)softLight(x,gx,gy,size*.86,size*.30,rgb,.68*power);
+   // Stage feet, two support posts, and inset fabric screen.
+   for(let a of [-1,1]){let xx=gx+a*w*.47,y=gy-a*5;x.fillStyle=lit?'#674933':'#90613b';x.fillRect(xx-3,y-h-15,6,h+14);x.fillStyle=lit?'#997047':'#cd9c5e';x.fillRect(xx-2,y-h-15,2,h+14);x.fillRect(xx-9,y-3,18,5)}
+   let tl=[gx-w*.46,top+5],tr=[gx+w*.46,top-6],bl=[gx-w*.46,top+h+5],br=[gx+w*.46,top+h-6];
+   x.save();clipQuad(x,[tl,tr,br,bl]);x.transform((tr[0]-tl[0])/w,(tr[1]-tl[1])/w,(bl[0]-tl[0])/h,(bl[1]-tl[1])/h,tl[0],tl[1]);
+   x.fillStyle=lit?'#333c54':'#e7dfc8';x.fillRect(0,0,w,h);
+   if(lit&&power>0){
+    let art=o.artId?S.works.find(a=>a.id===o.artId):null;
+    if(art){let u=villageArt(art);if(u.a){let sw=Math.min(w*.87/u.a.w,h*.90/u.a.h),aw=u.a.w*sw,ah=u.a.h*sw;x.globalAlpha=power;x.drawImage(u.c,u.a.x,u.a.y,u.a.w,u.a.h,(w-aw)/2,(h-ah)/2,aw,ah);x.globalAlpha=1}}
+    else projectionPattern(x,w,h,o.form,rgb,power,1.2,1)
+   }
+   x.restore();x.strokeStyle=lit?'#ac8251':'#c48d4a';x.lineWidth=3;polygonPath(x,[tl,tr,br,bl]);x.stroke();x.restore()
+  }else{
+   let r=size*.51,cx=gx,cy=gy-r-7;
+   if(lit)softLight(x,cx,gy,size*.91,size*.34,rgb,.62*power);
+   x.fillStyle='#46322165';x.beginPath();x.ellipse(gx,gy+1,size*.41,size*.14,-.1,0,Math.PI*2);x.fill();
+   x.fillStyle=lit?'#825d40':'#b68651';x.fillRect(gx-size*.30,gy-5,size*.60,5);x.fillStyle=lit?'#af8254':'#d8b080';x.beginPath();x.ellipse(gx,gy-5,size*.30,4,0,0,Math.PI*2);x.fill();
+   x.fillStyle=lit?'#806447':'#9b7146';x.fillRect(gx-2,cy+r-3,4,gy-(cy+r)+3);
+   // A real wire frame supports the lamp points even when unlit.
+   let pts=festivalShapePoints(o.form,50);x.strokeStyle=lit?'#bd945d88':'#96734a';x.lineWidth=1.4;x.beginPath();pts.forEach(([a,b],j)=>j?x.lineTo(cx+a*r,cy+b*r):x.moveTo(cx+a*r,cy+b*r));x.closePath();x.stroke();
+   festivalPointArt(x,cx,cy,r,o.form,[34,50,72][clamp((o.amount??2)-1,0,2)],rgb,power,lit,1.1)
+  }
+ }
+}
+function festivalMapHtml(id,mode=3,pins=false){
+ let f=festivalState();return '<div id="'+id+'" class="festivalMap" style="--tint:'+mapTint(mode)+'"><canvas id="'+id+'Light" class="festivalSun" width="1672" height="941" aria-hidden="true"></canvas><canvas id="'+id+'Scene" class="festivalMain" width="1672" height="941" aria-label="나만의 빛 축제 마을"></canvas>'+
+ (pins?festivalSlots.map((p,i)=>'<button id="fPin'+i+'" class="festivalMapPin '+(f.builds[i]?'built ':'')+(i===festivalSlotIndex?'chosen':'')+'" style="left:'+(p.gx/MAP_W*100)+'%;top:'+((p.kind==='river'?p.gy+15:p.gy+9)/MAP_H*100)+'%" aria-label="'+p.name+' 선택" onclick="festivalSelectSlot('+i+')">'+p.short+'</button>').join(''):'')+'</div>'
+}
+function festivalGoalsHtml(){return '<div class="festivalGoals">'+Object.keys(festivalKinds).map((k,i)=>'<div class="festivalGoal '+(festivalCondition()[i]?'complete':'')+'"><b>'+(festivalCondition()[i]?'✓ ':'')+festivalKinds[k]+'</b><small>'+(festivalCondition()[i]?'설치 완료':'1곳 이상 설치')+'</small></div>').join('')+'</div>'}
+function festivalSlotHtml(){
+ let f=festivalState();return '<div class="festivalSlotGrid">'+festivalSlots.map((p,i)=>'<button class="'+(i===festivalSlotIndex?'selected':'')+'" onclick="festivalSelectSlot('+i+')"><b>'+p.name+'</b><small>'+festivalKinds[p.kind]+' · '+(f.builds[i]?'설치됨':'빛 결정 '+p.price)+'</small></button>').join('')+'</div>'
+}
+function festivalBuilder(i=festivalSlotIndex){
+ if(!festivalUnlocked()){toast('조명 작품을 먼저 전시해 주세요.');return}
+ if(festivalCount()<3){cultureTour(festivalEvents.findIndex((_,k)=>!festivalState().records[k]));return}
+ let f=festivalState();festivalSlotIndex=clamp(Number(i)||0,0,festivalSlots.length-1);festivalDraft=festivalDraftFor(festivalSlotIndex);festivalMode=3;festivalPreview=true;
+ setScreen('festivalBuild',shell('<div class="festivalShell">'+head('나만의 빛 축제 만들기','6차시 · 탐방에서 얻은 생각을 마을에 표현해요')+
+ '<div class="dialogue"><b>루미</b><p>축제 장소를 골라 빛 시설을 설치하자. 내가 만든 선캐처와 조명 작품도 함께 빛날 거야. 세 가지 빛 표현 방법을 모두 활용하면 축제를 열 수 있어!</p></div>'+
+ '<div class="festivalBoard"><section class="card stack"><div class="row between"><h3>축제 마을</h3><span class="pill" id="festivalCoins">빛 결정 '+S.coins+'</span></div>'+
+ festivalMapHtml('festMap',3,true)+'<div class="row between"><span class="muted">지도 또는 장소 버튼으로 선택해요.</span><div class="row"><button id="fDay" class="small" onclick="festivalTime(1)">낮</button><button id="fNight" class="small selected" onclick="festivalTime(3)">밤</button></div></div>'+
+ '<div id="festivalSlotGrid">'+festivalSlotHtml()+'</div><div id="festivalGoals">'+festivalGoalsHtml()+'</div><p class="tip">시설을 철거하면 설치할 때 사용한 빛 결정을 돌려받아요. 설치한 시설의 색과 모양은 무료로 바꿀 수 있어요.</p></section>'+
+ '<aside class="card stack"><div id="festivalInspector"></div><div class="festivalPlan"><h3>축제 이름과 소개</h3><label>축제 이름<input maxlength="30" id="festivalTitle" value="'+esc(f.title)+'" placeholder="예: 우리의 소망이 빛나는 밤" oninput="festivalPlanChange(\'title\',this.value)"></label><label>어떤 마음을 빛으로 표현했나요?<textarea maxlength="140" id="festivalMessage" placeholder="예: 강물의 등불로 가족의 소중함을 표현했어요." oninput="festivalPlanChange(\'message\',this.value)">'+esc(f.message)+'</textarea></label></div><p id="festivalReadiness" class="festivalNote"></p><button id="festivalOpenBtn" class="gold" onclick="festivalCelebrate()">'+(f.celebrated?'축제 감상하기':'축제 열기 · 점등!')+'</button><button onclick="cultureTour(0)">빛 문화 행사 다시 보기</button></aside></div></div>'));
+ renderFestivalInspector();refreshFestivalMap();festivalSync()
+}
+function festivalSelectSlot(i){if(!festivalSlots[i])return;festivalSlotIndex=i;festivalDraft=festivalDraftFor(i);festivalPreview=true;renderFestivalInspector();festivalSync();refreshFestivalMap()}
+function festivalTime(i){festivalMode=i;$('#fDay')?.classList.toggle('selected',i===1);$('#fNight')?.classList.toggle('selected',i===3);refreshFestivalMap()}
+function renderFestivalInspector(){
+ let p=festivalSlots[festivalSlotIndex],o=festivalDraft,old=festivalState().builds[festivalSlotIndex],e=festivalEvents.find(a=>a.kind===p.kind),box=$('#festivalInspector');if(!box||!o)return;
+ box.innerHTML='<div class="stack"><div class="row between"><h3>'+p.name+'</h3><span class="pill">'+festivalKinds[p.kind]+'</span></div>'+
+ '<div class="festivalNote">조작하면 지도에 미리 보여요. '+(old?'변경 사항을 저장해 주세요.':'마음에 들면 설치해 주세요.')+'</div><b>빛의 색</b>'+festivalColorButtons(o.color,'festivalBuildColor')+
+ '<b>'+ (p.kind==='screen'?'영상 무늬':'모양')+'</b>'+festivalOptionButtons(e.forms,o.form,'festivalBuildForm')+
+ (p.kind==='screen'&&S.works.length?'<label>나의 선캐처를 영상으로 비추기<select id="festivalArtSelect" onchange="festivalBuildArt(this.value)"><option value="">빛무늬 사용</option>'+S.works.map(a=>'<option value="'+esc(a.id)+'" '+(o.artId===a.id?'selected':'')+'>'+esc(a.title||'나의 선캐처')+'</option>').join('')+'</select></label>':'')+
+ (p.kind!=='screen'?'<b>'+(p.kind==='river'?'등불 개수':'빛점의 수')+'</b>'+festivalOptionButtons(p.kind==='river'?['1개','2개','3개']:['적게','보통','많이'],(o.amount||1)-1,'festivalBuildAmount'):'')+
+ '<label class="lampSlider"><span>빛의 밝기 <output id="festivalPowerOut">'+o.power+'%</output></span><input type="range" min="10" max="100" value="'+o.power+'" oninput="festivalBuildPower(+this.value)" aria-label="시설 빛의 밝기"></label>'+
+ '<button class="primary" onclick="festivalInstall()">'+(old?'변경 사항 저장':'설치하기 · '+p.price+' 빛 결정')+'</button>'+(old?'<button onclick="festivalRemove()">시설 철거 · '+old.price+' 빛 결정 돌려받기</button>':'')+'</div>'
+}
+function festivalBuildColor(i){festivalPreview=true;festivalDraft.color=i;renderFestivalInspector();refreshFestivalMap()}
+function festivalBuildForm(i){festivalPreview=true;festivalDraft.form=i;festivalDraft.artId='';renderFestivalInspector();refreshFestivalMap()}
+function festivalBuildAmount(i){festivalPreview=true;festivalDraft.amount=i+1;renderFestivalInspector();refreshFestivalMap()}
+function festivalBuildArt(id){festivalPreview=true;festivalDraft.artId=id;refreshFestivalMap()}
+function festivalBuildPower(v){festivalPreview=true;festivalDraft.power=clamp(v,10,100);let out=$('#festivalPowerOut');if(out)out.textContent=festivalDraft.power+'%';refreshFestivalMap()}
+function festivalPlanChange(k,v){let f=festivalState();if(k==='title'||k==='message'){f[k]=v;update();festivalSync()}}
+function refreshFestivalMap(){
+ let c=$('#festMapScene'),l=$('#festMapLight'),box=$('#festMap');if(!c||!c.getContext)return;
+ if(box)box.style.setProperty('--tint',mapTint(festivalMode));
+ renderVillageScene(c,festivalMode,sunAngle,null,null,l,sunHeight,festivalDraft&&festivalPreview?{index:festivalSlotIndex,draft:festivalDraft}:null)
+}
+function festivalSync(){
+ let f=festivalState(),goals=$('#festivalGoals'),slots=$('#festivalSlotGrid'),coins=$('#festivalCoins'),hint=$('#festivalReadiness'),btn=$('#festivalOpenBtn');
+ if(goals)goals.innerHTML=festivalGoalsHtml();if(slots)slots.innerHTML=festivalSlotHtml();if(coins)coins.textContent='빛 결정 '+S.coins;
+ festivalSlots.forEach((p,i)=>{let b=$('#fPin'+i);if(b){b.classList.toggle('chosen',i===festivalSlotIndex);b.classList.toggle('built',!!f.builds[i])}});
+ const todo=Object.keys(festivalKinds).filter((k,i)=>!festivalCondition()[i]).map(k=>festivalKinds[k]);if(!f.title.trim())todo.push('축제 이름');if(!f.message.trim())todo.push('축제 소개');
+ if(hint)hint.textContent=todo.length?'축제를 열려면 '+todo.join(' · ')+'을(를) 준비해요.':'모든 준비가 끝났어요! 마을의 불을 밝혀 축제를 열어 보세요.';
+ if(btn)btn.disabled=!festivalReady()
+}
+function festivalInstall(){
+ let f=festivalState(),p=festivalSlots[festivalSlotIndex],old=f.builds[festivalSlotIndex];if(!p||!festivalDraft)return;
+ if(!old&&S.coins<p.price){toast('빛 결정이 부족해요. 필요 없는 시설을 철거하거나 공방에서 작품을 더 만들어요.');return}
+ if(!old)S.coins-=p.price;
+ f.builds[festivalSlotIndex]={...clone(festivalDraft),price:old?.price??p.price};festivalDraft=clone(f.builds[festivalSlotIndex]);save();sfx(true);
+ toast(old?'시설의 빛 표현을 바꿨어요.':p.name+'에 '+festivalKinds[p.kind]+'을(를) 설치했어요.');renderFestivalInspector();festivalSync();refreshFestivalMap()
+}
+function festivalRemove(){
+ let f=festivalState(),old=f.builds[festivalSlotIndex];if(!old)return;
+ delete f.builds[festivalSlotIndex];S.coins+=old.price;save();festivalDraft=festivalDraftFor(festivalSlotIndex);festivalPreview=false;toast('시설 철거 완료! 빛 결정을 돌려받았어요.');
+ renderFestivalInspector();festivalSync();refreshFestivalMap()
+}
+function festivalCelebrate(){
+ if(!festivalReady()){toast('세 가지 빛 시설과 축제 이름, 소개를 준비해 주세요.');return}
+ let f=festivalState();let first=!f.celebrated;
+ if(first){f.celebrated=true;S.done[5]=true;S.level=Math.max(S.level,7);S.coins+=150;save();sfx(true);toast('별빛 축제 개막! 6차시 완료 +150 빛 결정')}
+ else{S.done[5]=true;save()}
+ festivalShow()
+}
+function festivalShow(){
+ if(!festivalUnlocked()){toast('먼저 조명 작품을 전시해 주세요.');return}
+ if(!festivalState().celebrated){festivalBuilder();return}
+ let f=festivalState();timeMode=3;
+ setScreen('festivalShow',shell('<div class="festivalShell">'+head('빛 축제 감상','6차시 · 나의 빛으로 물든 마을')+
+ '<div class="festivalFinal"><span class="eyebrow" style="color:#ffdf9b">별빛 축제 개막</span><h2>'+esc(f.title||'나만의 빛 축제')+'</h2><p>'+esc(f.message)+'</p><p><b>6차시 학습 완료 · 공방 Lv. '+S.level+'</b></p></div>'+
+ '<section class="card stack" style="margin-top:12px">'+festivalMapHtml('finalFestMap',3,false)+'<div class="row"><button class="primary" onclick="festivalBuilder()">축제 다시 꾸미기</button><button onclick="festivalCloseups()">시설 가까이 보기</button><button onclick="exhibitCloseup()">내 작품 감상하기</button><button onclick="home()">마을로</button></div></section>'+
+ '<section class="card stack" style="margin-top:12px"><h3>내가 발견한 빛 이야기</h3><div class="festivalReport">'+festivalEvents.map((e,i)=>'<div><b>'+e.name+'</b><p>'+esc(f.records[i]?.feel||'')+'</p><small>'+e.apply+'</small></div>').join('')+'</div><button onclick="cultureTour(0)">문화 행사 다시 체험하기</button></section></div>'));
+ renderVillageScene($('#finalFestMapScene'),3,sunAngle,null,null,$('#finalFestMapLight'),sunHeight)
+}
+function festivalCloseups(i=null){
+ let f=festivalState(),ids=Object.keys(f.builds).map(Number).filter(i=>festivalSlots[i]&&f.builds[i]);if(!ids.length){toast('설치한 축제 시설이 아직 없어요.');return}
+ if(i==null||!f.builds[i])i=ids[0];let p=festivalSlots[i],o=f.builds[i],w=Math.max(245,p.size*2.85),h=w*.62,cx=clamp(p.gx-w*.5,0,MAP_W-w),cy=clamp(p.gy-h*.68,0,MAP_H-h),view=[cx,cy,w,h];
+ modal('<h2>축제 시설 가까이 보기</h2><div class="festivalChoices">'+ids.map(k=>'<button class="'+(i===k?'selected':'')+'" onclick="festivalCloseups('+k+')">'+festivalSlots[k].name+'</button>').join('')+'</div><div class="exhibitCrop" style="'+cropStyle(view,3)+'"><canvas id="festivalCloseLight" class="exhibitLight" width="'+Math.round(w*2)+'" height="'+Math.round(h*2)+'"></canvas><canvas id="festivalCloseScene" width="'+Math.round(w*2)+'" height="'+Math.round(h*2)+'"></canvas></div><h3>'+p.name+' · '+festivalKinds[p.kind]+'</h3><p>'+festivalColors[o.color].name+' · 밝기 '+o.power+'%</p><p class="festivalNote">'+festivalEvents.find(e=>e.kind===p.kind).observe+'</p><button onclick="closeModal()">감상 마치기</button>');
+ renderVillageScene($('#festivalCloseScene'),3,sunAngle,view,null,$('#festivalCloseLight'),sunHeight)
+}
+
+title();loadLabAssets();loadFestivalLanterns();
+</script></body></html>
