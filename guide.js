@@ -8,13 +8,14 @@
 (function(){
   if(window.__baeumGuide)return;window.__baeumGuide=true;
   /* 배경음악 (music.js) */
-  (function(){var c=document.currentScript,m=document.createElement('script');m.src=new URL('music.js'+(window.__baeumGameKey?'?v=three-games-20261228-r2':''),c?c.src:'https://ainoia.github.io/games/').href;document.head.appendChild(m)})();
+  (function(){var c=document.currentScript,m=document.createElement('script');m.src=new URL('music.js'+(window.__baeumGameKey==='meokbit-studio'?'?v=meokbit-20261228':window.__baeumGameKey?'?v=three-games-20261228-r2':''),c?c.src:'https://ainoia.github.io/games/').href;document.head.appendChild(m)})();
   var D=document,W=window,K=W.__baeumGameKey||location.pathname.replace(/\/(index\.html)?$/,'').split('/').pop();
   var ROOM='방 만드는 방법',NUM='처음 여는 방법',SOLO='시작하는 방법';
   var NET='학교 와이파이에 따라 방에 들어오지 못하는 태블릿이 있을 수 있어요. 수업 전에 태블릿 두 대로 먼저 확인해 주세요.';
   var KEEP='방을 연 기기는 놀이가 끝날 때까지 화면을 켜 두세요. 닫으면 친구들 연결도 끊겨요.';
   var PW='비밀번호는 아이들에게 알려 주지 말고, 잊지 않게 따로 적어 두세요.';
   var G={
+  "meokbit-studio":{"n":"먹빛 공방 ― 마음을 전하는 서예가","u":"미술 1학기 5단원 먹으로 전하고 싶은 말","p":"혼자 하기 · 학생 1~25번 개별 기록","k":[],"h":"시작하는 방법","a":["[공방 열기]를 누르고 자신의 출석번호(1~25번)를 골라요.","[차시 선택]에서 오늘 배울 차시를 열어요. 종이에 손가락이나 마우스를 대고 움직여요.","획순 안내의 번호와 화살표를 따라 쓰고, 완성한 작품을 손님에게 전달해요."],"b":["1차시에는 판본체와 비교 글씨를 관찰해요.","2~3차시에는 교과서에 맞는 실제 자세 및 운필을 시범 보이고 자음과 모음의 짜임을 확인해요.","4~5차시에는 대상에게 전하고 싶은 말과 배치를 생각해 작품을 만들어요.","6차시에는 서로의 작품에서 눈에 보이는 특징과 느낌을 연결해 봐요. 일찍 끝난 학생은 목판 퍼즐과 공방 꾸미기를 할 수 있어요."],"c":["게임 견본은 연습용입니다. 정확한 운필법과 자세는 실제 붓 활동에서 확인해 주세요.","개별 작품과 진행 상황은 사용한 브라우저에 저장되며, 다른 기기나 다운로드판과 자동 공유되지 않아요.","완성 작품은 그림으로 저장할 수 있어요. 자유 글씨의 미적 점수는 자동 채점하지 않아요."],"d":["오늘 차시의 손님 이야기를 읽어요.","획순 안내를 켜고 글씨를 쓰거나 조각을 두 칸씩 배치해 글자의 짜임을 만들어요.","엽전으로 공방을 꾸미고 작품첩을 모아요.","더 놀기에서 194개 글자가 출제되는 목판 퍼즐과 자유 창작을 즐겨요."]},
   'imaginary-creature-lab':{n:'상상 생명체 연구소',u:'미술 1학기 4단원 자세히 보면 다른 너',p:'혼자 만들고 함께 감상',k:[],h:'시작하는 방법',
    a:['[연구 시작하기]를 누르고 관찰 탐험을 시작해요.','대상 두 가지 이상을 전체, 다른 방향, 확대로 관찰하고 특징을 기록한 뒤 비교해요.','여섯 가지 재료를 실험하고 찍힌 선과 색의 특징을 알아봐요.','관찰한 특징을 골라 주제와 재료를 정하고 직접 그림을 그려 이름을 지어요.'],
    b:['1차시 관찰 탐험과 비교, 2차시 재료 실험, 3~4차시 생명체 창작과 전시에 활용해요.','실제 미술 재료와 사물을 함께 사용하여 촉감과 실제 표현 차이를 경험하게 해 주세요.','일찍 끝난 학생은 자유 창작, 확대 사진 퀴즈, 서식지 꾸미기를 할 수 있어요.','생명체 작품 카드를 보여 주며 관찰한 특징과 표현 재료를 발표해요.'],
@@ -393,8 +394,8 @@
       if($('cn'))$('cn').textContent=W.BaeumClass.label||'반 고르기';$('b').scrollTop=0}
     function dress(){var T=skin(s);$('th').textContent='#c{'+T.c+T.vars+'}#v{background:'+T.v+'}#x,#t button{'+T.b+'}#t button[aria-selected=true]{'+T.p+'}';
       pick(T.f,g.n+g.u+g.p+g.h+g.a.concat(g.b,g.c,g.d).join('')+'선생님께아이들에게수업하면서알아두세요화면에띄워놓고함께읽어보다른반에서쓰실때첫의버튼을누르고방만들기나온코드자리가넣으돼혼놀는없학년',function(f){$('c').style.fontFamily=f})}
-    function show(){open=true;tab(0);dress();Z(true);$('v').hidden=false;$('w').hidden=true;$('x').focus({preventScroll:true})}
-    function hide(){open=false;Z(false);$('v').hidden=true;$('w').hidden=false;if(D.activeElement===host)host.blur();spot=null;look()}
+    function show(){if(K==='meokbit-studio')W.dispatchEvent(new Event('meokbit-guide-open'));open=true;tab(0);dress();Z(true);$('v').hidden=false;$('w').hidden=true;$('x').focus({preventScroll:true})}
+    function hide(){if(K==='meokbit-studio')W.dispatchEvent(new Event('meokbit-guide-close'));open=false;Z(false);$('v').hidden=true;$('w').hidden=false;if(D.activeElement===host)host.blur();spot=null;look()}
     $('o').onclick=show;$('x').onclick=hide;$('t0').onclick=function(){tab(0)};$('t1').onclick=function(){tab(1)};$('v').onclick=function(e){if(e.target===$('v'))hide()};
     ['pointerdown','pointerup','pointermove','mousedown','mouseup','touchstart','touchmove','touchend','wheel','click'].forEach(function(t){host.addEventListener(t,function(e){e.stopPropagation()},{passive:true})});
     ['keydown','keyup','keypress'].forEach(function(t){W.addEventListener(t,function(e){if(!open)return;e.stopImmediatePropagation();if(t==='keydown'&&e.key==='Escape')hide()},true)});

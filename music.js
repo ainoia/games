@@ -13,6 +13,10 @@
   var OWN='imaginary-creature-lab angle-kingdom sentence-detective starlight-library hogisim-art byeolharang climate-machine decimal-fishing dongne drop-kingdom eco-guardian gas-balloon graph-truck gyoryu kkoma-museum magnet-lab nanum pair-cards rule-temple sandeul-village sketch10 sky-architect star-explorer'.split(' ');
 
   var SONG={
+  'meokbit-studio':{n:'먹빛 공방',bpm:76,m:8,tr:0,l:'plk',l2:'fl',ac:'arp',dr:'soft',
+    ch:'C Am F C G Am F C Am F C G F Am G C',
+    a:"c2 g2 a2 g2|e2 d2 c3 z|F2 c2 d2 e2|g2 e2 d3 z|G2 d2 e2 g2|a2 e2 c3 z|f2 e2 d2 G2|c6 z2",
+    b:"a2 g2 e2 c2|f2 a2 c'3 z|g2 e2 c2 d2|B2 d2 g3 z|f2 c2 a2 f2|e2 a2 g3 z|d2 B2 G2 d2|c6 z2"},
   'basic':{n:'배움 놀이터',bpm:112,m:8,tr:0,l:'mar',l2:'fl',ac:'oom',dr:'pop',
     ch:'C F Am G C F G C Am Em F C Dm Am G G',
     a:"G2 c e g2 e2|a2 f c f4|e2 a e c2 e2|d4 z4|G2 c e g2 c'2|a2 c' a f4|g2 d B d2 f2|e4 z4",
@@ -281,6 +285,7 @@
   /* ---------- 게임에 원래 있던 소리 버튼: true면 꺼진 것 ---------- */
   var ls=function(k){try{return localStorage.getItem(k)}catch(e){return null}},js=function(k){try{return JSON.parse(ls(k))||{}}catch(e){return{}}},txt=function(q,re){return function(){var e=D.querySelector(q);return!!e&&re.test(e.textContent+(e.getAttribute('aria-label')||''))}},zero=function(k){return function(){return/^(0|false)$/.test(ls(k)||'')}};
   var MUTE={
+   'meokbit-studio':function(){return !!W.__meokbitQuiet},
    'character-village':function(){return!!W.__cvQuiet},
    'angle-racing':txt('#snd',/켜기/),'bio-lab':function(){return ls('biolab-mute')==='1'},'nemo':function(){return!!js('nemo119').mute},'linerunner':txt('#soundBtn',/🔇/),
    'rewind-school':function(){return!!W.__bandOn||zero('rewsch.snd')()},
@@ -288,7 +293,7 @@
    'fog-island':zero('fogisland.snd'),'gold-city':zero('goldcity.snd'),'town-meeting':zero('townhall.snd'),'rune-forest':zero('rune-snd'),'frost-city':zero('fc-snd'),
    'magic-island':txt('#bSnd',/켜기/),'village-solver':function(){return!!js('village-solver-v1').mute},'winter-safety':function(){return js('winter-safety-v1').snd===false}}[K]||function(){return false};
   /* menu.js를 쓰지 않는 게임의 일시정지 창: 보이면 음악도 멈춘다 */
-  var HOLD={'magic-island':'#pause','village-solver':'#menu'}[K],PREF='baeum-music',LOUD=/^(story-detective|opinion-park|fog-island|robot-errand|book-studio|memory-tower|chalk-school|letter-island|shadow-theater|heart-train|lantern-forest|book-path|rewind-school|story-relay|town-meeting)$/.test(K)?.19:.25;
+  var HOLD={'magic-island':'#pause','village-solver':'#menu'}[K],PREF='baeum-music',LOUD=/^(meokbit-studio|story-detective|opinion-park|fog-island|robot-errand|book-studio|memory-tower|chalk-school|letter-island|shadow-theater|heart-train|lantern-forest|book-path|rewind-school|story-relay|town-meeting)$/.test(K)?.19:.25;
   var ac=null,out=null,src=null,busy=false,touched=false,btn=null;
   var on=function(){return!!HOLD||ls(PREF)!=='0'};
   function want(){if(D.hidden||!on()||MUTE())return false;if(HOLD){var h=D.querySelector(HOLD);if(h&&h.getClientRects().length)return false}return true}

@@ -12,7 +12,7 @@
   var BASE=new URL('./',me?me.src:'https://ainoia.github.io/games/').href,HUB=W.__baeumHub||BASE,K=W.__baeumGameKey||location.pathname.replace(/\/(index\.html)?$/,'').split('/').pop();
 
   /* 게임 설명 버튼 (guide.js) */
-  (function(){var g=D.createElement('script');g.src=BASE+'guide.js'+(['angle-kingdom','sentence-detective','starlight-library'].includes(K)?'?v=three-games-20261228-r2':'');(D.head||R).appendChild(g)})();
+  (function(){var g=D.createElement('script');g.src=BASE+'guide.js'+(K==='meokbit-studio'?'?v=meokbit-20261228':['angle-kingdom','sentence-detective','starlight-library'].includes(K)?'?v=three-games-20261228-r2':'');(D.head||R).appendChild(g)})();
 
   /* ---------- 시간 멈추기 ---------- */
   var nST=W.setTimeout.bind(W),nCT=W.clearTimeout.bind(W),nSI=W.setInterval.bind(W),nRA=W.requestAnimationFrame.bind(W),nCR=W.cancelAnimationFrame.bind(W),nPN=performance.now.bind(performance),nDN=Date.now.bind(Date);
@@ -46,6 +46,7 @@
      own: 게임에 원래 있던 일시정지 버튼. self: 게임이 스스로 멈추고 버튼도 스스로 갖고 있음 */
   var J='Jua,"Apple SD Gothic Neo","Noto Sans KR",sans-serif',
    TH={
+   'meokbit-studio':{bg:'#fff9ed',bd:'3px solid #917452',ink:'#273d35',tt:'#a34430',p:'background:#285e50;color:#fff9ed;border:1px solid #1c493e',b:'background:#fff9ed;border:1px solid #b8a58a',ic:'#285e50',r:15,v:'rgba(28,43,37,.65)'},
    'imaginary-creature-lab':{bg:'#fcf9ef',bd:'3px solid #80a488',ink:'#244e40',tt:'#245d4b',p:'background:#245d4b;color:white;border:0',b:'background:#fffdf4;border:2px solid #a4b69d',ic:'#245d4b',r:18},
    'angle-racing':{bg:'#fff6e0',bd:'5px solid #3d3654',ink:'#3d3654',tt:'#ee6f8c',p:'background:#ff9fb2;border:4px solid #3d3654;color:#3d3654',b:'background:#fff;border:4px solid #3d3654',ic:'#3d3654',r:18},
    'byeolharang':{bg:'#f6e3bd',bd:'5px solid #6b3323',ink:'#3b1d17',tt:'#b8402c',p:'background:#b8402c;color:#fff6e0;border:0',b:'background:#fff6dd;border:3px solid #a67a4c',ic:'#b8402c',r:16},

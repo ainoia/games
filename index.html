@@ -220,7 +220,7 @@ const SITE={
     math:{1:['큰 수','각도','곱셈과 나눗셈','삼각형','막대그래프','관계와 규칙'],2:['분수의 덧셈과 뺄셈','사각형','소수의 덧셈과 뺄셈','다각형','꺾은선그래프','평면도형의 이동']},
     soc:{1:['지도로 만나는 우리 지역','우리 지역의 국가유산','경제활동과 지역 간 교류'],2:['민주주의와 자치','지역문제를 해결하고 지역을 알리는 노력','다양한 환경과 삶의 모습']},
     sci:{1:['자석의 이용','물의 상태 변화','땅의 변화','다양한 생물과 우리 생활'],2:['밤하늘 관찰','생물과 환경','여러 가지 기체','기후변화와 우리 생활']},
-    art:{1:['나의 특별한 순간','캐릭터로 펼치는 세상','호기심 톡톡 미술','자세히 보면 다른 너']},
+    art:{1:['나의 특별한 순간','캐릭터로 펼치는 세상','호기심 톡톡 미술','자세히 보면 다른 너','먹으로 전하고 싶은 말']},
     kor:{1:['깊이 있게 읽어요','서로 다른 의견','자세하게 살펴요','뜻을 파악하며 읽어요','말과 글로 전하는 생각','경험을 표현해요'],2:['비교하며 읽어요','우리말 우리글','의견을 모아서','책 속의 길을 따라','오가는 마음','상상의 날개']}
   },
   notice:'선생님이 경기장을 열면, 화면에 나온 참가 코드 4자리를 넣고 들어와요!',
@@ -262,6 +262,7 @@ const SITE={
      tags:['4학년 호기심 톡톡 미술','혼자 하기','3D 미술관 모험'],how:'탐험대원을 만들고<br>안내 로봇에게 말을 걸어요',color:'#bf3d29',art:'hogisim'},
     {folder:'imaginary-creature-lab',sem:1,unit:4,cat:'art',title:'상상 생명체 연구소',desc:'대상을 자세히 관찰하고 여섯 가지 재료를 실험해요. 나만의 생명체를 그려 살아 움직이게 하고, 다양한 배경과 장식으로 서식지를 꾸며요.',
      tags:['4학년 자세히 보면 다른 너','혼자 만들고 감상','관찰·창작·꾸미기'],how:'관찰하고 재료를 실험해<br>나만의 생명체와 정원을 만들어요',color:'#326a50',art:'creaturelab',qr:'./imaginary-creature-lab/qr.png'},
+    {"folder": "meokbit-studio", "cat": "art", "sem": 1, "unit": 5, "label": "5단원 먹으로 전하고 싶은 말", "title": "먹빛 공방 ― 마음을 전하는 서예가", "desc": "내 글씨가 마을 간판이 돼요! 판본체로 마음을 담은 선물을 만들고 나만의 전시회를 열어 보세요.", "tags": ["4학년 먹으로 전하고 싶은 말", "혼자 하기", "공방 경영과 서예"], "how": "공방을 열고 손님의 주문을 받아요.<br>종이 위에 직접 글씨를 써요.", "color": "#285e50", "art": "meokbit", "qr": "./meokbit-studio/qr.png", "qrTarget": "https://ainoia.github.io/games/meokbit-studio/"},
     {folder:'story-detective',sem:1,unit:1,cat:'kor',title:'이야기 탐정단과 글자 도둑',desc:'글자가 사라진 책 속으로 뛰어들어요! 이야기를 짐작하고 인물 관계도를 완성해 글자 도둑을 쫓아요.',
      tags:['4학년 깊이 있게 읽기','모둠 4명·혼자','달리기·추리'],how:'모둠과 탐정을 고르고<br>책을 한 권 펼쳐요',color:'#7a4fb0',art:'storydet'},
     {folder:'opinion-park',sem:1,unit:2,cat:'kor',title:'뚝딱뚝딱 의견 놀이공원',desc:'문 닫은 놀이공원을 되살려요! 편지를 읽고 의견을 모아 놀이 기구를 정한 뒤, 직접 짓고 신나게 타요.',
@@ -366,6 +367,7 @@ if(SITE.counter&&/^https?:$/.test(location.protocol)&&/github\.io$/.test(locatio
 if(SITE.teacher){$('sign').textContent=`담임 ${SITE.teacher} 선생님`;$('made').textContent=`🎮 ${SITE.name}의 모든 게임은 ${SITE.teacher} 선생님이 우리 반을 위해 만들었어요.`}
 const d=new Date(),W='일월화수목금토';$('date').textContent=(SITE.cls?SITE.cls+' · ':'')+`${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일`;
 const ART={
+meokbit:`<img src="./meokbit-studio/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 nanum:`<img src="./nanum/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 eco:`<img src="./eco-guardian/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 skyarch:`<img src="./sky-architect/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
@@ -437,10 +439,10 @@ function mkCard(g){const i=ci++,el=document.createElement('article');el.classNam
   el.innerHTML=`<span class="pin"></span><a class="art" href="${href}" tabindex="-1" aria-hidden="true">${ART[g.art]||`<svg viewBox="0 0 320 200"><rect width="320" height="200" fill="#eef4fb"/><text x="160" y="115" text-anchor="middle" font-family="Jua" font-size="40" fill="#9db4cc">${esc(g.title)}</text></svg>`}</a>
   <h2>${esc(g.title)}</h2><p>${esc(g.desc)}</p><div class="tags">${(g.tags||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
   ${g.how?`<div class="how">${g.how}</div>`:''}<div class="row"><a class="go" style="--gc:${esc(g.color||'#3d7bff')}" href="${href}"><span class="gl">게임 하러 가기</span><span class="gs">시작</span> ▶</a><button class="cqr" type="button" aria-label="${esc(g.title)} QR 코드 크게 보기" title="QR 코드 크게 보기"></button></div>`;
-  const full=new URL(href,location.href).href.split('#')[0],qb=el.querySelector('.cqr');
+  const full=g.qrTarget||new URL(href,location.href).href.split('#')[0],qb=el.querySelector('.cqr');
   if(/^https?:/.test(location.protocol)&&window.QRCode){try{new QRCode(qb,{text:full,width:120,height:120,colorDark:'#2d2a26',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){}}
   if(!qb.querySelector('img,canvas,table')){if(g.qr){const im=document.createElement('img');im.src=g.qr;im.alt=g.title+' 바로가기 QR';qb.replaceChildren(im)}else qb.textContent='QR'}
-  qb.addEventListener('click',()=>openBig(/^https?:/.test(location.protocol)?full:g.qr?new URL('./'+g.folder+'/','https://ainoia.github.io/games/').href:full,'📱 「'+g.title+'」 찍고 바로 들어가요!',g.qr));return el}
+  qb.addEventListener('click',()=>openBig(g.qrTarget||(/^https?:/.test(location.protocol)?full:g.qr?new URL('./'+g.folder+'/','https://ainoia.github.io/games/').href:full),'📱 「'+g.title+'」 찍고 바로 들어가요!',g.qr));return el}
 const U=SITE.units||{};
 const uName=g=>{const l=U[g.cat]&&U[g.cat][g.sem];return g.label?g.label:g.unit&&l&&l[g.unit-1]?`${g.unit}단원 ${l[g.unit-1]}`:''};
 const ribbon=(el,txt,c)=>{const t=document.createElement('span');t.className='subj';t.style.setProperty('--sc',c);t.textContent=txt;el.prepend(t)};
