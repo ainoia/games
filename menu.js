@@ -46,6 +46,7 @@
      own: 게임에 원래 있던 일시정지 버튼. self: 게임이 스스로 멈추고 버튼도 스스로 갖고 있음 */
   var J='Jua,"Apple SD Gothic Neo","Noto Sans KR",sans-serif',
    TH={
+   'imaginary-creature-lab':{bg:'#fcf9ef',bd:'3px solid #80a488',ink:'#244e40',tt:'#245d4b',p:'background:#245d4b;color:white;border:0',b:'background:#fffdf4;border:2px solid #a4b69d',ic:'#245d4b',r:18},
    'angle-racing':{bg:'#fff6e0',bd:'5px solid #3d3654',ink:'#3d3654',tt:'#ee6f8c',p:'background:#ff9fb2;border:4px solid #3d3654;color:#3d3654',b:'background:#fff;border:4px solid #3d3654',ic:'#3d3654',r:18},
    'byeolharang':{bg:'#f6e3bd',bd:'5px solid #6b3323',ink:'#3b1d17',tt:'#b8402c',p:'background:#b8402c;color:#fff6e0;border:0',b:'background:#fff6dd;border:3px solid #a67a4c',ic:'#b8402c',r:16},
    'catchmind':{bg:'#fff',bd:'0',ink:'#6b4a55',tt:'#ff7fa6',p:'background:#ffbdd2;color:#7a2c48;border:0;box-shadow:0 5px 0 #f09ab6',b:'background:#e3f7ee;border:0;color:#2f6b52;box-shadow:0 5px 0 #bfe6d4',ic:'#3f9a74',r:26},

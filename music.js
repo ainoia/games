@@ -10,7 +10,7 @@
 (function(){
   var PAGE=typeof document!=='undefined',W=PAGE?window:self,D=PAGE?document:null;if(W.BaeumMusic)return;
   var ME=PAGE&&D.currentScript&&D.currentScript.src||'',K=W.__baeumGameKey||location.pathname.replace(/\/(index\.html)?$/,'').split('/').pop();
-  var OWN='angle-kingdom sentence-detective starlight-library hogisim-art byeolharang climate-machine decimal-fishing dongne drop-kingdom eco-guardian gas-balloon graph-truck gyoryu kkoma-museum magnet-lab nanum pair-cards rule-temple sandeul-village sketch10 sky-architect star-explorer'.split(' ');
+  var OWN='imaginary-creature-lab angle-kingdom sentence-detective starlight-library hogisim-art byeolharang climate-machine decimal-fishing dongne drop-kingdom eco-guardian gas-balloon graph-truck gyoryu kkoma-museum magnet-lab nanum pair-cards rule-temple sandeul-village sketch10 sky-architect star-explorer'.split(' ');
 
   var SONG={
   'basic':{n:'배움 놀이터',bpm:112,m:8,tr:0,l:'mar',l2:'fl',ac:'oom',dr:'pop',
