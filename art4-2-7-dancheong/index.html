@@ -1526,6 +1526,118 @@
       .screen { padding: 10px; }
       .panel-card { padding: 12px; }
     }
+      /* 4학년 학생 가독성 강화: 글자 확대 + 줄바꿈 및 작은 화면 작업 공간 */
+    html, body { font-size: clamp(18px, calc(16px + .32vw), 20px); line-height: 1.65; }
+    button, input, textarea { line-height: 1.35; }
+    .screen { max-width: 1440px; }
+    .intro-card { max-width: 900px; }
+    .intro-badge, .intro-desc { font-size: 1.05rem; }
+    .brand-btn { font-size: 1.3rem; }
+    .pill, .ctrl-btn { font-size: 1rem; }
+    .ctrl-btn { height: 46px; min-width: 46px; }
+    .topbar-controls { align-self: flex-start; }
+    .topbar-left { flex-wrap: wrap; }
+    .brand-btn { text-align: left; min-width: 0; }
+    .status-pills { flex-wrap: wrap; }
+    .group-label { font-size: .95rem; }
+    .tab-btn { font-size: 1rem; min-height: 46px; }
+    .btn-primary, .btn-secondary { font-size: 1.08rem; min-height: 52px; padding: 10px 16px; white-space: normal; }
+    .panel-head h2, .panel-card h3 { font-size: 1.35rem; line-height: 1.35; }
+    .panel-sub { font-size: 1.04rem; line-height: 1.65; color: var(--ink); }
+    .progress-pill { font-size: .96rem; }
+    .clue-box { font-size: 1.04rem; }
+    .clue-box strong { font-size: 1.12em; }
+    .shape-tag { font-size: .96rem; }
+    .clue-item { font-size: 1rem; gap: 10px; min-height: 48px; }
+    .clue-item span:last-child { text-align: right; }
+    .quiz-head { flex-wrap: wrap; gap: 8px; }
+    .quiz-step { font-size: .95rem; white-space: nowrap; }
+    .quiz-question { font-size: 1.2rem; line-height: 1.55; margin-bottom: 14px; }
+    .quiz-options { gap: 10px; }
+    .quiz-option { font-size: 1.08rem; line-height: 1.50; min-height: 54px; padding: 12px 14px; white-space: normal; overflow-wrap: anywhere; }
+    .quiz-feedback, .reward-box { font-size: 1.02rem; }
+    .hotspot-btn, .restored-banner { font-size: 1rem; }
+    .hotspot-btn { min-height: 46px; }
+    .motif-btn, .tool-btn, .order-tab, .exhibit-tab, .kw-chip, .goods-type-btn, .layer-btn {
+      font-size: .98rem; min-height: 44px; white-space: normal; overflow-wrap: anywhere;
+    }
+    .tool-label { font-size: 1.08rem; flex-wrap: wrap; gap: 4px 10px; }
+    .material-desc, .order-msg, .artwork-placard p { font-size: 1.02rem; line-height: 1.65; color: var(--ink); }
+    .order-name, .artwork-placard h4 { font-size: 1.12rem; }
+    .custom-color-label, .goods-feedback, .layer-bar .layer-info { font-size: 1rem; white-space: normal; }
+    .color-chip { font-size: .92rem; height: 46px; }
+    .bg-swatch { width: 44px; height: 44px; }
+    .pattern-thumb span, .sticker-chip span, .goods-card .g-title {
+      font-size: .9rem; line-height: 1.35; white-space: normal; overflow: visible; overflow-wrap: anywhere;
+    }
+    .goods-card .g-stars, .decor-badge span, .shop-price { font-size: .92rem; }
+    .shop-name, .wall-card, .wall-card .w-title { font-size: 1rem; }
+    .wall-card { overflow-wrap: anywhere; }
+    .museum-input, .museum-textarea { font-size: 1.04rem; line-height: 1.5; }
+    .museum-textarea { min-height: 100px; }
+    .museum-input { min-height: 50px; }
+    .cert-card .cert-title { font-size: 1.6rem; }
+    .cert-seal { width: 66px; height: 66px; font-size: 1rem; }
+    .idle-hint { font-size: 1rem; border-radius: 18px; width: max-content; }
+    .modal-card { max-width: 680px; }
+    .modal-compact { max-width: 440px; }
+    .modal-head h2 { font-size: 1.35rem; line-height: 1.35; }
+    .modal-close { flex-shrink: 0; }
+    .modal-body p { font-size: 1.02rem; }
+    .modal-body h4 { font-size: 1.16rem; }
+    .panel-card [style*="font-size: 0."] { font-size: 1rem !important; }
+    .panel-card h3[style*="font-size"] { font-size: 1.25rem !important; }
+    .gallery-strip { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); }
+    .goods-delivered-strip { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+    .museum-wall-strip { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+    .workspace-grid, .canvas-stage-grid, .goods-stage-grid, .museum-grid, .free-grid {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    }
+    .panel-card, .side-panel, .order-text { min-width: 0; }
+    .room-preview > div:first-child { flex-wrap: wrap; gap: 8px; }
+    .slider-wrap input[type="range"] { min-width: 0; }
+    .goods-type-row, .sticker-grid, .palette-grid, .btn-group-grid, .shop-grid, .free-shortcut-row { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .goods-type-row { grid-template-columns: repeat(auto-fit, minmax(83px, 1fr)); }
+    .sticker-grid { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
+    .palette-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+    @media (max-width: 1020px) {
+      .workspace-grid, .canvas-stage-grid, .goods-stage-grid, .museum-grid, .free-grid { grid-template-columns: minmax(0,1fr); }
+      .brand-btn { white-space: normal; word-break: keep-all; }
+    }
+    @media (max-width: 650px) {
+      .topbar { padding: 8px 10px; gap: 6px; align-items: flex-start; }
+      .topbar-left { gap: 5px; flex: 1; }
+      .brand-btn { font-size: 1.05rem; padding: 3px 0; gap: 5px; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+      .brand-dot { width: 12px; height: 12px; }
+      .status-pills { gap: 4px; }
+      .pill { font-size: .9rem; padding: 3px 8px; }
+      .pill-rank { display: none; }
+      .topbar-controls { gap: 4px; }
+      .ctrl-label { display: none; }
+      .ctrl-btn { width: 44px; min-width: 44px; height: 44px; padding: 0; font-size: 1.15rem; }
+      .screen { padding: 10px; }
+      .intro-card { padding: 15px; }
+      .panel-card { padding: 12px; }
+      .chapter-bar { padding: 8px; }
+      .chapter-group { gap: 6px; }
+      .chapter-divider { display: none; }
+      .hotspot-btn { min-height: 40px; font-size: .9rem; padding: 4px 8px; }
+      .spot-eaves { left: 17%; top: 18%; }
+      .spot-beam { left: 78%; top: 20%; }
+      .spot-pillar { left: 17%; top: 76%; }
+      .restored-banner { font-size: .9rem; top: 5px; left: 5px; padding: 4px 8px; }
+      .frame-stage { padding: 10px; }
+      .free-shortcut-row { grid-template-columns: minmax(0,1fr); }
+      .modal-head { padding: 10px 12px; gap: 10px; }
+      .modal-body, .pause-menu { padding: 12px; }
+      .idle-hint { max-width: calc(100vw - 20px); }
+    }
+    @media (max-width: 360px) {
+      .palette-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+      .shop-grid { grid-template-columns: minmax(0,1fr); }
+      .chapter-group .tab-btn { padding-inline: 8px; }
+    }
+
   </style>
 </head>
 <body>
