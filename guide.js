@@ -8,8 +8,8 @@
 (function(){
   if(window.__baeumGuide)return;window.__baeumGuide=true;
   /* 배경음악 (music.js) */
-  (function(){var c=document.currentScript,m=document.createElement('script');m.src=new URL('music.js',c?c.src:'https://ainoia.github.io/games/').href;document.head.appendChild(m)})();
-  var D=document,W=window,K=location.pathname.replace(/\/(index\.html)?$/,'').split('/').pop();
+  (function(){var c=document.currentScript,m=document.createElement('script');m.src=new URL('music.js'+(window.__baeumGameKey?'?v=three-games-20261228-r2':''),c?c.src:'https://ainoia.github.io/games/').href;document.head.appendChild(m)})();
+  var D=document,W=window,K=W.__baeumGameKey||location.pathname.replace(/\/(index\.html)?$/,'').split('/').pop();
   var ROOM='방 만드는 방법',NUM='처음 여는 방법',SOLO='시작하는 방법';
   var NET='학교 와이파이에 따라 방에 들어오지 못하는 태블릿이 있을 수 있어요. 수업 전에 태블릿 두 대로 먼저 확인해 주세요.';
   var KEEP='방을 연 기기는 놀이가 끝날 때까지 화면을 켜 두세요. 닫으면 친구들 연결도 끊겨요.';
@@ -313,6 +313,8 @@
    c:[KEEP],
    d:['이름과 참가 코드를 넣고 [참가하기]를 눌러요.','내 차례가 되면 단어를 보고 그림을 그려요. 글자나 숫자는 쓰면 안 돼요!','친구가 그릴 때는 정답을 맞혀요.','빨리 맞힐수록 맞힌 사람도 그린 사람도 점수가 커져요.']}
   };
+  // 현재 개발 중인 세 게임의 최신 안내
+  Object.assign(G,{"angle-kingdom":{"n":"각도의 왕국","u":"수학 1학기 2단원 각도","p":"혼자 하기","k":[],"h":"시작하는 방법","a":["[게임 시작]을 눌러 왕국 지도로 들어가요.","오늘 배울 내용에 맞는 지역과 임무를 선택해요.","각도를 직접 재고 맞추며 24개 건설 임무에 도전해요."],"b":["정답을 고르기 전에 각도기의 중심과 기준선을 맞추게 해 주세요.","[왕국 꾸미기]에서 모은 자원으로 건축하고, [자유 건축]에서 장치를 조립해 보게 해 주세요.","[챌린지]는 배운 각도 내용을 복습하는 데 이용해요.","[교사용]에서 학습 현황을 확인할 수 있어요."],"c":["진도와 왕국은 이 브라우저에 저장돼요.","데이터 초기화는 저장된 진행 내용을 지워요."],"d":["[게임 시작]을 누르고 지도에서 임무를 골라요.","임무 설명을 읽고 각도기나 각도 조절 버튼을 사용해요.","준비가 되면 [완료 / 확인]을 눌러요.","임무를 성공하면 별과 자원을 모아 왕국을 꾸며요.","먼저 끝나면 자유 건축이나 챌린지에 도전해요."]},"sentence-detective":{"n":"사라진 문장의 비밀","u":"국어 1학기 4단원 뜻을 파악하며 읽어요","p":"혼자 하기","k":[],"h":"시작하는 방법","a":["마을 수사 지도에서 수업에 맞는 차시를 골라요.","각 사건의 이야기를 읽고 오늘의 수사 목표를 확인해요.","낱말의 뜻, 가리키는 말, 중심 생각을 찾아 문장을 복원해요."],"b":["학생에게 낱말 뜻을 판단한 까닭을 글 속 단서로 설명하게 해 주세요.","다의어와 동형이의어를 구별하고 사전 활용 방법을 연습해요.","먼저 끝낸 학생은 마을 지도의 연습 활동을 이용해요.","[수사 기록]에서 진행 상황을 확인해요."],"c":["모든 차시를 자유롭게 선택하거나 다시 할 수 있어요.","진행 기록은 이 브라우저에 저장돼요."],"d":["마을 지도에서 오늘의 차시를 골라요.","수사 목표를 읽고 이야기 속에서 단서를 찾아요.","화면에 나온 안내대로 단서와 알맞은 답을 선택해요.","사건을 복원하면 다음 수사를 시작할 수 있어요.","먼저 끝나면 연습 활동에서 낱말의 뜻을 더 익혀요."]},"starlight-library":{"n":"별빛 도서관: 책 속의 길을 따라","u":"국어 2학기 4단원 책 속의 길을 따라","p":"혼자 하기","k":[],"h":"시작하는 방법","a":["세계 지도에서 열려 있는 지역을 선택해요.","[모험 시작] 또는 [모험 이어 하기]를 눌러 사건을 조사해요.","글을 읽고 질문에 답하며 근거를 찾아 사건을 해결해요."],"b":["학생이 선택한 답의 근거가 되는 문장을 찾아 설명하게 해 주세요.","질문과 추리를 함께 이야기하며 글을 깊이 있게 읽도록 해 주세요.","단서 수첩과 도서관에서 모은 기록을 살펴보세요. 먼저 끝난 학생은 미니게임에서 읽기 전략을 연습하고, 얻은 별빛 코인으로 도서관을 꾸미게 해 주세요."],"c":["사건은 앞의 활동을 완료할수록 차례로 열려요.","기록은 이 브라우저에 저장돼요.","15개 사건을 탐험할 수 있어요. 미니게임 보상과 구매한 가구는 이 기기에 저장돼요. 별빛 코인은 힌트용 생각의 조각과 별개예요."],"d":["지도에서 오늘의 사건을 골라요.","안내된 임무를 읽고 글 속의 단서를 찾아요.","질문과 추리 문제에 답하고 왜 그렇게 생각했는지 살펴요.","사건을 완료하여 이야기 조각을 되찾아요.","모은 기록은 단서 수첩에서 확인해요. 미니게임을 완성해 별빛 코인을 모아 도서관에 가구를 배치해요."]}});
   var g=G[K];if(!g)return;
   var B='"IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
   var esc=function(t){return t.replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]}).replace(/\[([^\]]+)\]/g,'<b>$1</b>')};
@@ -425,6 +427,19 @@
         var c=getComputedStyle(e);if(c.visibility==='hidden'||+c.opacity<.05||c.pointerEvents!=='none'&&under(bt=e.closest('button')||e,bt===e?r:bt.getBoundingClientRect()))return;
         if(act)add(r,pic?10:100);else tx.forEach(function(n){var q=D.createRange();q.selectNodeContents(n);add(q.getBoundingClientRect(),100)})});return o}
     function put(){if(open||$('o').hidden)return;var M=mates(),w=innerWidth,h=innerHeight,W0=$('w'),A=M.L[0],Z0=M.L[M.L.length-1],key=[w,h,A&&A.left|0,A&&A.top|0,W0.offsetHeight].join();
+      /* The dedicated toolbar row stays aligned to the same actual button rect on every screen. */
+      if(W.__baeumFixedToolbar){
+        var mr=menuRoot(),anchor=mr&&(seen(mr.getElementById('f'))||seen(mr.getElementById('h')));
+        if(!anchor)return;
+        var gap=6,avail=anchor.left-gap-6;
+        W0.style.gap=gap+'px';W0.style.alignItems='center';$('o').style.height=anchor.height+'px';
+        W0.className='m0';
+        if(W0.offsetWidth>avail)W0.className='m2';
+        if(W0.offsetWidth>avail)W0.className='m3';
+        W0.style.left=Math.max(6,anchor.left-gap-W0.offsetWidth)+'px';
+        W0.style.top=anchor.top+'px';
+        return;
+      }
       var L=rects(),hit=function(x,y,bw,bh){var n=0;L.forEach(function(r){if(r.l<x+bw+4&&r.r>x-4&&r.t<y+bh+4&&r.b>y-4)n+=r.c});return n};
       if(spot&&spot.key===key&&hit(spot.x,spot.y,spot.w,spot.h)<=spot.n)return;
       var best=null,bh=0,R=Z0?Math.min(w-8,Z0.right):w-10,gap=M.L.length>1?Math.min(16,Math.max(4,M.L[1].left-M.L[0].right)):6,ms=CL?[0,1,2,3]:[0,2,3];
@@ -438,6 +453,7 @@
       spot=best;W0.className='m'+best.m;W0.style.left=best.x+'px';W0.style.top=best.y+'px'}
     function look(){if(open)return;var y=g.k.every(on);if(y)wear(mates());$('o').hidden=!y;$('k').hidden=!y||!CL;if(y)put()}
     D.documentElement.appendChild(host);look();setTimeout(look,400);setInterval(look,700);W.addEventListener('resize',function(){spot=null;setTimeout(look,80)});W.addEventListener('baeum-menu-ready',look);
+    if(W.__baeumGameKey){W.addEventListener('baeum-menu-open',function(){host.style.visibility='hidden'});W.addEventListener('baeum-menu-close',function(){host.style.visibility='';look()})}
     W.BaeumGuide={open:show,close:hide,skin:skin,font:pick};if(W.BaeumClass&&W.BaeumClass.dress){W.BaeumClass.dress();W.addEventListener('baeum-menu-ready',function(){setTimeout(W.BaeumClass.dress,0)})}
   }
   if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',build);else build();
