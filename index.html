@@ -263,6 +263,7 @@ const SITE={
     {folder:'imaginary-creature-lab',sem:1,unit:4,cat:'art',title:'상상 생명체 연구소',desc:'대상을 자세히 관찰하고 여섯 가지 재료를 실험해요. 나만의 생명체를 그려 살아 움직이게 하고, 다양한 배경과 장식으로 서식지를 꾸며요.',
      tags:['4학년 자세히 보면 다른 너','혼자 만들고 감상','관찰·창작·꾸미기'],how:'관찰하고 재료를 실험해<br>나만의 생명체와 정원을 만들어요',color:'#326a50',art:'creaturelab',qr:'./imaginary-creature-lab/qr.png'},
     {"folder": "meokbit-studio", "cat": "art", "sem": 1, "unit": 5, "label": "5단원 먹으로 전하고 싶은 말", "title": "먹빛 공방 ― 마음을 전하는 서예가", "desc": "내 글씨가 마을 간판이 돼요! 판본체로 마음을 담은 선물을 만들고 나만의 전시회를 열어 보세요.", "tags": ["4학년 먹으로 전하고 싶은 말", "혼자 하기", "공방 경영과 서예"], "how": "공방을 열고 손님의 주문을 받아요.<br>종이 위에 직접 글씨를 써요.", "color": "#285e50", "art": "meokbit", "qr": "./meokbit-studio/qr.png", "qrTarget": "https://ainoia.github.io/games/meokbit-studio/"},
+    {"folder":"art4-2-7-dancheong","cat":"art","sem":2,"unit":7,"label":"7단원 형형색색 우리 단청","title":"형형색색 단청 공방","desc":"수습 화원 단이와 함께 빛바랜 궁궐을 복원해요! 오방색과 대칭 문양으로 기념품을 만들고 단청 미술관을 열어요.","tags":["4학년 형형색색 우리 단청","혼자 하기","복원·채색·창작"],"how":"공방 문을 열고<br>궁궐의 단청을 살펴봐요","color":"#225c4c","art":"dancheong","qr":"./art4-2-7-dancheong/qr-code.svg","qrTarget":"https://ainoia.github.io/games/art4-2-7-dancheong/"},
     {"folder":"lumi-village","cat":"art","sem":2,"unit":6,"label":"6단원 빛으로 담는 보물","title":"빛의 마을 ― 별빛 축제","desc":"빛을 실험하고 선캐처와 조명을 만들어요. 빛 문화 행사를 탐방하고 나만의 작품과 빛 시설로 별빛 축제를 열어 보세요.","tags":["4학년 빛으로 담는 보물","혼자 만들고 감상","빛 실험·공방·축제"],"how":"빛의 특징을 발견하고 작품을 만들어요.<br>빛 문화 행사를 체험하고 나만의 축제를 열어요.","color":"#216e6c","art":"lumivillage","qr":"./lumi-village/qr.png","qrTarget":"https://ainoia.github.io/games/lumi-village/"},
     {folder:'story-detective',sem:1,unit:1,cat:'kor',title:'이야기 탐정단과 글자 도둑',desc:'글자가 사라진 책 속으로 뛰어들어요! 이야기를 짐작하고 인물 관계도를 완성해 글자 도둑을 쫓아요.',
      tags:['4학년 깊이 있게 읽기','모둠 4명·혼자','달리기·추리'],how:'모둠과 탐정을 고르고<br>책을 한 권 펼쳐요',color:'#7a4fb0',art:'storydet'},
@@ -368,6 +369,7 @@ if(SITE.counter&&/^https?:$/.test(location.protocol)&&/github\.io$/.test(locatio
 if(SITE.teacher){$('sign').textContent=`담임 ${SITE.teacher} 선생님`;$('made').textContent=`🎮 ${SITE.name}의 모든 게임은 ${SITE.teacher} 선생님이 우리 반을 위해 만들었어요.`}
 const d=new Date(),W='일월화수목금토';$('date').textContent=(SITE.cls?SITE.cls+' · ':'')+`${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일`;
 const ART={
+dancheong:`<img src="./art4-2-7-dancheong/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 lumivillage:`<img src="./lumi-village/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 meokbit:`<img src="./meokbit-studio/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 nanum:`<img src="./nanum/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
