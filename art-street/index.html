@@ -700,6 +700,21 @@
       flex-wrap: wrap;
     }
 
+    #observation-modal .modal-box { max-height: min(92vh, calc(100dvh - 24px)); }
+    #observation-modal .modal-body { min-height: 0; }
+    #observation-modal .modal-head, #observation-modal .modal-foot { flex-shrink: 0; }
+    #obs-reward-note { flex: 1 1 210px; }
+    #obs-quiz-feedback { min-height: 1.4em; }
+    #btn-obs-complete:not(:disabled) { background: #2ec4b6; color: #17343a; }
+    #btn-obs-close[aria-disabled="true"] { opacity: .55; }
+    .studio-lock { border: 3px solid var(--ink); border-radius: 18px; padding: 18px; background: #fff5d6; display: grid; gap: 12px; }
+    .studio-lock .bar-track { height: 18px; }
+    @media(max-width:550px) {
+      #observation-modal .modal-foot { padding: 8px 12px; gap: 6px; }
+      #obs-reward-note { flex-basis: 100%; font-size: 13px !important; }
+      #observation-modal .modal-foot > div { width: 100%; }
+      #btn-obs-complete { flex: 1; min-height: 44px; }
+    }
     /* 관찰 패널 (4학년 맞춤 큰 글씨) */
     #observation-modal .modal-box { max-width: 780px; }
     .obs-grid {
@@ -1579,20 +1594,20 @@
 
         <div class="obs-quiz-box">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-            <strong style="font-family:var(--font-display);font-size:18px;">🔍 관찰 질문</strong>
+            <strong style="font-family:var(--font-display);font-size:18px;">🔍 관찰 질문 (필수)</strong>
             <span id="obs-quiz-hint" class="pill sun">정답이 하나가 아닌 생각도 소중해요!</span>
           </div>
           <p id="obs-quiz-q" class="obs-quiz-q"></p>
           <div id="obs-quiz-choices" class="choice-grid"></div>
           <textarea id="obs-quiz-free" class="free-textarea hidden" placeholder="나의 생각을 한 줄로 편하게 적어 보세요!"></textarea>
-          <p id="obs-quiz-feedback" style="margin-top:8px;font-size:15px;font-weight:900;color:#0b5d56;"></p>
+          <p id="obs-quiz-feedback" aria-live="polite" style="margin-top:8px;font-size:15px;font-weight:900;color:#0b5d56;"></p>
         </div>
       </div>
       <div class="modal-foot">
         <span id="obs-reward-note" style="font-weight:900;font-size:14px;color:#b45309;">학습 완료 시 +50 XP & 도감 등록!</span>
         <div style="display:flex;gap:8px;">
           <button id="btn-obs-dex" type="button" class="toon-btn" style="padding:9px 14px;font-size:16px;">도감 보기</button>
-          <button id="btn-obs-complete" type="button" class="toon-btn btn-mint" style="padding:9px 18px;font-size:16px;">학습 완료 ✓</button>
+          <button id="btn-obs-complete" type="button" disabled class="toon-btn btn-mint" style="padding:9px 18px;font-size:16px;">학습 완료 ✓</button>
         </div>
       </div>
     </div>
@@ -4721,6 +4736,9 @@
           xp: 0,
           discoveredArtworks: new Set(),
           completedArtworks: new Set(),
+          rewardedArtworks: new Set(),
+          pendingObservation: null,
+          observationDraft: null,
           answers: {},
           notes: {},
           completedMissions: new Set(),
@@ -4778,7 +4796,7 @@
         document.getElementById('btn-obs-close').addEventListener('click', () => this.closeObservation());
         document.getElementById('btn-obs-dex').addEventListener('click', () => {
           const id = this.activeArtwork ? this.activeArtwork.id : null;
-          this.closeObservation();
+          if (!this.closeObservation()) return;
           if (id) this.selectedDexId = id;
           this.openNotebook('dex');
         });
@@ -4822,8 +4840,46 @@
           ArtPreviewFactory.drawToCanvas(cv, art.id, false);
         }
       }
+      canUseStudio() {
+        return ArtData.ARTWORKS.every(a => this.state.completedArtworks.has(a.id));
+      }
+      studioLockMessage() {
+        return `3~4차시는 작품 조사 ${this.state.completedArtworks.size}/${ArtData.ARTWORKS.length} · 모든 작품의 관찰 질문에 답하면 열려요!`;
+      }
+      requireStudio() {
+        if (this.canUseStudio()) return true;
+        this.game.ui.showToast(this.studioLockMessage(), '#ffd166');
+        return false;
+      }
+      validObservationAnswer(art, answer, note) {
+        return art.quiz.mode === 'choice' ? answer === art.quiz.answer
+          : typeof note === 'string' && /[\p{L}\p{N}]/u.test(note.trim());
+      }
+      pendingArtwork() {
+        return ArtData.ARTWORKS.find(a => a.id === this.state.pendingObservation && !this.state.completedArtworks.has(a.id));
+      }
+      updateObservationControls() {
+        const art = this.activeArtwork;
+        if (!art) return;
+        const done = this.state.completedArtworks.has(art.id);
+        const valid = this.validObservationAnswer(art, this._obsAnswer, this._obsNote);
+        const total = ArtData.ARTWORKS.length;
+        document.getElementById('btn-obs-complete').disabled = !valid;
+        document.getElementById('btn-obs-complete').textContent = done ? '다시 저장 ✓' : (valid ? '조사 완료 · 다음 작품 →' : '질문에 먼저 답해요');
+        document.getElementById('btn-obs-dex').disabled = !done;
+        document.getElementById('btn-obs-close').setAttribute('aria-disabled', String(!done));
+        document.getElementById('obs-reward-note').textContent = `조사 완료 ${this.state.completedArtworks.size}/${total} · ${done ? '도감 등록 완료!' : valid ? '완료 버튼을 누르면 도감에 등록돼요.' : '관찰 질문을 마쳐야 다음 작품을 조사할 수 있어요.'}`;
+      }
+      saveObservationDraft() {
+        if (!this.activeArtwork || this.state.completedArtworks.has(this.activeArtwork.id)) return;
+        this.state.observationDraft = { id: this.activeArtwork.id, answer: this._obsAnswer, note: this._obsNote };
+        this.game.save();
+      }
       openObservation(art) {
+        art = this.pendingArtwork() || art;
+        if (!art) return;
         this.activeArtwork = art;
+        if (!this.state.completedArtworks.has(art.id)) this.state.pendingObservation = art.id;
         if (!this.state.discoveredArtworks.has(art.id)) {
           this.state.discoveredArtworks.add(art.id);
           this.addXp(20);
@@ -4846,59 +4902,81 @@
 
         const q = art.quiz;
         document.getElementById('obs-quiz-q').textContent = q.q;
-        document.getElementById('obs-quiz-hint').textContent = q.mode === 'free' ? '정답이 없는 생각도 모두 소중해요!' : '알맞은 답을 골라 보세요!';
+        document.getElementById('obs-quiz-hint').textContent = q.mode === 'free' ? '내 생각을 적어 보세요!' : '알맞은 답을 찾아 보세요!';
         const chWrap = document.getElementById('obs-quiz-choices');
         const freeEl = document.getElementById('obs-quiz-free');
         const fbEl = document.getElementById('obs-quiz-feedback');
+        const draft = this.state.observationDraft?.id === art.id ? this.state.observationDraft : null;
+        this._obsAnswer = draft?.answer ?? this.state.answers[art.id];
+        this._obsNote = draft?.note ?? this.state.notes[art.id] ?? '';
+        freeEl.oninput = null;
         fbEl.textContent = '';
-
         if (q.mode === 'choice') {
           chWrap.classList.remove('hidden'); freeEl.classList.add('hidden');
-          const saved = this.state.answers[art.id];
-          chWrap.innerHTML = q.options.map((op, i) => {
-            let cls = 'choice-btn';
-            if (saved !== undefined) cls += (i === q.answer ? ' correct' : (i === saved ? ' wrong' : ''));
-            return `<button type="button" class="${cls}" data-idx="${i}">${i + 1}. ${op}</button>`;
-          }).join('');
-          chWrap.querySelectorAll('button').forEach(btn => {
-            btn.addEventListener('click', () => {
-              const idx = Number(btn.dataset.idx);
-              this.state.answers[art.id] = idx;
-              SoundEngine.playClick();
-              chWrap.querySelectorAll('button').forEach((b, j) => {
-                b.classList.remove('correct', 'wrong');
-                if (j === q.answer) b.classList.add('correct');
-                else if (j === idx) b.classList.add('wrong');
-              });
-              fbEl.textContent = idx === q.answer ? ('🎉 ' + q.feedback) : '💡 아쉬워요! 초록색 보기를 다시 읽어 볼까요?';
+          const order = q.options.map((_, i) => (i + art.num) % q.options.length);
+          chWrap.innerHTML = order.map((idx, i) => `<button type="button" class="choice-btn" data-idx="${idx}">${i+1}. ${q.options[idx]}</button>`).join('');
+          const syncChoice = () => {
+            chWrap.querySelectorAll('button').forEach(b => {
+              const selected = Number(b.dataset.idx) === this._obsAnswer;
+              b.classList.toggle('correct', selected && this._obsAnswer === q.answer);
+              b.classList.toggle('wrong', selected && this._obsAnswer !== q.answer);
+              b.setAttribute('aria-pressed', String(selected));
             });
-          });
-          if (saved === q.answer) fbEl.textContent = '🎉 ' + q.feedback;
+            fbEl.textContent = this._obsAnswer === q.answer ? '🎉 ' + q.feedback :
+              this._obsAnswer == null ? '작품을 살펴보고 답을 골라요.' :
+              '💡 작품의 모습과 도움을 다시 살펴보고 다른 답을 골라 봐요.';
+            this.updateObservationControls();
+          };
+          chWrap.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+            this._obsAnswer = Number(btn.dataset.idx);
+            SoundEngine.playClick();
+            syncChoice();
+            this.saveObservationDraft();
+          }));
+          syncChoice();
         } else {
           chWrap.classList.add('hidden'); freeEl.classList.remove('hidden');
-          freeEl.value = this.state.notes[art.id] || '';
+          freeEl.value = this._obsNote;
+          const syncFree = () => {
+            this._obsNote = freeEl.value;
+            fbEl.textContent = this.validObservationAnswer(art, null, this._obsNote) ? '좋아요! 조사 완료 버튼을 눌러요.' : '정답은 없어요. 내 생각을 글자로 적어 보세요.';
+            this.updateObservationControls();
+          };
+          freeEl.oninput = () => { syncFree(); this.saveObservationDraft(); };
+          syncFree();
         }
-
-        const done = this.state.completedArtworks.has(art.id);
-        document.getElementById('btn-obs-complete').textContent = done ? '다시 저장 ✓' : '학습 완료 ✓';
-        document.getElementById('obs-reward-note').textContent = done ? '이미 도감에 등록된 작품이에요!' : '학습 완료 시 +50 XP & 도감 등록!';
+        this.updateObservationControls();
+        this.saveObservationDraft();
 
         document.getElementById('observation-modal').classList.remove('hidden');
         this.game.setMode('OBSERVATION');
       }
       closeObservation() {
+        if (this.activeArtwork && !this.state.completedArtworks.has(this.activeArtwork.id)) {
+          this.game.ui.showToast('관찰 질문을 마치고 조사 완료를 눌러요!', '#ffd166');
+          document.querySelector('#observation-modal .obs-quiz-box')?.scrollIntoView({block:'end',behavior:'smooth'});
+          return false;
+        }
         document.getElementById('observation-modal').classList.add('hidden');
         this.activeArtwork = null;
         this.game.setMode('PLAY');
+        return true;
       }
       completeActiveArtwork() {
         if (!this.activeArtwork) return;
         const art = this.activeArtwork;
-        if (art.quiz.mode === 'free') {
-          this.state.notes[art.id] = document.getElementById('obs-quiz-free').value.trim();
+        if (!this.validObservationAnswer(art, this._obsAnswer, this._obsNote)) {
+          this.updateObservationControls();
+          return;
         }
-        const firstTime = !this.state.completedArtworks.has(art.id);
+        if (art.quiz.mode === 'free') this.state.notes[art.id] = this._obsNote.trim();
+        else this.state.answers[art.id] = this._obsAnswer;
+        const wasAllDone = this.canUseStudio();
+        const firstTime = !this.state.rewardedArtworks.has(art.id);
         this.state.completedArtworks.add(art.id);
+        this.state.rewardedArtworks.add(art.id);
+        this.state.pendingObservation = null;
+        this.state.observationDraft = null;
         if (firstTime) {
           this.addXp(50);
           SoundEngine.playComplete();
@@ -4910,6 +4988,10 @@
         this.syncAllVisuals();
         this.game.save();
         this.closeObservation();
+        if (!wasAllDone && this.canUseStudio()) {
+          this.game.ui.showReward('🎉 작품 조사 32/32 완료!', '3~4차시 벽화 그리기와 지킴이 약속판이 열렸어요!');
+          this.openNotebook('studio');
+        }
       }
       addXp(n) {
         const prevLv = this.getLevel().lv;
@@ -5135,6 +5217,7 @@
         });
       }
       openMuralStudio() {
+        if (!this.requireStudio()) return;
         const cv = document.getElementById('mural-draw-canvas');
         const ctx = cv.getContext('2d');
         const st = this.state.studio;
@@ -5156,6 +5239,7 @@
         this.game.setMode('PLAY');
       }
       saveCustomMural(closeAfter = true) {
+        if (!this.requireStudio()) return;
         const cv = document.getElementById('mural-draw-canvas');
         const st = this.state.studio;
         const firstTime = !st.muralSaved;
@@ -5178,6 +5262,7 @@
         if (closeAfter) this.closeMuralStudio();
       }
       openPledgeModal() {
+        if (!this.requireStudio()) return;
         const st = this.state.studio;
         const qWrap = document.getElementById('pledge-quiz-list');
         qWrap.innerHTML = ArtData.PLEDGE_QUIZ.map((item, idx) => {
@@ -5231,6 +5316,7 @@
         this.game.setMode('PLAY');
       }
       saveCarePledge(closeAfter = true) {
+        if (!this.requireStudio()) return;
         const st = this.state.studio;
         const firstTime = !st.pledgeSaved;
         st.studentName = document.getElementById('pledge-name-input').value.trim() || '예술 탐험가';
@@ -5258,6 +5344,16 @@
         if (closeAfter) this.closePledgeModal();
       }
       _renderStudio(body) {
+        if (!this.canUseStudio()) {
+          const count = this.state.completedArtworks.size, total = ArtData.ARTWORKS.length;
+          body.innerHTML = `<div class="studio-lock"><h3>🔒 3~4차시 · 창작 활동</h3><div class="big">작품 조사 ${count}/${total}</div><div class="bar-track"><div class="bar-fill" style="width:${count/total*100}%"></div></div><p>남은 ${total-count}개 작품의 관찰 질문을 마치면 벽화 그리기와 약속판이 열려요!</p><button id="btn-studio-find-next" type="button" class="toon-btn btn-mint">미조사 작품 찾아가기 →</button></div>`;
+          body.querySelector('#btn-studio-find-next').addEventListener('click', () => {
+            const a = this.game.getNearestUncompletedArtwork();
+            if (a) { this.currentCat = 'all'; this.selectedDexId = a.id; }
+            this.currentTab = 'dex'; this._renderNotebook();
+          });
+          return;
+        }
         const st = this.state.studio;
         body.innerHTML = `
           <div style="background:#fff5d6;border:2.5px solid var(--ink);border-radius:16px;padding:11px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
@@ -5319,6 +5415,7 @@
         body.querySelector('#btn-studio-export-sheet').addEventListener('click', () => this.exportActivitySheet());
       }
       exportActivitySheet() {
+        if (!this.requireStudio()) return;
         const st = this.state.studio;
         const lv = this.getLevel();
         const doneCnt = this.state.completedArtworks.size;
@@ -5490,7 +5587,7 @@
                 <h3 style="font-family:var(--font-display);font-size:21px;margin-bottom:6px;">${selDisc ? sel.name : '아직 발견하지 못한 작품'}</h3>
                 <p style="font-size:15px;font-weight:700;line-height:1.45;margin-bottom:8px;">${selDisc ? sel.feature + ' ' + sel.role : '💡 힌트: ' + sel.hint}</p>
                 <p style="font-size:13px;font-weight:900;color:#5f5573;margin-bottom:10px;">📍 ${sel.placeLabel}</p>
-                ${this.state.notes[sel.id] ? `<div class="obs-info-card lav" style="padding:8px 10px;"><h4>✏️ 내 감상</h4><p style="font-size:14px;">${this.state.notes[sel.id]}</p></div>` : ''}
+                ${this.state.notes[sel.id] ? `<div class="obs-info-card lav" style="padding:8px 10px;"><h4>✏️ 내 감상</h4><p style="font-size:14px;">${this.state.notes[sel.id].replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}</p></div>` : ''}
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
                   <button id="dex-go-btn" type="button" class="toon-btn btn-sun" style="padding:8px 14px;font-size:14px;">🚀 바로 가기</button>
                   ${selDisc ? `<button id="dex-open-btn" type="button" class="toon-btn btn-mint" style="padding:8px 14px;font-size:14px;">관찰 창 열기</button>` : ''}
@@ -5593,7 +5690,7 @@
         this.state.completedArtworks.forEach(id => { const a = ArtData.ARTWORKS.find(x => x.id === id); if (a) doneTypes.add(a.type); });
         const notesHtml = Object.entries(this.state.notes).filter(([, v]) => v).map(([id, v]) => {
           const a = ArtData.ARTWORKS.find(x => x.id === id);
-          return `<div class="obs-info-card" style="padding:9px 12px;"><h4>${a ? a.name : id}</h4><p style="font-size:14px;">${v}</p></div>`;
+          return `<div class="obs-info-card" style="padding:9px 12px;"><h4>${a ? a.name : id}</h4><p style="font-size:14px;">${String(v).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}</p></div>`;
         }).join('');
 
         body.innerHTML = `
@@ -5641,6 +5738,9 @@
           xp: this.state.xp,
           discovered: [...this.state.discoveredArtworks],
           completed: [...this.state.completedArtworks],
+          rewardedArtworks: [...this.state.rewardedArtworks],
+          pendingObservation: this.state.pendingObservation,
+          observationDraft: this.state.observationDraft,
           answers: this.state.answers,
           notes: this.state.notes,
           missions: [...this.state.completedMissions],
@@ -5655,9 +5755,14 @@
         if (!d) return;
         this.state.xp = d.xp || 0;
         this.state.discoveredArtworks = new Set(d.discovered || []);
-        this.state.completedArtworks = new Set(d.completed || []);
         this.state.answers = d.answers || {};
         this.state.notes = d.notes || {};
+        this.state.rewardedArtworks = new Set(d.rewardedArtworks || d.completed || []);
+        const prior = new Set(d.completed || []);
+        this.state.completedArtworks = new Set(ArtData.ARTWORKS.filter(a => prior.has(a.id) && this.validObservationAnswer(a, this.state.answers[a.id], this.state.notes[a.id])).map(a => a.id));
+        this.state.pendingObservation = d.pendingObservation || null;
+        if (!this.pendingArtwork()) this.state.pendingObservation = null;
+        this.state.observationDraft = this.state.pendingObservation && d.observationDraft?.id === this.state.pendingObservation ? d.observationDraft : null;
         this.state.completedMissions = new Set(d.missions || []);
         this.state.missionFreeNote = d.missionFreeNote || '';
         this.state.unlockedBadges = new Set(d.badges || []);
@@ -6038,8 +6143,8 @@
         this.els.interactPrompt.classList.remove('hidden');
         const label = target.kind === 'npc' ? `${target.ref.def.name} 대화`
           : target.kind === 'orb' ? `${target.ref.name} 색 되찾기`
-          : target.kind === 'custom_mural' ? '나만의 벽화 그리기 (3차시)'
-          : target.kind === 'care_pledge' ? '우리 공간 소중히 여기기 (4차시)'
+          : target.kind === 'custom_mural' ? (this.game.edu.canUseStudio() ? '나만의 벽화 그리기 (3차시)' : '🔒 3차시 · 작품 32개 조사 필요')
+          : target.kind === 'care_pledge' ? (this.game.edu.canUseStudio() ? '우리 공간 소중히 여기기 (4차시)' : '🔒 4차시 · 작품 32개 조사 필요')
           : `${target.ref.name} 조사`;
         if (this.hudCache.il !== label) { this.hudCache.il = label; this.els.interactLabel.textContent = label; }
       }
@@ -6088,8 +6193,10 @@
           placeTag('art_' + a.id, `${done ? '✅' : '🔍'} ${a.type}`, done ? 'tag-art-done' : 'tag-art', a.x, (a.markerY || 3.4) + 0.65, a.z, 19);
         });
         const st = this.game.edu && this.game.edu.state.studio;
-        placeTag('studio_mural', st && st.muralSaved ? '✅ 나만의 벽화 (수정)' : '🎨 3차시 · 나만의 벽화 그리기', st && st.muralSaved ? 'tag-art-done' : 'tag-orb', 50, 4.9, 36.2, 26);
-        placeTag('studio_pledge', st && st.pledgeSaved ? '✅ 지킴이 약속판' : '💚 4차시 · 소중히 여기기 약속판', st && st.pledgeSaved ? 'tag-art-done' : 'tag-art', 37, 3.8, 54, 24);
+        const unlocked = this.game.edu.canUseStudio();
+        const lockedLabel = `🔒 조사 ${this.game.edu.state.completedArtworks.size}/32`;
+        placeTag('studio_mural', !unlocked ? lockedLabel+' · 3차시' : st && st.muralSaved ? '✅ 나만의 벽화 (수정)' : '🎨 3차시 · 나만의 벽화 그리기', !unlocked ? 'tag-art' : st && st.muralSaved ? 'tag-art-done' : 'tag-orb', 50, 4.9, 36.2, 26);
+        placeTag('studio_pledge', !unlocked ? lockedLabel+' · 4차시' : st && st.pledgeSaved ? '✅ 지킴이 약속판' : '💚 4차시 · 소중히 여기기 약속판', !unlocked ? 'tag-art' : st && st.pledgeSaved ? 'tag-art-done' : 'tag-art', 37, 3.8, 54, 24);
 
         this.tagPool.forEach((el, k) => {
           if (!active.has(k) && !el._hidden) {
@@ -6222,6 +6329,8 @@
         document.getElementById('hud-layer').classList.remove('hidden');
         this.setMode('PLAY');
         this.ui.showToast('컬러빌에 오신 걸 환영해요! 반짝이는 별을 찾아보세요.', '#ffd166');
+        const pending = this.edu.pendingArtwork();
+        if (pending) this.edu.openObservation(pending);
       }
       showTitleScreen() {
         this._checkSaveExists();
