@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
+<script>window.__baeumGameKey="sandeul-village";window.__baeumOwnMusic=true;window.__baeumNativeToolbar=true;</script>
 <script src="../class.js"></script>
 <script src="../menu.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -75,8 +76,126 @@ svg{display:inline-block;vertical-align:-.18em;width:1.15em;height:1.15em;flex:n
 #panel,.dock{border-radius:26px;border:4px solid #fff}.fc{border-radius:20px;box-shadow:0 3px 0 #dbe2e0}
 @media(max-width:560px){.pic{width:78px;height:70px;zoom:1}.pic i{transform:scale(.75)}.who .face{width:84px;height:84px}.medal .ic{width:84px;height:84px}.bar{grid-template-columns:72px 1fr auto}.bar .ic{width:18px;height:18px}.new{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.new span{width:auto}.new .pic{width:100%;zoom:.8}.ev.wp,.ev.big1{grid-template-columns:72px 1fr;padding:10px 12px}.ev.wp>.evp{width:72px;height:72px}#title h1{font-size:min(38px,8.4vw)!important}}
 @media(max-height:480px){.ev.wp,.ev.big1{grid-template-columns:64px 1fr;column-gap:8px;padding:8px 10px}.ev.wp>.evp{width:64px;height:64px;align-self:start}#cover+#title p{display:none}.zones .ic,.seats .ic{width:32px;height:32px}.zones.zones{grid-template-columns:repeat(4,1fr)}.dock:has(.zones){width:min(620px,94vw);max-width:none}#title:has(~ .dock .zones){display:none}.fc .pic{zoom:.72}}
+/* 직접 건설: 지도 위 부지 번호와 보조 부지 버튼은 같은 선택을 가리킨다. */
+.lot-panel{padding:11px 13px;border-radius:18px;background:#f4f8e9;border:2px solid #c4d5ae;display:grid;gap:7px}
+.lot-panel strong{font:400 22px/1.2 Jua,sans-serif}.lot-panel p{font-size:15px;line-height:1.35}
+.lot-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.lot{min-height:46px;border:2px solid #9aa8a5;border-radius:12px;background:#e1e5e4;color:#43545b;padding:5px 2px;font-weight:700;font-size:13px;line-height:1.24}
+.lot.ok{color:#12552e;background:#e2f4e4;border-color:#66a474}.lot.on{background:#ffdc75;border-color:#a96c08;color:#50330a;box-shadow:0 0 0 2px #ffdc75}
+.lot b{display:block;font:400 20px Jua,sans-serif}.lot span{display:block}
+.lot-choice{font-weight:700;color:#276445}.lot-choice.waiting{color:#9c5720}
+#placement-tip{position:fixed;left:10px;bottom:68px;max-width:calc(100vw - 28px);background:#17324a;color:#fff;border-radius:13px;padding:9px 13px;font:400 17px/1.25 Jua,sans-serif;box-shadow:0 4px 10px #17324a40;pointer-events:none;z-index:3}
+body.placing #panel{width:clamp(305px,34vw,440px)}body.placing #body{gap:8px}
+body.placing .fc{padding:7px 9px;grid-template-columns:84px 1fr;gap:3px 8px}
+body.placing .fc .pic{width:84px;height:70px;zoom:.82}
+body.placing .fc small{font-size:13px}
+@media(max-aspect-ratio:1/1){body.placing #panel{height:44%;width:auto;left:8px;right:8px}body.placing #gauge{visibility:hidden}body.placing #zoom{bottom:calc(44% + 15px)}body.placing #placement-tip{bottom:calc(44% + 17px);left:auto;right:12px;max-width:60vw;text-align:right}body.placing #top{right:100px}body.placing #foot{padding:5px 10px 10px}body.placing #panel header{padding:7px 12px}body.placing #body{padding:8px 10px}body.placing #panel h2{font-size:21px}}
+@media(max-width:560px){body.placing #placement-tip{max-width:calc(100vw - 24px);text-align:center;font-size:15px}body.placing #panel{height:47%}body.placing #placement-tip{bottom:calc(47% + 12px)}.lot-list{gap:4px}.lot{min-height:44px;font-size:12px}}
+@media(max-height:480px) and (min-aspect-ratio:1/1){body.placing #panel{width:clamp(295px,37vw,430px)}#placement-tip{bottom:57px;font-size:15px}}
+#sandeul-tools{position:fixed;z-index:35;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));display:flex;align-items:stretch;gap:5px}
+#sandeul-tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:67px;height:48px;padding:2px;background:#fffef8;border:2px solid #a9bdc7;border-radius:13px;color:var(--ink);font:400 20px/1 Jua,sans-serif;box-shadow:0 3px 0 #a9bdc7}
+#sandeul-tools small{font:700 11px/1.2 "Gothic A1",sans-serif;white-space:nowrap}
+#top,body.placing #top{right:225px}#title{max-width:calc(100vw - 230px)}.dh{padding-right:225px}
+@media(max-width:780px){#sandeul-tools button{width:58px;height:44px}#sandeul-tools small{font-size:10px}#title{top:65px;max-width:calc(100vw - 28px)}#top,body.placing #top{top:64px;right:8px}#gauge{top:128px}#top .pill{font-size:14px;padding:5px 8px}#desk{padding-top:64px}.dh{padding-right:0}#panel{top:112px}}
+@media(max-aspect-ratio:1/1){#panel{top:auto}body.placing #panel{top:auto}#title{top:65px;max-width:calc(100vw - 28px)}#top,body.placing #top{top:64px;right:8px}#gauge{top:124px}}
+@media(max-height:480px) and (min-aspect-ratio:1/1){#sandeul-tools button{height:42px}#top,body.placing #top{top:7px;right:210px}#gauge{top:64px}#panel{top:54px}#title{top:56px}}
+
+/* 교류를 조작하는 동안에는 지도와 고정된 확인 버튼을 우선합니다. */
+.trade-stock-own{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border:2px solid #d2e0cc;border-radius:17px;background:#eef5e5;gap:10px}
+.trade-stock-own>div{display:flex;flex-direction:column;gap:3px}.trade-stock-own strong{font-size:31px;line-height:1.1;color:#295e40}.trade-stock-own strong small{font-size:14px}.trade-stock-own>span{font-size:15px;color:#416442;font-weight:700}
+.trade-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.trade-tabs button,.trade-option,.trade-amount button{border:2px solid #d4ddcf;background:#fffdf6;border-radius:13px;min-height:48px;padding:9px;text-align:left;font-size:16px;color:var(--ink);font-weight:700}
+.trade-tabs button{text-align:center;padding:7px 3px;font-size:15px;line-height:1.2;display:grid;gap:3px;justify-items:center}.trade-tabs button span{font-size:25px}
+.trade-tabs button.on,.trade-option.on,.trade-amount button.on{border-color:#c98a12;background:#fff1c7;box-shadow:0 0 0 1px #c98a12}
+.trade-option:disabled{opacity:.55;background:#e7e7df;color:#58665d;cursor:default}
+.trade-prompt{font-weight:700;color:#2c513d;font-size:17px;line-height:1.4}
+.trade-dest,.trade-routes,.road-list,.trade-service{display:grid;gap:7px}.trade-dest{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.trade-option{display:flex;flex-direction:column;gap:4px;justify-content:center;min-width:0;overflow-wrap:anywhere}.trade-dest .trade-option{border-top:5px solid var(--region,#8a9a85);text-align:center;align-items:center;padding:8px 4px}.trade-option span{font-size:14px;font-weight:600;line-height:1.3}.trade-routes h3,.trade-service h3,.trade-amount h3{font-size:17px}
+.trade-service .trade-option{flex-direction:row;align-items:center;justify-content:flex-start}.trade-service .pic{width:66px;height:60px;zoom:.65}
+.trade-amount>div{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.trade-amount button{min-width:44px;min-height:44px;text-align:center}
+.trade-note{line-height:1.4}.trade-team{display:grid;grid-template-columns:1fr 1fr;gap:5px}.trade-team span{font-size:13px;background:#f4f0e6;border-radius:8px;padding:7px;line-height:1.4}.trade-team b{color:var(--region);font-size:14px}
+.trade-summary{background:#ffedc1;border-radius:15px;padding:15px;display:grid;gap:6px}.trade-summary strong{font-size:20px}
+.trade-impact{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.trade-impact div{background:#e6f1e2;border-radius:13px;padding:12px 3px;display:flex;flex-direction:column}.trade-impact b{font-size:28px;color:#2a6345}.trade-impact span{font-size:13px;font-weight:700}
+.trade-delivery{display:grid;gap:5px;background:white;border:2px solid #dbe4d6;border-left:6px solid var(--region);padding:8px 12px;border-radius:11px}.trade-delivery b{font-size:15px}.trade-delivery span{font-size:14px;line-height:1.4;color:#41574c}
+.trade-road-use{display:grid;gap:6px}.trade-road-use>div{display:grid;grid-template-columns:102px 1fr 42px;align-items:center;gap:8px;font-size:14px}.trade-road-use i{height:10px;border-radius:8px;background:#e5e9de;overflow:hidden}.trade-road-use u{height:100%;display:block;background:#2179ab;text-decoration:none}.trade-stocks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.trade-stocks>div{background:#f3f3e7;border:1px solid #dbdfcf;border-top:4px solid var(--region);border-radius:10px;display:flex;flex-direction:column;gap:2px;padding:7px 3px;text-align:center}.trade-stocks b{font-size:21px}.trade-stocks span,.trade-stocks small{font-size:12px}
+body.transporting #panel{width:clamp(320px,36vw,470px)}
+body.transporting #gauge{visibility:hidden}
+body.transporting #body{gap:9px}
+@media(max-aspect-ratio:1/1){body.transporting #panel{height:50%;width:auto;left:8px;right:8px;top:auto}body.transporting #zoom{bottom:calc(50% + 15px)}body.transporting #placement-tip{bottom:calc(50% + 12px);left:12px;right:auto;max-width:calc(100vw - 24px)}}
+@media(max-width:560px){body.transporting #panel{height:51%}.trade-stock-own{padding:9px 12px}.trade-stock-own strong{font-size:26px}.trade-dest .trade-option{font-size:15px}.trade-dest .trade-option span{font-size:12px}.trade-tabs button{min-height:46px;font-size:13px}.trade-tabs button span{font-size:21px}.trade-prompt{font-size:15px}.trade-note{font-size:13px}.trade-team{font-size:12px}}
+@media(max-height:480px) and (min-aspect-ratio:1/1){body.transporting #panel{width:clamp(300px,40vw,460px)}.trade-stock-own{padding:7px 10px}.trade-tabs button{min-height:44px}}
+
+.trade-stock-own{justify-content:flex-start}.trade-stock-own>.pic{width:88px;height:75px;zoom:.73;flex:none}.trade-stock-own>span{margin-left:auto;text-align:right;flex:none}.trade-stock-own>span small{display:block;font-size:11px;font-weight:500;margin-top:3px}.trade-tabs .pic{width:84px;height:73px;zoom:.55}.trade-tabs button{padding:6px 3px}.trade-tabs button.on{box-shadow:0 0 0 1px #c98a12}
+@media(max-width:560px){.trade-tabs .pic{zoom:.42}.trade-stock-own>.pic{zoom:.59}.trade-stock-own>span{font-size:13px}}
+/* Individual cargo illustrations, generated together to match the existing diorama. */
+.cargo-icon{display:inline-block;flex:none;width:64px;height:64px;background:url(art/goods.webp) calc(var(--gx)*100%/3) calc(var(--gy)*100%/3)/400% 400% no-repeat;vertical-align:middle;filter:drop-shadow(0 2px 2px #263c2620)}
+.cargo-icon.tiny{width:28px;height:28px}.cargo-icon.large{width:90px;height:90px;margin:auto}
+.trade-region-title{display:flex;align-items:center;gap:8px;color:var(--region);font-size:18px}.trade-region-title .ic{width:30px;height:30px}
+.cargo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.cargo-card{display:flex;align-items:center;min-width:0;min-height:80px;gap:6px;padding:6px;border:2px solid #d8dfce;border-radius:14px;background:#fffdf7;text-align:left;color:var(--ink)}
+.cargo-card.on{border-color:#c98a12;box-shadow:inset 0 0 0 1px #c98a12;background:#fff0c5}.cargo-card:disabled{opacity:.52;background:#ecece4}.cargo-card>span{display:flex;flex-direction:column;min-width:0;gap:2px}.cargo-card b{font-size:16px;line-height:1.15;overflow-wrap:anywhere}.cargo-card small{font-size:14px;font-weight:700}.cargo-card em{font-size:11px;line-height:1.2;font-style:normal;color:#476450}
+.cargo-source{display:flex;align-items:center;gap:6px;padding:7px 9px;background:#eef5e5;border-radius:9px;font-size:14px;color:#345b3f}.cargo-source strong{font-weight:700}
+.trade-dest .trade-option span strong{display:block;color:#245742;margin-top:4px;font-size:12px}
+.trade-delivery{display:flex;align-items:center;gap:9px}.trade-delivery>div{display:grid;gap:5px;min-width:0}.trade-delivery .cargo-icon{width:58px;height:58px}
+.trade-stocks-detail{display:grid;gap:6px}.trade-stocks-detail>div{display:grid;grid-template-columns:42px 1fr;gap:8px;align-items:center;border-left:5px solid var(--region);border-radius:9px;background:#f3f3e7;padding:7px;font-size:14px}.trade-stocks-detail>div>span{display:flex;flex-wrap:wrap;gap:4px 8px}.trade-stocks-detail>div>span>span{display:flex;align-items:center;gap:2px}
+.trade-amount button{min-width:58px}
+.trade-budget-note,.finance-note{background:#fff4d7;border:1px solid #dbc88a;border-radius:12px;color:#6b4e11;padding:9px 11px;font-size:15px;line-height:1.4}
+.finance-ledger{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;gap:4px;background:#f4efe1;border-radius:13px;padding:9px 4px}.finance-ledger div{display:grid;gap:2px;font-size:13px;color:#536049}.finance-ledger b{font-size:22px;color:#17324a}.finance-ledger .expense b{color:#a54d36}.finance-ledger .net b{color:#26754c}.finance-remaining{font-size:14px;color:#34573e;font-weight:700}
+.meeting-cost{display:flex;gap:7px;align-items:center;flex-wrap:wrap;font-size:15px;color:#526442}.meeting-cost .coin{color:#885b0b}.opts button:disabled .meeting-cost{opacity:.7}
+@media(max-width:560px){.cargo-grid{gap:5px}.cargo-card{min-height:70px;padding:4px;gap:4px}.cargo-card .cargo-icon{width:50px;height:50px}.cargo-card b{font-size:14px}.cargo-card small{font-size:12px}.cargo-card em{font-size:10px}.trade-region-title{font-size:16px}.trade-amount button{font-size:14px}}
+
+.selected-cargo{gap:8px;min-height:64px}.selected-cargo>.cargo-icon{width:48px;height:48px}.selected-cargo>span{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}.selected-cargo b{font-size:16px}.selected-cargo small{font-size:12px}.cargo-change{background:#fffdf6;color:#315a3d;border:2px solid #a3b69a;border-radius:10px;min-height:44px;padding:5px 8px;font-size:13px;font-weight:700;flex:none}
+@media(max-width:560px){.selected-cargo>.cargo-icon{width:43px;height:43px}.selected-cargo b{font-size:14px}.selected-cargo small{font-size:11px}.cargo-change{font-size:12px}}
+
+/* 지역의 수요를 먼저 보고, 보내기 전에 실제 공동 보상을 비교하는 교류판. */
+.trade-demand-board{display:grid;gap:7px}
+.demand-region{display:grid;gap:7px;min-width:0;padding:9px 11px;border:2px solid #ccd7c7;border-left:5px solid var(--region);border-radius:13px;background:#fffdf7;text-align:left;color:var(--ink)}
+.demand-region:focus-visible,.cargo-card:focus-visible{outline:3px solid #1d77b8;outline-offset:2px}
+.demand-title{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+.demand-title>b{font-size:18px;color:var(--region)}
+.reward-chip{display:inline-flex;align-items:center;justify-content:center;flex:none;padding:3px 7px;border-radius:7px;background:#e1f1d9;color:#225e36;font-size:13px;font-weight:800;line-height:1.3;white-space:nowrap}
+.reward-chip.happy{background:#feebcc;color:#7c4d04}.reward-chip.cost{background:#eaece4;color:#536052}
+.needs-list{display:flex;gap:4px;flex-wrap:wrap}
+.need-chip{min-width:0;display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;padding:2px 5px 2px 3px;background:#f0f4e7;border-radius:7px;font-size:13px;font-weight:500;line-height:1.2}
+.need-chip .cargo-icon.tiny{width:25px;height:25px}.need-chip b{font-size:13px;white-space:nowrap}
+.need-chip.unavailable{background:#f2f0e9;color:#666b61}.need-chip.unavailable .cargo-icon{opacity:.55}.need-chip small{font-size:11px;color:#6d695e}
+.demand-open{color:#48634b;font-size:13px;font-weight:700;text-align:right}
+.demand-selected{display:flex;align-items:center;justify-content:space-between;padding:5px 8px;gap:6px;border-left:5px solid var(--region);border-radius:9px;background:#edf1e8;color:var(--region);font-size:17px}
+.trade-estimate{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 8px;margin-bottom:6px;border-radius:9px;background:#edf4e5;color:#315c3a;font-size:14px}
+.trade-bonus{display:grid;gap:3px;border:1px solid #ded0a2;border-radius:10px;background:#fff7df;color:#654f20;padding:8px 10px;font-size:14px;line-height:1.35}
+.cargo-grid .cargo-card{min-height:103px;align-items:center}.cargo-card>span .reward-chip{align-self:flex-start}.cargo-card small{line-height:1.3}
+@media(max-width:560px){.demand-region{padding:7px 8px;gap:5px}.demand-title>b{font-size:16px}.need-chip{font-size:12px}.need-chip b{font-size:12px}.reward-chip{font-size:12px}.demand-open{font-size:12px}.cargo-grid .cargo-card{min-height:97px}.cargo-card>span .reward-chip{white-space:normal}.trade-estimate{font-size:13px}}
+
+/* 도시 상황판: 나무 모형 그림과 수요/대응 막대를 주로 살펴봅니다. */
+.city-money{display:flex;align-items:center;gap:7px;flex-wrap:wrap;border:1px solid #ddd0a7;background:#fff2ce;padding:9px 11px;border-radius:13px;color:#664e17;font-size:15px;font-weight:700}.city-money b{font-size:22px;margin-left:auto}.city-money small{font-size:12px;width:100%;text-align:right}
+.city-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.city-card{display:flex;align-items:center;gap:7px;min-width:0;padding:8px;border:2px solid #d4e0d3;border-radius:14px;background:#fffdf7;color:var(--ink);text-align:left;min-height:93px}.city-card.on{border-color:#bf8a20;background:#fff1c9}.city-card:focus-visible,.city-project:focus-visible{outline:3px solid #257ab0;outline-offset:2px}
+.city-card .evp{width:57px;height:57px;flex:none;border-radius:10px}.city-card-info{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.city-card strong{font-size:16px;line-height:1.2;overflow-wrap:break-word}.city-card small{font-size:12px;font-weight:700;white-space:nowrap}
+.city-status{display:inline-flex;align-self:flex-start;padding:2px 6px;border-radius:6px;font-size:12px;font-weight:800;line-height:1.3;white-space:nowrap}.city-status.l0{background:#e0f0db;color:#23643a}.city-status.l1{background:#fff0bc;color:#715205}.city-status.l2{background:#fce0c8;color:#874a0c}.city-status.l3{background:#f7d6d1;color:#9a3028}
+.city-meter{display:grid;gap:3px;width:100%}.city-meter>i{height:5px;background:#e7e6dd;border-radius:8px;overflow:hidden}.city-meter u{height:100%;display:block;background:#e29830;text-decoration:none;border-radius:8px}.city-meter>i+ i u{background:#3f9070}.city-legend{display:flex;gap:12px;font-size:13px;color:#415950;font-weight:700}.city-legend>span{display:flex;align-items:center;gap:4px}.city-legend i{width:12px;height:6px;border-radius:5px;background:#e29830}.city-legend span+span i{background:#3f9070}
+.city-forecast{display:grid;gap:7px;padding:9px;border:1px solid #d6dfcb;border-radius:12px;background:#f4f6ec}.city-forecast h3{font-size:16px}
+.city-detail-head{display:flex;gap:8px;align-items:center;justify-content:space-between;color:#35563f;font-size:18px}.city-scene{display:flex;gap:12px;align-items:center;background:#f4efe0;border-radius:14px;padding:9px}.city-scene .evp{width:98px;height:98px;flex:none}.city-scene>span{display:flex;flex-direction:column;gap:5px;min-width:0}.city-scene b{font-size:16px;line-height:1.4}.city-scene small{font-size:14px;line-height:1.4;color:#4d5e50}
+.city-voice{display:flex;gap:8px;align-items:center;margin:0;padding:7px 10px}.city-voice .face{width:52px;height:52px;flex:none}.city-voice p{font-size:15px;margin:3px 0 0;line-height:1.4}
+.city-projects{display:grid;gap:7px}.city-project{display:flex;align-items:center;gap:8px;padding:8px;border:2px solid #d4ddcf;border-radius:13px;background:#fffdf6;color:var(--ink);min-height:96px;text-align:left}.city-project.on,.city-defer.on{border-color:#c98a12;background:#fff2c6}.city-project:disabled{background:#eeeae0;opacity:.65}.city-project>.pic{zoom:.7;flex:none}.city-project>span{display:flex;flex-direction:column;gap:4px;min-width:0}.city-project b{font-size:17px}.city-project small{font-size:13px;line-height:1.3}.city-project-effect{font-size:14px;font-weight:800;color:#176842}.city-project-change{font-size:13px;color:#315d45}.city-fee{font-size:13px;color:#765009;font-weight:700}
+.city-defer{border:2px solid #cbd5c4;border-radius:11px;background:#fffdf6;color:var(--ink);min-height:47px;padding:7px 10px;font-weight:700;font-size:15px}
+.city-preview{display:grid;gap:6px;padding:9px 11px;border:1px solid #d8dece;border-radius:12px;background:#eef3e6;color:#34523d;font-size:15px}.city-preview small{font-size:13px}.city-preview .city-status{margin-left:4px}
+.city-voted{display:grid;gap:7px;background:#eef4e5;border-radius:12px;padding:10px}.city-voted b{font-size:17px}.city-voted span{font-size:14px}
+.city-built{display:flex;align-items:center;gap:8px;background:#e1f1dc;border-radius:12px;padding:8px}.city-built>.pic{zoom:.68;flex:none}.city-built span{display:grid;gap:4px}.city-built small{font-size:14px}
+.city-results{display:grid;gap:6px}.city-result-card{display:flex;gap:9px;align-items:center;padding:8px;border:1px solid #d8e0d3;border-radius:12px;background:#fffdf7}.city-result-card.fixed{border-color:#8cb78a;background:#eef7e9}.city-result-card>.evp{width:53px;height:53px;flex:none}.city-result-card>span{display:grid;gap:3px;min-width:0}.city-result-card small{font-size:13px}.city-result-change{font-size:15px}.city-history{display:grid;gap:6px}.city-history>div{display:grid;gap:3px;background:#f1f0e7;padding:8px;border-radius:8px}.city-history small{font-size:13px}
+body.citying #panel{width:clamp(330px,38vw,500px)}body.citying #gauge{visibility:hidden}
+@media(max-aspect-ratio:1/1){body.citying #panel{top:auto;left:8px;right:8px;width:auto;height:54%}body.citying #zoom{bottom:calc(54% + 15px)}}
+@media(max-width:560px){.city-card{min-height:86px;padding:6px;gap:5px}.city-card .evp{width:43px;height:43px}.city-card strong{font-size:14px}.city-card small{font-size:11px}.city-status{font-size:11px}.city-scene .evp{width:78px;height:78px}.city-scene b{font-size:15px}.city-voice .face{width:45px;height:45px}.city-project>.pic{zoom:.58}.city-project b{font-size:16px}.city-money{padding:6px 8px}}
+@media(max-width:350px){.city-card .evp{width:36px;height:36px}.city-card small{font-size:10px}.city-board{gap:5px}}
+.city-board:has(>:only-child){grid-template-columns:1fr}
+.city-trial{margin-top:5px;background:#1c7556;color:white}
+.city-scene .city-meter{margin-top:3px}.city-evidence{font-size:13px;line-height:1.35}
+@media(max-width:560px){.city-money small{width:auto;text-align:left}.city-money b{font-size:18px}.city-scene{padding:7px;gap:8px}.city-scene .evp{width:62px;height:62px}.city-voice p{font-size:13px}.city-projects{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.city-project{display:grid;align-content:start;justify-items:center;padding:6px;gap:3px}.city-project>.pic{zoom:.48}.city-project>span{width:100%}.city-project b{font-size:14px}.city-project small{font-size:12px}.city-project-effect,.city-project-change,.city-fee{font-size:12px}}
+/* Keep subsidies visually separate from spendable treasury. */
+.city-aid-budget{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:7px 8px;border:1px solid #ddd0a7;background:#fff2ce;border-radius:13px;color:#664e17}
+.city-aid-budget>div{display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;background:#fff9e8;border-radius:9px;padding:5px 3px;font-weight:700;font-size:14px}.city-aid-budget>div b{font-size:20px}.city-aid-budget>div.city-aid-fund{background:#e3f0dc;color:#315e3b}.city-aid-budget>small{grid-column:1/-1;font-size:12px;line-height:1.3;text-align:center}.city-aid-cost{display:block!important;font-size:13px!important;color:#276942;font-weight:700}.city-pay-summary{font-size:14px;font-weight:700;color:#315e3b}
+@media(max-width:560px){.city-aid-budget{padding:5px;gap:4px}.city-aid-budget>div{font-size:12px}.city-aid-budget>div b{font-size:17px}.city-aid-budget>small{font-size:11px}}
+
 </style></head><body>
-<main id="app"></main><div id="veil" hidden></div><div id="ask" hidden></div><div id="toast" hidden></div>
+<nav id="sandeul-tools" aria-label="공통 게임 메뉴"><button type="button" id="sandeul-help" aria-label="게임 설명">?<small>게임 설명</small></button><button type="button" id="sandeul-full" aria-label="전체화면">⛶<small>전체화면</small></button><button type="button" id="sandeul-pause" aria-label="일시정지">Ⅱ<small>일시정지</small></button></nav><main id="app"></main><div id="veil" hidden></div><div id="ask" hidden></div><div id="toast" hidden></div>
 <script>!function(e,t){"object"==typeof exports&&"undefined"!=typeof module?module.exports=t():"function"==typeof define&&define.amd?define(t):(e="undefined"!=typeof globalThis?globalThis:e||self).firebase=t()}(this,function(){"use strict";const e=function(e){const t=[];let r=0;for(let n=0;n<e.length;n++){let i=e.charCodeAt(n);i<128?t[r++]=i:i<2048?(t[r++]=i>>6|192,t[r++]=63&i|128):55296==(64512&i)&&n+1<e.length&&56320==(64512&e.charCodeAt(n+1))?(i=65536+((1023&i)<<10)+(1023&e.charCodeAt(++n)),t[r++]=i>>18|240,t[r++]=i>>12&63|128,t[r++]=i>>6&63|128,t[r++]=63&i|128):(t[r++]=i>>12|224,t[r++]=i>>6&63|128,t[r++]=63&i|128)}return t},t={byteToCharMap_:null,charToByteMap_:null,byteToCharMapWebSafe_:null,charToByteMapWebSafe_:null,ENCODED_VALS_BASE:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",get ENCODED_VALS(){return this.ENCODED_VALS_BASE+"+/="},get ENCODED_VALS_WEBSAFE(){return this.ENCODED_VALS_BASE+"-_."},HAS_NATIVE_SUPPORT:"function"==typeof atob,encodeByteArray(e,t){if(!Array.isArray(e))throw Error("encodeByteArray takes an array as a parameter");this.init_();const r=t?this.byteToCharMapWebSafe_:this.byteToCharMap_,n=[];for(let i=0;i<e.length;i+=3){const t=e[i],s=i+1<e.length,o=s?e[i+1]:0,a=i+2<e.length,c=a?e[i+2]:0,l=t>>2,h=(3&t)<<4|o>>4;let d=(15&o)<<2|c>>6,u=63&c;a||(u=64,s||(d=64)),n.push(r[l],r[h],r[d],r[u])}return n.join("")},encodeString(t,r){return this.HAS_NATIVE_SUPPORT&&!r?btoa(t):this.encodeByteArray(e(t),r)},decodeString(e,t){return this.HAS_NATIVE_SUPPORT&&!t?atob(e):function(e){const t=[];let r=0,n=0;for(;r<e.length;){const i=e[r++];if(i<128)t[n++]=String.fromCharCode(i);else if(i>191&&i<224){const s=e[r++];t[n++]=String.fromCharCode((31&i)<<6|63&s)}else if(i>239&&i<365){const s=((7&i)<<18|(63&e[r++])<<12|(63&e[r++])<<6|63&e[r++])-65536;t[n++]=String.fromCharCode(55296+(s>>10)),t[n++]=String.fromCharCode(56320+(1023&s))}else{const s=e[r++],o=e[r++];t[n++]=String.fromCharCode((15&i)<<12|(63&s)<<6|63&o)}}return t.join("")}(this.decodeStringToByteArray(e,t))},decodeStringToByteArray(e,t){this.init_();const n=t?this.charToByteMapWebSafe_:this.charToByteMap_,i=[];for(let s=0;s<e.length;){const t=n[e.charAt(s++)],o=s<e.length?n[e.charAt(s)]:0;++s;const a=s<e.length?n[e.charAt(s)]:64;++s;const c=s<e.length?n[e.charAt(s)]:64;if(++s,null==t||null==o||null==a||null==c)throw new r;const l=t<<2|o>>4;if(i.push(l),64!==a){const e=o<<4&240|a>>2;if(i.push(e),64!==c){const e=a<<6&192|c;i.push(e)}}}return i},init_(){if(!this.byteToCharMap_){this.byteToCharMap_={},this.charToByteMap_={},this.byteToCharMapWebSafe_={},this.charToByteMapWebSafe_={};for(let e=0;e<this.ENCODED_VALS.length;e++)this.byteToCharMap_[e]=this.ENCODED_VALS.charAt(e),this.charToByteMap_[this.byteToCharMap_[e]]=e,this.byteToCharMapWebSafe_[e]=this.ENCODED_VALS_WEBSAFE.charAt(e),this.charToByteMapWebSafe_[this.byteToCharMapWebSafe_[e]]=e,e>=this.ENCODED_VALS_BASE.length&&(this.charToByteMap_[this.ENCODED_VALS_WEBSAFE.charAt(e)]=e,this.charToByteMapWebSafe_[this.ENCODED_VALS.charAt(e)]=e)}}};class r extends Error{constructor(){super(...arguments),this.name="DecodeBase64StringError"}}const n=function(r){return function(r){const n=e(r);return t.encodeByteArray(n,!0)}(r).replace(/\./g,"")},i=function(e){try{return t.decodeString(e,!0)}catch(r){console.error("base64Decode failed: ",r)}return null};function s(e,t){if(!(t instanceof Object))return t;switch(t.constructor){case Date:return new Date(t.getTime());case Object:void 0===e&&(e={});break;case Array:e=[];break;default:return t}for(const r in t)t.hasOwnProperty(r)&&o(r)&&(e[r]=s(e[r],t[r]));return e}function o(e){return"__proto__"!==e}function a(){if("undefined"!=typeof self)return self;if("undefined"!=typeof window)return window;if("undefined"!=typeof global)return global;throw new Error("Unable to locate global object.")}const c=/^(?:(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)*localhost|127\.0\.0\.1|\[::1\]|::1)$/i,l=/^(?:(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)*localhost|127\.0\.0\.1|\[::1\]):(\d{1,5})$/i,h=new Set;function d(e){h.has(e)||(h.add(e),console.warn(`[@firebase/util] ${e}`))}function u(e){if("string"!=typeof e)return!1;const t=l.exec(e);if(!t)return!1;const r=Number(t[1]);return r>=1&&r<=65535}const f=()=>{if("undefined"==typeof document)return;let e;try{e=document.cookie.match(/__FIREBASE_DEFAULTS__=([^;]+)/)}catch(r){return}const t=e&&i(e[1]);return t?function(e){if(!e||"object"!=typeof e||Array.isArray(e))return;const t=e;if("forceEnvironment"in t&&(d("Ignoring `forceEnvironment` in the __FIREBASE_DEFAULTS__ cookie."),delete t.forceEnvironment),"emulatorHosts"in t){const e="undefined"!=typeof location&&location?location.hostname:document.location?.hostname;if(e&&c.test(e))if(!t.emulatorHosts||"object"!=typeof t.emulatorHosts||Array.isArray(t.emulatorHosts))delete t.emulatorHosts;else{for(const e of Object.keys(t.emulatorHosts)){const r=t.emulatorHosts[e];u(r)||(d(`Ignoring \`emulatorHosts.${e}\` in the __FIREBASE_DEFAULTS__ cookie because '${String(r)}' is not a loopback host, so '${e}' will connect to production. Call connect*Emulator() to use an emulator on another host.`),delete t.emulatorHosts[e])}0===Object.keys(t.emulatorHosts).length&&delete t.emulatorHosts}else d(`Ignoring \`emulatorHosts\` in the __FIREBASE_DEFAULTS__ cookie because '${e||"unknown"}' is not a loopback address, so the SDK will connect to production services. Call connect*Emulator() to use the emulators here.`),delete t.emulatorHosts}return Object.keys(t).length>0?t:void 0}(JSON.parse(t)):void 0},p=()=>{try{return a().__FIREBASE_DEFAULTS__||(()=>{if("undefined"==typeof process||void 0===process.env)return;const e=process.env.__FIREBASE_DEFAULTS__;return e?JSON.parse(e):void 0})()||f()}catch(e){return void console.info(`Unable to get __FIREBASE_DEFAULTS__ due to: ${e}`)}},g=()=>p()?.config;class m{constructor(){this.reject=()=>{},this.resolve=()=>{},this.promise=new Promise((e,t)=>{this.resolve=e,this.reject=t})}wrapCallback(e){return(t,r)=>{t?this.reject(t):this.resolve(r),"function"==typeof e&&(this.promise.catch(()=>{}),1===e.length?e(t):e(t,r))}}}function b(){return"undefined"!=typeof WorkerGlobalScope&&"undefined"!=typeof self&&self instanceof WorkerGlobalScope}class v extends Error{constructor(e,t,r){super(t),this.code=e,this.customData=r,this.name="FirebaseError",Object.setPrototypeOf(this,v.prototype),Error.captureStackTrace&&Error.captureStackTrace(this,_.prototype.create)}}class _{constructor(e,t,r){this.service=e,this.serviceName=t,this.errors=r}create(e,...t){const r=t[0]||{},n=`${this.service}/${e}`,i=this.errors[e],s=i?function(e,t){try{let r=0,n="";for(;r<e.length;){const i=e.indexOf("{$",r);if(-1===i){n+=e.substring(r);break}const s=e.indexOf("}",i+2);if(-1===s){n+=e.substring(r);break}const o=e.substring(i+2,s),a=t[o];n+=e.substring(r,i)+(null!=a?String(a):`<${o}?>`),r=s+1}return n}catch(r){return e}}(i,r):"Error",o=`${this.serviceName}: ${s} (${n}).`;return new v(n,o,r)}}function y(e,t){return Object.prototype.hasOwnProperty.call(e,t)}function E(e,t){if(e===t)return!0;const r=Object.keys(e),n=Object.keys(t);for(const i of r){if(!n.includes(i))return!1;const r=e[i],s=t[i];if(w(r)&&w(s)){if(!E(r,s))return!1}else if(r!==s)return!1}for(const i of n)if(!r.includes(i))return!1;return!0}function w(e){return null!==e&&"object"==typeof e}function C(e,t){const r=new I(e,t);return r.subscribe.bind(r)}class I{constructor(e,t){this.observers=[],this.unsubscribes=[],this.observerCount=0,this.task=Promise.resolve(),this.finalized=!1,this.onNoObservers=t,this.task.then(()=>{e(this)}).catch(e=>{this.error(e)})}next(e){this.forEachObserver(t=>{t.next(e)})}error(e){this.forEachObserver(t=>{t.error(e)}),this.close(e)}complete(){this.forEachObserver(e=>{e.complete()}),this.close()}subscribe(e,t,r){let n;if(void 0===e&&void 0===t&&void 0===r)throw new Error("Missing Observer.");n=function(e,t){if("object"!=typeof e||null===e)return!1;for(const r of t)if(r in e&&"function"==typeof e[r])return!0;return!1}(e,["next","error","complete"])?e:{next:e,error:t,complete:r},void 0===n.next&&(n.next=S),void 0===n.error&&(n.error=S),void 0===n.complete&&(n.complete=S);const i=this.unsubscribeOne.bind(this,this.observers.length);return this.finalized&&this.task.then(()=>{try{this.finalError?n.error(this.finalError):n.complete()}catch(e){}}),this.observers.push(n),i}unsubscribeOne(e){void 0!==this.observers&&void 0!==this.observers[e]&&(delete this.observers[e],this.observerCount-=1,0===this.observerCount&&void 0!==this.onNoObservers&&this.onNoObservers(this))}forEachObserver(e){if(!this.finalized)for(let t=0;t<this.observers.length;t++)this.sendOne(t,e)}sendOne(e,t){this.task.then(()=>{if(void 0!==this.observers&&void 0!==this.observers[e])try{t(this.observers[e])}catch(r){"undefined"!=typeof console&&console.error&&console.error(r)}})}close(e){this.finalized||(this.finalized=!0,void 0!==e&&(this.finalError=e),this.task.then(()=>{this.observers=void 0,this.onNoObservers=void 0}))}}function S(){}class D{constructor(e,t,r){this.name=e,this.instanceFactory=t,this.type=r,this.multipleInstances=!1,this.serviceProps={},this.instantiationMode="LAZY",this.onInstanceCreated=null}setInstantiationMode(e){return this.instantiationMode=e,this}setMultipleInstances(e){return this.multipleInstances=e,this}setServiceProps(e){return this.serviceProps=e,this}setInstanceCreatedCallback(e){return this.onInstanceCreated=e,this}}const A="[DEFAULT]";class O{constructor(e,t){this.name=e,this.container=t,this.component=null,this.instances=new Map,this.instancesDeferred=new Map,this.instancesOptions=new Map,this.onInitCallbacks=new Map}get(e){const t=this.normalizeInstanceIdentifier(e);if(!this.instancesDeferred.has(t)){const e=new m;if(this.instancesDeferred.set(t,e),this.isInitialized(t)||this.shouldAutoInitialize())try{const r=this.getOrInitializeService({instanceIdentifier:t});r&&e.resolve(r)}catch(r){}}return this.instancesDeferred.get(t).promise}getImmediate(e){const t=this.normalizeInstanceIdentifier(e?.identifier),r=e?.optional??!1;if(!this.isInitialized(t)&&!this.shouldAutoInitialize()){if(r)return null;throw Error(`Service ${this.name} is not available`)}try{return this.getOrInitializeService({instanceIdentifier:t})}catch(n){if(r)return null;throw n}}getComponent(){return this.component}setComponent(e){if(e.name!==this.name)throw Error(`Mismatching Component ${e.name} for Provider ${this.name}.`);if(this.component)throw Error(`Component for ${this.name} has already been provided`);if(this.component=e,this.shouldAutoInitialize()){if(function(e){return"EAGER"===e.instantiationMode}(e))try{this.getOrInitializeService({instanceIdentifier:A})}catch(t){}for(const[e,r]of this.instancesDeferred.entries()){const n=this.normalizeInstanceIdentifier(e);try{const e=this.getOrInitializeService({instanceIdentifier:n});r.resolve(e)}catch(t){}}}}clearInstance(e=A){this.instancesDeferred.delete(e),this.instancesOptions.delete(e),this.instances.delete(e)}async delete(){const e=Array.from(this.instances.values());await Promise.all([...e.filter(e=>"INTERNAL"in e).map(e=>e.INTERNAL.delete()),...e.filter(e=>"_delete"in e).map(e=>e._delete())])}isComponentSet(){return null!=this.component}isInitialized(e=A){return this.instances.has(e)}getOptions(e=A){return this.instancesOptions.get(e)||{}}initialize(e={}){const{options:t={}}=e,r=this.normalizeInstanceIdentifier(e.instanceIdentifier);if(this.isInitialized(r))throw Error(`${this.name}(${r}) has already been initialized`);if(!this.isComponentSet())throw Error(`Component ${this.name} has not been registered yet`);const n=this.getOrInitializeService({instanceIdentifier:r,options:t});for(const[i,s]of this.instancesDeferred.entries()){r===this.normalizeInstanceIdentifier(i)&&s.resolve(n)}return n}onInit(e,t){const r=this.normalizeInstanceIdentifier(t),n=this.onInitCallbacks.get(r)??new Set;n.add(e),this.onInitCallbacks.set(r,n);const i=this.instances.get(r);return i&&e(i,r),()=>{n.delete(e)}}invokeOnInitCallbacks(e,t){const r=this.onInitCallbacks.get(t);if(r)for(const n of r)try{n(e,t)}catch{}}getOrInitializeService({instanceIdentifier:e,options:t={}}){let r=this.instances.get(e);if(!r&&this.component&&(r=this.component.instanceFactory(this.container,{instanceIdentifier:(n=e,n===A?void 0:n),options:t}),this.instances.set(e,r),this.instancesOptions.set(e,t),this.invokeOnInitCallbacks(r,e),this.component.onInstanceCreated))try{this.component.onInstanceCreated(this.container,e,r)}catch{}var n;return r||null}normalizeInstanceIdentifier(e=A){return this.component?this.component.multipleInstances?e:A:e}shouldAutoInitialize(){return!!this.component&&"EXPLICIT"!==this.component.instantiationMode}}class L{constructor(e){this.name=e,this.providers=new Map}addComponent(e){const t=this.getProvider(e.name);if(t.isComponentSet())throw new Error(`Component ${e.name} has already been registered with ${this.name}`);t.setComponent(e)}addOrOverwriteComponent(e){this.getProvider(e.name).isComponentSet()&&this.providers.delete(e.name),this.addComponent(e)}getProvider(e){if(this.providers.has(e))return this.providers.get(e);const t=new O(e,this);return this.providers.set(e,t),t}getProviders(){return Array.from(this.providers.values())}}var N,T;!function(e){e.LAZY="LAZY",e.EAGER="EAGER",e.EXPLICIT="EXPLICIT"}(N||(N={})),function(e){e.PUBLIC="PUBLIC",e.PRIVATE="PRIVATE",e.VERSION="VERSION"}(T||(T={}));const B=[];var k;!function(e){e[e.DEBUG=0]="DEBUG",e[e.VERBOSE=1]="VERBOSE",e[e.INFO=2]="INFO",e[e.WARN=3]="WARN",e[e.ERROR=4]="ERROR",e[e.SILENT=5]="SILENT"}(k||(k={}));const R={debug:k.DEBUG,verbose:k.VERBOSE,info:k.INFO,warn:k.WARN,error:k.ERROR,silent:k.SILENT},P=k.INFO,F={[k.DEBUG]:"log",[k.VERBOSE]:"log",[k.INFO]:"info",[k.WARN]:"warn",[k.ERROR]:"error"},$=(e,t,...r)=>{if(t<e.logLevel)return;const n=(new Date).toISOString(),i=F[t];if(!i)throw new Error(`Attempted to log a message with an invalid logType (value: ${t})`);console[i](`[${n}]  ${e.name}:`,...r)};class H{constructor(e){this.name=e,this._logLevel=P,this._logHandler=$,this._userLogHandler=null,B.push(this)}get logLevel(){return this._logLevel}set logLevel(e){if(!(e in k))throw new TypeError(`Invalid value "${e}" assigned to \`logLevel\``);this._logLevel=e}setLogLevel(e){this._logLevel="string"==typeof e?R[e]:e}get logHandler(){return this._logHandler}set logHandler(e){if("function"!=typeof e)throw new TypeError("Value assigned to `logHandler` must be a function");this._logHandler=e}get userLogHandler(){return this._userLogHandler}set userLogHandler(e){this._userLogHandler=e}debug(...e){this._userLogHandler&&this._userLogHandler(this,k.DEBUG,...e),this._logHandler(this,k.DEBUG,...e)}log(...e){this._userLogHandler&&this._userLogHandler(this,k.VERBOSE,...e),this._logHandler(this,k.VERBOSE,...e)}info(...e){this._userLogHandler&&this._userLogHandler(this,k.INFO,...e),this._logHandler(this,k.INFO,...e)}warn(...e){this._userLogHandler&&this._userLogHandler(this,k.WARN,...e),this._logHandler(this,k.WARN,...e)}error(...e){this._userLogHandler&&this._userLogHandler(this,k.ERROR,...e),this._logHandler(this,k.ERROR,...e)}}let M,z;const j=new WeakMap,x=new WeakMap,V=new WeakMap,U=new WeakMap,W=new WeakMap;let J={get(e,t,r){if(e instanceof IDBTransaction){if("done"===t)return x.get(e);if("objectStoreNames"===t)return e.objectStoreNames||V.get(e);if("store"===t)return r.objectStoreNames[1]?void 0:r.objectStore(r.objectStoreNames[0])}return Y(e[t])},set:(e,t,r)=>(e[t]=r,!0),has:(e,t)=>e instanceof IDBTransaction&&("done"===t||"store"===t)||t in e};function G(e){return e!==IDBDatabase.prototype.transaction||"objectStoreNames"in IDBTransaction.prototype?(z||(z=[IDBCursor.prototype.advance,IDBCursor.prototype.continue,IDBCursor.prototype.continuePrimaryKey])).includes(e)?function(...t){return e.apply(X(this),t),Y(j.get(this))}:function(...t){return Y(e.apply(X(this),t))}:function(t,...r){const n=e.call(X(this),t,...r);return V.set(n,t.sort?t.sort():[t]),Y(n)}}function K(e){return"function"==typeof e?G(e):(e instanceof IDBTransaction&&function(e){if(x.has(e))return;const t=new Promise((t,r)=>{const n=()=>{e.removeEventListener("complete",i),e.removeEventListener("error",s),e.removeEventListener("abort",s)},i=()=>{t(),n()},s=()=>{r(e.error||new DOMException("AbortError","AbortError")),n()};e.addEventListener("complete",i),e.addEventListener("error",s),e.addEventListener("abort",s)});x.set(e,t)}(e),t=e,(M||(M=[IDBDatabase,IDBObjectStore,IDBIndex,IDBCursor,IDBTransaction])).some(e=>t instanceof e)?new Proxy(e,J):e);var t}function Y(e){if(e instanceof IDBRequest)return function(e){const t=new Promise((t,r)=>{const n=()=>{e.removeEventListener("success",i),e.removeEventListener("error",s)},i=()=>{t(Y(e.result)),n()},s=()=>{r(e.error),n()};e.addEventListener("success",i),e.addEventListener("error",s)});return t.then(t=>{t instanceof IDBCursor&&j.set(t,e)}).catch(()=>{}),W.set(t,e),t}(e);if(U.has(e))return U.get(e);const t=K(e);return t!==e&&(U.set(e,t),W.set(t,e)),t}const X=e=>W.get(e);const Z=["get","getKey","getAll","getAllKeys","count"],q=["put","add","delete","clear"],Q=new Map;function ee(e,t){if(!(e instanceof IDBDatabase)||t in e||"string"!=typeof t)return;if(Q.get(t))return Q.get(t);const r=t.replace(/FromIndex$/,""),n=t!==r,i=q.includes(r);if(!(r in(n?IDBIndex:IDBObjectStore).prototype)||!i&&!Z.includes(r))return;const s=async function(e,...t){const s=this.transaction(e,i?"readwrite":"readonly");let o=s.store;return n&&(o=o.index(t.shift())),(await Promise.all([o[r](...t),i&&s.done]))[0]};return Q.set(t,s),s}J=(e=>({...e,get:(t,r,n)=>ee(t,r)||e.get(t,r,n),has:(t,r)=>!!ee(t,r)||e.has(t,r)}))(J);class te{constructor(e){this.container=e}getPlatformInfoString(){return this.container.getProviders().map(e=>{if(function(e){const t=e.getComponent();return"VERSION"===t?.type}(e)){const t=e.getImmediate();return`${t.library}/${t.version}`}return null}).filter(e=>e).join(" ")}}const re="@firebase/app",ne="0.16.8",ie=new H("@firebase/app"),se="@firebase/app-compat",oe="@firebase/analytics-compat",ae="@firebase/analytics",ce="@firebase/app-check-compat",le="@firebase/app-check",he="@firebase/auth",de="@firebase/auth-compat",ue="@firebase/crashlytics",fe="@firebase/database",pe="@firebase/data-connect",ge="@firebase/database-compat",me="@firebase/functions",be="@firebase/functions-compat",ve="@firebase/installations",_e="@firebase/installations-compat",ye="@firebase/messaging",Ee="@firebase/messaging-compat",we="@firebase/performance",Ce="@firebase/performance-compat",Ie="@firebase/remote-config",Se="@firebase/remote-config-compat",De="@firebase/storage",Ae="@firebase/storage-compat",Oe="@firebase/firestore",Le="@firebase/ai",Ne="@firebase/firestore-compat",Te="firebase",Be="[DEFAULT]",ke={[re]:"fire-core",[se]:"fire-core-compat",[ae]:"fire-analytics",[oe]:"fire-analytics-compat",[le]:"fire-app-check",[ce]:"fire-app-check-compat",[he]:"fire-auth",[de]:"fire-auth-compat",[ue]:"fire-cls",[fe]:"fire-rtdb",[pe]:"fire-data-connect",[ge]:"fire-rtdb-compat",[me]:"fire-fn",[be]:"fire-fn-compat",[ve]:"fire-iid",[_e]:"fire-iid-compat",[ye]:"fire-fcm",[Ee]:"fire-fcm-compat",[we]:"fire-perf",[Ce]:"fire-perf-compat",[Ie]:"fire-rc",[Se]:"fire-rc-compat",[De]:"fire-gcs",[Ae]:"fire-gcs-compat",[Oe]:"fire-fst",[Ne]:"fire-fst-compat",[Le]:"fire-vertex","fire-js":"fire-js",[Te]:"fire-js-all"},Re=new Map,Pe=new Map,Fe=new Map;function $e(e,t){try{e.container.addComponent(t)}catch(r){ie.debug(`Component ${t.name} failed to register with FirebaseApp ${e.name}`,r)}}function He(e,t){e.container.addOrOverwriteComponent(t)}function Me(e){const t=e.name;if(Fe.has(t))return ie.debug(`There were multiple attempts to register component ${t}.`),!1;Fe.set(t,e);for(const r of Re.values())$e(r,e);for(const r of Pe.values())$e(r,e);return!0}function ze(e,t){const r=e.container.getProvider("heartbeat").getImmediate({optional:!0});return r&&r.triggerHeartbeat(),e.container.getProvider(t)}function je(e){return void 0!==e.options}function xe(e){return!je(e)&&("authIdToken"in e||"appCheckToken"in e||"releaseOnDeref"in e||"automaticDataCollectionEnabled"in e)}const Ve=new _("app","Firebase",{"no-app":"No Firebase App '{$appName}' has been created - call initializeApp() first","bad-app-name":"Illegal App name: '{$appName}'","duplicate-app":"Firebase App named '{$appName}' already exists with different {$mismatchedParam}. Existing: '{$oldValue}'. New: '{$newValue}'.","app-deleted":"Firebase App named '{$appName}' already deleted","server-app-deleted":"Firebase Server App has been deleted","no-options":"Need to provide options, when not being deployed to hosting via source.","invalid-app-argument":"firebase.{$appName}() takes either no argument or a Firebase App instance.","invalid-log-argument":"First argument to `onLog` must be null or a function.","idb-open":"Error thrown when opening IndexedDB. Original error: {$originalErrorMessage}.","idb-get":"Error thrown when reading from IndexedDB. Original error: {$originalErrorMessage}.","idb-set":"Error thrown when writing to IndexedDB. Original error: {$originalErrorMessage}.","idb-delete":"Error thrown when deleting from IndexedDB. Original error: {$originalErrorMessage}.","finalization-registry-not-supported":"FirebaseServerApp deleteOnDeref field defined but the JS runtime does not support FinalizationRegistry.","invalid-server-app-environment":"FirebaseServerApp is not for use in browser environments."});let Ue=class{constructor(e,t,r){this._isDeleted=!1,this._options={...e},this._config={...t},this._name=t.name,this._automaticDataCollectionEnabled=t.automaticDataCollectionEnabled,this._container=r,this.container.addComponent(new D("app",()=>this,"PUBLIC"))}get automaticDataCollectionEnabled(){return this.checkDestroyed(),this._automaticDataCollectionEnabled}set automaticDataCollectionEnabled(e){this.checkDestroyed(),this._automaticDataCollectionEnabled=e}get name(){return this.checkDestroyed(),this._name}get options(){return this.checkDestroyed(),this._options}get config(){return this.checkDestroyed(),this._config}get container(){return this._container}get isDeleted(){return this._isDeleted}set isDeleted(e){this._isDeleted=e}checkDestroyed(){if(this.isDeleted)throw Ve.create("app-deleted",{appName:this._name})}};function We(e,t){const r=i(e.split(".")[1]);if(null===r)return void console.error(`FirebaseServerApp ${t} is invalid: second part could not be parsed.`);if(void 0===JSON.parse(r).exp)return void console.error(`FirebaseServerApp ${t} is invalid: expiration claim could not be parsed`);1e3*JSON.parse(r).exp-(new Date).getTime()<=0&&console.error(`FirebaseServerApp ${t} is invalid: the token has expired.`)}class Je extends Ue{constructor(e,t,r,n){const i=void 0===t.automaticDataCollectionEnabled||t.automaticDataCollectionEnabled,s={name:r,automaticDataCollectionEnabled:i};if(void 0!==e.apiKey)super(e,s,n);else{super(e.options,s,n)}this._serverConfig={automaticDataCollectionEnabled:i,...t},this._serverConfig.authIdToken&&We(this._serverConfig.authIdToken,"authIdToken"),this._serverConfig.appCheckToken&&We(this._serverConfig.appCheckToken,"appCheckToken"),this._finalizationRegistry=null,"undefined"!=typeof FinalizationRegistry&&(this._finalizationRegistry=new FinalizationRegistry(()=>{this.automaticCleanup()})),this._refCount=0,this.incRefCount(this._serverConfig.releaseOnDeref),this._serverConfig.releaseOnDeref=void 0,t.releaseOnDeref=void 0,Xe(re,ne,"serverapp")}toJSON(){}get refCount(){return this._refCount}incRefCount(e){this.isDeleted||(this._refCount++,void 0!==e&&null!==this._finalizationRegistry&&this._finalizationRegistry.register(e,this))}decRefCount(){return this.isDeleted?0:--this._refCount}automaticCleanup(){this.isDeleted||Ye(this)}get settings(){return this.checkDestroyed(),this._serverConfig}checkDestroyed(){if(this.isDeleted)throw Ve.create("server-app-deleted")}}const Ge="13.5.1";function Ke(e,t={}){let r=e;if("object"!=typeof t){t={name:t}}const n={name:Be,automaticDataCollectionEnabled:!0,...t},i=n.name;if("string"!=typeof i||!i)throw Ve.create("bad-app-name",{appName:String(i)});if(r||(r=g()),!r)throw Ve.create("no-options");const s=Re.get(i);if(s){if(E(r,s.options)){if(E(n,s.config))return s;throw Ve.create("duplicate-app",{appName:i,mismatchedParam:"config",oldValue:JSON.stringify(s.config),newValue:JSON.stringify(n)})}throw Ve.create("duplicate-app",{appName:i,mismatchedParam:"options",oldValue:JSON.stringify(s.options),newValue:JSON.stringify(r)})}const o=new L(i);for(const c of Fe.values())o.addComponent(c);const a=new Ue(r,n,o);return Re.set(i,a),a}async function Ye(e){let t=!1;const r=e.name;if(Re.has(r))t=!0,Re.delete(r);else if(Pe.has(r)){e.decRefCount()<=0&&(Pe.delete(r),t=!0)}t&&(await Promise.all(e.container.getProviders().map(e=>e.delete())),e.isDeleted=!0)}function Xe(e,t,r){let n=ke[e]??e;r&&(n+=`-${r}`);const i=n.match(/\s|\//),s=t.match(/\s|\//);if(i||s){const e=[`Unable to register library "${n}" with version "${t}":`];return i&&e.push(`library name "${n}" contains illegal characters (whitespace or "/")`),i&&s&&e.push("and"),s&&e.push(`version name "${t}" contains illegal characters (whitespace or "/")`),void ie.warn(e.join(" "))}Me(new D(`${n}-version`,()=>({library:n,version:t}),"VERSION"))}function Ze(e,t){if(null!==e&&"function"!=typeof e)throw Ve.create("invalid-log-argument");!function(e,t){for(const r of B){let n=null;t&&t.level&&(n=R[t.level]),r.userLogHandler=null===e?null:(t,r,...i)=>{const s=i.map(e=>{if(null==e)return null;if("string"==typeof e)return e;if("number"==typeof e||"boolean"==typeof e)return e.toString();if(e instanceof Error)return e.message;try{return JSON.stringify(e)}catch(t){return null}}).filter(e=>e).join(" ");r>=(n??t.logLevel)&&e({level:k[r].toLowerCase(),message:s,args:i,type:t.name})}}}(e,t)}function qe(e){var t;t=e,B.forEach(e=>{e.setLogLevel(t)})}const Qe="firebase-heartbeat-store";let et=null;function tt(){return et||(et=function(e,t,{blocked:r,upgrade:n,blocking:i,terminated:s}={}){const o=indexedDB.open(e,t),a=Y(o);return n&&o.addEventListener("upgradeneeded",e=>{n(Y(o.result),e.oldVersion,e.newVersion,Y(o.transaction),e)}),r&&o.addEventListener("blocked",e=>r(e.oldVersion,e.newVersion,e)),a.then(e=>{s&&e.addEventListener("close",()=>s()),i&&e.addEventListener("versionchange",e=>i(e.oldVersion,e.newVersion,e))}).catch(()=>{}),a}("firebase-heartbeat-database",1,{upgrade:(e,t)=>{if(0===t)try{e.createObjectStore(Qe)}catch(r){console.warn(r)}}}).catch(e=>{throw Ve.create("idb-open",{originalErrorMessage:e.message})})),et}async function rt(e,t){try{const r=(await tt()).transaction(Qe,"readwrite"),n=r.objectStore(Qe);await n.put(t,nt(e)),await r.done}catch(r){if(r instanceof v)ie.warn(r.message);else{const e=Ve.create("idb-set",{originalErrorMessage:r?.message});ie.warn(e.message)}}}function nt(e){return`${e.name}!${e.options.appId}`}class it{constructor(e){this.container=e,this._heartbeatsCache=null;const t=this.container.getProvider("app").getImmediate();this._storage=new ot(t),this._heartbeatsCachePromise=this._storage.read().then(e=>(this._heartbeatsCache=e,e))}async triggerHeartbeat(){try{const e=this.container.getProvider("platform-logger").getImmediate().getPlatformInfoString(),t=st();if(null==this._heartbeatsCache?.heartbeats&&(this._heartbeatsCache=await this._heartbeatsCachePromise,null==this._heartbeatsCache?.heartbeats))return;if(this._heartbeatsCache.lastSentHeartbeatDate===t||this._heartbeatsCache.heartbeats.some(e=>e.date===t))return;if(this._heartbeatsCache.heartbeats.push({date:t,agent:e}),this._heartbeatsCache.heartbeats.length>30){const e=function(e){if(0===e.length)return-1;let t=0,r=e[0].date;for(let n=1;n<e.length;n++)e[n].date<r&&(r=e[n].date,t=n);return t}(this._heartbeatsCache.heartbeats);this._heartbeatsCache.heartbeats.splice(e,1)}return this._storage.overwrite(this._heartbeatsCache)}catch(e){ie.warn(e)}}async getHeartbeatsHeader(){try{if(null===this._heartbeatsCache&&await this._heartbeatsCachePromise,null==this._heartbeatsCache?.heartbeats||0===this._heartbeatsCache.heartbeats.length)return"";const e=st(),{heartbeatsToSend:t,unsentEntries:r}=function(e,t=1024){const r=[];let n=e.slice();for(const i of e){const e=r.find(e=>e.agent===i.agent);if(e){if(e.dates.push(i.date),at(r)>t){e.dates.pop();break}}else if(r.push({agent:i.agent,dates:[i.date]}),at(r)>t){r.pop();break}n=n.slice(1)}return{heartbeatsToSend:r,unsentEntries:n}}(this._heartbeatsCache.heartbeats),i=n(JSON.stringify({version:2,heartbeats:t}));return this._heartbeatsCache.lastSentHeartbeatDate=e,r.length>0?(this._heartbeatsCache.heartbeats=r,await this._storage.overwrite(this._heartbeatsCache)):(this._heartbeatsCache.heartbeats=[],this._storage.overwrite(this._heartbeatsCache)),i}catch(e){return ie.warn(e),""}}}function st(){return(new Date).toISOString().substring(0,10)}class ot{constructor(e){this.app=e,this._canUseIndexedDBPromise=this.runIndexedDBEnvironmentCheck()}async runIndexedDBEnvironmentCheck(){return!!function(){try{return"object"==typeof indexedDB}catch(e){return!1}}()&&new Promise((e,t)=>{try{let r=!0;const n="validate-browser-context-for-indexeddb-analytics-module",i=self.indexedDB.open(n);i.onsuccess=()=>{i.result.close(),r||self.indexedDB.deleteDatabase(n),e(!0)},i.onupgradeneeded=()=>{r=!1},i.onerror=()=>{t(i.error?.message||"")}}catch(r){t(r)}}).then(()=>!0).catch(()=>!1)}async read(){if(await this._canUseIndexedDBPromise){const e=await async function(e){try{const t=(await tt()).transaction(Qe),r=await t.objectStore(Qe).get(nt(e));return await t.done,r}catch(t){if(t instanceof v)ie.warn(t.message);else{const e=Ve.create("idb-get",{originalErrorMessage:t?.message});ie.warn(e.message)}}}(this.app);return e?.heartbeats?e:{heartbeats:[]}}return{heartbeats:[]}}async overwrite(e){if(await this._canUseIndexedDBPromise){const t=await this.read();return rt(this.app,{lastSentHeartbeatDate:e.lastSentHeartbeatDate??t.lastSentHeartbeatDate,heartbeats:e.heartbeats})}}async add(e){if(await this._canUseIndexedDBPromise){const t=await this.read();return rt(this.app,{lastSentHeartbeatDate:e.lastSentHeartbeatDate??t.lastSentHeartbeatDate,heartbeats:[...t.heartbeats,...e.heartbeats]})}}}function at(e){return n(JSON.stringify({version:2,heartbeats:e})).length}const ct="firebase-js-sdk-policy",lt=["https://www.googletagmanager.com/gtag/js","https://apis.google.com/js/api.js","https://www.google.com/recaptcha/api.js","https://www.google.com/recaptcha/enterprise.js"];let ht,dt=!1;function ut(e){if(!lt.some(t=>e.startsWith(t)&&(e.length===t.length||"?"===e.charAt(t.length))))throw new TypeError(`Firebase: Refusing to load untrusted script URL: ${e}`);return e}var ft;ft="",Me(new D("platform-logger",e=>new te(e),"PRIVATE")),Me(new D("heartbeat",e=>new it(e),"PRIVATE")),Xe(re,ne,ft),Xe(re,ne,"esm2020"),Xe("fire-js","");var pt=Object.freeze({__proto__:null,FirebaseError:v,SDK_VERSION:Ge,_DEFAULT_ENTRY_NAME:Be,_addComponent:$e,_addOrOverwriteComponent:He,_apps:Re,_clearComponents:function(){Fe.clear()},_components:Fe,_getProvider:ze,_isFirebaseApp:je,_isFirebaseServerApp:function(e){return null!=e&&void 0!==e.settings},_isFirebaseServerAppSettings:xe,_registerComponent:Me,_removeServiceInstance:function(e,t,r=Be){ze(e,t).clearInstance(r)},_serverApps:Pe,_setTrustedScriptSrc:function(e,t){ut(t);const r=function(){if(void 0===ht){ht=null;const e="undefined"!=typeof window?window.trustedTypes:void 0;if(e?.createPolicy)try{ht=e.createPolicy(ct,{createScriptURL:ut})}catch{dt=!0}}return ht}();if(r)e.src=r.createScriptURL(t);else try{e.src=t}catch(n){throw dt&&ie.error(`Unable to load ${t} because this page requires Trusted Types for scripts but does not allow the "${ct}" Trusted Types policy. To fix this, add "${ct}" to the trusted-types directive of the page's Content-Security-Policy.`),n}},deleteApp:Ye,getApp:function(e=Be){const t=Re.get(e);if(!t&&e===Be&&g())return Ke();if(!t)throw Ve.create("no-app",{appName:e});return t},getApps:function(){return Array.from(Re.values())},initializeApp:Ke,initializeServerApp:function(e,t={}){if(("undefined"!=typeof window||b())&&!b())throw Ve.create("invalid-server-app-environment");let r,n=t||{};if(e&&(je(e)?r=e.options:xe(e)?n=e:r=e),void 0===n.automaticDataCollectionEnabled&&(n.automaticDataCollectionEnabled=!0),r||(r=g()),!r)throw Ve.create("no-options");const i={...n,...r};if(void 0!==i.releaseOnDeref&&delete i.releaseOnDeref,void 0!==n.releaseOnDeref&&"undefined"==typeof FinalizationRegistry)throw Ve.create("finalization-registry-not-supported",{});const s=""+(o=JSON.stringify(i),[...o].reduce((e,t)=>Math.imul(31,e)+t.charCodeAt(0)|0,0));var o;const a=Pe.get(s);if(a)return a.incRefCount(n.releaseOnDeref),a;const c=new L(s);for(const h of Fe.values())c.addComponent(h);const l=new Je(r,n,s,c);return Pe.set(s,l),l},onLog:Ze,registerVersion:Xe,setLogLevel:qe});class gt{constructor(e,t){this._delegate=e,this.firebase=t,$e(e,new D("app-compat",()=>this,"PUBLIC")),this.container=e.container}get automaticDataCollectionEnabled(){return this._delegate.automaticDataCollectionEnabled}set automaticDataCollectionEnabled(e){this._delegate.automaticDataCollectionEnabled=e}get name(){return this._delegate.name}get options(){return this._delegate.options}delete(){return new Promise(e=>{this._delegate.checkDestroyed(),e()}).then(()=>(this.firebase.INTERNAL.removeApp(this.name),Ye(this._delegate)))}_getService(e,t=Be){this._delegate.checkDestroyed();const r=this._delegate.container.getProvider(e);return r.isInitialized()||"EXPLICIT"!==r.getComponent()?.instantiationMode||r.initialize(),r.getImmediate({identifier:t})}_removeServiceInstance(e,t=Be){this._delegate.container.getProvider(e).clearInstance(t)}_addComponent(e){$e(this._delegate,e)}_addOrOverwriteComponent(e){He(this._delegate,e)}toJSON(){return{name:this.name,automaticDataCollectionEnabled:this.automaticDataCollectionEnabled,options:this.options}}}const mt=new _("app-compat","Firebase",{"no-app":"No Firebase App '{$appName}' has been created - call Firebase App.initializeApp()","invalid-app-argument":"firebase.{$appName}() takes either no argument or a Firebase App instance."});const bt=function e(){const t=function(e){const t={},r={__esModule:!0,initializeApp:function(n,i={}){const s=Ke(n,i);if(y(t,s.name))return t[s.name];const o=new e(s,r);return t[s.name]=o,o},app:n,registerVersion:Xe,setLogLevel:qe,onLog:Ze,apps:null,SDK_VERSION:Ge,INTERNAL:{registerComponent:function(t){const i=t.name,o=i.replace("-compat","");if(Me(t)&&"PUBLIC"===t.type){const a=(e=n())=>{if("function"!=typeof e[o])throw mt.create("invalid-app-argument",{appName:i});return e[o]()};void 0!==t.serviceProps&&s(a,t.serviceProps),r[o]=a,e.prototype[o]=function(...e){return this._getService.bind(this,i).apply(this,t.multipleInstances?e:[])}}return"PUBLIC"===t.type?r[o]:null},removeApp:function(e){delete t[e]},useAsService:function(e,t){if("serverAuth"===t)return null;return t},modularAPIs:pt}};function n(e){if(!y(t,e=e||Be))throw mt.create("no-app",{appName:e});return t[e]}return r.default=r,Object.defineProperty(r,"apps",{get:function(){return Object.keys(t).map(e=>t[e])}}),n.App=e,r}(gt);return t.INTERNAL={...t.INTERNAL,createFirebaseNamespace:e,extendNamespace:function(e){s(t,e)},createSubscribe:C,ErrorFactory:_,deepExtend:s},t}(),vt=new H("@firebase/app-compat");try{const e=a();if(void 0!==e.firebase){vt.warn("\n      Warning: Firebase is already defined in the global scope. Please make sure\n      Firebase library is only loaded once.\n    ");const t=e.firebase.SDK_VERSION;t&&t.indexOf("LITE")>=0&&vt.warn("\n        Warning: You are trying to load Firebase while using Firebase Performance standalone script.\n        You should load Firebase Performance with this instance of Firebase to avoid loading duplicate code.\n        ")}}catch{}const _t=bt;!function(e){Xe("@firebase/app-compat","0.5.24",e)}();return _t.registerVersion("firebase","13.5.1","app-compat-cdn"),_t});
 
 </script>
@@ -150,6 +269,271 @@ const F={
 const ZF=[['terr','mush','ranch','rest','ski','mine','tunnel','dam','cable','wind','arbor','muse','herb'],['rice','vinyl','orch','pond','mill','barn','smart','ind','apt','local','eco','fest'],['port','laver','salt','beach','mud','light','fish','recl','ship','bridge','owind','smus'],['mkt','school','clinic','term','villa','park','high','dept','office','subway','ebus','recyc','hosp','hall','regen']];
 const CARE=['carem','caref','cares','carec'];
 const zoneOf=f=>{const i=CARE.indexOf(f);return i>=0?i:ZF.findIndex(a=>a.includes(f))};
+/* 1차 개발: 지역별 8개 건설 부지. 기존 마을 좌표와 연결한다. */
+const LOTS=[
+ [['slope','산비탈'],['foot','산기슭'],['ridge','높은 산'],['slope','산비탈'],['foot','산기슭'],['ridge','높은 산'],['valley','골짜기'],['valley','골짜기']],
+ [['road','길가의 들'],['road','길가의 들'],['water','물길 가까운 들'],['plain','평평한 들'],['plain','평평한 들'],['plain','평평한 들'],['plain','평평한 들'],['water','물길 가까운 들']],
+ [['shore','해안'],['shore','해안'],['shore','해안'],['shallow','얕은 바다'],['shallow','얕은 바다'],['shallow','얕은 바다'],['sea','넓은 바다'],['sea','넓은 바다']],
+ [['center','중심가'],['center','중심가'],['road','큰길 주변'],['home','주거지'],['home','주거지'],['road','큰길 주변'],['home','주거지'],['center','중심가']]
+];
+const NEED={
+ terr:['slope','foot'],ski:['ridge','slope'],wind:['ridge','slope'],dam:['valley'],tunnel:['valley','slope','foot'],cable:['ridge','slope','valley'],ranch:['foot','valley','slope'],mush:['foot','valley','slope'],rest:['foot','valley','slope'],mine:['ridge','slope','foot'],
+ rice:['water','plain','road'],pond:['water'],mill:['road','plain'],local:['road','plain'],ind:['road','plain'],apt:['road','plain'],smart:['plain','water','road'],
+ port:['shore'],salt:['shore'],beach:['shore'],mud:['shore'],light:['shore','shallow'],fish:['shore'],laver:['shore','shallow'],recl:['shallow'],ship:['shore','shallow'],bridge:['shore','shallow'],owind:['sea','shallow'],smus:['shore'],
+ term:['road','center'],subway:['road','center'],dept:['center','road'],office:['center','road'],school:['home','center'],clinic:['home','center'],villa:['home','center','road'],high:['home','center','road'],hosp:['home','center','road']
+};
+const occupied=(st,s,p)=>st.blt.find(b=>b.s===s&&b.p===p&&!b.x);
+function fixedSite(st,s,f){
+ if(!f)return null;
+ if(f.includes('_'))return st.blt.find(b=>b.s===s&&!b.x&&b.f===baseOf(f)&&!b.u)?.p??null;
+ if(f==='muse')return st.blt.find(b=>b.s===s&&!b.x&&b.f==='mine')?.p??null;
+ return null;
+}
+const isFixed=f=>!!f&&(f.includes('_')||f==='muse');
+const lotName=(s,p)=>Number.isInteger(p)&&LOTS[s]?.[p]?LOTS[s][p][1]:'';
+function siteStatus(st,s,f,p){
+ const lot=LOTS[s]?.[p],b=occupied(st,s,p);
+ if(!lot||!f||!F[f]||zoneOf(baseOf(f))!==s)return{ok:false,reason:'이 지역에는 지을 수 없어요.'};
+ if(isFixed(f)){const ok=fixedSite(st,s,f)===p;return{ok,reason:ok?'기존 시설을 바꿔요.':'기존 시설이 있는 부지를 골라요.'}}
+ if(b)return{ok:false,reason:F[b.f][0]+'이(가) 이미 있어요.'};
+ const allowed=NEED[f];if(allowed&&!allowed.includes(lot[0]))return{ok:false,reason:allowed.map(k=>LOTS[s].find(l=>l[0]===k)?.[1]).filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' 또는 ')+'에 어울리는 시설이에요.'};
+ return{ok:true,reason:lot[1]+'에 지을 수 있어요.'};
+}
+const sitesFor=(st,s,f)=>LOTS[s].map((_,p)=>p).filter(p=>siteStatus(st,s,f,p).ok);
+function resolvedSite(st,s,f,p){
+ if(!f)return null;
+ if(Number.isInteger(p))return siteStatus(st,s,f,p).ok?p:null;
+ if(p!=null)return null;
+ const v=sitesFor(st,s,f);if(!v.length)return null;
+ // Old saves and computer players have no location selection; deterministic fallback.
+ return shuf(v,rnd(st.seed+st.y*37+s*5+3))[0];
+}
+/* 지역마다 다른 실제 품목을 생산·확보하고 그 품목을 필요로 하는 곳으로 보내요. */
+const GOODS=[
+ {s:0,id:'greens',name:'산나물',unit:'단',art:0,asset:'terr',base:2,src:[],origin:'산골의 숲과 밭',need:[null,[2,'농촌 식탁'],[1,'어촌 식당'],[3,'도시 시장']]},
+ {s:0,id:'mushroom',name:'버섯',unit:'바구니',art:1,asset:'mush',base:0,src:['mush'],origin:'버섯 농장',need:[null,[1,'농촌 식탁'],[2,'해산물 식당'],[3,'도시 식당']]},
+ {s:0,id:'cabbage',name:'고랭지 배추',unit:'묶음',art:2,asset:'terr',base:0,src:['terr'],origin:'서늘한 산의 계단식 밭',need:[null,[2,'김치 담그기'],[2,'어촌 밥상'],[3,'도시 시장']]},
+ {s:0,id:'milk',name:'우유',unit:'병',art:3,asset:'ranch',base:0,src:['ranch'],origin:'산지의 목장',need:[null,[2,'마을 가게'],[1,'어촌 가게'],[3,'도시 가게']]},
+ {s:1,id:'rice',name:'쌀',unit:'포대',art:4,asset:'rice',base:2,src:['rice','eco'],origin:'평평한 들의 논',need:[[3,'산촌 밥상'],null,[3,'어촌 밥상'],[3,'도시 식당']]},
+ {s:1,id:'apple',name:'사과',unit:'바구니',art:5,asset:'orch',base:0,src:['orch'],origin:'들의 과수원',need:[[2,'산촌 가게'],null,[2,'바닷가 가게'],[3,'도시 과일 가게']]},
+ {s:1,id:'tomato',name:'토마토',unit:'바구니',art:6,asset:'vinyl',base:0,src:['vinyl'],origin:'비닐하우스',need:[[2,'산촌 식당'],null,[2,'어촌 식당'],[3,'도시 시장']]},
+ {s:1,id:'strawberry',name:'딸기',unit:'팩',art:7,asset:'smart',base:0,src:['smart'],origin:'온도와 물을 조절하는 스마트팜',need:[[1,'산촌 가게'],null,[2,'바닷가 가게'],[3,'도시 가게']]},
+ {s:1,id:'fieldmilk',name:'우유',unit:'병',art:3,asset:'barn',base:0,src:['barn'],origin:'들의 축사',need:[[1,'산촌 가게'],null,[2,'어촌 가게'],[3,'도시 가게']]},
+ {s:2,id:'fish',name:'생선',unit:'상자',art:8,asset:'port',base:1,src:['port'],origin:'고기잡이 항구',need:[[2,'산촌 식탁'],[2,'농촌 식당'],null,[3,'도시 수산물 가게']]},
+ {s:2,id:'seaweed',name:'김',unit:'묶음',art:9,asset:'laver',base:0,src:['laver'],origin:'얕은 바다의 김 양식장',need:[[2,'산촌 식탁'],[2,'농촌 김밥 가게'],null,[3,'도시 시장']]},
+ {s:2,id:'salt',name:'소금',unit:'포대',art:10,asset:'salt',base:0,src:['salt'],origin:'햇볕과 바람을 이용한 염전',need:[[2,'산촌 음식 만들기'],[3,'농산물 장아찌'],null,[3,'도시 식당']]},
+ {s:2,id:'clam',name:'조개',unit:'바구니',art:11,asset:'mud',base:1,src:[],origin:'어촌의 갯벌',need:[[1,'산촌 식당'],[2,'농촌 식당'],null,[3,'도시 음식점']]},
+ {s:3,id:'clothes',name:'옷',unit:'꾸러미',art:12,asset:'dept',base:0,src:['dept'],origin:'백화점과 상점',need:[[2,'산촌 주민'],[2,'농촌 주민'],[2,'어촌 주민'],null]},
+ {s:3,id:'schoolkit',name:'학용품',unit:'세트',art:13,asset:'mkt',base:0,src:['mkt'],origin:'도시 시장과 문구점',need:[[3,'산촌 어린이'],[3,'농촌 어린이'],[2,'어촌 어린이'],null]},
+ {s:3,id:'tools',name:'농기구',unit:'세트',art:14,asset:'term',base:0,src:['term'],origin:'도시 상점과 교통망',need:[[2,'산지 밭농사'],[3,'농촌 농사'],[1,'어촌 텃밭'],null]},
+ {s:3,id:'home',name:'생활용품',unit:'꾸러미',art:15,asset:'mkt',base:2,src:['mkt'],origin:'도시 가게',need:[[2,'산촌 가정'],[2,'농촌 가정'],[3,'어촌 가정'],null]}
+];
+const PRODUCT=Object.fromEntries(GOODS.map(g=>[g.id,g]));
+const goodsFor=s=>GOODS.filter(g=>g.s===s);
+const LINKS=[
+ {a:0,b:1,name:'산–들 길',boost:['tunnel']},{a:0,b:3,name:'산–도시 길',boost:['tunnel','term']},
+ {a:1,b:2,name:'들–바다 길',boost:['bridge']},{a:2,b:3,name:'바다–도시 길',boost:['bridge','term']}
+];
+const SERVICES=[['rest','muse','herb','arbor','cable','ski'],['fest','local'],['beach','mud','smus','fish'],['clinic','school','park','hosp','hall','mkt','dept']];
+const newTrade=()=>({stock:[0,0,0,0],made:[0,0,0,0],items:{},madeItems:{},roads:[0,0,0,0],year:0,history:[],total:0,visits:0,productVersion:2});
+const activeHas=(st,l)=>st.blt.some(b=>!b.x&&l.includes(b.f));
+function migratedTrade(T){ // Old aggregate region stock becomes each region's base item, never creates extra units.
+ if(T?.productVersion===2&&T.items)return T;
+ const R={...newTrade(),...(T||{}),items:{},madeItems:{},productVersion:2};
+ for(let s=0;s<4;s++){const g=goodsFor(s).find(g=>g.base>0);R.items[g.id]=Math.max(0,T?.stock?.[s]||0);R.madeItems[g.id]=Math.max(0,T?.made?.[s]||0)}
+ return R;
+}
+const tradeOf=st=>migratedTrade(st.trade);
+const capacity=(st,i)=>2+(tradeOf(st).roads[i]?2:0)+(activeHas(st,LINKS[i].boost)?1:0);
+const itemStock=(st,id)=>tradeOf(st).items[id]||0;
+const goodLabel=(id,q)=>{const g=PRODUCT[id];return g?g.name+' '+q+g.unit:q+'개'};
+const goodProduction=(st,g)=>g.base+st.blt.filter(b=>!b.x&&b.s===g.s&&g.src.includes(b.f)).reduce((a,b)=>a+2+(b.u==='b'?1:0),0);
+function production(st,s){return goodsFor(s).reduce((a,g)=>a+goodProduction(st,g),0)}
+function recalcTrade(T){T.stock=[0,1,2,3].map(s=>goodsFor(s).reduce((a,g)=>a+(T.items[g.id]||0),0));T.made=[0,1,2,3].map(s=>goodsFor(s).reduce((a,g)=>a+(T.madeItems[g.id]||0),0));return T}
+function produce(st){
+ const T=st.trade=migratedTrade(st.trade);if(T.year===st.y)return recalcTrade(T);
+ T.madeItems={};
+ // Individual product storage limit; a full stock of one product never blocks another.
+ for(const g of GOODS){const old=T.items[g.id]||0,n=Math.max(0,Math.min(6-old,goodProduction(st,g)));T.madeItems[g.id]=n;T.items[g.id]=old+n;}
+ T.year=st.y;return recalcTrade(T);
+}
+function demand(st,src,dst,id){const g=PRODUCT[id];if(!g||g.s!==src||dst===src||!g.need[dst])return 0;
+ return g.need[dst][0]+(dst===3&&activeHas(st,['mkt','dept'])?1:0)+(dst===1&&id==='tools'&&activeHas(st,['mill','smart','ind'])?1:0)
+}
+const demandReason=(id,d)=>PRODUCT[id]?.need[d]?.[1]||'';
+function servicesAt(st,s){return st.blt.filter(b=>b.s===s&&!b.x&&SERVICES[s].includes(b.f)).map(b=>b.f)}
+const routesBetween=(s,d)=>{
+ const paths=[];function walk(at,seen,path){if(at===d){paths.push(path);return}LINKS.forEach((l,i)=>{const next=l.a===at?l.b:l.b===at?l.a:-1;if(next>=0&&!seen.includes(next))walk(next,[...seen,next],[...path,i])})}
+ if(s!==d)walk(s,[s],[]);return paths.sort((a,b)=>a.length-b.length||a.join().localeCompare(b.join()));
+};
+const routeCap=(st,r)=>r.length?Math.min(...r.map(e=>capacity(st,e))):0;
+// The preview and the settlement use the same cooperative reward rule.
+const tradeReward=(arrivals,visits,destinations)=>[0,Math.min(2,Math.ceil(arrivals/3)),Math.min(2,visits+(destinations>=2?1:0))];
+function shipmentMax(st,s,d,id,r=bestRoute(st,s,d)){
+ return Math.min(itemStock(st,id),demand(st,s,d,id),routeCap(st,r));
+}
+function destinationNeeds(st,s,d){
+ const r=bestRoute(st,s,d);
+ return goodsFor(s).map(g=>({g,need:demand(st,s,d,g.id),stock:itemStock(st,g.id),max:shipmentMax(st,s,d,g.id,r)})).filter(o=>o.need>0)
+ .sort((a,b)=>Number(b.max>0)-Number(a.max>0)||b.need-a.need);
+}
+
+const routeNodes=(s,r)=>{const nodes=[s];r.forEach(i=>{const l=LINKS[i],a=nodes.at(-1);nodes.push(l.a===a?l.b:l.a)});return nodes};
+const routeName=(s,r)=>routeNodes(s,r).map(x=>ZN[x]).join(' → ');
+function bestRoute(st,s,d){return routesBetween(s,d).sort((a,b)=>routeCap(st,b)-routeCap(st,a)||a.length-b.length)[0]||[]}
+const roadCost=st=>st.y>=5?2:1;
+const reserveFor=st=>st.y<8?3:0;
+const spendable=st=>Math.max(0,st.money-reserveFor(st));
+function validTrade(st,s,a){
+ if(!a||typeof a!=='object'||!Number.isInteger(s)||s<0||s>3)return false;
+ if(a.t==='idle')return true;
+ if(a.t==='road')return Number.isInteger(a.e)&&!!LINKS[a.e]&&(LINKS[a.e].a===s||LINKS[a.e].b===s)&&!tradeOf(st).roads[a.e]&&spendable(st)>=roadCost(st);
+ if(!['ship','visit'].includes(a.t)||!Number.isInteger(a.d)||a.d<0||a.d>3||a.d===s||!Array.isArray(a.r)||!routesBetween(s,a.d).some(r=>r.length===a.r.length&&r.every((e,i)=>e===a.r[i])))return false;
+ if(a.t==='visit')return typeof a.f==='string'&&servicesAt(st,a.d).includes(a.f);
+ const g=PRODUCT[a.g];return !!g&&g.s===s&&Number.isInteger(a.q)&&a.q>=1&&a.q<=Math.min(itemStock(st,g.id),demand(st,s,a.d,g.id),routeCap(st,a.r));
+}
+function botTrade(st,s){
+ const T=tradeOf(st),options=[];
+ for(const d of [0,1,2,3].filter(d=>d!==s))for(const r of routesBetween(s,d)){
+  for(const g of goodsFor(s)){const q=Math.min(itemStock(st,g.id),demand(st,s,d,g.id),routeCap(st,r));if(q>0)options.push({a:{t:'ship',g:g.id,d,r,q},w:q*2-r.length*.45+(d===3&&s!==3&&activeHas(st,['mkt','dept'])?.6:0)+itemStock(st,g.id)*.07})}
+  const v=servicesAt(st,d)[0];if(v)options.push({a:{t:'visit',d,r,f:v},w:st.v[2]<st.v[1]?4.5-r.length*.4:2-r.length*.4});
+ }
+ if(st.y<=6&&spendable(st)>=roadCost(st)&&T.stock[s]>=3)LINKS.forEach((l,e)=>{if((l.a===s||l.b===s)&&!T.roads[e]&&!activeHas(st,l.boost))options.push({a:{t:'road',e},w:st.y<4?4.1:3.5})});
+ return options.sort((a,b)=>b.w-a.w)[0]?.a||{t:'idle'};
+}
+const tradePlans=(st,hum,inp)=>[0,1,2,3].map(s=>validTrade(st,s,inp[s]?.tx)?inp[s].tx:hum[s]?null:botTrade(st,s));
+function settleTrade(st,actions){
+ const ns=JSON.parse(JSON.stringify(st));produce(ns);const T=ns.trade;if(T.history.some(x=>x.y===st.y))return ns;
+ const order=[0,1,2,3].map(i=>(i+st.y-1)%4),plans=actions.map((a,s)=>validTrade(ns,s,a)?a:{t:'idle'}),records=plans.map((a,s)=>({s,...a,n:0}));
+ for(const s of order){const a=plans[s],r=records[s];if(a.t!=='road')continue;
+  if(T.roads[a.e]){r.status='shared';continue}
+  const c=roadCost(ns);if(spendable(ns)<c){r.status='money';continue}
+  ns.money-=c;r.cost=c;T.roads[a.e]=1;r.n=1;r.status='built';
+ }
+ const left=LINKS.map((l,i)=>capacity(ns,i)),cap=left.slice(),used=[0,0,0,0];
+ for(let round=0;round<6;round++)for(const s of order){
+  const a=plans[s],r=records[s];if(a.t!=='ship'&&a.t!=='visit')continue;
+  if(r.n>=(a.t==='ship'?a.q:1)||a.r.some(e=>left[e]<1)||a.t==='ship'&&!(T.items[a.g]>0))continue;
+  a.r.forEach(e=>{left[e]--;used[e]++});r.n++;if(a.t==='ship')T.items[a.g]--;
+ }
+ recalcTrade(T);
+ const sent=records.filter(r=>r.t==='ship'&&r.n>0),arrivals=sent.reduce((a,r)=>a+r.n,0),visits=records.filter(r=>r.t==='visit'&&r.n).length;
+ const market=activeHas(ns,['mkt','dept'])&&sent.filter(r=>r.d===3&&r.s!==3).length>=2?1:0;
+ const delta=tradeReward(arrivals,visits,new Set(sent.map(r=>r.d)).size);
+ T.total+=arrivals;T.visits+=visits;ns.money+=market;ns.v=add(ns.v,delta);ns.hist[ns.hist.length-1]=ns.v.slice();
+ const result={y:st.y,records,cap,used,delta,arrivals,visits,market};T.history.push(result);ns.tradeResult=result;return ns;
+}
+
+/* 3단계: 도시의 수요·대응 능력을 실제 건설, 교류, 정책과 연결합니다. */
+const CITY_KEYS=['traffic','house','trash','air'];
+const CITY_INFO={
+ traffic:{name:'교통 혼잡',short:'교통',unit:'이동',capacity:'교통 수용력',fac:['term','subway','ebus'],problem:'사람과 물건이 오가는 길이 붐벼요.',clear:'버스와 길이 주민들의 이동을 도와요.',voices:['농산물과 산나물을 실은 차가 제때 도착하면 좋겠어요.','농작물이 늦게 도착하면 팔기 어려워요.','생선을 실은 차가 막히지 않았으면 해요.','출퇴근길에 버스를 편하게 타고 싶어요.']},
+ house:{name:'주택 부족',short:'주택',unit:'집',capacity:'주거 수용력',fac:['villa','high','apt','regen'],problem:'늘어난 주민이 살 집이 부족해요.',clear:'새로 온 이웃도 살 곳을 찾았어요.',voices:['산의 숲을 무리하게 깎아 집을 짓지 않았으면 해요.','새 집도 좋지만 논밭을 모두 없애지는 말아요.','어촌에 사는 사람도 편히 쉴 집이 필요해요.','새로 온 이웃이 오래 기다리지 않고 살 집을 원해요.']},
+ trash:{name:'쓰레기 증가',short:'쓰레기',unit:'쓰레기',capacity:'처리 수용력',fac:['recyc','cares','caref'],problem:'가게와 집에서 나온 쓰레기가 쌓여요.',clear:'쓰레기를 모아 나누고 다시 쓰고 있어요.',voices:['관광객이 두고 간 쓰레기를 줄이고 싶어요.','농사에 쓴 비닐을 모아 다시 쓰면 좋겠어요.','강에서 흘러온 쓰레기가 바다에 쌓이면 걱정돼요.','집 앞에 쌓인 쓰레기를 치우고 싶어요.']},
+ air:{name:'대기 오염',short:'공기',unit:'오염',capacity:'오염 저감 능력',fac:['park','carec','ebus','subway','arbor'],problem:'자동차와 공장의 매연·먼지로 공기가 탁해요.',clear:'나무와 깨끗한 교통 덕분에 공기가 좋아요.',voices:['산의 나무와 동물도 깨끗한 공기가 필요해요.','공장 먼지가 농작물에 내려앉을까 걱정돼요.','바닷가에서도 깨끗한 공기를 마시고 싶어요.','차가 없어도 편히 다니고 맑은 공기를 마시고 싶어요.']}
+};
+// Project doses use the same capacity calculation as the dashboard and the result.
+// Up to 2 installments per project; the second costs one more unit.
+const CITY_PROJECTS=[
+ {k:'bus',issue:'traffic',name:'버스 노선 늘리기',pic:'ebus',fee:1,gain:{traffic:2,air:1},desc:'학교·시장까지 버스로 오가요.'},
+ {k:'transit',issue:'traffic',name:'환승 교통망 개선',pic:'subway',fee:2,gain:{traffic:4,air:1},desc:'버스와 철도를 연결해 한꺼번에 많은 사람이 이동해요.'},
+ {k:'homes',issue:'house',name:'빈집 고쳐 쓰기',pic:'regen',fee:1,gain:{house:2},desc:'이미 있는 집을 수리해 주거 공간을 확보해요.'},
+ {k:'housing',issue:'house',name:'공동 주택 정비',pic:'high',fee:2,gain:{house:4},desc:'기존 주거지 공간을 정비해 더 많은 사람이 살 수 있게 해요.'},
+ {k:'sort',issue:'trash',name:'분리배출 거점 설치',pic:'recyc',fee:1,gain:{trash:2},desc:'주민이 플라스틱·종이 등을 나누어 버려요.'},
+ {k:'reuse',issue:'trash',name:'수거·재활용 확대',pic:'recyc',fee:2,gain:{trash:4},desc:'수거 체계를 개선하고 재활용할 수 있는 물건을 늘려요.'},
+ {k:'clean',issue:'air',name:'매연 줄이기',pic:'ebus',fee:1,gain:{air:2},desc:'매연을 줄이는 교통수단과 장비를 이용해요.'},
+ {k:'green',issue:'air',name:'도시 녹지 늘리기',pic:'carec',fee:2,gain:{air:4},desc:'도로 주변과 빈터에 나무를 심고 먼지를 줄여요.'}
+];
+const CITY_DEFER=CITY_PROJECTS.length;
+const cityEnabled=st=>st.cityVersion===1&&st.y>=5;
+const cityOf=st=>({policies:{...(st.city?.policies||{})},history:[...(st.city?.history||[])]});
+const cityLevel=(st,k)=>cityOf(st).policies[k]||0;
+const cityRank=gap=>gap<=0?0:gap<=2?1:gap<=5?2:3;
+const CITY_STATUS=['안정','주의','혼잡·부족','심각'];
+const cityStatus=row=>row.level===2?({traffic:'혼잡',house:'부족',trash:'쌓임',air:'나쁨'}[row.id]):CITY_STATUS[row.level];
+function cityMetrics(st){
+ const growth=Math.max(0,st.y-5),built=st.blt.filter(b=>!b.x),count=(...fs)=>built.filter(b=>fs.includes(b.f)).length;
+ const cityCount=built.filter(b=>b.s===3).length,commerce=count('mkt','dept','office','ind','hall','hosp','fest','beach'),heavy=count('mine','ind','ship','recl'),green=built.filter(b=>b.u==='g').length;
+ const tr=(st.tradeResult?.y===st.y?st.tradeResult:tradeOf(st).history.at(-1)),cityRoutes=(tr?.records||[]).filter(a=>['ship','visit'].includes(a.t)&&(a.s===3||a.d===3||(a.r||[]).some(e=>LINKS[e]?.a===3||LINKS[e]?.b===3)));
+ const moving=cityRoutes.reduce((n,a)=>n+(a.t==='ship'?a.q:1),0),blocked=cityRoutes.reduce((n,a)=>n+Math.max(0,(a.t==='ship'?a.q:1)-(a.n||0)),0);
+ const roads=[1,3].filter(e=>tradeOf(st).roads[e]).length,policy=cityOf(st).policies;
+ const bonus=id=>CITY_PROJECTS.reduce((n,p)=>n+(policy[p.k]||0)*(p.gain[id]||0),0);
+ const trafficNeed=6+Math.floor(growth*1.3)+Math.floor(commerce/2)+Math.min(3,Math.ceil(moving/3))+Math.min(2,blocked);
+ const trafficCap=5+2*count('term')+4*count('subway')+3*count('ebus')+roads+bonus('traffic');
+ const houseNeed=6+2*growth+Math.floor(commerce/2);
+ const houseCap=4+3*count('villa')+5*count('high')+4*count('apt')+2*count('regen')+bonus('house');
+ const trashNeed=6+Math.floor(growth*1.3)+Math.floor((cityCount+count('vinyl','fest','beach','port'))/3);
+ const trashCap=5+4*count('recyc')+count('caref','cares')+bonus('trash');
+ const airNeed=5+growth+2*heavy+Math.floor(commerce/3)+Math.min(2,Math.ceil(Math.max(0,trafficNeed-trafficCap)/3));
+ const airCap=5+2*count('park','ebus')+3*count('carec')+count('subway','arbor')+Math.min(3,green)+bonus('air');
+ const facts={
+  traffic:[trafficNeed,trafficCap,'이동 수요 '+trafficNeed+' · 도시를 지나는 교류 계획 '+moving+'칸'+(blocked?' · 도착하지 못한 '+blocked+'칸':'')],
+  house:[houseNeed,houseCap,'도시가 성장하면서 집이 필요한 주민이 늘어요.'],
+  trash:[trashNeed,trashCap,'집·가게·관광 시설에서 나온 쓰레기를 처리해야 해요.'],
+  air:[airNeed,airCap,'공장·자동차의 매연과 먼지, 막힌 길의 영향을 받아요.']
+ };
+ return CITY_KEYS.map(id=>{const [need,cap,fact]=facts[id],gap=Math.max(0,need-cap);return{id,need,cap,gap,level:cityRank(gap),fact}});
+}
+const cityNeededFacilities=(st,s)=>cityEnabled(st)?cityMetrics(st).filter(a=>a.gap>0).sort((a,b)=>b.gap-a.gap).flatMap(a=>CITY_INFO[a.id].fac.filter(f=>zoneOf(f)===s)):[];
+function cityFee(st,k){if(k===CITY_DEFER)return 0;const p=CITY_PROJECTS[k];return p&&cityLevel(st,p.k)<2?p.fee+cityLevel(st,p.k):Infinity}
+// Restricted municipal assistance: one token, or two if no general spending money remains.
+// It is neither deposited in the common treasury nor carried over to the next year.
+function cityGrant(st,rows=cityMetrics(st)){
+ if(!cityEnabled(st)||!rows.some(r=>r.gap>0)||cityOf(st).history.some(r=>r.y===st.y))return 0;
+ return spendable(st)===0?2:1;
+}
+function cityPayment(st,k,rows=cityMetrics(st)){
+ const fee=cityFee(st,k),p=CITY_PROJECTS[k];
+ const eligible=!!p&&rows.some(r=>r.gap>0&&(p.gain[r.id]||0)>0);
+ const grant=Number.isFinite(fee)&&eligible?Math.min(fee,cityGrant(st,rows)):0;
+ return {fee,grant,cash:fee-grant};
+}
+const cityAffordable=(st,k)=>Number.isInteger(k)&&cityPayment(st,k).cash<=spendable(st);
+
+function cityWithProject(st,k){const ns=JSON.parse(JSON.stringify(st));ns.city=cityOf(ns);const p=CITY_PROJECTS[k];if(p&&Number.isFinite(cityFee(st,k)))ns.city.policies[p.k]=cityLevel(st,p.k)+1;return ns}
+function cityImpact(rows){
+ const m=Object.fromEntries(rows.map(r=>[r.id,r.level]));
+ // Capped effects prevent a difficult year from making recovery impossible.
+ return [-Math.min(3,(m.trash>=2?1:0)+(m.air>=2?1:0)+(m.air===3?1:0)), -Math.min(2,m.traffic>=2?1+(m.traffic===3?1:0):0),-Math.min(4,(m.traffic>=2?1:0)+(m.house>=2?1+(m.house===3?1:0):0)+(m.trash>=2?1:0))];
+}
+function cityOutcome(st,k,how){
+ const before=cityMetrics(st),ns=cityWithProject(st,k),after=cityMetrics(ns),impact=cityImpact(after);
+ const fixed=after.filter((r,i)=>r.gap===0&&before[i].gap>0).map(r=>r.id);
+ const relieved=after.filter((r,i)=>r.gap<before[i].gap).map(r=>r.id);
+ const bonus=[0,0,Math.min(2,fixed.length)+(how==='all'&&k!==CITY_DEFER?1:0)];
+ const payment=cityPayment(st,k,before);
+ return {ns,before,after,impact,bonus,fixed,relieved,fee:payment.fee,grant:payment.grant,cash:payment.cash};
+}
+function decideCity(st,k,how){
+ if(cityOf(st).history.some(r=>r.y===st.y))return JSON.parse(JSON.stringify(st));
+ if(!cityAffordable(st,k)){k=CITY_DEFER;how='none'}
+ const {ns,before,after,impact,bonus,fixed,relieved,fee,grant,cash}=cityOutcome(st,k,how);
+ ns.money-=cash;const old=ns.v.slice();ns.v=add(add(ns.v,impact),bonus);
+ const result={y:st.y,k,how,fee,grant,cash,before,after,impact,bonus,fixed,relieved,delta:ns.v.map((x,i)=>x-old[i])};
+ ns.city.history.push(result);ns.cityResult=result;
+ ns.ml.push({y:st.y,city:true,k,o:k,how,fee,grant,cash});
+ ns.hist[ns.hist.length-1]=ns.v.slice();return ns;
+}
+const cityProjectName=k=>CITY_PROJECTS[k]?.name||'올해는 지켜보기';
+const councilOptions=st=>cityEnabled(st)?[...CITY_PROJECTS,null]:MT[mtOf(st)].o;
+
+const cityStable=st=>!cityEnabled(st)||cityMetrics(st).every(r=>r.level<=1);
+/* Preview-only scenario: generated with normal construction and trade rules.
+   Separate from the learner's full eight-year save. */
+function cityTrialState(){
+ let s=newGame(70531);
+ const plans=[['terr','rice','port','mkt'],['mine','barn','beach','term'],['rest','vinyl','fish','school'],['ranch','orch','salt','clinic'],['cable','ind','ship','dept']];
+ for(let y=1;y<=5;y++){
+  s.y=y;s.money+=4;let f=plans[y-1].map((id,z)=>sitesFor(s,z,id).length?id:null);
+  const ps=f.map((id,z)=>id?resolvedSite(s,z,id,null):null);
+  // Choose affordable facilities using the same shared budget rule.
+  while(cost(f)>s.money){const z=[0,1,2,3].filter(i=>f[i]).sort((i,j)=>F[f[j]][1]-F[f[i]][1])[0];f[z]=null;ps[z]=null}
+  s=build(s,f,'all',ps);s=settleTrade(s,[0,1,2,3].map(z=>botTrade(s,z)));
+  if(y<5){const options=councilOptions(s).map((_,k)=>k).filter(k=>councilAffordable(s,k));const k=options.find(k=>councilFee(s,k)===0)??options.at(-1);s=decide(s,k,'all')}
+ }
+ s.ph='meet';s.end=Date.now()+95000;s.n=50;return s;
+}
+
 const VN=['자연','살림','행복'],GOAL=70;
 /* ===== 해마다 찾아오는 일 ===== */
 const EV={
@@ -225,6 +609,7 @@ const Q=[
 ['c','오래된 동네를 허물지 않고 고쳐서 다시 활기차게 만드는 것은 무엇일까요?',['도시 재생','간척','양식'],'낡은 건물과 골목을 고쳐 새롭게 쓰는 일이에요.'],
 ['c','도시의 공기를 맑게 하는 데 도움이 되는 것은 무엇일까요?',['나무를 심고 숲 가꾸기','자동차 늘리기','공장 연기 그대로 내보내기'],'나무는 먼지를 줄이고 시원한 그늘도 만들어요.']];
 /* ===== 시설 키우기: _b 더 크게, _g 친환경으로 ===== */
+Object.values(F).forEach(a=>{if(a[3]===2)a[1]+=1});
 const baseOf=f=>f.split('_')[0];
 Object.keys(F).filter(f=>!f.startsWith('care')).forEach(f=>{const [n,c,d,,k]=F[f];
  F[f+'_b']=[n+' 더 크게',Math.max(1,c-1),[-Math.max(1,Math.ceil(-d[0]*.4)),Math.max(1,Math.ceil(d[1]*.6)),d[2]>1?1:0],9,k,'더 많은 사람이 일하고 이용해요','자연이 받는 부담도 커져요'];
@@ -279,51 +664,63 @@ const MT=[
 {a:2,t:'새 공장이 온대요',s:'큰 회사가 우리 지역에 공장을 짓고 싶어 해요. 일자리가 많이 생기지만 더러운 물과 연기가 나올 수 있어요.',w:['연기가 숲을 해칠까 걱정돼요.','농사보다 공장 일이 돈을 더 벌 수 있어요.','더러운 물이 바다로 오면 물고기가 죽어요.','일자리를 찾는 젊은이가 많아요.'],o:[['바로 지어도 된다고 해요',[-5,6,0],'일자리는 늘었지만 강물이 흐려졌어요.'],['물과 연기를 거르는 시설을 갖추게 해요',[-1,3,1],'늦어졌지만 안심하고 일해요.'],['공장 대신 연구소를 부탁해요',[1,1,1],'일자리는 적지만 자연을 지켰어요.']]},
 {a:2,t:'오래된 골목',s:'도시의 오래된 골목에 사람이 줄고 빈집이 늘었어요.',w:['나무로 고친 집이면 멋질 것 같아요.','우리 농산물 가게를 열고 싶어요.','벽에 바다 그림을 그리면 어떨까요?','어릴 때부터 살던 곳이 사라지면 슬퍼요.'],o:[['모두 허물고 높은 건물을 지어요',[-3,5,-1],'새 건물이 섰지만 살던 이웃이 떠났어요.'],['골목을 고쳐 다시 써요',[1,1,3],'오래된 모습을 살린 골목에 사람이 모여요.'],['빈집을 헐고 나무를 심어요',[3,-1,1],'도시 가운데에 작은 숲이 생겼어요.']]},
 {a:2,t:'시끄러운 밤',s:'밤늦게까지 가게가 열려 시끄럽고 밝아서 잠을 못 자는 사람이 늘었어요.',w:['밤이 밝으면 산새와 곤충도 힘들어요.','밤새 불을 켜면 벼가 잘 여물지 않아요.','바다거북은 어두운 바닷가가 필요해요.','밤에 장사를 못 하면 살림이 어려워요.'],o:[['지금처럼 두어요',[-2,3,-2],'가게는 붐비지만 잠 못 드는 이웃이 많아요.'],['밤 10시부터 간판 불을 꺼요',[2,-1,2],'밤하늘에 별이 보이기 시작했어요.'],['가게 거리와 사는 곳을 나누어요',[0,1,1],'장사하는 곳은 밝고 사는 곳은 조용해요.']]}];
+const COUNCIL_FEES=[[3,2,0],[3,2,1],[3,2,1],[1,0,2],[2,1,2],[2,1,2],[3,4,2],[4,2,3],[3,2,0],[0,2,2],[4,2,1],[0,0,2]];
+MT.forEach((m,i)=>{m.o.forEach((o,k)=>o[3]=COUNCIL_FEES[i][k]);m.o.push(['올해는 사업을 보류해요',[0,0,-1],'올해는 예산을 아꼈지만 해결하지 못한 문제로 주민들이 아쉬워해요.',0])});
 /* ===== 규칙 ===== */
 const YRS=8;
 const rnd=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const shuf=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const evs=st=>{const r=rnd(st.seed+7);return[null,null,...shuf(['rain','dry','sea'],r),...shuf(['traffic','house','trash','air'],r)]};
-const evOf=(st,y=st.y)=>evs(st)[y];
+const evOf=(st,y=st.y)=>st.cityVersion===1&&y>=5?null:evs(st)[y];
 const has=(st,l)=>st.blt.some(b=>l.includes(b.f));
 const safe=(st,e)=>{const z=st.z;if(e==='rain')return z[0]>=-1||has(st,['dam']);if(e==='dry')return has(st,['dam','pond']);if(e==='sea')return z[1]+z[2]>=-4;if(e==='air'&&z[3]>=3)return true;return has(st,Object.values(EV[e].by).flat())};
 /* 올해 고를 수 있는 시설 3개와 가꾸기 */
-function offers(st,s){const bd=st.blt.map(b=>b.f),r=rnd(st.seed+st.y*31+s*977),s2=st.y>4;let P=ZF[s].filter(f=>!bd.includes(f)&&(f!=='muse'||bd.includes('mine'))&&(F[f][3]===1||s2));
+function offers(st,s){const bd=st.blt.map(b=>b.f),r=rnd(st.seed+st.y*31+s*977),s2=st.y>4;let P=ZF[s].filter(f=>!bd.includes(f)&&(f!=='muse'||bd.includes('mine'))&&(F[f][3]===1||s2)&&sitesFor(st,s,f).length);
  if(st.y<2)P=P.filter(f=>F[f][1]<4);
- P=shuf(P,r).sort((a,b)=>s2?F[b][3]-F[a][3]:0);const need=[...st.prob,evOf(st)].filter(Boolean).flatMap(e=>EV[e].by[s]||[]).filter(f=>P.includes(f)&&!CARE.includes(f));
+ P=shuf(P,r).sort((a,b)=>s2?F[b][3]-F[a][3]:0);const need=[...cityNeededFacilities(st,s),...[...st.prob,evOf(st)].filter(Boolean).flatMap(e=>EV[e].by[s]||[])].filter(f=>P.includes(f)&&!CARE.includes(f));
  if(bd.includes('mine')&&P.includes('muse'))need.push('muse');
  const o=[...new Set(need)].slice(0,2);for(const f of P){if(o.length>=3)break;if(!o.includes(f))o.push(f)}
- if(!o.some(f=>F[f][1]<=2)){const c=P.find(f=>F[f][1]<=2&&!o.includes(f));if(c)o[2]=c}
- const u=upOf(st,s);return[...o,CARE[s],...(u?[u+'_g',u+'_b']:[])]}
+ if(!o.some(f=>F[f][1]<=2)){const c=P.find(f=>F[f][1]<=2&&!o.includes(f));if(c){if(o.length<3)o.push(c);else o[2]=c}}
+ const u=upOf(st,s);return[...o,...(sitesFor(st,s,CARE[s]).length?[CARE[s]]:[]),...(u?[u+'_g',u+'_b'].filter(f=>sitesFor(st,s,f).length):[])]}
 const quizOf=(st,s)=>{const mk=(z,k)=>shuf(Q.map((q,i)=>i).filter(i=>Q[i][0]===z),rnd(st.seed+k));const y=st.y;if(y%3===0)return mk('g',5)[((y/3-1)*4+s)%10];const a=mk(ZK[s],s*13+1);return a[(y-1-(y/3|0))%a.length]};
 const rqOf=(st,s)=>RQ[s][shuf([0,1,2,3,4,5,6,7],rnd(st.seed+s*41+9))[(st.y-1)%8]];
 const mtOf=(st,y=st.y)=>{const p=a=>shuf(MT.map((m,i)=>i).filter(i=>MT[i].a===a),rnd(st.seed+a*53));return y<5?p(1)[y-1]:p(2)[y-5]};
 /* 키울 수 있는 내 시설: 자연에 부담이 큰 것부터 하나 */
 const upOf=(st,s)=>{if(st.y<3)return null;const l=st.blt.filter(b=>b.s===s&&!b.x&&!b.u&&!CARE.includes(b.f)&&b.y<st.y);if(!l.length)return null;return shuf(l,rnd(st.seed+st.y*19+s)).sort((a,b)=>F[a.f][2][0]-F[b.f][2][0])[0].f};
 const add=(v,d)=>v.map((x,i)=>Math.max(0,Math.min(100,x+d[i])));
-const newGame=seed=>({id:seed,n:1,ph:'lobby',end:0,x0:0,y:1,seed,v:[60,8,12],z:[0,0,0,0],money:6,blt:[],prob:[],hist:[[60,8,12]],log:[],ml:[],res:null,ver:2});
+const newGame=seed=>({id:seed,n:1,ph:'lobby',end:0,x0:0,y:1,seed,v:[60,8,12],z:[0,0,0,0],money:6,blt:[],prob:[],hist:[[60,8,12]],log:[],ml:[],res:null,ver:2,placementVersion:1,trade:newTrade(),tradeVersion:2,finance:null,finHistory:[],cityVersion:1,city:{policies:{},history:[]},cityResult:null});
 const cost=p=>p.reduce((a,f)=>a+(f?F[f][1]:0),0);
-const income=st=>4+Math.floor(st.v[1]/30);
+const planFunds=st=>st.money+(st.ph==='pick'?4:0);
+function financeOf(st){
+ const built=st.blt.filter(b=>!b.x),gross=6+Math.floor(st.v[1]/45),city=st.y>=5?2:0,maintenance=Math.min(gross-3,Math.floor(built.length/5)+city);
+ return {gross,maintenance,net:gross-maintenance,city,facilities:built.length}
+}
+const income=st=>financeOf(st).net;
+const councilFee=(st,k)=>cityEnabled(st)?cityFee(st,k):MT[mtOf(st)].o[k]?.[3]??Infinity;
+const councilAffordable=(st,k)=>cityEnabled(st)?cityAffordable(st,k):Number.isInteger(k)&&councilFee(st,k)<=spendable(st);
 /* 고른 시설을 지었을 때의 예상 */
 const guess=(st,p)=>p.reduce((v,f)=>f?add(v,F[f][2]):v,st.v);
-function build(st,p,how){const ns=JSON.parse(JSON.stringify(st)),b0=ns.v.slice(),it=[];
- p.forEach((f,s)=>{if(!f)return;ns.money-=F[f][1];ns.v=add(ns.v,F[f][2]);ns.z[s]+=F[f][2][0];it.push(f);if(f.includes('_')){const b=ns.blt.find(b=>b.f===baseOf(f)&&!b.x);if(b){b.u=f.slice(-1);b.uy=st.y}return}
-  const old=f==='muse'?ns.blt.findIndex(b=>b.f==='mine'):-1;let pl;if(old>=0){pl=ns.blt[old].p;ns.blt[old].x=1}else{const u=ns.blt.filter(b=>b.s===s&&!b.x).map(b=>b.p);pl=shuf([0,1,2,3,4,5,6,7],rnd(st.seed+s*5+3)).find(i=>!u.includes(i))}
+function build(st,p,how,positions=[]){const ns=JSON.parse(JSON.stringify(st)),b0=ns.v.slice(),it=[],sites=[];
+ p.forEach((f,s)=>{if(!f||!F[f])return;const pl=resolvedSite(ns,s,f,positions[s]);if(pl===null||F[f][1]>ns.money)return;
+  ns.money-=F[f][1];ns.v=add(ns.v,F[f][2]);ns.z[s]+=F[f][2][0];it.push(f);sites.push({f,s,p:pl});
+  if(f.includes('_')){const b=occupied(ns,s,pl);if(b){b.u=f.slice(-1);b.uy=st.y}return}
+  if(f==='muse'){const b=occupied(ns,s,pl);if(b)b.x=1}
   ns.blt.push({f,s,p:pl,y:st.y})});
- const r={b0,it,how,ev:null,ok:0,old:[],fix:[]};
+ const r={b0,it,sites,how,ev:null,ok:0,old:[],fix:[]};
  if(how==='all')ns.v=add(ns.v,[0,0,1]);
  ns.prob=ns.prob.filter(e=>{if(safe(ns,e)){r.fix.push(e);ns.v=add(ns.v,[0,0,2]);return false}ns.v=add(ns.v,EV[e].d.map(x=>Math.round(x*.7)));r.old.push(e);return true});
  const e=evOf(st);if(e){const ok=safe(ns,e);r.ev=e;r.ok=ok?1:0;ns.v=add(ns.v,ok?EV[e].g:EV[e].d);if(!ok&&EV[e].todo)ns.prob.push(e);ns.log.push({y:st.y,e,ok:ok?1:0})}
- ns.inc=income(ns);ns.money+=ns.inc;ns.hist.push(ns.v);ns.res=r;return ns}
+ ns.finance=financeOf(ns);ns.inc=ns.finance.net;ns.money+=ns.inc;ns.finHistory=(ns.finHistory||[]).concat({y:ns.y,...ns.finance,balance:ns.money});ns.hist.push(ns.v);ns.res=r;produce(ns);return ns}
 /* 회의에서 정한 대로 */
-function decide(st,o,how){const ns=JSON.parse(JSON.stringify(st)),i=mtOf(st);ns.v=add(ns.v,MT[i].o[o][1]);if(how==='all')ns.v=add(ns.v,[0,0,1]);ns.ml.push({y:st.y,i,o,how});ns.hist[ns.hist.length-1]=ns.v;return ns}
+function decide(st,o,how){if(cityEnabled(st))return decideCity(st,o,how);const ns=JSON.parse(JSON.stringify(st)),i=mtOf(st);if(!councilAffordable(st,o)){o=MT[i].o.length-1;how='none'}const fee=councilFee(st,o);ns.money-=fee;ns.v=add(ns.v,MT[i].o[o][1]);if(how==='all'&&o!==MT[i].o.length-1)ns.v=add(ns.v,[0,0,1]);ns.ml.push({y:st.y,i,o,how,fee});ns.hist[ns.hist.length-1]=ns.v;return ns}
 /* 컴퓨터 주민 */
 function botPick(st,s,left){const o=offers(st,s),nd=st.v.map((x,i)=>Math.max(.25,(i?82:84)-x)/10),b=left??Math.max(1,Math.ceil(st.money/4));
- const sol=[...st.prob,evOf(st)].filter(Boolean).filter(e=>!safe(st,e)).flatMap(e=>EV[e].by[s]||[]);
+ const sol=[...cityNeededFacilities(st,s),...[...st.prob,evOf(st)].filter(Boolean).filter(e=>!safe(st,e)).flatMap(e=>EV[e].by[s]||[])];
  let best=null,bs=.2;o.forEach(f=>{if(F[f][1]>b+(sol.includes(f)?2:0)||F[f][1]>st.money)return;const d=F[f][2];const q=d.reduce((a,x,i)=>a+x*nd[i]*(x<0&&!i?1.1:1),0)-F[f][1]*.5+(sol.includes(f)?9:0);if(q>bs){bs=q;best=f}});return best}
-const won=st=>st.v.every(x=>x>=GOAL);
+const won=st=>st.v.every(x=>x>=GOAL)&&cityStable(st);
 function titleOf(st){const [n,e,h]=st.v,c=k=>st.blt.filter(b=>!b.x&&F[b.f][4]===k).length;
  if(won(st)){if(Math.min(n,e,h)>=82)return['산들바다 으뜸 마을','자연, 살림, 행복을 모두 높이 끌어올렸어요.'];if(n>=86)return['숲이 숨 쉬는 도시','자연을 지키면서도 살기 좋은 곳이 되었어요.'];if(c('tour')>=6)return['북적북적 관광 도시','산과 들, 바다를 구경하러 손님이 찾아와요.'];if(c('ind')>=4)return['힘차게 일하는 도시','일자리가 많고 자연도 함께 돌봐요.'];if(c('farm')>=9)return['먹거리가 풍성한 마을','산, 들, 바다에서 나는 먹거리가 가득해요.'];if(c('solve')>=3)return['문제를 척척 푸는 도시','도시 문제를 하나씩 해결했어요.'];return['고루고루 균형 마을','어느 한쪽으로 기울지 않게 가꾸었어요.']}
+ if(st.v.every(x=>x>=GOAL)&&!cityStable(st))return['아직 돌봄이 필요한 도시','마을 점수는 목표에 도달했어요. 남은 도시 문제를 줄이면 더 살기 좋은 곳이 될 거예요.'];
  const m=[n,e,h].indexOf(Math.min(n,e,h));return[['뿌연 하늘 개발 마을','많이 지었지만 자연이 힘들어해요.'],['조용한 숲속 마을','자연은 좋지만 일자리가 모자라요.'],['바쁘기만 한 마을','살림은 늘었지만 쉴 곳과 편의 시설이 모자라요.']][m]}
 /* 크게 영향을 준 선택 */
 const big=st=>st.blt.flatMap(b=>[b,...(b.u?[{f:b.f+'_'+b.u,y:b.uy}]:[])]).map(b=>({b,w:F[b.f][2].reduce((a,x)=>a+Math.abs(x),0)})).sort((a,b)=>b.w-a.w).slice(0,3).map(x=>x.b);
@@ -346,7 +743,7 @@ const box=(x,y,w,d,h,c,z=0,top)=>{L(x,y+d,w,z,z+h,sh(c,.93));R(x+w,y,d,z,z+h,sh(
    art 폴더의 그림 묶음에서 조각을 오려 쓴다. 자리는 [x, y, 너비, 높이] */
 const FA={dept:[0,0,264,250],high:[266,0,264,246],office:[532,0,264,246],hosp:[798,0,264,226],carec:[1064,0,264,225],ind:[1330,0,264,221],owind:[1596,0,264,219],wind:[1862,0,264,217],light:[0,252,264,215],regen:[266,252,264,214],ski:[532,252,264,213],villa:[798,252,264,213],hall:[1064,252,264,213],ship:[1330,252,264,212],smart:[1596,252,264,206],school:[1862,252,264,206],apt:[0,469,264,205],bridge:[266,469,264,205],barn:[532,469,264,202],carem:[798,469,264,201],caref:[1064,469,264,201],mill:[1330,469,264,200],terr:[1596,469,264,199],rest:[1862,469,264,199],term:[0,676,264,198],orch:[266,676,264,197],cable:[532,676,264,196],subway:[798,676,264,195],fish:[1064,676,264,194],park:[1330,676,264,193],clinic:[1596,676,264,191],herb:[1862,676,264,191],mine:[0,876,264,190],rice:[266,876,264,188],smus:[532,876,264,188],ranch:[798,876,264,187],local:[1064,876,264,186],dam:[1330,876,264,184],recyc:[1596,876,264,183],arbor:[1862,876,264,179],muse:[0,1068,264,179],mkt:[266,1068,264,178],tunnel:[532,1068,264,176],vinyl:[798,1068,264,175],ebus:[1064,1068,264,174],beach:[1330,1068,264,171],port:[1596,1068,264,170],mush:[1862,1068,264,165],mud:[0,1249,264,163],recl:[266,1249,264,163],pond:[532,1249,264,162],salt:[798,1249,264,160],cares:[1064,1249,264,160],fest:[1330,1249,264,157],laver:[1596,1249,264,157],eco:[1862,1249,264,149]},DE={b2:[0,0,114,180],b0:[116,0,113,170],b1:[231,0,113,150],cloud:[346,0,235,150],t1:[583,0,70,112],boat:[655,0,134,112],flag:[791,0,58,104],t0:[851,0,77,100],t2:[0,182,85,100],t3:[87,182,78,100],h0:[167,182,100,96],h1:[269,182,100,96],h2:[371,182,100,96],h3:[473,182,99,96],t4:[574,182,64,92],car0:[640,182,82,62],car1:[724,182,82,62],car2:[808,182,83,62],gull:[893,182,101,60],trash:[0,284,74,52],stump:[76,284,56,44],bush:[134,284,52,44]};
 const ART={},SRC=n=>window.ARTDATA?ARTDATA[n]:'art/'+n+'.webp';
-const loadArt=()=>Promise.all(['fac','deco','ground'].map(n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{ART[n]=i;ok()};i.onerror=no;i.src=SRC(n)})));
+const loadArt=()=>Promise.all(['fac','deco','ground','goods','ev'].map(n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{ART[n]=i;ok()};i.onerror=no;i.src=SRC(n)})));
 const spr=(img,r,cx,by,w)=>{const h=w*r[3]/r[2];C.imageSmoothingQuality='high';C.drawImage(ART[img],r[0],r[1],r[2],r[3],cx-w/2,by-h,w,h)};
 const shade=(x,y,rx,ry)=>{C.fillStyle='rgba(20,45,50,.2)';C.beginPath();C.ellipse(x,y,rx,ry,0,0,7);C.fill()};
 const put1=(n,x,y,w,rx)=>{const p=P(x,y);if(rx)shade(p[0]+rx*.25,p[1]-1,rx,rx*.45);spr('deco',DE[n],p[0],p[1]+2,w)};
@@ -368,6 +765,93 @@ const hAt=(x,y)=>{const i=Math.min(N-1,x|0),k=Math.min(N-1,y|0),u=x-i,v=y-k;retu
 const hs=(x,y,k=0)=>{const s=Math.sin(x*127.1+y*311.7+k*74.7)*43758.5453;return s-Math.floor(s)};
 const tileT=(x,y)=>x>=10&&y>=12?'w':x>=10&&y===11?'b':y===10?(x===9?'br':'r'):x===9&&y>=4?(y>=15?'g':'v'):x>=10&&y<10?((x===13||x===16||x===19||y===3||y===9&&0)?'r':'c'):x<9&&y<=9?'m':'g';
 const zoneAt=(x,y)=>x<0||y<0||x>N||y>N?-1:x>=10?(y>=10.5?2:3):(y>=10?1:0);
+const lotHeight=(s,p)=>{const q=PL[s][p];return s===0?HM[Math.round(q[0])+1][Math.round(q[1])+1]:s===2&&q[1]>=12?-4:0};
+const lotPoint=(s,p)=>{const [x,y]=PL[s][p];return P(x+1,y+1,lotHeight(s,p))};
+const lotCorners=(s,p)=>{const [x,y]=PL[s][p],z=lotHeight(s,p);return [P(x,y,z),P(x+2,y,z),P(x+2,y+2,z),P(x,y+2,z)]};
+/* The route overlay uses the original terrain and vehicle sprites. Roads are schematic service links. */
+const HUBS=[[8.25,8.1,18],[6,12.7,0],[15.6,11.5,0],[15.1,7.8,0]];
+const HUBPATH=[
+ [HUBS[0],[8.7,10.5,3],[6,10.5,1],HUBS[1]],
+ [HUBS[0],[8.7,10.5,3],[13.5,10.5,1],[13.5,7.8,1],HUBS[3]],
+ [HUBS[1],[6,10.5,1],[10.5,10.5,1],[15.6,10.5,1],HUBS[2]],
+ [HUBS[2],[15.6,10.5,1],[16.5,10.5,1],[16.5,7.8,1],HUBS[3]]
+];
+const hubPoint=s=>P(...HUBS[s]);
+const edgePoints=e=>HUBPATH[e].map(q=>P(...q));
+function travelPoints(s,r){let at=s,pts=[];r.forEach(e=>{const d=LINKS[e],p=edgePoints(e);pts.push(...(d.a===at?p:p.slice().reverse()));at=d.a===at?d.b:d.a});return pts}
+function atProgress(pts,t){let len=0;const ls=[];for(let i=1;i<pts.length;i++){const q=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);ls.push(q);len+=q}let pos=t*len;for(let i=0;i<ls.length;i++){if(pos<=ls[i]&&ls[i]>0){const u=pos/ls[i];return pts[i].map((v,k)=>v+(pts[i+1][k]-v)*u)}pos-=ls[i]}return pts.at(-1)}
+function tradeMap(v,t){
+ const tr=v.transport,g=v.g,c=v.cam,[cx,cy]=v.ctr(),d=v.d||1,scale=c.z,screen=([x,y])=>[cx+(x-c.x)*scale,cy+(y-c.y)*scale];
+ g.save();
+ // Draw on top of the relief map with a consistent on-screen stroke.
+ LINKS.forEach((l,e)=>{const upgraded=tradeOf(v.st).roads[e],color=upgraded?'#136b92':'#786c4c';
+  g.globalAlpha=.96;line(edgePoints(e),'#fff9e8',(upgraded?12:8)/scale);line(edgePoints(e),color,(upgraded?7:4)/scale);
+ });
+ const chosen=tr.choice,selected=chosen?.t==='road'?[chosen.e]:chosen?.r||[];
+ selected.forEach(e=>{line(edgePoints(e),'#fff3bb',13/scale);line(edgePoints(e),'#eaa020',8/scale)});
+ const actions=tr.result?tr.result.records:tr.plans||[];
+ actions.forEach((a,s)=>{
+  if(!a||!['ship','visit'].includes(a.t)||tr.result&&!a.n)return;
+  const points=travelPoints(s,a.r);if(!points.length)return;
+  g.globalAlpha=tr.result?.98:.7;
+  g.setLineDash([8/scale,6/scale]);line(points,ZC[s],3.6/scale);g.setLineDash([]);
+  if(tr.result){const u=((t/2100+s*.19)%1);const [x,y]=atProgress(points,u);spr('deco',DE['car'+(s%3)],x,y+5/scale,29/scale);const cargo=PRODUCT[a.g],img=ART.goods;if(cargo&&img){const cw=img.width/4,ch=img.height/4,ix=cargo.art%4,iy=Math.floor(cargo.art/4),w=31/scale;g.drawImage(img,ix*cw,iy*ch,cw,ch,x-w/2,y-w-9/scale,w,w)}}
+ });
+ g.globalAlpha=1;g.setTransform(d,0,0,d,0,0);
+ // Screen-space destination labels and capacity badges stay legible on tablets and phones.
+ LINKS.forEach((l,e)=>{const [x,y]=screen(atProgress(edgePoints(e),.5)),on=selected.includes(e),ok=tr.choice?.t==='road'&&validTrade(v.st,tr.s,{t:'road',e});
+  g.fillStyle=on?'#f4b53b':ok?'#248b55':'#fff9e8';g.strokeStyle=on?'#a7610f':'#5e6d66';g.lineWidth=1.5;
+  g.beginPath();g.roundRect(x-16,y-11,32,22,7);g.fill();g.stroke();
+  g.fillStyle=on?'#412b08':ok?'#fff':'#344b43';g.font='bold 12px sans-serif';g.textAlign='center';g.textBaseline='middle';
+  g.fillText(tr.result?tr.result.used[e]+'/'+tr.result.cap[e]:String(capacity(v.st,e)),x,y);
+ });
+ HUBS.forEach((_,s)=>{const [x,y]=screen(hubPoint(s)),on=s===chosen?.d,own=s===tr.s;
+  g.fillStyle=on?'#f4b53b':ZC[s];g.strokeStyle='#fff';g.lineWidth=2.5;
+  g.beginPath();g.roundRect(x-29,y-16,58,32,11);g.fill();g.stroke();g.fillStyle=on?'#412b08':'#fff';g.font='bold 14px "Noto Sans CJK KR", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ZN[s]+(own?' · 나':''),x,y);
+ });
+ g.restore();
+}
+
+/* 기존 마을 그림 위에 실제 문제의 위치를 표시하는 현장 지도. */
+const CITY_POINTS={traffic:[19.1,7.1,0],house:[17.3,1.5,0],trash:[13.6,11.8,0],air:[10.7,2.2,0]};
+const cityPoint=id=>P(...CITY_POINTS[id]);
+function cityFocus(v){
+ const ps=CITY_KEYS.map(cityPoint),f=v.free,xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const z=Math.min(1.5,(f[2]-f[0])*v.w/(x1-x0+125),(f[3]-f[1])*v.h/(y1-y0+125));
+ v.to={x:(x0+x1)/2,y:(y0+y1)/2,z:Math.max(.16,z)};v.zmin=Math.min(v.to.z,.4)*.75;
+}
+function cityMap(v,t){
+ const g=v.g,rows=v.cityProblems.rows,c=v.cam,[cx,cy]=v.ctr(),d=v.d||1,screen=([x,y])=>[cx+(x-c.x)*c.z,cy+(y-c.y)*c.z],row=id=>rows.find(r=>r.id===id)||{level:0};
+ g.save();
+ // Cars and litter are the existing generated wooden-model sprites, rather than new flat shapes.
+ const traffic=row('traffic').level,trash=row('trash').level,air=row('air').level,house=row('house').level;
+ if(traffic)for(let i=0;i<traffic*2;i++){const p=P(19.75,2.7+i*.63);spr('deco',DE['car'+i%3],p[0],p[1]+6,30)}
+ if(trash)for(let i=0;i<trash*2;i++){const p=P(12.4+(i%3)*.64,11.45+Math.floor(i/3)*.7);spr('deco',DE.trash,p[0],p[1],30+4*(i%2))}
+ if(air){const [x,y]=cityPoint('air');g.globalAlpha=.18+air*.19;g.filter='grayscale(100%) brightness(55%)';for(let i=0;i<air;i++)spr('deco',DE.cloud,x+(i-1)*52+Math.sin(t/1400+i)*10,y-17-i*12,95);g.filter='none';g.globalAlpha=1}
+ // Projects are shown as miniature objects near the corresponding problem.
+ // They are policy indicators, not additional construction plots.
+ const pol=cityOf(v.st).policies;
+ if(pol.bus||pol.transit){const [x,y]=P(19.2,8.5);spr('fac',FA.ebus,x,y+10,55)}
+ if(pol.homes||pol.housing){const [x,y]=cityPoint('house');spr('deco',DE.flag,x+35,y-4,22)}
+ if(pol.sort||pol.reuse){const [x,y]=P(12.4,11.75);spr('fac',FA.recyc,x,y+8,54)}
+ if(pol.green||pol.clean){const [x,y]=P(11.1,2.8);spr('deco',DE.t1,x,y+3,29)}
+ g.setTransform(d,0,0,d,0,0);
+ rows.forEach(r=>{
+  const [x,y]=screen(cityPoint(r.id)),on=v.cityProblems.chosen===r.id,color=['#39885b','#c7952b','#da8035','#bd5043'][r.level],R=on?22:19;
+  g.beginPath();g.arc(x,y-7,R+3,0,Math.PI*2);g.fillStyle=on?'#f8cf6a':'#fff';g.fill();
+  g.save();g.beginPath();g.arc(x,y-7,R,0,Math.PI*2);g.clip();
+  if(ART.ev){const i=EVN.indexOf(r.id),w=ART.ev.width/8;g.drawImage(ART.ev,i*w,0,w,ART.ev.height,x-R,y-7-R,R*2,R*2)}
+  else{g.fillStyle=color;g.fillRect(x-R,y-7-R,R*2,R*2)}g.restore();
+  g.beginPath();g.arc(x,y-7,R,0,Math.PI*2);g.lineWidth=3;g.strokeStyle=color;g.stroke();
+  const label=CITY_INFO[r.id].short+' '+cityStatus(r);g.font='bold 12px "Noto Sans CJK KR","Noto Sans KR",sans-serif';const w=Math.max(53,g.measureText(label).width+13);g.fillStyle=color;g.beginPath();g.roundRect(x-w/2,y+R-3,w,23,7);g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(label,x,y+R+8);
+ });
+ g.restore();
+}
+function cityMapTap(px,py){const v=vil,c=v.cam,[cx,cy]=v.ctr();let id=null,best=33;
+ for(const key of CITY_KEYS){const [X,Y]=cityPoint(key),dd=Math.hypot(cx+(X-c.x)*c.z-px,cy+(Y-c.y)*c.z-py);if(dd<best){best=dd;id=key}}
+ if(id)selectCityIssue(id);else toast('문제 그림을 눌러 살펴봐요.');
+}
+
 const B0=[-660,-250,1320,935]; /* 그림이 들어가는 범위 */
 class Village{constructor(cv){this.cv=cv;this.g=cv.getContext('2d');this.st=null;this.k=0;this.cam={x:0,y:240,z:1};this.to={x:0,y:240,z:1};this.free=[0,0,1,1];this.bake=document.createElement('canvas');this.pop=[];this.hi=-1;this.S=1.5}
  set(st,pop){this.st=st;if(pop){const n=st.blt.filter(b=>(b.y===st.y||b.uy===st.y)&&!b.x);this.pop=n.map((b,i)=>({b,t:performance.now()+350+i*650}))}this.paint()}
@@ -411,21 +895,42 @@ class Village{constructor(cv){this.cv=cv;this.g=cv.getContext('2d');this.st=null
   Z0=0;if(this.hi>=0){const q=[[0,0,9.900,9.9],[0,10,9.9,10],[10,10.9,10,9.1],[10,0,10,10]][this.hi];const a=.55+.35*Math.sin(t/330);C.globalAlpha=a;poly(this.hi===0?[P(0,0,HM[0][0]),P(9.9,0,0),P(9.9,9.9),P(0,9.9)]:[P(q[0],q[1]),P(q[0]+q[2],q[1]),P(q[0]+q[2],q[1]+q[3]),P(q[0],q[1]+q[3])],null,ZC[this.hi],5);C.globalAlpha=1}
   if(t){const T=t/1000;[[10.6,0,.35],[14,1,.27],[18,2,.31]].slice(0,this.st.y>4?3:1).forEach(([q,k,v],i)=>{const u=(T*v+q)%9.4;put1('car'+k,19.75,u+.5,25)});if(!this.st.blt.some(b=>b.s===2&&b.p===7&&!b.x))put1('boat',18.6+Math.sin(T/5)*.8,18.8+Math.cos(T/6)*.5,40);
    [[0,0],[1,2.1],[2,4]].forEach(([i,o2])=>{const X=-200+((T*22+i*160)%700),Y=60+Math.sin(T+o2)*16+i*40;spr('deco',DE.gull,X,Y+10,26)})}
+  if(this.plans){for(const b of this.plans){g.save();g.globalAlpha=.47;this.sp(b);g.restore()}}
+  if(this.placement){const a=this.placement,s=a.s;
+   for(let p=0;p<LOTS[s].length;p++){const on=a.p===p,ok=siteStatus(this.st,s,a.f,p).ok,cs=lotCorners(s,p);
+    poly(cs,ok?(on?'rgba(255,211,91,.65)':'rgba(255,255,255,.23)'):'rgba(63,72,79,.20)',on?'#eaa221':ok?'#16874b':'#78848a',(on?3.5:2.0)/c.z)}
+   if(Number.isInteger(a.p)&&siteStatus(this.st,s,a.f,a.p).ok){g.save();g.globalAlpha=.70;this.sp({s,p:a.p,f:baseOf(a.f),u:a.f.includes('_')?a.f.split('_')[1]:null});g.restore()}
+   // Draw screen-space pin targets, ensuring touch targets remain clear while zoomed out.
+   for(let p=0;p<LOTS[s].length;p++){const on=a.p===p,ok=siteStatus(this.st,s,a.f,p).ok,[X,Y]=lotPoint(s,p),r=on?17:14;
+    g.save();g.setTransform(d,0,0,d,0,0);const xx=cx+(X-c.x)*c.z,yy=cy+(Y-c.y)*c.z;
+    g.beginPath();g.arc(xx,yy,r,0,Math.PI*2);g.fillStyle=on?'#f0ae25':ok?'#196f44':'#58666a';g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke();
+    g.fillStyle='#fff';g.font='bold 15px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(p+1),xx,yy);g.restore()}
+  }
+  if(this.transport)tradeMap(this,t);
+  if(this.cityProblems)cityMap(this,t);
   if(this.pop.length){const now=performance.now();let end=true;[...this.pop].sort((a,b)=>a.b.s-b.b.s).forEach(q=>{const u=(now-q.t)/600;if(u<0){end=false;return}if(u<1)end=false;const p=PL[q.b.s][q.b.p],e=u>=1?1:1-Math.pow(1-u,3)+Math.sin(u*Math.PI)*.18,o3=P(p[0]+1,p[1]+1,q.b.s===0?HM[Math.round(p[0])+1][Math.round(p[1])+1]:0);g.save();g.translate(o3[0],o3[1]);g.scale(e,e);g.translate(-o3[0],-o3[1]);C=g;this.sp(q.b);g.restore();
     if(u>0&&u<1.4){const r=u*70;g.strokeStyle=`rgba(255,255,255,${Math.max(0,1-u/1.4)})`;g.lineWidth=4;g.beginPath();g.ellipse(o3[0],o3[1],r,r/2,0,0,7);g.stroke()}if(u>0&&!q.d){q.d=1;this.onpop&&this.onpop(q.b)}});if(end){this.pop=[];this.paint()}}}
  loop(){const f=t=>{if(this.dead)return;if(t-(this.lt||0)>38){this.lt=t;this.draw(t)}requestAnimationFrame(f)};requestAnimationFrame(f)}
  pick(px,py){const [cx,cy]=this.ctr(),X=(px-cx)/this.cam.z+this.cam.x,Y=(py-cy)/this.cam.z+this.cam.y;return zoneAt((X/TW+Y/TH)/2,(Y/TH-X/TW)/2)}
+ pickLot(px,py){if(!this.placement)return null;const a=this.placement,[cx,cy]=this.ctr(),c=this.cam;
+  let best=null,dist=27;for(let p=0;p<LOTS[a.s].length;p++){const [X,Y]=lotPoint(a.s,p),dd=Math.hypot(cx+(X-c.x)*c.z-px,cy+(Y-c.y)*c.z-py);if(dd<dist){dist=dd;best=p}}return best}
+ focusTransport(){const ps=HUBS.map((_,s)=>hubPoint(s)),f=this.free,xs=ps.map(a=>a[0]),ys=ps.map(a=>a[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const z=Math.min(1.25,(f[2]-f[0])*this.w/(x1-x0+130),(f[3]-f[1])*this.h/(y1-y0+110));this.to={x:(x0+x1)/2,y:(y0+y1)/2,z:Math.max(.17,z)};this.zmin=this.fitz((f[2]-f[0])*this.w,(f[3]-f[1])*this.h)*.8}
+ focusLots(s){const pts=PL[s].flatMap((_,p)=>lotCorners(s,p)),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),f=this.free;
+  const z=Math.min(1.55,(f[2]-f[0])*this.w/(x1-x0+85),(f[3]-f[1])*this.h/(y1-y0+90));
+  this.to={x:(x0+x1)/2,y:(y0+y1)/2-20,z:Math.max(.18,z)}}
  drag(){const pt=new Map(),cv=this.cv;let l=null,mv=0;cv.style.touchAction='none';const info=()=>{const a=[...pt.values()];return a.length>1?{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}:{x:a[0].x,y:a[0].y,d:0}};
   cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,{x:e.clientX,y:e.clientY});l=info();mv=0};
   cv.onpointermove=e=>{if(!pt.has(e.pointerId))return;pt.set(e.pointerId,{x:e.clientX,y:e.clientY});const n=info();if(!l||!!l.d!==!!n.d){l=n;return}const o=this.to;mv+=Math.abs(n.x-l.x)+Math.abs(n.y-l.y);if(n.d&&l.d)this.zoom(n.d/l.d);o.x=Math.max(-560,Math.min(560,o.x-(n.x-l.x)/o.z));o.y=Math.max(-60,Math.min(620,o.y-(n.y-l.y)/o.z));this.snap();l=n};
-  cv.onpointerup=cv.onpointercancel=e=>{pt.delete(e.pointerId);l=pt.size?info():null;if(mv<8&&!pt.size&&this.ontap&&e.type==='pointerup'){const r=cv.getBoundingClientRect();this.ontap(this.pick(e.clientX-r.left,e.clientY-r.top))}};
+  cv.onpointerup=cv.onpointercancel=e=>{pt.delete(e.pointerId);l=pt.size?info():null;if(mv<8&&!pt.size&&this.ontap&&e.type==='pointerup'){const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;this.ontap(this.pick(px,py),px,py)}};
   cv.onwheel=e=>{e.preventDefault();this.zoom(e.deltaY<0?1.12:.89)}}
  zoom(k){this.to.z=Math.max(this.zmin||.2,Math.min((this.zmin||.4)*5,this.to.z*k))}
 }
 /* ===== 접속 ===== */
 const CFG={url:'https://class-games-f8f6f-default-rtdb.asia-southeast1.firebasedatabase.app',room:'rooms/sandeul/'+(window.__baeumClass||'4303')};
 const PRE=!!window.PREVIEW,$=q=>document.querySelector(q),app=$('#app');
-const LS={g(k){try{return JSON.parse(localStorage.getItem('sandeul.'+k))}catch(e){return null}},s(k,v){try{localStorage.setItem('sandeul.'+k,JSON.stringify(v))}catch(e){}}};
+let quickCity=false;const quickKey=k=>quickCity&&['solo','solos'].includes(k)?'citytrial.'+k:k;
+const LS={g(k){k=quickKey(k);try{return JSON.parse(localStorage.getItem('sandeul.'+k))}catch(e){return null}},s(k,v){k=quickKey(k);try{localStorage.setItem('sandeul.'+k,JSON.stringify(v))}catch(e){}}};
 const get=(o,p)=>p.split('/').filter(Boolean).reduce((a,k)=>a==null?a:a[k],o);
 class Local{constructor(){this.t=LS.g('solo')||{};this.l=[];this.off=0;this.ok=true}
  on(p,f){this.l.push([p,f]);f(get(this.t,p)??null)}
@@ -445,22 +950,25 @@ const js=v=>{try{return typeof v==='string'?JSON.parse(v):v}catch(e){return null
 const now=()=>{const t=Date.now()+(db?db.off:0);return(ctl.pa||t)-(ctl.ps||0)};
 const readG=v=>{v=v||{};const st=js(v.st),on=v.on||{},ip=v.in||{};const st1=st&&st.ver===2?st:null;return{st:st1,on,hum:[0,1,2,3].map(s=>!!on[s]),inp:[0,1,2,3].map(s=>{const q=js(ip[s]);return q&&st1&&q.g===st1.id&&q.y===st1.y?q:null})}};
 /* ===== 진행 ===== */
-const TM={pick:85,talk:60,show:22,meet:60,mres:14};
+const TM={pick:85,talk:60,show:22,trade:40,tres:16,meet:60,mres:14};
 const endOf=st=>st.end+((ctl.x||0)-(st.x0||0));
-const picksOf=(st,hum,inp)=>[0,1,2,3].map(s=>{const q=inp[s];if(q&&q.f!==undefined)return q.f===0?null:q.f;return hum[s]?null:botPick(st,s)});
+const picksOf=(st,hum,inp)=>[0,1,2,3].map(s=>{const q=inp[s];if(q&&q.f!==undefined)return q.f&&F[q.f]&&(!st.placementVersion||!hum[s]||Number.isInteger(q.p))&&resolvedSite(st,s,q.f,q.p)!==null?q.f:null;return hum[s]?null:botPick(st,s)});
+const plotsOf=(st,inp,p)=>p.map((f,s)=>f?resolvedSite(st,s,f,inp[s]?.f===f?inp[s]?.p:null):null);
 const okOf=(st,hum,inp,s)=>inp[s]&&inp[s].a!=null?!!inp[s].ok:hum[s]?false:rnd(st.seed+st.y*17+s*5)()<.6;
-const sigOf=p=>p.map(f=>f||'-').join();
-const go=(ns,ph,t)=>{ns.ph=ph;ns.end=t+Math.round(TM[ph]*1000*(ctl.sp||1));ns.x0=ctl.x||0;ns.n++;return ns};
+const sigOf=(p,positions)=>p.map((f,s)=>f?f+'@'+positions[s]:'-').join();
+const go=(ns,ph,t)=>{ns.ph=ph;ns.end=t+Math.round((cityEnabled(ns)&&ph==='meet'?95:TM[ph])*1000*(ctl.sp||1));ns.x0=ctl.x||0;ns.n++;return ns};
 function advance(st,hum,inp,t){if(!hum.some(Boolean))return null;const ns=JSON.parse(JSON.stringify(st)),over=t>=endOf(st)&&!solo;
  if(st.ph==='lobby')return!solo&&(ctl.go||0)>(st.t0||0)?go(ns,'pick',t):null;
  if(st.ph==='pick'){if(!over&&!hum.every((h,s)=>!h||(inp[s]&&inp[s].r!=null)))return null;ns.okc=[0,1,2,3].map(s=>okOf(st,hum,inp,s)?1:0);ns.money+=ns.okc.reduce((a,b)=>a+b,0);ns.rq=[0,1,2,3].map(s=>{const o=rqOf(st,s).slice(2);let c=inp[s]&&inp[s].r!=null?inp[s].r:null;if(c==null&&!hum[s]){const w=x=>x[1].reduce((a,z,i)=>a+z*(100-st.v[i]),0);c=w(o[0])>w(o[1])?0:1}if(c!=null)ns.v=add(ns.v,o[c][1]);return c});return go(ns,'talk',t)}
- if(st.ph==='talk'){let p=picksOf(st,hum,inp);const sg=sigOf(p),fit=cost(p)<=st.money,yes=hum.filter((h,s)=>h&&inp[s]&&inp[s].yes===sg).length,n=hum.filter(Boolean).length;
-  if(fit&&yes===n)return go(build(ns,p,'all'),'show',t);if(!over)return null;const cut=[];
+ if(st.ph==='talk'){let p=picksOf(st,hum,inp);const positions=plotsOf(st,inp,p),sg=sigOf(p,positions),fit=cost(p)<=st.money,yes=hum.filter((h,s)=>h&&inp[s]&&inp[s].yes===sg).length,n=hum.filter(Boolean).length;
+  if(fit&&yes===n)return go(build(ns,p,'all',positions),'show',t);if(!over)return null;const cut=[];
   const drop=k=>{let m=-1;p.forEach((f,i)=>{if(f&&(m<0||k(f)>k(p[m])))m=i});if(m>=0){cut.push(p[m]);p[m]=null}};
-  while(cost(p)>st.money)drop(f=>F[f][1]);if(!cut.length&&yes*2<n)drop(f=>-F[f][2][0]*10+F[f][1]);const r=build(ns,p,'most');r.res.cut=cut;return go(r,'show',t)}
- if(st.ph==='show'){if(!over&&!hum.every((h,s)=>!h||(inp[s]&&inp[s].nx)))return null;return go(ns,'meet',t)}
- if(st.ph==='meet'){const V=hum.map((h,s)=>h&&inp[s]&&inp[s].vt!=null?inp[s].vt:null).filter(x=>x!=null),n=hum.filter(Boolean).length,all=V.length===n&&n>0,same=all&&V.every(x=>x===V[0]),mj=all&&hum.every((h,s)=>!h||inp[s].mj);
-  if(!same&&!mj&&!over)return null;const c=[0,1,2].map(o=>V.filter(x=>x===o).length),m=Math.max(...c),tie=[0,1,2].filter(o=>c[o]===m),o=tie[rnd(st.seed+st.y*7)()*tie.length|0];return go(decide(ns,o,!V.length?'none':same?'all':tie.length>1?'tie':'most'),'mres',t)}
+  while(cost(p)>st.money)drop(f=>F[f][1]);if(!cut.length&&yes*2<n)drop(f=>-F[f][2][0]*10+F[f][1]);const r=build(ns,p,'most',positions);r.res.cut=cut;return go(r,'show',t)}
+ if(st.ph==='show'){if(!over&&!hum.every((h,s)=>!h||(inp[s]&&inp[s].nx)))return null;produce(ns);return go(ns,'trade',t)}
+ if(st.ph==='trade'){if(!over&&!hum.every((h,s)=>!h||validTrade(st,s,inp[s]?.tx)))return null;return go(settleTrade(ns,tradePlans(st,hum,inp)),'tres',t)}
+ if(st.ph==='tres'){if(!over&&!hum.every((h,s)=>!h||inp[s]?.trdone))return null;return go(ns,'meet',t)}
+ if(st.ph==='meet'){const V=hum.map((h,s)=>h&&inp[s]&&councilAffordable(st,inp[s].vt)?inp[s].vt:null).filter(x=>x!=null),n=hum.filter(Boolean).length,all=V.length===n&&n>0,same=all&&V.every(x=>x===V[0]),mj=all&&hum.every((h,s)=>!h||inp[s].mj);
+  if(!same&&!mj&&!over)return null;const opts=councilOptions(st),eligible=opts.map((_,k)=>k).filter(k=>councilAffordable(st,k)),c=eligible.map(o=>V.filter(x=>x===o).length),m=Math.max(...c),tie=eligible.filter((o,k)=>c[k]===m),o=!V.length?opts.length-1:tie[rnd(st.seed+st.y*7)()*tie.length|0];return go(decide(ns,o,!V.length?'none':same?'all':tie.length>1?'tie':'most'),'mres',t)}
  if(st.ph==='mres'){if(!over&&!hum.every((h,s)=>!h||(inp[s]&&inp[s].nx2)))return null;if(st.y>=YRS){ns.ph='end';ns.n++;return ns}ns.y++;ns.res=null;return go(ns,'pick',t)}
  return null}
 /* ===== 소리 ===== */
@@ -490,26 +998,26 @@ const who=(s)=>s===me.s?'나':G.hum[s]?'친구':'컴퓨터';
 /* ===== 첫 화면 ===== */
 function demo(){const st=newGame(21);st.y=8;st.v=[84,80,82];[['carem','ranch','rest','cable','wind','arbor','terr','herb'],['rice','orch','pond','fest','vinyl','smart','eco','local'],['port','smus','fish','laver','bridge','light','owind','mud'],['mkt','school','hosp','park','subway','regen','recyc','dept']].forEach((a,s)=>a.forEach((f,p)=>st.blt.push({f,s,p,y:1})));st.z=[4,2,1,3];return st}
 function newVil(st){if(vil)vil.dead=true;vil=new Village($('#map'));vil.S=Math.max(1,Math.min(1.8,Math.max(innerWidth/1330,.8)*(devicePixelRatio||1)));vil.set(st)}
-function title(){leave();mode='title';const sv=LS.g('me'),so=LS.g('solo');app.innerHTML=`<canvas id="map" class="off"></canvas><div id="cover"></div><div id="title"><h1><span>산</span><span>들</span><span>바다</span> 마을 만들기</h1><p>작은 마을에서 도시까지, 넷이 함께 가꿔요</p></div><div class="dock" id="dock">
+function title(){leave();quickCity=false;mode='title';const sv=LS.g('me'),so=LS.g('solo');app.innerHTML=`<canvas id="map" class="off"></canvas><div id="cover"></div><div id="title"><h1><span>산</span><span>들</span><span>바다</span> 마을 만들기</h1><p>작은 마을에서 도시까지, 넷이 함께 가꿔요</p></div><div class="dock" id="dock">
  ${PRE?'<p>여기는 미리 보기라 혼자 해 보기만 돼요. 모둠 접속과 선생님 화면은 배움 놀이터에 올리면 열려요.</p>':(sv?`<button class="btn" data-a="again">${sv.g}모둠 ${ZN[sv.s]} 담당으로 이어서 하기</button>`:'')+`<button class="btn ${sv?'w':''}" data-a="join">모둠으로 들어가기</button>`}
- <div class="row"><button class="btn w" data-a="solo">${so?'혼자 하기 이어서':'혼자 해 보기'}</button>${so?'<button class="btn w" data-a="solonew">혼자 하기 처음부터</button>':''}${PRE?'':'<button class="btn w" data-a="teacher">선생님</button>'}</div></div>`;
+ <div class="row"><button class="btn w" data-a="solo">${so?'혼자 하기 이어서':'혼자 해 보기'}</button>${so?'<button class="btn w" data-a="solonew">혼자 하기 처음부터</button>':''}${PRE?'':'<button class="btn w" data-a="teacher">선생님</button>'}</div>${PRE?'<button class="btn city-trial" data-a="city-trial">'+(LS.g('citytrial.solo')?'도시 문제 체험 이어서':'5년째 도시 문제 바로 체험')+'</button>'+(LS.g('citytrial.solo')?'<button class="btn w" data-a="city-trial-new">도시 체험 처음부터</button>':''):''}</div>`;
  newVil(demo());const f=()=>{vil.size();vil.free=innerWidth>innerHeight?[.02,.1,.98,.98]:[0,.16,1,.72];vil.home();vil.snap()};f();window.onresize=f;vil.loop()}
 function seatPick(isSolo){mode='seat';$('#cover').remove();$('#map').classList.remove('off');vil.size();vil.home();vil.snap();let g=isSolo?1:0,s=null,all={};if(!isSolo){db=new Fire();solo=false;db.on('g',v=>{all=v||{};dr()});setTimeout(()=>{if(mode==='seat'&&db&&!db.ok&&!solo)toast('인터넷 연결을 확인하고 있어요. 계속 안 되면 선생님께 알려 주세요.')},7000)}
  const JOB=['숲과 산을 맡아요','논밭과 강을 맡아요','갯벌과 바다를 맡아요','사람이 모이는 곳을 맡아요'];
  function dr(){if(mode!=='seat')return;const o=g&&!isSolo?readG(all[g]).on:{};$('#dock').innerHTML=`${isSolo?'':`<p class="big">몇 모둠인가요?</p><div class="nums">${[1,2,3,4,5,6].map(i=>`<button class="${g===i?'on':''}" data-g="${i}">${i}</button>`).join('')}</div>`}${g?`<p class="big">어느 지역을 맡을까요?</p><div class="zones">${ZN.map((n,i)=>`<button class="${s===i?'on':''}" data-s="${i}" style="--z:${ZC[i]}">${ic(5+i)}<b>${n}</b><small>${o[i]&&o[i]!==myId?'친구가 앉아 있어요':JOB[i]}</small></button>`).join('')}</div>`:''}<div class="row"><button class="btn w" data-a="title">뒤로</button><button class="btn" data-a="enter" ${s==null?'disabled':''}>들어가기</button></div>`}
  $('#dock').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){g=+b.dataset.g;s=null;beep('tap');dr()}else if(b.dataset.s){s=+b.dataset.s;beep('tap');vil.hi=s;dr()}else if(b.dataset.a==='enter'){e.stopPropagation();const o=g&&!isSolo?readG(all[g]).on:{},f=()=>{if(db)db.stop();enter(g,s,isSolo)};o[s]&&o[s]!==myId?ask(`${ZN[s]} 담당 자리에는 친구가 앉아 있어요. 정말 내 자리인가요?`,'내 자리예요',f):f()}};dr()}
-function leave(){if(db)db.stop();db=null;solo=false;ctl={};G={};loc={};last={};clearInterval(leave.t);window.onresize=null;$('#veil').hidden=true;if(vil)vil.dead=true}
+function leave(){document.body.classList.remove('placing','transporting','citying');if(db)db.stop();db=null;solo=false;ctl={};G={};loc={};last={};clearInterval(leave.t);window.onresize=null;$('#veil').hidden=true;if(vil)vil.dead=true}
 /* ===== 놀이 화면 ===== */
-function enter(g,s,isSolo){leave();mode='play';me={g,s};solo=!!isSolo;app.innerHTML=`<canvas id="map"></canvas><div id="top"><div class="pill" id="yr"></div><div class="pill" id="money"></div><div class="pill" id="clock" hidden></div><div class="pill" id="pop"></div><button class="pill" data-a="snd" id="snd"></button><div class="pill warn" id="net" hidden>다시 연결하는 중</div></div><div id="gauge"></div><div id="zoom"><button data-a="zin" aria-label="크게">+</button><button data-a="zout" aria-label="작게">−</button><button data-a="zhome">전체</button></div><section id="panel" style="--z:${ZC[s]}"><header><p></p><h2></h2></header><div id="body"></div><div id="foot"></div></section>`;
- newVil(newGame(1));vil.drag();vil.ontap=z=>{if(z<0||!G.st)return;const l=G.st.blt.filter(b=>b.s===z&&!b.x).map(b=>F[b.u?b.f+'_'+b.u:b.f][0]);toast(`${ZN[z]}: ${l.length?l.join(', '):'아직 지은 시설이 없어요'}`)};vil.onpop=()=>beep('build');$('#snd').textContent=SNDN[snd];
+function enter(g,s,isSolo){leave();mode='play';me={g,s};solo=!!isSolo;app.innerHTML=`<canvas id="map"></canvas><div id="top"><div class="pill" id="yr"></div><div class="pill" id="money"></div><div class="pill" id="clock" hidden></div><div class="pill" id="pop"></div><button class="pill" data-a="snd" id="snd"></button><div class="pill warn" id="net" hidden>다시 연결하는 중</div></div><div id="gauge"></div><div id="placement-tip" hidden></div><div id="zoom"><button data-a="zin" aria-label="크게">+</button><button data-a="zout" aria-label="작게">−</button><button data-a="zhome">전체</button></div><section id="panel" style="--z:${ZC[s]}"><header><p></p><h2></h2></header><div id="body"></div><div id="foot"></div></section>`;
+ newVil(newGame(1));vil.drag();vil.ontap=(z,px,py)=>{if(!G.st)return;if(G.st.ph==='trade'){tradeTap(px,py);return}if(G.st.ph==='meet'&&cityEnabled(G.st)){cityMapTap(px,py);return}if(vil.placement){const p=vil.pickLot(px,py);if(p!==null){chooseLot(p);return}toast('지도 위 번호가 있는 부지를 눌러요.');return}if(z<0)return;const l=G.st.blt.filter(b=>b.s===z&&!b.x).map(b=>F[b.u?b.f+'_'+b.u:b.f][0]);toast(`${ZN[z]}: ${l.length?l.join(', '):'아직 지은 시설이 없어요'}`)};vil.onpop=()=>beep('build');$('#snd').textContent=SNDN[snd];
  const p='g/'+g;if(solo){db=new Local();db.set(p+'/on',{[s]:myId});LS.s('solos',s)}else{db=new Fire();LS.s('me',me);db.on('ctl',v=>{ctl=v||{};draw()});db.seat(p+'/on/'+s,myId)}
  db.on(p,v=>{G=readG(v);if(!G.st){if(solo||db.ok)mk();return}draw()});
  fit();vil.snap();window.onresize=fit;vil.loop();leave.t=setInterval(tick,350)}
 const mk=()=>db.tx(`g/${me.g}/st`,c=>{if(c)return undefined;const n=newGame(Math.random()*1e9|0);n.t0=now();return JSON.stringify(n)});
-function fit(){vil.size();const r=$('#panel').getBoundingClientRect(),pt=innerWidth<=innerHeight,w=innerWidth,h=innerHeight,gt=$('#gauge').getBoundingClientRect().bottom||60;vil.free=pt?[0,Math.min(.3,gt/h),1,r.top/h]:[0,Math.min(.22,gt/h*.8),r.left/w,1];vil.home()}
+function fit(){vil.size();const r=$('#panel').getBoundingClientRect(),pt=innerWidth<=innerHeight,w=innerWidth,h=innerHeight,gt=(document.body.classList.contains('placing')||document.body.classList.contains('transporting')||document.body.classList.contains('citying'))&&pt?($('#top').getBoundingClientRect().bottom||60):($('#gauge').getBoundingClientRect().bottom||60);vil.free=pt?[0,Math.min(.30,gt/h),1,Math.max(.32,r.top/h-.035)]:[0,Math.min(.22,gt/h*.8),r.left/w,1];if(vil.placement)vil.focusLots(vil.placement.s);else if(vil.transport)vil.focusTransport();else if(vil.cityProblems)cityFocus(vil);else vil.home()}
 let due=0;
 function tick(){if(mode!=='play')return;if(!G.st){if(db.ok)mk();return}const st=G.st,t=now(),c=$('#clock');if(!solo&&db.ok&&!G.on[me.s])db.hold();
- const l=Math.max(0,Math.ceil((endOf(st)-t)/1000)),run=!solo&&TM[st.ph];c.hidden=!run;if(run){c.textContent=`${l/60|0}:${String(l%60).padStart(2,'0')}`;const hot=l<=10;if(hot&&l>0&&l!==tick.l&&!['show','mres'].includes(st.ph)&&!ctl.pa)beep('hurry');tick.l=l;c.classList.toggle('hot',hot)}
+ const l=Math.max(0,Math.ceil((endOf(st)-t)/1000)),run=!solo&&TM[st.ph];c.hidden=!run;if(run){c.textContent=`${l/60|0}:${String(l%60).padStart(2,'0')}`;const hot=l<=10;if(hot&&l>0&&l!==tick.l&&!['show','tres','mres'].includes(st.ph)&&!ctl.pa)beep('hurry');tick.l=l;c.classList.toggle('hot',hot)}
  $('#veil').hidden=!ctl.pa;if(ctl.pa){$('#veil').innerHTML='<div><p class="huge">선생님을 봐 주세요</p><p>마을 가꾸기를 잠시 멈췄어요.</p></div>';return}
  if(!db.ok)return;const ns=advance(st,G.hum,G.inp,t);if(!ns){due=0;return}
  const rank=[0,1,2,3].filter(s=>G.hum[s]).indexOf(me.s);if(!due)due=Date.now();if(Date.now()-due<Math.max(0,rank)*1600)return;due=Date.now()+900;
@@ -518,50 +1026,313 @@ const mine=()=>G.inp[me.s]||{};
 const send=(o,s=me.s)=>{const st=G.st;db.set(`g/${me.g}/in/${s}`,JSON.stringify({...(G.inp[s]||{}),g:st.id,y:st.y,...o}))};
 const plan=(st,p)=>{const x=JSON.parse(JSON.stringify(st));p.forEach((f,s)=>{if(f){x.z[s]+=F[f][2][0];x.blt.push({f,s,y:st.y})}});return x};
 const fcast=(st,p)=>{const e=evOf(st),L=[];if(e){const ok=safe(plan(st,p||[]),e);L.push(`<div class="ev wp ${p?(ok?'good':'bad'):''}">${evp(e)}<b>올해 소식: ${EV[e].t}</b>${p?'':`<span>${EV[e].fc}</span>`}${p?`<strong>${ok?'이대로 지으면 괜찮아요.':'이대로는 막기 어려워요.'}</strong>`:''}</div>`)}
- st.prob.forEach(q=>{const ok=p&&safe(plan(st,p),q);L.push(`<div class="ev wp ${ok?'good':'bad'}">${evp(q)}<b>아직 남은 ${EV[q].t}</b><span>${ok?'이번에 해결할 수 있어요!':`${jo(EV[q].todo,'이','가')} 필요해요. 풀지 못하면 해마다 점수가 줄어요.`}</span></div>`)});return L.join('')};
+ st.prob.forEach(q=>{const ok=p&&safe(plan(st,p),q);L.push(`<div class="ev wp ${ok?'good':'bad'}">${evp(q)}<b>아직 남은 ${EV[q].t}</b><span>${ok?'이번에 해결할 수 있어요!':`${jo(EV[q].todo,'이','가')} 필요해요. 풀지 못하면 해마다 점수가 줄어요.`}</span></div>`)});return cityForecast(st,p)+L.join('')};
 const card=(f,o={})=>{const a=F[f];return`<button class="fc ${o.on?'on':''}" data-f="${f}" ${o.dis?'disabled':''}>${pic(f)}<span class="ft"><b>${a[0]}</b>${coin(a[1])}</span>${eff(a[2])}<small><span>좋은 점: ${a[5]}</span><span>걱정: ${a[6]}</span></small></button>`};
 const seats=st=>`<div class="seats">${ZN.map((z,s)=>{const d=!G.hum[s]||(G.inp[s]&&(st.ph==='meet'?G.inp[s].vt!=null:G.inp[s].r!=null));return`<div style="--z:${ZC[s]}" class="${d?'ok':''}">${ic(5+s)}<b>${z}</b><span>${who(s)}</span><small>${d?'준비됨':'하는 중'}</small></div>`}).join('')}</div>`;
 const qv=(st,s)=>{const i=quizOf(st,s),q=Q[i];return{i,q:q[1],o:shuf(q[2].map((t,k)=>({t,k})),rnd(st.seed+st.y*3+s)),ex:q[3]}};
-const chooser=(st,s)=>{const L=offers(st,s),c=f=>card(f,{on:loc.f===f,dis:F[f][1]>st.money}),u=L.filter(f=>f.includes('_'));return`${L.length>u.length?`<div class="cards">${L.filter(f=>!f.includes('_')).map(c).join('')}</div>`:''}${u.length?`<h3>새로 짓지 않고 지은 시설 키우기</h3><div class="cards">${u.map(c).join('')}</div>`:''}<button class="rest ${loc.f===0?'on':''}" data-f="0">올해는 짓지 않고 돈 아끼기</button>`};
+const choosing=st=>st.ph==='pick'&&(mine().f===undefined||loc.re)||st.ph==='talk'&&loc.ed!=null;
+const currentZone=()=>loc.ed!=null?loc.ed:me.s;
+const placeReady=(st,s)=>loc.f===0||!!loc.f&&Number.isInteger(loc.p)&&siteStatus(st,s,loc.f,loc.p).ok&&F[loc.f][1]<=planFunds(st);
+function chooseLot(p){
+ const st=G.st;if(!st||!choosing(st)||!loc.f)return;
+ const s=currentZone(),a=siteStatus(st,s,loc.f,p);
+ if(!a.ok){toast(a.reason);return}loc.p=p;beep('tap');draw();
+}
+function selectFacility(f){
+ const st=G.st;if(!st||!choosing(st))return;
+ const s=currentZone();if(f!==0&&(!offers(st,s).includes(f)||F[f][1]>planFunds(st)))return;
+ if(loc.f!==f){loc.f=f;loc.p=isFixed(f)?fixedSite(st,s,f):null}
+ beep('tap');draw();if(f){vil.focusLots(s);const b=$('.lot-panel');if(b)b.scrollIntoView({block:'nearest',behavior:'smooth'})}
+}
+function lotPanel(st,s){
+ if(!loc.f)return '';
+ const picked=Number.isInteger(loc.p),info=picked?siteStatus(st,s,loc.f,loc.p):null;
+ return `<div class="lot-panel"><strong>${F[loc.f][0]} · 설치할 곳</strong><p class="lot-choice ${picked?'':'waiting'}">${picked?`✓ ${loc.p+1}번 · ${lotName(s,loc.p)}`:'지도에서 초록색 번호를 눌러요.'}</p>
+ <div class="lot-list">${LOTS[s].map((l,p)=>{const a=siteStatus(st,s,loc.f,p),on=loc.p===p;return `<button type="button" class="lot ${a.ok?'ok':''} ${on?'on':''}" data-lot="${p}" aria-pressed="${on}" title="${a.reason}"><b>${p+1}${on?' ✓':a.ok?'':' ×'}</b><span>${l[1]}</span></button>`}).join('')}</div>
+ <p>${info?info.reason:'회색 번호는 이미 지었거나 시설에 맞지 않는 곳이에요.'}</p></div>`;
+}
+const chooser=(st,s)=>{const L=offers(st,s),c=f=>card(f,{on:loc.f===f,dis:F[f][1]>planFunds(st)}),u=L.filter(f=>f.includes('_'));return`${st.ph==='pick'?'<div class="finance-note">마을 돈 '+coin(st.money)+' · 문제로 최대 '+coin(4)+' 추가 가능</div>':''}${lotPanel(st,s)}${L.length>u.length?`<div class="cards">${L.filter(f=>!f.includes('_')).map(c).join('')}</div>`:''}${u.length?`<h3>새로 짓지 않고 지은 시설 키우기</h3><div class="cards">${u.map(c).join('')}</div>`:''}<button class="rest ${loc.f===0?'on':''}" data-f="0">올해는 짓지 않고 돈 아끼기</button>`};
+const goodsIcon=(id,extra='')=>{const g=PRODUCT[id];return g?'<i class="cargo-icon '+extra+'" style="--gx:'+(g.art%4)+';--gy:'+Math.floor(g.art/4)+'" role="img" aria-label="'+g.name+'"></i>':''};
+const firstGood=(st,s)=>goodsFor(s).find(g=>itemStock(st,g.id)>0)?.id;
+const tradeDraft=()=>loc.tx||{t:'ship',g:null};
+const tradeChoice=st=>validTrade(st,me.s,mine().tx)&&!loc.txEdit?mine().tx:tradeDraft();
+const canTradeEdit=()=>G.st?.ph==='trade'&&(!validTrade(G.st,me.s,mine().tx)||loc.txEdit);
+function changeTradeType(t){if(!canTradeEdit())return;loc.tx=t==='ship'?{t,g:null}:{t};loc.cargoOpen=false;loc.top=1;beep('tap');draw()}
+function selectTradeGood(id){
+ if(!canTradeEdit()||tradeDraft().t!=='ship'||PRODUCT[id]?.s!==me.s||!itemStock(G.st,id))return;
+ const a=tradeDraft(),st=G.st,s=me.s;
+ if(!Number.isInteger(a.d)||!demand(st,s,a.d,id))return;
+ const r=a.r||bestRoute(st,s,a.d),q=shipmentMax(st,s,a.d,id,r);
+ if(!q)return;
+ loc.tx={t:'ship',g:id,d:a.d,r,q};loc.cargoOpen=false;loc.top=1;
+ beep('tap');draw();
+}
+function selectTradeDest(d){
+ if(!canTradeEdit()||!Number.isInteger(d)||d<0||d>3||d===me.s)return;
+ const st=G.st,s=me.s,a=tradeDraft();
+ if(a.t==='road'){const e=LINKS.findIndex(l=>l.a===s&&l.b===d||l.b===s&&l.a===d);if(e>=0)selectTradeRoad(e);else toast('우리 지역과 바로 이어진 길을 골라요.');return}
+ if(a.t==='visit'&&!servicesAt(st,d).length){toast('아직 이용할 시설이 없어요.');return}
+ const r=bestRoute(st,s,d);
+ if(a.t==='ship'){
+  // A destination is a valid draft even before selecting a product.
+  const q=a.g?shipmentMax(st,s,d,a.g,r):0;
+  loc.tx=q?{t:'ship',d,r,g:a.g,q}:{t:'ship',d,r,g:null};
+  loc.cargoOpen=false;
+ }else loc.tx={t:'visit',d,r,f:servicesAt(st,d)[0]};
+ loc.top=1;beep('tap');draw();
+}
+function selectTradeRoad(e){
+ if(!canTradeEdit()||tradeDraft().t!=='road')return;
+ if(!validTrade(G.st,me.s,{t:'road',e})){toast('예산과 정비하지 않은 연결 길을 확인해요.');return}
+ loc.tx={t:'road',e};beep('tap');draw();
+}
+function selectTradeRoute(i){
+ if(!canTradeEdit())return;const a=tradeDraft(),r=routesBetween(me.s,a.d)[i];if(!r)return;
+ loc.tx={...a,r,...(a.t==='ship'&&a.g?{q:Math.min(a.q,routeCap(G.st,r))}:{})};beep('tap');draw();
+}
+function tradeTap(px,py){
+ if(!canTradeEdit())return;const c=vil.cam,[cx,cy]=vil.ctr(),dist=([x,y])=>Math.hypot(cx+(x-c.x)*c.z-px,cy+(y-c.y)*c.z-py);
+ let best=-1,dd=32;HUBS.forEach((_,s)=>{if(s===me.s)return;const r=dist(hubPoint(s));if(r<dd){dd=r;best=s}});
+ if(best>=0){selectTradeDest(best);return}
+ if(tradeDraft().t==='road'){let edge=-1,md=25;LINKS.forEach((_,e)=>{const r=dist(atProgress(edgePoints(e),.5));if(r<md){md=r;edge=e}});if(edge>=0){selectTradeRoad(edge);return}}
+ toast(tradeDraft().t==='road'?'지도에서 연결된 길의 숫자를 눌러요.':'지도 위 지역 이름을 눌러요.');
+}
+function tradeLabel(s,a){
+ if(!a)return '계획 중';if(a.t==='idle')return '올해는 쉬기';if(a.t==='road')return LINKS[a.e].name+' 정비';
+ if(a.t==='visit')return ZN[a.d]+' '+F[a.f][0]+' 이용';
+ return ZN[a.d]+'에 '+goodLabel(a.g,a.q);
+}
+const stocked=st=>'<div class="trade-stocks-detail">'+[0,1,2,3].map(s=>'<div style="--region:'+ZC[s]+'"><b>'+ZN[s]+'</b><span>'+ (goodsFor(s).filter(g=>itemStock(st,g.id)).map(g=>'<span>'+goodsIcon(g.id,'tiny')+goodLabel(g.id,itemStock(st,g.id))+'</span>').join('')||'남은 물건 없음')+'</span></div>').join('')+'</div>';
+// Reward estimates are contributions if this shipment/visit alone succeeds.
+// The team reward is calculated at the end, not a separate reward for each order.
+const shipReward=q=>q>0?'살림 +'+tradeReward(q,0,1)[1]:'운송 불가';
+function tradeEstimate(st,s,a){
+ if(!validTrade(st,s,a))return '';
+ if(a.t==='ship')return '<div class="trade-estimate"><b>예상 공동 보상</b><span class="reward-chip">'+shipReward(a.q)+'</span></div>';
+ if(a.t==='visit')return '<div class="trade-estimate"><b>예상 공동 보상</b><span class="reward-chip happy">행복 +'+tradeReward(0,1,0)[2]+'</span></div>';
+ if(a.t==='road')return '<div class="trade-estimate"><b>해마다 운송 칸 +2</b><span class="reward-chip cost">비용 '+coin(roadCost(st))+'</span></div>';
+ return '';
+}
+function tradeBonusHint(st,d){
+ const hasMarket=activeHas(st,['mkt','dept']);
+ return '<div class="trade-bonus"><b>함께 교류하면</b><span>모둠이 서로 다른 두 지역 이상에 물건을 보내면 행복 +1'+(hasMarket?' · 두 지역 이상에서 도시 시장으로 보내면 마을 돈 +1':'')+'</span></div>';
+}
+function destinationBoard(st,s){
+ return '<div class="trade-demand-board" aria-label="지역별 필요한 물품과 예상 보상">'+ZN.map((z,d)=>{
+  if(d===s)return '';
+  const needs=destinationNeeds(st,s,d),max=Math.max(0,...needs.map(o=>o.max));
+  const chips=needs.map(({g,need,stock})=>'<span class="need-chip '+(!stock?'unavailable':'')+'">'+goodsIcon(g.id,'tiny')+'<span>'+g.name+' <b>'+need+g.unit+'</b></span>'+(!stock?'<small>재고 없음</small>':'')+'</span>').join('');
+  return '<button data-trdest="'+d+'" class="demand-region" style="--region:'+ZC[d]+'"><span class="demand-title"><b>'+z+' 지역</b><span class="reward-chip '+(!max?'cost':'')+'">'+(max?'예상 최대 '+shipReward(max):'보낼 재고 없음')+'</span></span><span class="needs-list">'+chips+'</span><span class="demand-open">교류 계획하기 →</span></button>';
+ }).join('')+'</div>';
+}
+function tradePanel(st){
+ const s=me.s,T=tradeOf(st),a=tradeChoice(st),confirmed=validTrade(st,s,mine().tx)&&!loc.txEdit,plans=tradePlans(st,G.hum,G.inp);
+ const planlist='<div class="trade-team">'+plans.map((p,i)=>'<span style="--region:'+ZC[i]+'"><b>'+ZN[i]+'</b> '+(i===s&&!confirmed?'선택 중':tradeLabel(i,p))+'</span>').join('')+'</div>';
+ const header='<div class="trade-region-title" style="--region:'+ZC[s]+'">'+ic(5+s)+'<b>'+ZN[s]+' 지역의 '+(s===3?'상품':'생산품')+'</b></div>';
+ const note='<p class="sub trade-note">예상 보상은 이 계획만 성공했을 때의 값이에요. 실제 보상은 모둠 전체의 운송·시설 이용 결과에 따라 살림과 행복이 각각 최대 2까지 증가해요.</p>';
+ if(confirmed)return{p:st.y+'년째 지역 교류',h:'운송 계획을 정했어요',b:header+'<div class="trade-summary">'+(a.g?goodsIcon(a.g,'large'):'')+'<strong>'+tradeLabel(s,a)+'</strong>'+(a.r?'<span>'+routeName(s,a.r)+'</span>':'')+'</div>'+tradeEstimate(st,s,a)+note+planlist+'<p class="sub">다른 지역도 계획을 정하면 출발해요.</p>',f:'<button class="btn w" data-a="trade-edit">계획 다시 정하기</button>'};
+ const tabs='<div class="trade-tabs" aria-label="교류 활동">'+[['ship','mkt','물건 보내기'],['visit','term','시설 이용'],['road','tunnel','길 정비']].map(([t,im,n])=>'<button data-trtype="'+t+'" class="'+(a.t===t?'on':'')+'">'+pic(im)+n+'</button>').join('')+'</div>';
+ let content='',prompt='',label='어디로 갈까요?';
+ if(a.t==='road'){
+  prompt='우리 지역의 길을 고치면 해마다 운송량이 2 늘어요.';
+  content='<div class="trade-budget-note">정비에 쓸 수 있는 돈 '+coin(spendable(st))+(reserveFor(st)?' · 다음 해에 남길 돈 '+coin(reserveFor(st)):'')+'</div><div class="road-list">'+LINKS.map((l,e)=>{if(l.a!==s&&l.b!==s)return '';const up=T.roads[e];return '<button data-tredge="'+e+'" class="trade-option '+(a.e===e?'on':'')+'" '+(up||spendable(st)<roadCost(st)?'disabled':'')+'><b>'+l.name+'</b><span>'+(up?'정비 완료':capacity(st,e)+' → '+(capacity(st,e)+2)+'칸 · '+coin(roadCost(st)))+'</span></button>'}).join('')+'</div>';
+  label=Number.isInteger(a.e)?'길 정비 요청 ✓':'정비할 길을 골라요';
+ }else{
+  if(a.t==='ship'){
+   if(!Number.isInteger(a.d)){
+    prompt='어느 지역에 어떤 물건이 필요할까요?';
+    content=destinationBoard(st,s)+'<p class="sub">우리 지역에서 보낼 수 있는 물건의 수요예요. 재고가 없는 품목은 흐리게 표시돼요.</p>'+tradeBonusHint(st);
+    label='교류할 지역을 골라요';
+   }else{
+    const needs=destinationNeeds(st,s,a.d),selected=a.g&&itemStock(st,a.g)>0;
+    prompt=selected&&!loc.cargoOpen?'보낼 수량과 길을 정해요.':'필요한 물건을 골라요.';
+    content='<div class="demand-selected" style="--region:'+ZC[a.d]+'"><b>'+ZN[a.d]+' 지역으로 보내기</b><button class="cargo-change" data-a="trade-dest-edit">지역 바꾸기</button></div>';
+    if(!selected||loc.cargoOpen){
+     content+='<div class="cargo-grid">'+needs.map(({g,need,stock,max})=>'<button data-trgood="'+g.id+'" class="cargo-card '+(a.g===g.id?'on':'')+'" '+(!max?'disabled':'')+'>'+goodsIcon(g.id)+'<span><b>'+g.name+'</b><small>필요 '+need+g.unit+' · 보유 '+stock+g.unit+'</small><em>'+demandReason(g.id,a.d)+'</em><span class="reward-chip '+(!max?'cost':'')+'">'+(max?'예상 최대 '+shipReward(max):'재고 없음')+'</span></span></button>').join('')+'</div>';
+    }
+    if(selected)content+='<div class="cargo-source selected-cargo">'+goodsIcon(a.g)+'<span><b>'+PRODUCT[a.g].name+' · '+demand(st,s,a.d,a.g)+PRODUCT[a.g].unit+' 필요</b><small>'+demandReason(a.g,a.d)+' · '+goodLabel(a.g,itemStock(st,a.g))+' 보유</small></span><button data-a="trade-good-edit" class="cargo-change">'+(loc.cargoOpen?'접기':'물건 바꾸기')+'</button></div>';
+    label='보낼 물건을 골라요';
+   }
+  }else{
+   prompt='주민들이 이용할 다른 지역의 시설을 골라요.';
+   content='<div class="trade-dest">'+ZN.map((z,d)=>{if(d===s)return '';const q=servicesAt(st,d).length;return '<button data-trdest="'+d+'" class="trade-option '+(a.d===d?'on':'')+'" style="--region:'+ZC[d]+'" '+(!q?'disabled':'')+'><b>'+z+'</b><span>'+(q?servicesAt(st,d).map(f=>F[f][0]).join(' · '):'이용 시설 없음')+'</span>'+(q?'<span class="reward-chip happy">행복 +1</span>':'')+'</button>'}).join('')+'</div>';
+  }
+  if(Number.isInteger(a.d)&&(a.t==='visit'||a.g)){
+   if(a.t==='visit')content+='<div class="trade-service"><h3>이용할 시설</h3>'+servicesAt(st,a.d).map(f=>'<button class="trade-option '+(a.f===f?'on':'')+'" data-trservice="'+f+'">'+pic(f)+'<b>'+F[f][0]+'</b></button>').join('')+'</div>';
+   const routes=routesBetween(s,a.d);
+   content+='<div class="trade-routes"><h3>어떤 길을 이용할까요?</h3>'+routes.map((r,i)=>'<button data-trroute="'+i+'" class="trade-option '+(r.join()===a.r?.join()?'on':'')+'"><b>'+routeName(s,r)+'</b><span>한 해 최대 '+routeCap(st,r)+'칸</span></button>').join('')+'</div>';
+   if(a.t==='ship'){const max=shipmentMax(st,s,a.d,a.g,a.r);content+='<div class="trade-amount"><h3>'+PRODUCT[a.g].name+' 얼마나 보낼까요?</h3><div>'+Array.from({length:max},(_,i)=>'<button class="'+(i+1===a.q?'on':'')+'" data-trqty="'+(i+1)+'">'+(i+1)+PRODUCT[a.g].unit+'</button>').join('')+'</div></div>'+tradeBonusHint(st,a.d)}
+   label=a.t==='ship'?goodLabel(a.g,a.q)+' 보내기 ✓':'시설 이용 계획 확정 ✓';
+  }
+ }
+ return{p:st.y+'년째 지역 교류',h:'우리 지역과 다른 지역을 연결해요',b:header+tabs+'<p class="trade-prompt">'+prompt+'</p>'+content+note+planlist+'<button class="rest" data-a="trade-idle">올해는 교류하지 않기</button>',f:tradeEstimate(st,s,a)+'<button class="btn" data-a="trade-confirm" '+(validTrade(st,s,a)?'':'disabled')+'>'+label+'</button>'};
+}
+function tradeResultPanel(st){
+ const r=st.tradeResult;if(!r)return{p:'지역 교류',h:'올해 교류를 마쳤어요',b:'',f:'<button class="btn" data-a="trade-next">마을 사건 회의로</button>'};
+ const ms=r.records.map(a=>{let head=tradeLabel(a.s,a),desc='';
+  if(a.t==='ship')desc=a.n?goodLabel(a.g,a.n)+' 도착'+(a.n<a.q?' · 남은 물건은 창고에 보관했어요.':''):'길이 꽉 차서 보내지 못했어요. 물건은 남아 있어요.';
+  if(a.t==='visit')desc=a.n?'주민들이 시설을 이용했어요.':'길이 꽉 차서 이번에는 이용하지 못했어요.';
+  if(a.t==='road')desc=a.status==='built'?'운송 칸 +2 · 정비 비용 '+(a.cost??1):a.status==='shared'?'친구와 같은 길을 정비했어요.':'공동 비용이 모자라 정비하지 못했어요.';
+  if(a.t==='idle')desc='다음 해에 교류할 수 있어요.';
+  return '<div class="trade-delivery" style="--region:'+ZC[a.s]+'">'+(a.g?goodsIcon(a.g):'')+'<div><b>'+ZN[a.s]+' · '+head+'</b><span>'+desc+'</span></div></div>'
+ }).join('');
+ return{p:st.y+'년째 교류 결과',h:'교류 덕분에 마을이 자라요',b:(cityEnabled(st)?'<div class="city-forecast"><h3>교류 뒤 도시 상황</h3>'+cityLegend()+cityBoard(cityMetrics(st))+'</div>':'')+'<div class="trade-impact"><div><b>'+r.arrivals+'</b><span>운송한 물량</span></div><div><b>'+r.visits+'</b><span>시설 이용</span></div><div><b>'+r.records.filter(a=>a.t==='road'&&a.n).length+'</b><span>정비한 길</span></div></div>'+eff(r.delta)+(r.market?'<div class="ev good"><b>시장에 여러 지역의 물건이 모였어요!</b><span>시장 수입 '+coin(r.market)+'</span></div>':'')+ms+'<h3>공동 교통망 사용량</h3><div class="trade-road-use">'+LINKS.map((l,i)=>'<div><b>'+l.name+'</b><i><u style="width:'+(r.used[i]/r.cap[i]*100)+'%"></u></i><span>'+r.used[i]+'/'+r.cap[i]+'</span></div>').join('')+'</div><h3>지역별 남은 물건</h3>'+stocked(st),f:mine().trdone?'<p class="wait">친구들을 기다려요</p>':'<button class="btn" data-a="trade-next">'+(cityEnabled(st)?'도시 문제 해결로':'마을 사건 회의로')+' →</button>'};
+}
+
+const cityMeter=r=>{const max=Math.max(1,r.need,r.cap),width=n=>Math.round(n/max*100);return '<div class="city-meter" aria-label="수요 '+r.need+', 대응 능력 '+r.cap+'"><i><u style="width:'+width(r.need)+'%"></u></i><i><u style="width:'+width(r.cap)+'%"></u></i></div>'};
+const cityStatusTag=r=>'<span class="city-status l'+r.level+'">'+cityStatus(r)+'</span>';
+function cityBoard(rows,interactive=false,chosen=null){
+ return '<div class="city-board">'+rows.map(r=>{
+  const I=CITY_INFO[r.id],inside=evp(r.id)+'<span class="city-card-info"><strong>'+I.name+'</strong>'+cityStatusTag(r)+'<small>수요 '+r.need+' / 대응 '+r.cap+'</small>'+cityMeter(r)+'</span>';
+  return interactive?'<button class="city-card '+(chosen===r.id?'on':'')+'" data-cityissue="'+r.id+'" aria-pressed="'+(chosen===r.id)+'">'+inside+'</button>':'<div class="city-card">'+inside+'</div>';
+ }).join('')+'</div>';
+}
+const cityLegend=()=>'<div class="city-legend"><span><i></i> 수요</span><span><i></i> 대응 능력</span></div>';
+function cityForecast(st,p){
+ if(!cityEnabled(st))return '';
+ let ns=st;
+ if(p){ns=JSON.parse(JSON.stringify(st));p.forEach((f,s)=>{if(!f)return;if(f.includes('_')){const b=ns.blt.find(b=>b.f===baseOf(f)&&b.s===s&&!b.x);if(b)b.u=f.slice(-1)}else{if(f==='muse'){const b=ns.blt.find(b=>b.f==='mine'&&!b.x);if(b)b.x=1}ns.blt.push({f,s})}})}
+ const rows=cityMetrics(ns),needs=rows.filter(r=>r.gap>0);
+ return '<div class="city-forecast"><h3>'+ (p?'이대로 지으면':'도시의 예상 문제')+'</h3>'+cityLegend()+cityBoard(rows)+'<p class="sub">'+(needs.length?'수요가 대응 능력보다 크면 문제가 생겨요. 해결 시설을 짓거나 회의에서 정책을 정해요.':'현재 시설로 수요를 감당할 수 있어요.')+' 교류 뒤 실제 상황을 확인해요.</p></div>';
+}
+function selectCityIssue(id){
+ if(G.st?.ph!=='meet'||!cityEnabled(G.st)||!CITY_KEYS.includes(id))return;
+ loc.cityIssue=id;loc.cityAction=null;loc.cityEdit=true;loc.top=1;beep('tap');if(mine().vt!=null)send({vt:null,mj:null});draw();
+}
+function cityActionCard(st,k,selected){
+ const p=CITY_PROJECTS[k],payment=cityPayment(st,k),fee=payment.fee,aff=councilAffordable(st,k),lvl=cityLevel(st,p.k),done=!Number.isFinite(fee);
+ const bonus=Object.entries(p.gain).map(([id,n])=>CITY_INFO[id].short+' 대응 +'+n).join(' · ');
+ let change='';
+ if(!done){const now=cityMetrics(st).find(r=>r.id===p.issue),next=cityMetrics(cityWithProject(st,k)).find(r=>r.id===p.issue);change='<span class="city-project-change">'+(now.gap?'부족 '+now.gap+' → '+next.gap:'현재 안정 · 대비 능력 '+now.cap+' → '+next.cap)+'</span>'}
+ return '<button class="city-project '+(selected?'on':'')+'" data-cityaction="'+k+'" '+(aff?'':'disabled')+'>'+pic(p.pic)+'<span><b>'+p.name+'</b><small>'+p.desc+'</small><span class="city-project-effect">'+bonus+'</span>'+change+'<span class="city-fee">'+(done?'2단계 정비 완료':'총 '+coin(fee)+(payment.grant?'<small class="city-aid-cost">지원금 '+payment.grant+' · 마을 돈 '+payment.cash+'</small>':' · 마을 돈 '+payment.cash)+(!aff?' · 예산 부족':''))+(lvl&&!done?' · 2차 개선':'')+'</span></span></button>';
+}
+function cityMeetPanel(st){
+ const rows=cityMetrics(st),m=mine(),k=Number.isInteger(m.vt)&&councilAffordable(st,m.vt)?m.vt:null,
+ votes=G.hum.map((h,s)=>h&&councilAffordable(st,G.inp[s]?.vt)?G.inp[s].vt:null),n=G.hum.filter(Boolean).length,done=votes.filter(v=>v!==null).length,dif=done===n&&new Set(votes.filter(v=>v!==null)).size>1;
+ const issue=loc.cityIssue||CITY_PROJECTS[k]?.issue||null,selected=loc.cityAction??null,editing=loc.cityEdit||k===null;
+ const projected=selected!==null&&councilAffordable(st,selected)?cityOutcome(st,selected,'vote'):null;
+ const grant=cityGrant(st,rows);
+ let body='<div class="city-aid-budget"><div><span>정책에 쓸 마을 돈</span><b>'+coin(spendable(st))+'</b></div><div class="city-aid-fund"><span>도시 문제 지원금</span><b>'+coin(grant)+'</b></div><small>'+(reserveFor(st)?'내년 준비금 '+reserveFor(st)+' 제외 · ':'')+(grant?'지원금은 올해 문제 해결에만 써요. 이월되지 않아요.':'해결할 문제가 없으면 지원금이 없어요.')+'</small></div>';
+ let foot='';
+ if(!editing&&k!==null){
+  body+='<div class="city-voted"><b>내 의견 · '+cityProjectName(k)+'</b><span>친구와 의견을 나눠요.</span><button class="btn w" data-a="city-revise">의견 다시 정하기</button></div>'+cityLegend()+cityBoard(rows,true,issue);
+ }else if(issue){
+  const r=rows.find(r=>r.id===issue),I=CITY_INFO[issue];
+  body+='<div class="city-detail-head"><b>'+I.name+'</b><button data-a="city-back" class="cargo-change">다른 문제 보기</button></div><div class="city-scene">'+evp(issue)+'<span>'+cityStatusTag(r)+'<b>'+ (r.gap?I.problem:I.clear)+'</b><small>수요 '+r.need+' · 대응 '+r.cap+'</small>'+cityMeter(r)+'</span></div>';
+  if(issue==='traffic')body+='<p class="sub city-evidence">'+r.fact+'</p>';
+  body+='<div class="voice city-voice" style="--z:'+ZC[me.s]+'">'+face(me.s,VO[me.s])+'<div><b>'+ZN[me.s]+' 주민</b><p>'+I.voices[me.s]+'</p></div></div>';
+  body+='<h3>어떤 해결책을 시행할까요?</h3><div class="city-projects">'+CITY_PROJECTS.map((p,i)=>p.issue===issue?cityActionCard(st,i,selected===i):'').join('')+'</div>';
+  if(projected){body+='<div class="city-preview"><b>선택하면 다음과 같이 달라져요</b><span class="city-pay-summary">지원금 '+projected.grant+' · 마을 돈 '+projected.cash+' 사용</span>'+projected.after.filter((r,i)=>r.gap!==projected.before[i].gap||r.cap!==projected.before[i].cap).map(r=>{const b=projected.before.find(x=>x.id===r.id);return '<span>'+CITY_INFO[r.id].short+' 부족 '+b.gap+' → '+r.gap+' '+cityStatusTag(r)+'</span>'}).join('')+'<small>남은 문제로 올해 받는 영향</small>'+ (projected.impact.some(Boolean)?eff(projected.impact):'<span>추가 피해 없음</span>')+'</div>'}
+  foot='<button class="btn" data-a="city-vote" '+(selected===null||!councilAffordable(st,selected)?'disabled':'')+'>'+(selected===null?'해결책을 골라요':cityProjectName(selected)+'에 투표 ✓')+'</button>';
+ }else{
+  body+='<p class="trade-prompt">지도 또는 문제 카드를 눌러 살펴봐요.</p>'+cityLegend()+cityBoard(rows,true);
+  body+='<button data-cityaction="'+CITY_DEFER+'" class="city-defer '+(selected===CITY_DEFER?'on':'')+'">올해는 지켜보기 · 비용 없음</button>';
+  if(selected===CITY_DEFER)body+='<div class="city-preview"><b>해결책을 시행하지 않아요.</b><small>남은 문제가 올해 점수에 주는 영향</small>'+(projected.impact.some(Boolean)?eff(projected.impact):'<span>추가 피해 없음</span>')+'</div>';
+  foot='<button class="btn" data-a="city-vote" '+(selected!==CITY_DEFER?'disabled':'')+'>'+(selected===CITY_DEFER?'올해는 지켜보기에 투표 ✓':'살펴볼 문제를 골라요')+'</button>';
+ }
+ if(!solo)body+='<div class="trade-team city-votes">'+votes.map((v,s)=>G.hum[s]?'<span style="--region:'+ZC[s]+'"><b>'+ZN[s]+'</b> '+(v===null?'의논 중':cityProjectName(v))+'</span>':'<span style="--region:'+ZC[s]+'"><b>'+ZN[s]+'</b> 컴퓨터</span>').join('')+'</div>';
+ if(!editing&&k!==null)foot=dif?'<button class="btn" data-a="mj" '+(m.mj?'disabled':'')+'>'+(m.mj?'친구들을 기다려요':'의논했어요 · 다수결로 정하기')+'</button>':'<p class="wait">친구들을 기다려요 · '+done+'/'+n+'</p>';
+ return{p:st.y+'년째 도시 문제 해결',h:issue&&editing?'함께 해결책을 골라요':'우리 도시를 살펴봐요',b:body,f:foot};
+}
+function cityResultPanel(st){
+ const r=st.cityResult||cityOf(st).history.at(-1);
+ if(!r)return{p:st.y+'년째 도시 점검',h:'올해 도시 점검을 마쳤어요',b:cityLegend()+cityBoard(cityMetrics(st)),f:'<button class="btn" data-a="nx2">다음 해로 →</button>'};
+ const cards=r.after.map((a,i)=>{
+  const b=r.before[i],I=CITY_INFO[a.id],fix=b.gap>0&&a.gap===0,improved=a.gap<b.gap;
+  return '<div class="city-result-card '+(fix?'fixed':'')+'">'+evp(a.id)+'<span><b>'+I.name+'</b><span class="city-result-change">부족 '+b.gap+' → <strong>'+a.gap+'</strong> '+cityStatusTag(a)+'</span><small>'+(fix?'해결했어요!':improved?'상황이 좋아졌어요.':a.gap?'아직 도움이 필요해요.':'안정적으로 운영 중이에요.')+'</small></span></div>';
+ }).join('');
+ return{p:st.y+'년째 도시 점검 결과',h:cityProjectName(r.k),b:'<div class="city-money"><span>정책에 쓴 돈</span><b>'+coin(r.fee)+'</b><small>'+(r.grant!=null?'지원금 '+r.grant+' · 마을 돈 '+r.cash+' 사용 · ':'')+'남은 마을 돈 '+st.money+'</small></div>'+ (r.k!==CITY_DEFER?'<div class="city-built">'+pic(CITY_PROJECTS[r.k].pic)+'<span><b>정책 시행 완료!</b><small>'+CITY_PROJECTS[r.k].desc+' 다음 해에도 효과가 이어져요.</small></span></div>':'')+'<div class="city-results">'+cards+'</div><div class="city-preview"><b>도시 문제로 인한 올해 변화</b>'+(r.impact.some(Boolean)?eff(r.impact):'<span>추가 피해 없음</span>')+(r.bonus[2]?'<span>문제 해결·의견 합의 '+eff(r.bonus)+'</span>':'')+'<b>최종 변화 '+(r.delta.some(Boolean)?eff(r.delta):'없음')+'</b></div>'+bar(st)+'<p class="sub">부족한 부분은 다음 해에 시설을 짓거나 회의에서 더 개선해요.</p>',f:mine().nx2?'<p class="wait">친구들을 기다려요</p>':'<button class="btn" data-a="nx2">'+(st.y>=YRS?'우리 마을 결과 보기':'다음 해로 →')+'</button>'};
+}
+function cityHistoryPanel(st){
+ const history=cityOf(st).history;if(!history.length)return '';
+ const r=history.at(-1),resolved=history.reduce((n,x)=>n+x.fixed.length,0);
+ return '<h3>도시 문제를 해결한 기록</h3><div class="city-money"><span>해결한 문제 횟수</span><b>'+resolved+'</b></div>'+cityBoard(r.after)+'<div class="city-history">'+history.map(h=>'<div><b>'+h.y+'년 · '+cityProjectName(h.k)+'</b><small>'+ (h.relieved.length?h.relieved.map(id=>CITY_INFO[id].short).join('·')+' 상황 개선':'현황 유지')+' · 비용 '+h.fee+(h.grant?' (지원금 '+h.grant+')':'')+'</small></div>').join('')+'</div>';
+}
+
 const UI={
- lobby:st=>({p:solo?'혼자 하기':`${me.g}모둠`,h:`나는 ${ZN[me.s]} 담당이에요`,b:`${seats(st).replaceAll('준비됨','함께해요').replaceAll('하는 중','함께해요')}<p>${solo?'나머지 세 지역은 컴퓨터가 고르고, 의논할 때 내가 바꿀 수 있어요.':'친구가 없는 자리는 컴퓨터가 대신해요.'}</p><ol class="how"><li><b>고르기</b> 내 지역에 지을 시설을 고르고 문제를 풀어요. 맞히면 마을 돈이 1 늘어요. 주민의 부탁도 들어줘요.</li><li><b>의논하기</b> 네 시설이 마을에 줄 영향을 함께 보고, 모두 찬성하면 지어요.</li><li><b>결과 보기</b> 마을이 어떻게 달라졌는지 살펴봐요.</li><li><b>마을 사건 회의</b> 어려운 일이 생기면 지역마다 생각을 나누고 투표로 정해요.</li></ol><div class="goal"><b>목표</b> 8년 뒤에 ${VN.map((n,i)=>`<span>${IC[i]}${n}</span>`).join('')} 세 가지가 모두 ${GOAL} 이상이면 성공이에요.</div>`,f:`<button class="btn" data-a="start">시작하기</button>`}),
- pick:st=>{const m=mine(),q=qv(st,me.s);if(m.f===undefined||loc.re)return{p:`${st.y}년째 고르기`,h:`${ZN[me.s]}에 무엇을 지을까요?`,b:fcast(st)+chooser(st,me.s),f:`<button class="btn" data-a="fix" ${loc.f===undefined?'disabled':''}>${loc.f===undefined?'시설을 하나 골라요':loc.f===0?'돈 아끼기로 정하기':`${ro(F[loc.f][0])} 정하기`}</button>`};
+ trade:tradePanel,tres:tradeResultPanel,
+ lobby:st=>({p:solo?'혼자 하기':`${me.g}모둠`,h:`나는 ${ZN[me.s]} 담당이에요`,b:`${seats(st).replaceAll('준비됨','함께해요').replaceAll('하는 중','함께해요')}<p>${solo?'나머지 세 지역은 컴퓨터가 고르고, 의논할 때 내가 바꿀 수 있어요.':'친구가 없는 자리는 컴퓨터가 대신해요.'}</p><ol class="how"><li><b>고르기</b> 내 지역에서 시설을 고르고 지도에 직접 배치한 뒤 문제를 풀어요. 맞히면 마을 돈이 1 늘어요. 주민의 부탁도 들어줘요.</li><li><b>의논하기</b> 네 시설이 마을에 줄 영향을 함께 보고, 모두 찬성하면 지어요.</li><li><b>결과 보기</b> 마을이 어떻게 달라졌는지 살펴봐요.</li><li><b>지역 교류</b> 물건을 보내거나 시설을 이용하고, 길을 개선해요.</li><li><b>마을 사건 회의</b> 어려운 일이 생기면 지역마다 생각을 나누고 투표로 정해요. 5년째부터 도시가 감당하기 어려운 문제를 직접 해결해요.</li></ol><div class="goal"><b>목표</b> 8년 뒤에 ${VN.map((n,i)=>`<span>${IC[i]}${n}</span>`).join('')} 세 가지가 모두 ${GOAL} 이상${st.cityVersion===1?'이고, 8년째 도시 문제가 안정 또는 주의이면':'이면'} 성공이에요.</div>`,f:`<button class="btn" data-a="start">시작하기</button>`}),
+ pick:st=>{const m=mine(),q=qv(st,me.s);if(m.f===undefined||loc.re)return{p:`${st.y}년째 고르기`,h:loc.f?`어디에 지을까요?`:`${ZN[me.s]}에 무엇을 지을까요?`,b:chooser(st,me.s)+fcast(st),f:`<button class="btn" data-a="fix" ${placeReady(st,me.s)?'':'disabled'}>${loc.f===undefined?'시설을 하나 골라요':loc.f===0?'돈 아끼기로 정하기':!placeReady(st,me.s)?'지도에서 지을 곳을 골라요':`${loc.p+1}번에 건설 계획 확정 ✓`}</button>`};
   const an=m.a!=null,R=rqOf(st,me.s);if(an&&(m.r!=null||loc.rq)){const dn=m.r!=null,O=R.slice(2);return{p:`${st.y}년째 주민 부탁`,h:`${R[0]}의 부탁`,b:`<div class="who">${face(me.s,RQ[me.s].indexOf(R))}<p class="q say">${R[1]}</p></div><div class="opts">${O.map((o,k)=>`<button data-r="${k}" ${dn?'disabled':''} class="${dn&&m.r===k?'yes':''}"><b>${o[0]}</b>${eff(o[1])}</button>`).join('')}</div>${dn?`<p class="ex">${O[m.r][2]}</p>${solo?'':'<p>친구들이 다 고르면 의논을 시작해요.</p>'+seats(st)}`:'<p class="sub">정답은 없어요. 우리 마을에 지금 무엇이 필요한지 생각해 봐요.</p>'}`,f:''}}return{p:`${st.y}년째 문제`,h:an?(m.ok?'맞았어요! 마을 돈 +1':'아쉬워요. 풀이를 읽어 봐요'):'맞히면 마을 돈이 1 늘어요',b:`<p class="q">${q.q}</p><div class="opts">${q.o.map(o=>`<button data-o="${o.k}" ${an?'disabled':''} class="${an?(o.k===0?'yes':m.a===o.k?'no':''):''}">${o.t}</button>`).join('')}</div>${an?`<p class="ex">${q.ex}</p>`:`<p class="sub">내가 고른 것: ${m.f?F[m.f][0]:'돈 아끼기'}</p>`}`,f:an?'<button class="btn" data-a="torq">주민 부탁 들으러 가기</button>':''}},
- talk:st=>{if(loc.ed!=null)return{p:`${st.y}년째 의논하기`,h:`${ZN[loc.ed]}의 시설 바꾸기`,b:chooser(st,loc.ed),f:`<div class="row"><button class="btn w" data-a="edx">그만두기</button><button class="btn" data-a="edok" ${loc.f===undefined?'disabled':''}>바꾸기</button></div>`};
-  const p=picksOf(st,G.hum,G.inp),c=cost(p),sg=sigOf(p),over=c>st.money,my=mine().yes===sg,w=p.map((f,s)=>f?[f,s]:0).filter(Boolean).sort((a,b)=>F[a[0]][2][0]-F[b[0]][2][0])[0];
-  return{p:`${st.y}년째 의논하기`,h:'이렇게 지어도 될까요?',b:`<div class="sum ${over?'over':''}">${COIN}<span>쓸 돈 <b>${c}</b> / 마을 돈 <b>${st.money}</b></span>${over?'<strong>돈이 모자라요. 누가 바꿀지 의논해요.</strong>':''}</div>${bar(st,guess(st,p))}<div class="plans">${p.map((f,s)=>`<div style="--z:${ZC[s]}"><b class="zn">${ZN[s]}<small>${who(s)}</small></b><div><b>${f?F[f][0]:'짓지 않기'}</b> ${f?coin(F[f][1]):''}${f?eff(F[f][2]):''}</div><span class="st ${!G.hum[s]||(G.inp[s]&&G.inp[s].yes===sg)?'ok':''}">${!G.hum[s]||(G.inp[s]&&G.inp[s].yes===sg)?'찬성':'생각 중'}</span>${s===me.s||!G.hum[s]?`<button data-e="${s}">바꾸기</button>`:''}</div>`).join('')}</div>${fcast(st,p)}${w&&F[w[0]][2][0]<=-2?`<div class="tip"><b>이야기해 봐요</b> ${F[w[0]][0]}의 걱정: ${F[w[0]][6]}. 그래도 지을까요, 다른 방법이 있을까요?</div>`:''}`,f:my?'<button class="btn w" data-a="unyes">찬성했어요. 다시 생각하기</button>':`<button class="btn" data-a="yes" ${over?'disabled':''}>${over?'돈이 모자라요':ic(4)+' 찬성해요'}</button>`}},
- show:st=>{const r=st.res,H=st.hist,a=H[H.length-2],n=evOf({...st,y:st.y+1}),e=r.ev&&EV[r.ev];return{p:`${st.y}년째 결과`,h:st.y===4?'작은 마을이 도시가 되었어요!':'마을이 이렇게 달라졌어요',b:`${st.y===4?'<div class="ev wp big1 good">'+evp('city')+'<b>사람이 모여 도시가 돼요</b><span>일자리와 편의 시설이 늘고 교통이 편리해져서 많은 사람이 모였어요. 이제 교통, 주택, 쓰레기 같은 도시 문제도 생겨요.</span></div>':''}<p>${r.how==='all'?'모두 마음을 모아서 행복이 1 늘었어요.':r.cut&&r.cut.length?`시간 안에 정하지 못해 ${jo(r.cut.map(f=>F[f][0]).join(', '),'은','는')} 짓지 못했어요.`:'시간이 다 되어 다수결로 정했어요.'}</p><div class="new">${r.it.map(f=>`<span>${pic(f)}${F[f][0]}</span>`).join('')||'<p>올해는 아무것도 짓지 않았어요.</p>'}</div>${e?`<div class="ev wp big1 ${r.ok?'good':'bad'}">${evp(r.ev)}<b>${e.t}</b><span>${r.ok?e.ok:e.no}</span>${eff(r.ok?e.g:e.d)}</div>`:''}${r.fix.map(q=>`<div class="ev good"><b>${EV[q].t} 해결!</b><span>${EV[q].ok}</span></div>`).join('')}${r.old.map(q=>`<div class="ev bad"><b>${EV[q].t}가 그대로예요</b><span>${jo(EV[q].todo,'이','가')} 필요해요.</span></div>`).join('')}<p class="sub">주민 부탁까지 더한 올해의 변화예요.</p>${bar({v:a},st.v)}<p>올해 마을이 번 돈 ${coin(st.inc)}</p>${n?`<p class="sub">내년 소식: ${EV[n].t}</p>`:''}`,f:mine().nx?'<p class="wait">친구들을 기다려요</p>':`<button class="btn" data-a="nx">마을 사건 회의로</button>`}},
- meet:st=>{const M=MT[mtOf(st)],m=mine(),n=G.hum.filter(Boolean).length,V=[0,1,2].map(o=>[0,1,2,3].filter(s=>G.hum[s]&&G.inp[s]&&G.inp[s].vt===o)),all=V.flat().length===n,dif=all&&V.filter(x=>x.length).length>1;
-  return{p:`${st.y}년째 마을 사건 회의`,h:M.t,b:`${mtp(mtOf(st))}<p class="q">${M.s}</p><div class="voice" style="--z:${ZC[me.s]}">${face(me.s,VO[me.s])}<b>${ZN[me.s]} 주민의 생각</b><p>${M.w[me.s]}</p></div>${ZN.map((z,s)=>s!==me.s&&!G.hum[s]?`<div class="voice sm" style="--z:${ZC[s]}">${face(s,VO[s])}<b>${z} 주민의 생각</b><p>${M.w[s]}</p></div>`:'').join('')}${solo?'':'<p class="tip">내 지역 주민의 생각은 나만 볼 수 있어요. <b>친구들에게 말로 전해 주세요.</b></p>'}<div class="opts">${M.o.map((o,k)=>`<button data-v="${k}" class="${m.vt===k?'pick':''}"><b>${o[0]}</b>${eff(o[1])}${V[k].length&&!solo?`<span class="vs">${V[k].map(s=>`<i style="--z:${ZC[s]}">${ZN[s]}</i>`).join('')}</span>`:''}</button>`).join('')}</div>${dif?'<p class="ex">의견이 달라요. 왜 그렇게 골랐는지 이야기해 보고 바꿀 수 있어요.</p>':''}`,f:dif?`<button class="btn ${m.mj?'w':''}" data-a="mj" ${m.mj?'disabled':''}>${m.mj?'친구들을 기다려요':'이야기했어요. 다수결로 정하기'}</button>`:solo?'':`<p class="wait">${m.vt==null?'의논한 뒤에 하나를 골라요':'친구들을 기다려요'}</p>`}},
- mres:st=>{const L=st.ml[st.ml.length-1],M=MT[L.i],o=M.o[L.o];return{p:`${st.y}년째 회의 결과`,h:o[0],b:`${mtp(L.i)}<p>${{all:'모두 같은 의견이에요. 마음을 모아 행복이 1 늘었어요.',most:'다수결로 정했어요. 다른 의견도 기억해요.',tie:'표가 같아서 제비뽑기로 정했어요.',none:'아무도 고르지 않아 제비뽑기로 정했어요.'}[solo&&L.how==='all'?'all':L.how]}</p><div class="ev"><b>그 뒤에 이런 일이 있었어요</b><span>${o[2]}</span>${eff(o[1])}</div>${bar(st)}`,f:mine().nx2?'<p class="wait">친구들을 기다려요</p>':`<button class="btn" data-a="nx2">${st.y>=YRS?'우리 마을 결과 보기':'다음 해로'}</button>`}},
+ talk:st=>{if(loc.ed!=null)return{p:`${st.y}년째 의논하기`,h:`${ZN[loc.ed]}의 시설 바꾸기`,b:chooser(st,loc.ed),f:`<div class="row"><button class="btn w" data-a="edx">그만두기</button><button class="btn" data-a="edok" ${placeReady(st,loc.ed)?'':'disabled'}>${loc.f&&placeReady(st,loc.ed)?`${loc.p+1}번에 배치 확정`:'바꾸기'}</button></div>`};
+  const p=picksOf(st,G.hum,G.inp),sites=plotsOf(st,G.inp,p),c=cost(p),sg=sigOf(p,sites),over=c>st.money,my=mine().yes===sg,w=p.map((f,s)=>f?[f,s]:0).filter(Boolean).sort((a,b)=>F[a[0]][2][0]-F[b[0]][2][0])[0];
+  return{p:`${st.y}년째 의논하기`,h:'이렇게 지어도 될까요?',b:`<div class="sum ${over?'over':''}">${COIN}<span>쓸 돈 <b>${c}</b> / 마을 돈 <b>${st.money}</b></span>${over?'<strong>돈이 모자라요. 누가 바꿀지 의논해요.</strong>':`<span class="finance-remaining">건설 뒤 남는 돈 ${coin(st.money-c)}</span>`}</div><div class="finance-note">건설뿐 아니라 길 정비와 사건 해결에도 마을 돈이 필요해요. ${st.y>=5?'도시 시설은 더 비싸고 운영비도 늘어요.':''}</div>${bar(st,guess(st,p))}<div class="plans">${p.map((f,s)=>`<div style="--z:${ZC[s]}"><b class="zn">${ZN[s]}<small>${who(s)}</small></b><div><b>${f?F[f][0]:'짓지 않기'}</b> ${f?coin(F[f][1]):''}${f?`<p class="sub">${sites[s]+1}번 · ${lotName(s,sites[s])}</p>`+eff(F[f][2]):''}</div><span class="st ${!G.hum[s]||(G.inp[s]&&G.inp[s].yes===sg)?'ok':''}">${!G.hum[s]||(G.inp[s]&&G.inp[s].yes===sg)?'찬성':'생각 중'}</span>${s===me.s||!G.hum[s]?`<button data-e="${s}">바꾸기</button>`:''}</div>`).join('')}</div>${fcast(st,p)}${w&&F[w[0]][2][0]<=-2?`<div class="tip"><b>이야기해 봐요</b> ${F[w[0]][0]}의 걱정: ${F[w[0]][6]}. 그래도 지을까요, 다른 방법이 있을까요?</div>`:''}`,f:my?'<button class="btn w" data-a="unyes">찬성했어요. 다시 생각하기</button>':`<button class="btn" data-a="yes" ${over?'disabled':''}>${over?'돈이 모자라요':ic(4)+' 찬성해요'}</button>`}},
+ show:st=>{const r=st.res,H=st.hist,a=H[H.length-2],n=evOf({...st,y:st.y+1}),e=r.ev&&EV[r.ev];return{p:`${st.y}년째 결과`,h:st.y===4?'작은 마을이 도시가 되었어요!':'마을이 이렇게 달라졌어요',b:`${st.y===4?'<div class="ev wp big1 good">'+evp('city')+'<b>사람이 모여 도시가 돼요</b><span>일자리와 편의 시설이 늘고 교통이 편리해져서 많은 사람이 모였어요. 5년째부터 인구와 건설·교류에 따라 교통, 주택, 쓰레기, 공기 문제가 생겨요. 도시 상황판에서 해결해요.</span></div>':''}<p>${r.how==='all'?'모두 마음을 모아서 행복이 1 늘었어요.':r.cut&&r.cut.length?`시간 안에 정하지 못해 ${jo(r.cut.map(f=>F[f][0]).join(', '),'은','는')} 짓지 못했어요.`:'시간이 다 되어 다수결로 정했어요.'}</p><div class="new">${(r.sites||r.it.map(f=>({f}))).map(b=>`<span>${pic(b.f)}${F[b.f][0]}${b.p!=null?`<small style="display:block">${b.p+1}번 · ${lotName(b.s,b.p)}</small>`:''}</span>`).join('')||'<p>올해는 아무것도 짓지 않았어요.</p>'}</div>${e?`<div class="ev wp big1 ${r.ok?'good':'bad'}">${evp(r.ev)}<b>${e.t}</b><span>${r.ok?e.ok:e.no}</span>${eff(r.ok?e.g:e.d)}</div>`:''}${r.fix.map(q=>`<div class="ev good"><b>${EV[q].t} 해결!</b><span>${EV[q].ok}</span></div>`).join('')}${r.old.map(q=>`<div class="ev bad"><b>${EV[q].t}가 그대로예요</b><span>${jo(EV[q].todo,'이','가')} 필요해요.</span></div>`).join('')}<p class="sub">주민 부탁까지 더한 올해의 변화예요.</p>${bar({v:a},st.v)}${st.finance?`<div class="finance-ledger"><div>올해 세입<b>${st.finance.gross}</b></div><div class="expense">시설·도시 운영비<b>−${st.finance.maintenance}</b></div><div class="net">남는 수입<b>+${st.finance.net}</b></div></div><p class="finance-remaining">현재 마을 돈 ${coin(st.money)}</p>`:`<p>올해 마을이 번 돈 ${coin(st.inc)}</p>`}${cityForecast(st)}${n?`<p class="sub">내년 소식: ${EV[n].t}</p>`:''}`,f:mine().nx?'<p class="wait">친구들을 기다려요</p>':`<button class="btn" data-a="nx">지역 교류 시작 →</button>`}},
+ meet:st=>{if(cityEnabled(st))return cityMeetPanel(st);const M=MT[mtOf(st)],m=mine(),n=G.hum.filter(Boolean).length,V=M.o.map((_,o)=>[0,1,2,3].filter(s=>G.hum[s]&&G.inp[s]&&G.inp[s].vt===o)),all=V.flat().length===n,dif=all&&V.filter(x=>x.length).length>1;
+  return{p:`${st.y}년째 마을 사건 회의`,h:M.t,b:`${mtp(mtOf(st))}<p class="q">${M.s}</p><div class="finance-note"><b>사건 해결에 쓸 수 있는 돈 ${coin(spendable(st))}</b>${reserveFor(st)?` · 다음 해 준비금 ${coin(reserveFor(st))}`:''}</div><div class="voice" style="--z:${ZC[me.s]}">${face(me.s,VO[me.s])}<b>${ZN[me.s]} 주민의 생각</b><p>${M.w[me.s]}</p></div>${ZN.map((z,s)=>s!==me.s&&!G.hum[s]?`<div class="voice sm" style="--z:${ZC[s]}">${face(s,VO[s])}<b>${z} 주민의 생각</b><p>${M.w[s]}</p></div>`:'').join('')}${solo?'':'<p class="tip">내 지역 주민의 생각은 나만 볼 수 있어요. <b>친구들에게 말로 전해 주세요.</b></p>'}<div class="opts">${M.o.map((o,k)=>`<button data-v="${k}" class="${m.vt===k?'pick':''}" ${councilAffordable(st,k)?'':'disabled'}><b>${o[0]}</b><span class="meeting-cost">${o[3]?coin(o[3])+' 사용':'추가 비용 없음'} ${!councilAffordable(st,k)?'· 예산 부족':''}</span>${eff(o[1])}${V[k].length&&!solo?`<span class="vs">${V[k].map(s=>`<i style="--z:${ZC[s]}">${ZN[s]}</i>`).join('')}</span>`:''}</button>`).join('')}</div>${dif?'<p class="ex">의견이 달라요. 왜 그렇게 골랐는지 이야기해 보고 바꿀 수 있어요.</p>':''}`,f:dif?`<button class="btn ${m.mj?'w':''}" data-a="mj" ${m.mj?'disabled':''}>${m.mj?'친구들을 기다려요':'이야기했어요. 다수결로 정하기'}</button>`:solo?'':`<p class="wait">${m.vt==null?'의논한 뒤에 하나를 골라요':'친구들을 기다려요'}</p>`}},
+ mres:st=>{if(cityEnabled(st))return cityResultPanel(st);const L=st.ml[st.ml.length-1],M=MT[L.i],o=M.o[L.o];return{p:`${st.y}년째 회의 결과`,h:o[0],b:`${mtp(L.i)}<p>${{all:L.o===M.o.length-1?'모두 사업을 보류하기로 했어요.':'모두 같은 의견이에요. 마음을 모아 행복이 1 늘었어요.',most:'다수결로 정했어요. 다른 의견도 기억해요.',tie:'표가 같아서 제비뽑기로 정했어요.',none:'의견을 모으지 못해 올해 사업을 보류했어요.'}[solo&&L.how==='all'?'all':L.how]}</p><div class="ev"><b>그 뒤에 이런 일이 있었어요</b><span>${o[2]}</span>${eff(o[1])}</div><div class="finance-note">결정에 쓴 돈 ${coin(L.fee||0)} · 남은 마을 돈 ${coin(st.money)}</div>${bar(st)}`,f:mine().nx2?'<p class="wait">친구들을 기다려요</p>':`<button class="btn" data-a="nx2">${st.y>=YRS?'우리 마을 결과 보기':'다음 해로'}</button>`}},
  end:st=>({p:`${solo?'혼자 하기':me.g+'모둠'} 마을의 8년`,h:titleOf(st)[0],b:fin(st),f:`<div class="row"><button class="btn w" data-a="title">첫 화면으로</button><button class="btn" data-a="redo">새 마을 만들기</button></div>`})};
 function graph(st){const X=i=>34+i*31,Y=v=>112-v;return`<svg class="gr" viewBox="0 0 330 132" role="img" aria-label="8년 동안의 변화"><path d="M34 ${Y(GOAL)}H284" stroke="#17324a" stroke-dasharray="4 4" stroke-width="1.300"/><text x="28" y="${Y(GOAL)+4}" text-anchor="end">${GOAL}</text><path d="M34 112H284" stroke="#b9c4c9"/>${st.hist.map((_,i)=>`<text x="${X(i)}" y="127" text-anchor="middle">${i?i:'처음'}</text>`).join('')}${[0,1,2].map(k=>`<polyline points="${st.hist.map((h,i)=>X(i)+','+Y(h[k])).join(' ')}" fill="none" stroke="${VC[k]}" stroke-width="3.200" stroke-linejoin="round" stroke-linecap="round"/>`).join('')}${(()=>{const l=[0,1,2].map(k=>[k,Y(st.v[k])]).sort((a,b)=>a[1]-b[1]);for(let i=1;i<3;i++)if(l[i][1]-l[i-1][1]<13)l[i][1]=l[i-1][1]+13;return l.map(([k,y])=>`<text x="290" y="${y+4}" fill="${VC[k]}" style="font-weight:700">${VN[k]}</text>`).join('')})()}</svg>`}
 const bigL=st=>`<ol class="bigs">${big(st).map(b=>`<li><b>${b.y}년째 ${F[b.f][0]}</b>${eff(F[b.f][2])}</li>`).join('')}</ol>`;
 const TN=['산들바다 으뜸 마을','숲이 숨 쉬는 도시','북적북적 관광 도시','힘차게 일하는 도시','먹거리가 풍성한 마을','문제를 척척 푸는 도시','고루고루 균형 마을','뿌연 하늘 개발 마을','조용한 숲속 마을','바쁘기만 한 마을'];
-const fin=st=>{const lo=VN.filter((n,i)=>st.v[i]<GOAL);return`<div class="medal">${ic(10+TN.indexOf(titleOf(st)[0]))}<p class="big">${titleOf(st)[1]}</p></div><div class="ev ${lo.length?'bad':'good'}"><b>${lo.length?'목표까지 조금 남았어요':'균형 목표 성공!'}</b><span>${lo.length?`${lo.join(', ')} 점수가 ${GOAL}에 닿지 못했어요. 어떤 선택이 영향을 주었는지 아래에서 찾아봐요.`:`자연, 살림, 행복이 모두 ${GOAL} 이상이에요.`}</span></div>${bar(st)}<h3>8년 동안의 변화</h3>${graph(st)}<h3>마을을 가장 크게 바꾼 선택</h3>${bigL(st)}<h3>회의에서 함께 정한 일</h3><ol class="bigs">${st.ml.map(l=>`<li><b>${MT[l.i].t}</b> ${MT[l.i].o[l.o][0]}${l.how==='all'?'':l.how==='most'?' (다수결)':' (제비뽑기)'}</li>`).join('')}</ol><h3>모둠에서 이야기해요</h3><ul class="talks"><li>우리 마을의 자연환경은 처음과 무엇이 달라졌나요?</li><li>다시 한다면 바꾸고 싶은 선택은 무엇인가요?</li><li>개발하면서 자연도 지키려면 무엇이 필요할까요?</li></ul>`};
+const fin=st=>{const lo=VN.filter((n,i)=>st.v[i]<GOAL),unstable=!cityStable(st),medalIdx=TN.indexOf(titleOf(st)[0]);return`<div class="medal">${ic(10+(medalIdx<0?6:medalIdx))}<p class="big">${titleOf(st)[1]}</p></div><div class="ev ${lo.length||unstable?'bad':'good'}"><b>${lo.length||unstable?'목표까지 조금 남았어요':'균형 목표 성공!'}</b><span>${lo.length?`${lo.join(', ')} 점수가 ${GOAL}에 닿지 못했어요. 어떤 선택이 영향을 주었는지 아래에서 찾아봐요.`:`자연, 살림, 행복이 모두 ${GOAL} 이상이에요.`}${unstable?' 도시 상황판에서 아직 혼잡·부족 또는 심각한 문제가 있어요.':''}</span></div>${bar(st)}<h3>8년 동안의 지역 교류</h3><div class="trade-impact"><div><b>${tradeOf(st).total}</b><span>운송한 물량</span></div><div><b>${tradeOf(st).visits}</b><span>시설 이용</span></div><div><b>${tradeOf(st).roads.filter(Boolean).length}</b><span>정비한 길</span></div></div><h3>8년 동안의 변화</h3>${graph(st)}${cityHistoryPanel(st)}<h3>마을을 가장 크게 바꾼 선택</h3>${bigL(st)}<h3>회의에서 함께 정한 일</h3><ol class="bigs">${st.ml.map(l=>`<li><b>${l.city?'도시 문제 해결':MT[l.i].t}</b> ${l.city?cityProjectName(l.k):MT[l.i].o[l.o][0]}${l.how==='all'?'':l.how==='most'?' (다수결)':' (제비뽑기)'}</li>`).join('')}</ol><h3>모둠에서 이야기해요</h3><ul class="talks"><li>우리 마을의 자연환경은 처음과 무엇이 달라졌나요?</li><li>다시 한다면 바꾸고 싶은 선택은 무엇인가요?</li><li>개발하면서 자연도 지키려면 무엇이 필요할까요?</li></ul>`};
 const put=(q,h)=>{const e=$(q);if(e&&last[q]!==h){last[q]=h;e.innerHTML=h;return true}};
 function draw(){if(mode!=='play'||!G.st)return;const st=G.st,key=st.id+'.'+st.n;
  if(last.key!==key){const p0=last.ph;last.key=key;last.ph=st.ph;loc={};last['#body']=null;$('#body').scrollTop=0;vil.hi=st.ph==='pick'?me.s:-1;const nw=st.ph==='show'&&p0==='talk';vil.set(st,nw);vil.home();if(p0){if(st.ph==='talk'||st.ph==='meet')beep('talk');if(nw)setTimeout(()=>beep(st.res.ev&&!st.res.ok?'bad':'ok'),2900);if(st.ph==='end')beep(won(st)?'win':'ok')}}
+ const placing=!!choosing(st),wasPlacing=document.body.classList.contains('placing'),transporting=['trade','tres'].includes(st.ph),wasTransporting=document.body.classList.contains('transporting');
+ document.body.classList.toggle('transporting',transporting);
+ const citying=cityEnabled(st)&&['meet','mres'].includes(st.ph),wasCitying=document.body.classList.contains('citying');
+ document.body.classList.toggle('citying',citying);
+ vil.cityProblems=citying?{rows:st.ph==='mres'&&st.cityResult?st.cityResult.after:cityMetrics(st),chosen:loc.cityIssue||null}:null;
+ if(citying&&last.cityPhase!==st.ph){last.cityPhase=st.ph;vil.hi=-1;cityFocus(vil)}
+ if(!citying)last.cityPhase=null;
+ vil.transport=transporting?{s:me.s,choice:st.ph==='trade'?tradeChoice(st):null,plans:st.ph==='trade'?tradePlans(st,G.hum,G.inp):null,result:st.ph==='tres'?st.tradeResult:null}:null;
+ if(transporting&&last.transportPhase!==st.ph){last.transportPhase=st.ph;vil.hi=-1;vil.focusTransport()}
+ if(!transporting)last.transportPhase=null;
+ document.body.classList.toggle('placing',placing);
+ vil.placement=placing&&loc.f?{s:currentZone(),f:loc.f,p:loc.p}:null;
+ vil.plans=null;
+ if(st.ph==='talk'){
+  const p=picksOf(st,G.hum,G.inp),sites=plotsOf(st,G.inp,p);
+  vil.plans=p.map((f,s)=>f&&Number.isInteger(sites[s])&&(!vil.placement||vil.placement.s!==s)?{f:baseOf(f),s,p:sites[s],u:f.includes('_')?f.split('_')[1]:null}:null).filter(Boolean);
+ }
+ const tip=$('#placement-tip');tip.hidden=!vil.placement;tip.textContent=vil.placement?(Number.isInteger(loc.p)?`${loc.p+1}번 · ${lotName(currentZone(),loc.p)} 선택됨`:'초록색 번호를 눌러 건설 위치 선택'):'';
+ if(placing!==wasPlacing||transporting!==wasTransporting||citying!==wasCitying)fit();
  const u=UI[st.ph](st);put('#panel header p',u.p);put('#panel h2',u.h);const b=$('#body'),y=b.scrollTop;if(put('#body',u.b))b.scrollTop=loc.top?0:y;loc.top=0;put('#foot',u.f);$('#foot').hidden=!u.f;
  put('#yr',`${Math.min(st.y,YRS)}년째 <small>/ ${YRS}년</small>`);put('#money',`${COIN}마을 돈 ${st.money}`);put('#pop',`${st.y>4?'도시':st.y>2?'큰 마을':'작은 마을'} <small>${popOf(st).toLocaleString('ko-KR')}명</small>`);put('#gauge',bar(st))}
 /* ===== 누르기 ===== */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,st=G.st;
- if(mode==='play'&&d.f!==undefined){loc.f=d.f==='0'?0:d.f;beep('tap');draw();return}
+ if(mode==='play'&&st?.ph==='trade'){
+  if(d.trtype){changeTradeType(d.trtype);return}
+  if(d.trgood){selectTradeGood(d.trgood);return}
+  if(d.trdest!==undefined){selectTradeDest(+d.trdest);return}
+  if(d.tredge!==undefined){selectTradeRoad(+d.tredge);return}
+  if(d.trroute!==undefined){selectTradeRoute(+d.trroute);return}
+  if(d.trservice&&canTradeEdit()){const a={...tradeDraft(),f:d.trservice};if(validTrade(st,me.s,a)){loc.tx=a;beep('tap');draw()}return}
+  if(d.trqty&&canTradeEdit()){const a={...tradeDraft(),q:+d.trqty};if(validTrade(st,me.s,a)){loc.tx=a;beep('tap');draw()}return}
+ }
+ if(mode==='play'&&st?.ph==='meet'&&cityEnabled(st)){
+  if(d.cityissue){selectCityIssue(d.cityissue);return}
+  if(d.cityaction!==undefined){const k=+d.cityaction;if(councilAffordable(st,k)&&(k===CITY_DEFER||CITY_PROJECTS[k]?.issue===loc.cityIssue)){loc.cityAction=k;loc.cityEdit=true;beep('tap');draw()}return}
+ }
+ if(mode==='play'&&d.f!==undefined){selectFacility(d.f==='0'?0:d.f);return}
+ if(mode==='play'&&d.lot!==undefined){chooseLot(+d.lot);return}
  if(mode==='play'&&d.o!==undefined){const k=+d.o,q=qv(st,me.s);if(mine().a!=null)return;send({a:k,ok:k===0});if(!solo)db.inc(`q/${q.i}/${k===0?'r':'w'}`);beep(k===0?'ok':'no');loc.top=1;return}
  if(mode==='play'&&d.r!==undefined){if(mine().r!=null)return;send({r:+d.r});beep('ok');return}
- if(mode==='play'&&d.v!==undefined){if(st.ph!=='meet')return;send({vt:+d.v,mj:null});beep('tap');return}
- if(mode==='play'&&d.e!==undefined){loc.ed=+d.e;loc.f=undefined;vil.focus(loc.ed);beep('tap');loc.top=1;draw();return}
+ if(mode==='play'&&d.v!==undefined){if(st.ph!=='meet'||cityEnabled(st)||!councilAffordable(st,+d.v))return;send({vt:+d.v,mj:null});beep('tap');return}
+ if(mode==='play'&&d.e!==undefined){if(st.ph!=='talk'||(+d.e!==me.s&&G.hum[+d.e]))return;loc.ed=+d.e;const p=picksOf(st,G.hum,G.inp);loc.f=p[loc.ed]||0;loc.p=plotsOf(st,G.inp,p)[loc.ed];vil.focusLots(loc.ed);beep('tap');loc.top=1;draw();return}
  const A={title,join:()=>{beep('tap');seatPick(false)},again:()=>{const m=LS.g('me');enter(m.g,m.s)},solo:()=>LS.g('solo')?enter(1,LS.g('solos')??0,true):seatPick(true),solonew:()=>{LS.s('solo',null);seatPick(true)},teacher:()=>location.hash='teacher',
-  snd:()=>{snd=(snd+1)%3;LS.s('snd',snd);b.textContent=SNDN[snd];beep('ok');music()},zin:()=>vil.zoom(1.35),zout:()=>vil.zoom(.74),zhome:()=>vil.home(),
+  snd:()=>{snd=(snd+1)%3;LS.s('snd',snd);b.textContent=SNDN[snd];beep('ok');music();syncSharedMusic()},zin:()=>vil.zoom(1.35),zout:()=>vil.zoom(.74),zhome:()=>vil.placement?vil.focusLots(vil.placement.s):vil.transport?vil.focusTransport():vil.cityProblems?cityFocus(vil):vil.home(),
   start:()=>{beep('ok');db.tx(`g/${me.g}/st`,c=>{const q=js(c);return c==null?c:q.ph==='lobby'?JSON.stringify(go(q,'pick',now())):undefined})},
-  fix:()=>{beep('ok');loc.top=1;send({f:loc.f})},
-  edx:()=>{loc={};vil.home();draw()},edok:()=>{const s=loc.ed;send({f:loc.f,yes:null},s);loc={top:1};vil.home();beep('ok');draw()},
-  yes:()=>{beep('ok');send({yes:sigOf(picksOf(st,G.hum,G.inp))})},unyes:()=>send({yes:null}),nx:()=>{beep('tap');send({nx:1})},nx2:()=>{beep('tap');send({nx2:1})},mj:()=>{beep('ok');send({mj:1})},torq:()=>{beep('tap');loc.rq=1;loc.top=1;draw()},
+  fix:()=>{if(!choosing(st)||!placeReady(st,me.s))return;beep('ok');loc.top=1;send({f:loc.f,p:loc.f?loc.p:null,yes:null})},
+  edx:()=>{loc={};vil.home();draw()},edok:()=>{const s=loc.ed;if(!choosing(st)||!placeReady(st,s))return;const f=loc.f,p=loc.p;loc={top:1};send({f,p:f?p:null,yes:null},s);vil.home();beep('ok');draw()},
+  'city-trial-new':()=>{if(!PRE)return;ask('도시 체험 기록만 지우고 5년째부터 다시 시작할까요?','다시 체험',()=>{quickCity=true;LS.s('solo',null);const st=cityTrialState();LS.s('solo',{g:{1:{st:JSON.stringify(st)}}});LS.s('solos',3);enter(1,3,true)})},
+  'city-trial':()=>{if(!PRE)return;quickCity=true;if(!LS.g('solo')){const st=cityTrialState();LS.s('solo',{g:{1:{st:JSON.stringify(st)}}});LS.s('solos',3)}enter(1,LS.g('solos')??3,true)},
+  'city-back':()=>{if(st.ph!=='meet'||!cityEnabled(st))return;loc.cityIssue=null;loc.cityAction=null;loc.cityEdit=true;loc.top=1;draw()},
+  'city-revise':()=>{if(st.ph!=='meet'||!cityEnabled(st))return;loc.cityIssue=null;loc.cityAction=null;loc.cityEdit=true;loc.top=1;send({vt:null,mj:null});draw()},
+  'city-vote':()=>{const k=loc.cityAction;if(st.ph!=='meet'||!cityEnabled(st)||!councilAffordable(st,k))return;loc.cityAction=null;loc.cityEdit=false;loc.top=1;beep('ok');send({vt:k,mj:null});draw()},
+  'trade-dest-edit':()=>{if(!canTradeEdit())return;loc.tx={t:'ship',g:null};loc.cargoOpen=false;loc.top=1;beep('tap');draw()},
+  'trade-good-edit':()=>{if(!canTradeEdit())return;loc.cargoOpen=!loc.cargoOpen;beep('tap');draw()},
+  'trade-confirm':()=>{const a=tradeDraft();if(!canTradeEdit()||!validTrade(st,me.s,a))return;loc.txEdit=false;loc.tx=null;loc.top=1;beep('ok');send({tx:a});},
+  'trade-edit':()=>{if(st.ph!=='trade')return;loc.txEdit=true;loc.tx=validTrade(st,me.s,mine().tx)?mine().tx:{t:'ship',g:null};loc.top=1;send({tx:null});draw()},
+  'trade-idle':()=>{if(!canTradeEdit())return;loc.txEdit=false;loc.tx=null;loc.top=1;send({tx:{t:'idle'}});beep('tap')},
+  'trade-next':()=>{if(st.ph!=='tres')return;beep('ok');send({trdone:1})},
+  yes:()=>{const p=picksOf(st,G.hum,G.inp);beep('ok');send({yes:sigOf(p,plotsOf(st,G.inp,p))})},unyes:()=>send({yes:null}),nx:()=>{beep('tap');send({nx:1})},nx2:()=>{beep('tap');send({nx2:1})},mj:()=>{beep('ok');send({mj:1})},torq:()=>{beep('tap');loc.rq=1;loc.top=1;draw()},
   redo:()=>ask(solo?'이 마을을 지우고 새로 시작할까요?':'우리 모둠 모두 새 마을로 시작해요. 괜찮을까요?','새로 시작',()=>{const n=newGame(Math.random()*1e9|0);n.t0=now();db.set(`g/${me.g}/st`,JSON.stringify(n))}),
   ...T};if(A[d.a])A[d.a](b)});
 /* ===== 선생님 화면 ===== */
 let gs={},qs={},tvs=[],open=0;
-const PHN={lobby:'기다리는 중',pick:'고르는 중',talk:'의논하는 중',show:'결과 보는 중',meet:'사건 회의 중',mres:'회의 결과 보는 중',end:'끝났어요'};
+const PHN={lobby:'기다리는 중',pick:'고르는 중',talk:'의논하는 중',show:'건설 결과',trade:'교류 계획 중',tres:'교류 결과',meet:'사건 회의 중',mres:'회의 결과 보는 중',end:'끝났어요'};
 const T={tgo:()=>ask('들어와 있는 모든 모둠을 함께 시작할까요?','모두 시작',()=>db.set('ctl/go',now())),
  tpa:()=>{const t=Date.now()+db.off;if(ctl.pa){db.set('ctl',{...ctl,ps:(ctl.ps||0)+t-ctl.pa,pa:null})}else db.set('ctl',{...ctl,pa:t})},
  tx:()=>{db.set('ctl/x',(ctl.x||0)+30000);toast('모든 모둠에 30초를 더 주었어요.')},
@@ -589,6 +1360,15 @@ function dd(){if(mode!=='desk')return;const s=ctl.sp||1;put('#ctl',`<button clas
   const k=st?st.id+'.'+st.n:'-';if(last['v'+i]!==k){last['v'+i]=k;let v=tvs[i];if(!v){v=tvs[i]=new Village($('#c'+i));v.S=1.1}v.set(st||newGame(1));v.size();v.home();v.snap();v.draw(0)}}
  const W=Object.entries(qs).map(([k,v])=>[Q[k],v.w||0,(v.w||0)+(v.r||0)]).filter(x=>x[0]&&x[1]).sort((a,b)=>b[1]/b[2]*Math.min(1,b[2]/3)-a[1]/a[2]*Math.min(1,a[2]/3)).slice(0,4);
  put('#wrong',`<h2>많이 틀린 문제</h2>${W.length?W.map(([q,w,n])=>`<div><b>${q[1]}</b><span>${n}명 가운데 ${w}명이 틀렸어요</span><small>정답: ${q[2][0]}. ${q[3]}</small></div>`).join(''):'<p>아직 틀린 문제가 없어요.</p>'}`)}
+/* ===== 공통 메뉴 ===== */
+let sharedMusicButton=null;
+function syncSharedMusic(){if(sharedMusicButton)sharedMusicButton.setLabel('배경음악 '+(snd===2?'끄기':'켜기'))}
+function attachSharedMusic(){if(sharedMusicButton||!window.BaeumMenu)return;
+ sharedMusicButton=window.BaeumMenu.add('',()=>{snd=snd===2?1:2;LS.s('snd',snd);const b=$('#snd');if(b)b.textContent=SNDN[snd];music();syncSharedMusic()},'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0');syncSharedMusic()}
+window.addEventListener('baeum-menu-ready',attachSharedMusic);attachSharedMusic();
+$('#sandeul-help').addEventListener('click',()=>window.BaeumGuide?.open());
+$('#sandeul-full').addEventListener('click',()=>window.BaeumMenu?.full());
+$('#sandeul-pause').addEventListener('click',()=>window.BaeumMenu?.open());
 /* ===== 시작 ===== */
 function route(){document.body.classList.remove('tv');$('#ask').hidden=true;const h=location.hash.slice(1);if(h==='teacher'&&!PRE)gate();else title()}
 app.innerHTML='<p class="huge ld">마을을 빚고 있어요</p>';
