@@ -1,6 +1,29 @@
-<!doctype html><html lang="ko"><head><script>window.__baeumGameKey='starlight-library';window.__baeumFixedToolbar=true;window.__baeumHub="https://ainoia.github.io/games/";window.__baeumMulti=()=>false;</script><script src="baeum-bridge.js?v=three-games-20261228-r2"></script><script src="../menu.js?v=three-games-20261228-r2"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#142d31"><title>별빛 도서관: 책 속의 길을 따라</title><link rel="stylesheet" href="style.css?v=three-games-20261228-r2"></head><body>
-<header class="top"><button class="brand" onclick="home()"><span class="brandmark">✦</span><span>별빛 도서관<small>책 속의 길을 따라</small></span></button><div class="top-actions"><span class="currency" title="생각의 조각">✧ <b id="coins">0</b></span><span class="currency gold" title="지식의 별">★ <b id="stars">0</b></span><button class="iconbtn" id="sound" title="배경음악" aria-label="배경음악" onclick="toggleSound()">♫</button><button class="iconbtn" title="설정 및 학습 기록" aria-label="설정 및 학습 기록" onclick="report()">☰</button></div></header>
-<main id="app"></main>
-<nav class="dock"><button onclick="home()" id="nav-home"><span>⌂</span>세계 지도</button><button onclick="resume()" id="nav-game"><span>⌕</span>사건 조사</button><button onclick="library()" id="nav-library"><span>▤</span>도서관</button><button onclick="minigames()" id="nav-mini"><span>🎮</span>미니게임</button><button onclick="notebook()" id="nav-notebook"><span>✎</span>단서 수첩</button></nav>
-<div id="modal" class="modal" hidden><div class="modal-card"><button class="close" aria-label="닫기" onclick="closeModal()">×</button><div id="modal-content"></div></div></div><div id="toast" role="status"></div><audio id="bgm" src="music.mp3" loop preload="none"></audio>
-<script src="content.js?v=three-games-20261228-r2"></script><script src="game.js?v=three-games-20261228-r2"></script><script src="library-play.js?v=three-games-20261228-r2"></script></body></html>
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#122c29"><title>별빛 도서관 · 사라진 이야기의 비밀</title>
+<link rel="stylesheet" href="adventure.css?v=20261229-r11">
+<script>window.__baeumGameKey="starlight-library";window.__baeumNativeToolbar=true;window.__baeumOwnMusic=true;</script>
+<script src="../menu.js?v=20261229-library-art"></script>
+</head><body>
+<header class="topbar">
+  <button class="brand" data-do="home"><span class="brand-star">✦</span><span><b>별빛 도서관</b><small>사라진 이야기의 비밀</small></span></button>
+  <div class="top-progress"><span>복원된 책</span><strong id="top-count">0 / 15</strong><div class="progress"><i id="top-fill"></i></div></div>
+  <div class="common-menu">
+    <button data-do="guide" aria-label="게임 설명"><span>?</span><small>게임 설명</small></button>
+    <button data-do="fullscreen" aria-label="전체화면"><span>⛶</span><small>전체화면</small></button>
+    <button data-do="pause" aria-label="일시정지"><span>Ⅱ</span><small>일시정지</small></button>
+  </div>
+</header>
+<div id="game-scroll" class="game-scroll" tabindex="0" aria-label="게임 화면"><main id="app"></main></div>
+<div class="bottom-shell" id="bottom-shell"><div id="game-actions" class="game-actions" aria-label="현재 진행 메뉴" hidden></div><nav class="dock" aria-label="게임 메뉴">
+  <button data-do="home"><span>⌂</span>세상 지도</button>
+  <button data-do="resume"><span>⌕</span>사건 조사</button>
+  <button data-do="library"><span>▤</span>도서관</button>
+  <button data-do="minigames"><span>✥</span>독서 연습</button>
+  <button data-do="notebook"><span>✎</span>탐정 수첩</button>
+</nav></div>
+<div id="modal" class="modal" hidden><div class="modal-inner" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><div id="modal-heading"></div><button class="close" data-do="close" aria-label="닫기">×</button></div><div id="modal-content"></div><nav id="surface-nav" class="surface-nav modal-page-nav" aria-label="자료 페이지 이동" hidden></nav><div id="modal-footer" class="modal-footer" hidden></div></div></div>
+<div id="toast" aria-live="polite" role="status"></div>
+<audio id="bgm" loop preload="none" src="assets/music.mp3"></audio>
+<script src="content.js?v=20261229-r11"></script><script src="adventure-data.js?v=20261229-r11"></script><script src="adventure.js?v=20261229-r11"></script>
+</body></html>

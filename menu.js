@@ -12,7 +12,7 @@
   var BASE=new URL('./',me?me.src:'https://ainoia.github.io/games/').href,HUB=W.__baeumHub||BASE,K=W.__baeumGameKey||location.pathname.replace(/\/(index\.html)?$/,'').split('/').pop();
 
   /* 게임 설명 버튼 (guide.js) */
-  (function(){var g=D.createElement('script');g.src=BASE+'guide.js'+(K==='art4-2-7-dancheong'?'?v=dancheong-v3-20261229':K==='meokbit-studio'?'?v=meokbit-20261228':['angle-kingdom','sentence-detective','starlight-library'].includes(K)?'?v=three-games-20261228-r2':'');(D.head||R).appendChild(g)})();
+  (function(){var g=D.createElement('script');g.src=BASE+'guide.js'+(['starlight-library','art-street'].includes(K)?'?v=20261229-library-art':K==='art4-2-7-dancheong'?'?v=dancheong-v3-20261229':K==='meokbit-studio'?'?v=meokbit-20261228':['angle-kingdom','sentence-detective','starlight-library'].includes(K)?'?v=three-games-20261228-r2':'');(D.head||R).appendChild(g)})();
 
   /* ---------- 시간 멈추기 ---------- */
   var nST=W.setTimeout.bind(W),nCT=W.clearTimeout.bind(W),nSI=W.setInterval.bind(W),nRA=W.requestAnimationFrame.bind(W),nCR=W.cancelAnimationFrame.bind(W),nPN=performance.now.bind(performance),nDN=Date.now.bind(Date);
@@ -90,6 +90,7 @@
    'story-detective':{bg:'#fbf3df',bd:'4px solid #33405a',ink:'#33251f',tt:'#c9402b',p:'background:#c9402b;color:#fff;border:0;box-shadow:0 5px 0 #86230f',b:'background:#fff;border:2px solid #c8ad7c',ic:'#7a4fb0',r:16},
    'story-relay':{bg:'#17493a',bd:'4px solid #ffd95a',ink:'#fff',tt:'#ffe48a',p:'background:#ffd23f;color:#20432f;border:0',b:'background:#f3ead0;color:#20432f;border:0',ic:'#20432f',r:14,v:'rgba(6,24,18,.66)'}};
   TH['art4-2-7-dancheong']={bg:'#f8e8c9',bd:'4px solid #af8b55',ink:'#28584d',tt:'#2c5747',p:'background:#f3ca76;color:#362614;border:2px solid #a97b3b',b:'background:#fff2dc;border:2px solid #b89a61',ic:'#28584d',r:16,v:'rgba(7,27,22,.79)'};
+  TH['art-street']={bg:'#fffaf0',bd:'4px solid #362b40',ink:'#362b40',tt:'#2e8074',p:'background:#2ec4b6;color:#233c35;border:2px solid #362b40',b:'background:#fff5da;border:2px solid #362b40',ic:'#2e8074',r:18};
   TH['starlight-library']={bg:'#fff9e9',bd:'4px solid #2d6570',ink:'#18363a',tt:'#2d6570',p:'background:#2d6570;color:#fff;border:2px solid #b89153;box-shadow:0 4px 0 #18363a',b:'background:#fff9e9;border:2px solid #dbcba8',ic:'#2d6570',r:18,v:'rgba(20,45,49,.72)'};
   TH['angle-kingdom']={bg:'#fff8e8',bd:'5px solid #75421e',ink:'#4f2e16',tt:'#a14a27',p:'background:#9b5a28;color:#fff;border:3px solid #75421e;box-shadow:0 5px 0 #603718',b:'background:#fff8e8;border:2px solid #ad8050',ic:'#75421e',r:18,v:'rgba(52,31,18,.68)'};
   TH['sentence-detective']={bg:'#fff9e9',bd:'4px solid #345848',ink:'#234c45',tt:'#345848',p:'background:#345848;color:#fff;border:2px solid #b89153;box-shadow:0 4px 0 #213e34',b:'background:#fff;border:2px solid #b89153',ic:'#345848',r:18,v:'rgba(23,62,56,.68)'};
@@ -150,7 +151,7 @@
         /* 글씨를 감싼 작은 상자(점수판, 배지)가 있으면 상자째로 피한다 */
         for(var q=e,z=0;q&&q!==D.body&&z<4;q=q.parentElement,z++){var Q=q.getBoundingClientRect();if(Q.width>w*.3||Q.height>96)break;var y=q===e?c:getComputedStyle(q);if(!/, 0\)$|transparent/.test(y.backgroundColor)||y.backgroundImage!=='none'||parseFloat(y.borderTopWidth)>0)r=Q}
         o.push(r)});return o}
-    function place(){if(open||T.self)return;
+    function place(){if(open||T.self||W.__baeumNativeToolbar)return;
       /* Games with a reserved toolbar row opt out of collision-based relocation. */
       if(W.__baeumFixedToolbar){host.style.right='10px';host.style.top=(W.matchMedia('(min-width:900px)').matches?12:8)+'px';return;}
       if(T.own){var b=D.querySelector(T.own),vis=b&&b.getClientRects().length>0;
@@ -165,7 +166,7 @@
       if(!spot||best[0]!==spot[0]||best[1]!==spot[1]){if(spot&&++bad<2)return;spot=best;host.style.right=best[0]+'px';host.style.top=best[1]+'px'}bad=0}
     ['fullscreenchange','webkitfullscreenchange'].forEach(function(t){D.addEventListener(t,function(){ui();nST(function(){W.dispatchEvent(new Event('resize'));place()},150)})});
     W.addEventListener('resize',function(){nST(place,60)});
-    if(T.self)$('w').style.display='none';
+    if(T.self||W.__baeumNativeToolbar)$('w').style.display='none';
     W.BaeumMenu={open:show,close:hide,full:full,add:function(t,fn,ico){var b=D.createElement('button');if(ico){b.setLabel=function(x){b.innerHTML=svg(ico,T.ic,28)+x};b.setLabel(t)}else{b.textContent=t;b.style.justifyContent='center'}b.onclick=function(){fn(b,hide)};if(ico)$('m').insertBefore(b,$('g'));else $('m').appendChild(b);return b}};
     ui();R.appendChild(host);place();nST(place,400);nSI(place,700);say('ready');
   }
