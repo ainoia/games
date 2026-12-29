@@ -1465,11 +1465,13 @@ function p6PassageGeometry(f,i,X,cy,geo){
 function p6DrawPassage(f,i,X,cy,geo,foreground=false){
  const p=p6PassageGeometry(f,i,X,cy,geo);if(!p)return;
  if(p.kind==='portal'){
-  if(!foreground)return;
-  // A front-facing gateway occludes the balloon ONLY at the painted posts.
-  // The balloon is fully visible through the large transparent opening.
-  g.save();g.globalAlpha=i<f.gates ? .86 : 1;
+  // The route travels left to right through a two-depth gateway.
+  // Paint the far (left) post and connecting beams before the balloon,
+  // then paint only the near (right) post over it. Keep both solid even
+  // after the checkpoint is marked complete so the near post never ghosts.
+  g.save();g.globalAlpha=1;
   for(let r=0;r<3;r++)for(let c=0;c<3;c++){
+    if((c===2)!==foreground)continue;
     const dw=p.x[c+1]-p.x[c],dh=p.y[r+1]-p.y[r];
     if(dw>0&&dh>0)g.drawImage(p.art,p.sx[c],p.sy[r],p.sx[c+1]-p.sx[c],p.sy[r+1]-p.sy[r],p.x[c],p.y[r],dw,dh);
   }
