@@ -193,6 +193,10 @@
   };
 
   SONG['art4-2-7-dancheong']=SONG['meokbit-studio'];
+  SONG['endangered-popup']={n:'숲과 강가의 팝업 도감',bpm:86,m:8,tr:0,l:'fl',l2:'box',ac:'arp',dr:'',pad:1,
+    ch:'C G Am Em F C Dm G C Em Am F Dm G C C',
+    a:"e2 g2 a2 g2|d2 B2 G4|c2 e2 a2 g2|e2 B2 G4|a2 f2 c2 f2|e2 g2 c'4|d2 f2 a2 f2|g4 z4",
+    b:"g2 e2 c2 e2|b2 g2 e4|a2 c'2 a2 e2|f2 a2 c'4|a2 f2 d2 f2|g2 d2 B2 d2|e2 g2 c'2 g2|c'6 z2"};
 
   /* ---------- 악보 읽기 ---------- */
   var ST={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
