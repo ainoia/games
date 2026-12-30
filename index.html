@@ -350,6 +350,8 @@ const SITE={
      tags:['예비 초1·1학년','국어·수학·영어·한자','혼자 하기'],how:'오늘의 학습 맵에서 과목을 고르고<br>문제를 풀며 스티커를 모아요',color:'#0ea5e9',art:'pregrade1',qr:'./pre-grade1/qr.png',qrTarget:'https://ainoia.github.io/games/pre-grade1/'},
     {folder:'popbeat',cat:'play',title:'팝비트 리듬!',desc:'교과서 노래·클래식·무료 오리지널 18곡과 내 노래까지! 3D 아케이드 트랙에서 리듬을 타며 온라인 순위표에 도전해요.',
      tags:['리듬 게임','기본 18곡·내 노래','온라인 순위표'],how:'노래와 난이도(3키·4키·6키)를 고르고<br>박자에 맞춰 톡톡·꾹 눌러요!',color:'#ec4899',art:'popbeat',qr:'./popbeat/qr.png',qrTarget:'https://ainoia.github.io/games/popbeat/'},
+    {folder:'fourcut-booth',cat:'play',title:'찰칵! 내 맘대로 네컷',desc:'카메라로 네컷 사진을 찍고 스티커와 마법 펜으로 예쁘게 꾸며요! 저장하면 내 기기에 저장되면서 선생님 구글 드라이브로 자동 제출돼요.',
+     tags:['초등 포토부스','스티커 꾸미기','구글 드라이브 자동 제출'],how:'사진을 찍거나 넣고 꾸민 뒤<br>「저장하기!」로 저장·자동 제출!',color:'#ff5c8a',art:'fourcut',qr:'./fourcut-booth/qr.png',qrTarget:'https://ainoia.github.io/games/fourcut-booth/'},
     {folder:'gagaball',cat:'play',title:'가가볼 대작전',desc:'팔각형 경기장에서 공을 쳐서 친구 발에 맞히면 아웃! 마지막까지 남으면 우승이에요.',
      tags:['개인전','최대 30명','캐릭터 6종'],how:'선생님: 「경기장 열기」<br>친구들: 코드 4자리 넣고 「참가하기」',color:'#ff6b8b',art:'gaga'},
     {folder:'omok',cat:'play',title:'오목 대작전',desc:'다섯 알을 먼저 나란히 놓으면 이겨요! 봇 연습부터 1대1, 리그전, 토너먼트까지.',
@@ -379,6 +381,7 @@ if(SITE.teacher){$('sign').textContent=`담임 ${SITE.teacher} 선생님`;$('mad
 const d=new Date(),W='일월화수목금토';$('date').textContent=(SITE.cls?SITE.cls+' · ':'')+`${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일`;
 const ART={
 luckyeco:`<img src="./lucky-eco-defense/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
+fourcut:`<img src="./fourcut-booth/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 popbeat:`<img src="./popbeat/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 pregrade1:`<img src="./pre-grade1/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 photomag:`<img src="./photo-magazine/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
