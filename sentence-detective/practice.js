@@ -133,3 +133,4 @@ function relayRound(){
  const a=mini.items[mini.at];
  return `<div class="relay-board"><div class="badge">${a.cat}</div><h2>${esc(a.ask)}</h2><p>답을 알 수 있게 해 주는 핵심 문장 한 개를 눌러요.</p><div class="relay-lines">${a.lines.map((line,i)=>`<button class="sentence relay-line ${mini.solved&&a.correct===i?"selected":""} ${mini.wrong.includes(i)?"attempted":""}" data-action="practice-answer" data-i="${i}" ${mini.solved||mini.wrong.includes(i)?"disabled":""}>${mark(line)}</button>`).join("")}</div></div>${practiceFeedback()}${nextMiniButton()}`
 }
+

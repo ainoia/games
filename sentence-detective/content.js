@@ -69,11 +69,11 @@ const DICT={
     ],
     [
       "온도가 낮아 서늘하다.",
-      "물이 차다."
+      "손이 시릴 만큼 물이 차다."
     ],
     [
       "어떤 공간에 가득 들어가다.",
-      "물이 차다."
+      "통에 물이 가득 차다."
     ],
     [
       "몸에 물건을 걸거나 둘러 매다.",
@@ -1404,3 +1404,4 @@ DISTRICTS[1].desc="다의어와 동형이의어를 조사하고 문맥 속 뜻 �
 for(const [t,permutation] of [[STAGES[1].tasks[4],[1,0,3,2]],[STAGES[2].tasks[3],[2,1,3,0]],[STAGES[2].tasks[4],[1,2,0,3]]]){
   const old=t.passage;t.passage=permutation.map(i=>old[i]);t.clueGroups=[[permutation.indexOf(0)],[permutation.indexOf(2)]];
 }
+

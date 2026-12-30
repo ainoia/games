@@ -31,3 +31,4 @@
   D.addEventListener('keydown',function(e){if(!e.isTrusted)return;if(!touched){touched=true;sync()}},{capture:true});
   if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',function(){var a=audio();if(a)a.muted=!enabled();add()});else add();
 })();
+
