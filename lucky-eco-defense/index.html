@@ -405,6 +405,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       border-bottom: 2px solid rgba(181, 141, 79, 0.4);
       padding-bottom: 10px;
       margin-bottom: 14px;
@@ -415,6 +416,7 @@
       font-family: var(--font-display);
       font-size: 24px;
       color: #ffd859;
+      word-break: keep-all;
     }
 
     .close-btn {
@@ -426,6 +428,8 @@
       padding: 6px 14px;
       font-family: var(--font-display);
       font-size: 16px;
+      white-space: nowrap;
+      flex: none;
     }
 
     .modal-body {
@@ -922,24 +926,515 @@
       background: linear-gradient(180deg, #4b6150, #314235);
       border-color: #93b098;
     }
+
+    /* ===== 뷰포트 기준 오버레이 (PC·모바일 모두 축소 없이 선명하게 표시) ===== */
+    #alert-banner {
+      position: fixed;
+      top: 88px;
+      left: 50%;
+      z-index: 260;
+      max-width: min(92vw, 680px);
+      white-space: normal;
+      text-align: center;
+      font-size: clamp(15px, 2.2vw, 22px);
+      padding: 9px 20px;
+    }
+
+    body.is-portrait #alert-banner {
+      top: 138px;
+    }
+
+    #upgrade-drawer {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%);
+      z-index: 270;
+      max-width: min(96vw, 640px);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .ui-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 290;
+      padding: 64px 12px 14px;
+    }
+
+    .ui-modal {
+      width: min(740px, 96vw);
+      max-height: calc(100dvh - 82px);
+    }
+
+    #title-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      padding: 64px 14px 18px;
+      overflow-y: auto;
+    }
+
+    #game-end-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 310;
+      padding: 64px 14px 18px;
+    }
+
+    /* ===== 모바일 세로 전용 컴포넌트 (데스크톱/가로에서는 숨김) ===== */
+    #mobile-top-mini,
+    #mobile-hud,
+    #mobile-inspector-bar,
+    #mobile-controls {
+      display: none;
+    }
+
+    /* ===== 모바일 세로 모드 (body.is-portrait) 풀스크린 네이티브 레이아웃 ===== */
+    body.is-portrait #viewport-wrap {
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: stretch;
+      padding: 60px 8px max(10px, env(safe-area-inset-bottom));
+      gap: 7px;
+      overflow: hidden;
+    }
+
+    /* 좌측 상단 미니 컨트롤 (우측 상단 공통 3버튼과 같은 높이 46px) */
+    body.is-portrait #mobile-top-mini {
+      display: flex;
+      position: fixed;
+      left: 8px;
+      top: 8px;
+      gap: 6px;
+      z-index: 240;
+    }
+
+    .mini-top-btn {
+      height: 46px;
+      min-width: 46px;
+      padding: 0 11px;
+      border-radius: 12px;
+      background: #1a2a1c;
+      border: 2px solid #c99d56;
+      color: #f7f3e4;
+      font-family: var(--font-display);
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .mini-top-btn.active-speed {
+      background: #9c4a12;
+      border-color: #ffd859;
+      color: #fff6c9;
+    }
+
+    /* 상단 모바일 HUD 카드 */
+    body.is-portrait #mobile-hud {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: linear-gradient(180deg, rgba(35, 29, 20, 0.96), rgba(22, 18, 13, 0.98));
+      border: 2px solid #a8824d;
+      border-radius: 14px;
+      padding: 8px 10px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      flex: none;
+    }
+
+    .mhud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mhud-chip {
+      font-family: var(--font-display);
+      font-size: 15px;
+      color: #f7f4ea;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mhud-chip.gold { color: #ffe066; font-size: 17px; }
+    .mhud-chip.gem { color: #6cf0ff; font-size: 17px; }
+    .mhud-chip.wave { color: #b7e5ff; font-size: 16px; }
+    .mhud-chip.timer {
+      background: rgba(124, 232, 67, 0.16);
+      border: 1.5px solid #7ce843;
+      border-radius: 999px;
+      padding: 1px 10px;
+      color: #d6ffbd;
+      font-size: 14px;
+    }
+    .mhud-chip.timer.urgent {
+      background: rgba(255, 80, 80, 0.25);
+      border-color: #ff6b6b;
+      color: #ffd0d0;
+    }
+
+    .mhud-danger-wrap {
+      flex: 1;
+      max-width: 145px;
+      height: 22px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1.5px solid #7a6850;
+      border-radius: 999px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mhud-danger-fill {
+      height: 100%;
+      width: 0%;
+      background: #52b788;
+      border-radius: 999px;
+      transition: width 0.2s;
+    }
+
+    .mhud-danger-txt {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    }
+
+    /* 중앙 줌인 전장 (가로 100% 꽉 채움, 축소 scale 없음!) */
+    body.is-portrait #game-stage {
+      width: 100% !important;
+      height: auto !important;
+      aspect-ratio: 850 / 536;
+      max-height: 46dvh;
+      transform: none !important;
+      border-width: 2.5px;
+      border-color: #8c7042;
+      border-radius: 14px;
+      margin: 0 auto;
+    }
+
+    body.is-portrait canvas#gameCanvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    body.is-portrait #top-left-bar,
+    body.is-portrait #unit-inspector {
+      display: none !important;
+    }
+
+    /* 모바일 세로 유닛 도킹 인스펙터 / 가이드 바 */
+    body.is-portrait #mobile-inspector-bar {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      flex: 1 1 auto;
+      min-height: 68px;
+      background: linear-gradient(180deg, rgba(24, 38, 25, 0.94), rgba(15, 25, 16, 0.97));
+      border: 2px solid #597b52;
+      border-radius: 14px;
+      padding: 8px 10px;
+      overflow: hidden;
+    }
+
+    .minsp-empty {
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      color: #c5dec2;
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+
+    .minsp-body {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .minsp-body.active {
+      display: flex;
+    }
+
+    .minsp-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .minsp-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid #7ce843;
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .minsp-icon canvas {
+      width: 44px;
+      height: 44px;
+    }
+
+    .minsp-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .minsp-title-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .minsp-name {
+      font-family: var(--font-display);
+      font-size: 17px;
+      color: #fff;
+    }
+
+    .minsp-tier {
+      font-family: var(--font-display);
+      font-size: 11.5px;
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+
+    .minsp-sub {
+      font-size: 12px;
+      color: #ffe99b;
+      margin-top: 2px;
+      line-height: 1.3;
+      word-break: keep-all;
+    }
+
+    .minsp-eco {
+      font-size: 11.5px;
+      color: #b7d6b8;
+      line-height: 1.3;
+      word-break: keep-all;
+    }
+
+    .minsp-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .minsp-btns button {
+      flex: 1;
+      height: 38px;
+      border-radius: 10px;
+      border: none;
+      font-family: var(--font-display);
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .minsp-btns .merge {
+      background: linear-gradient(180deg, #ffca3a, #e08e00);
+      color: #241300;
+    }
+
+    .minsp-btns .merge:disabled {
+      opacity: 0.45;
+    }
+
+    .minsp-btns .sell {
+      background: linear-gradient(180deg, #4b6150, #324236);
+      color: #f0f5ef;
+      border: 1px solid #6b8871;
+    }
+
+    /* 모바일 하단 2줄 대형 터치 컨트롤 */
+    body.is-portrait #mobile-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: none;
+    }
+
+    .mctrl-row {
+      display: flex;
+      gap: 7px;
+    }
+
+    .mctrl-btn {
+      position: relative;
+      flex: 1;
+      height: 54px;
+      border-radius: 14px;
+      border: 2px solid #b58d4f;
+      background: linear-gradient(180deg, #3c3021, #261d14);
+      color: #fff8e6;
+      font-family: var(--font-display);
+      font-size: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+      padding: 4px;
+    }
+
+    .mctrl-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    .mctrl-btn small {
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      opacity: 0.92;
+    }
+
+    .mctrl-btn.primary {
+      flex: 1.45;
+      background: linear-gradient(180deg, #52b838, #2f7d1e);
+      border-color: #c8ff9e;
+      color: #ffffff;
+      font-size: 17.5px;
+    }
+
+    .mctrl-btn.lucky {
+      background: linear-gradient(180deg, #2478b5, #154e7a);
+      border-color: #8eeeff;
+      color: #e8fcff;
+    }
+
+    .mctrl-btn.mythic {
+      background: linear-gradient(180deg, #b86c1b, #7a410b);
+      border-color: #ffd859;
+      color: #fff5cc;
+    }
+
+    .mctrl-btn.sub {
+      height: 46px;
+      font-size: 14.5px;
+      flex-direction: row;
+      gap: 4px;
+      background: linear-gradient(180deg, #283a2a, #19261b);
+      border-color: #6c8f64;
+    }
+
+    .mctrl-btn.disabled {
+      opacity: 0.55;
+    }
+
+    .mctrl-dot {
+      position: absolute;
+      top: -5px;
+      right: -4px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      background: #7ce843;
+      display: none;
+    }
+
+    .mctrl-dot.red { background: #ff4466; }
+    .mctrl-dot.show { display: block; }
+
+    /* 모바일 세로 모달 & 타이틀 화면 최적화 */
+    @media (max-width: 720px) {
+      .title-card {
+        padding: 18px 16px 18px;
+        border-radius: 18px;
+      }
+      .title-badge { font-size: 13px; margin-bottom: 6px; }
+      .title-h1 { font-size: 30px; margin-bottom: 6px; }
+      .title-sub { font-size: 14px; margin-bottom: 12px; }
+      .title-showcase { gap: 5px; margin-bottom: 14px; }
+      .tier-step { padding: 4px 8px; font-size: 12.5px; }
+      .tier-arrow { font-size: 11px; }
+      .diff-row { flex-direction: column; gap: 8px; margin-bottom: 14px; }
+      .diff-opt { max-width: none; padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; text-align: left; }
+      .diff-opt strong { font-size: 16px; margin-bottom: 0; }
+      .diff-opt span { font-size: 12px; }
+      .start-btn { width: 100%; font-size: 22px; padding: 13px 20px; }
+      .title-tip { font-size: 12px; margin-top: 10px; }
+
+      .ui-modal { padding: 14px 14px; border-radius: 16px; }
+      .modal-title { font-size: 19px; }
+      .close-btn { font-size: 14px; padding: 5px 11px; }
+      .recipe-item { flex-direction: column; align-items: stretch; }
+      .combine-btn { width: 100%; }
+      .quiz-question { font-size: 17px; padding: 12px 14px; }
+      .quiz-choices { grid-template-columns: 1fr; gap: 8px; }
+      .quiz-choice { font-size: 15.5px; padding: 11px 12px; }
+      .dex-grid { grid-template-columns: repeat(2, 1fr); }
+      .end-title { font-size: 28px; }
+      .end-stats { font-size: 15px; }
+      .end-btns { flex-direction: column; }
+      .restart-btn { width: 100%; font-size: 18px; }
+
+      #upgrade-drawer {
+        bottom: 122px;
+        width: calc(100vw - 16px);
+        padding: 10px;
+        gap: 8px;
+      }
+      .up-card {
+        width: calc(50% - 4px);
+        padding: 8px 6px;
+      }
+    }
   </style>
 </head>
 <body>
+<!-- 모바일 세로 좌측 상단 미니 컨트롤 (배속 · 효과음) -->
+<div id="mobile-top-mini">
+  <button id="m-btn-speed" class="mini-top-btn" type="button" title="전투 속도 전환">⚡1x</button>
+  <button id="m-btn-sfx" class="mini-top-btn" type="button" title="효과음 켜기·끄기">🔊</button>
+</div>
+
 <div id="viewport-wrap">
+  <!-- 모바일 세로 상단 HUD -->
+  <div id="mobile-hud">
+    <div class="mhud-row">
+      <span class="mhud-chip wave" id="mhud-wave">🌊 WAVE 1/35</span>
+      <span class="mhud-chip timer" id="mhud-timer">⏱ 36초</span>
+      <div class="mhud-danger-wrap">
+        <div class="mhud-danger-fill" id="mhud-danger-fill"></div>
+        <div class="mhud-danger-txt" id="mhud-danger-txt">🛡️ 0 / 80</div>
+      </div>
+    </div>
+    <div class="mhud-row">
+      <span class="mhud-chip gold" id="mhud-gold">🪙 150G</span>
+      <span class="mhud-chip gem" id="mhud-gem">💎 1</span>
+      <span class="mhud-chip" id="mhud-units">🐾 0 / 24</span>
+    </div>
+  </div>
+
+  <!-- 게임 스테이지 (PC/가로: 1280x720 스케일, 모바일 세로: 핵심 전장 2.4배 확대 꽉 참) -->
   <div id="game-stage">
     <canvas id="gameCanvas" width="1280" height="720"></canvas>
 
-    <!-- 좌측 상단 보조 컨트롤 -->
+    <!-- PC/가로 좌측 상단 보조 컨트롤 -->
     <div id="top-left-bar">
       <button id="btn-speed" class="hud-pill" type="button" title="전투 속도 전환">⚡ 1배속</button>
       <div id="pill-units" class="hud-pill static">🐾 0 / 24</div>
       <button id="btn-sfx" class="hud-pill" type="button" title="효과음 켜기·끄기">🔊 효과음</button>
     </div>
 
-    <!-- 보스 / 미션 / 신화 알림 배너 -->
-    <div id="alert-banner"></div>
-
-    <!-- 유닛 선택 상세 패널 -->
+    <!-- PC/가로 유닛 선택 상세 패널 -->
     <div id="unit-inspector">
       <button class="insp-close" type="button" onclick="selectUnit(null)" aria-label="닫기">✕</button>
       <div class="insp-top">
@@ -957,135 +1452,217 @@
         <button id="insp-sell-btn" class="insp-btn sell" type="button">🌿 방생 (+40G)</button>
       </div>
     </div>
+  </div>
 
-    <!-- 하단 등급별 공격력 강화 드로어 -->
-    <div id="upgrade-drawer"></div>
-
-    <!-- 신화 조합 모달 -->
-    <div id="mythic-backdrop" class="ui-backdrop" onclick="if(event.target===this) closeAllModals()">
-      <div class="ui-modal">
-        <div class="modal-header">
-          <span class="modal-title">🌟 신화 수호신 조합 (💎 수정 1 소모)</span>
-          <button class="close-btn" type="button" onclick="closeAllModals()">닫기</button>
-        </div>
-        <div class="modal-body">
-          <div class="recipe-list" id="recipe-list-container"></div>
-        </div>
-      </div>
+  <!-- 모바일 세로 유닛 도킹 인스펙터 / 조작 안내 -->
+  <div id="mobile-inspector-bar">
+    <div class="minsp-empty" id="minsp-empty">
+      💡 아래 <strong>[생물 소환]</strong>을 눌러 배치하고, 생물을 탭하거나 끌어 <strong>3마리 진화</strong>를 해 보세요!
     </div>
-
-    <!-- 미션 모달 -->
-    <div id="mission-backdrop" class="ui-backdrop" onclick="if(event.target===this) closeAllModals()">
-      <div class="ui-modal">
-        <div class="modal-header">
-          <span class="modal-title">📜 생태계 보존 미션</span>
-          <button class="close-btn" type="button" onclick="closeAllModals()">닫기</button>
-        </div>
-        <div class="modal-body" id="mission-list-container"></div>
-      </div>
-    </div>
-
-    <!-- 생태 도감 모달 -->
-    <div id="dex-backdrop" class="ui-backdrop" onclick="if(event.target===this) closeAllModals()">
-      <div class="ui-modal">
-        <div class="modal-header">
-          <span class="modal-title">📖 숲의 먹이 피라미드 도감</span>
-          <button class="close-btn" type="button" onclick="closeAllModals()">닫기</button>
-        </div>
-        <div class="modal-body" id="dex-container"></div>
-      </div>
-    </div>
-
-    <!-- 생태계 과학 퀴즈 모달 -->
-    <div id="quiz-backdrop" class="ui-backdrop" onclick="if(event.target===this) closeAllModals()">
-      <div class="ui-modal">
-        <div class="modal-header">
-          <span class="modal-title">🧠 생태계 보급 퀴즈 (4학년 과학 2단원)</span>
-          <button class="close-btn" type="button" onclick="closeAllModals()">닫기</button>
-        </div>
-        <div class="modal-body">
-          <div class="quiz-meta">
-            <span id="quiz-progress">보상: 정답 시 💎 수정 +1 &amp; 120G</span>
-            <span id="quiz-solved-count">해결한 퀴즈: 0개</span>
+    <div class="minsp-body" id="minsp-body">
+      <div class="minsp-head">
+        <div class="minsp-icon" id="minsp-icon"><canvas id="minsp-canvas" width="96" height="96"></canvas></div>
+        <div class="minsp-meta">
+          <div class="minsp-title-line">
+            <span class="minsp-name" id="minsp-name">꿀벌 전사</span>
+            <span class="minsp-tier" id="minsp-tier">생산자</span>
+            <span style="font-size:12px;color:#cfe4cd;" id="minsp-stat-line">⚔️18 · 보유 1</span>
           </div>
-          <div class="quiz-question" id="quiz-question"></div>
-          <div class="quiz-choices" id="quiz-choices"></div>
-          <div class="quiz-feedback" id="quiz-feedback"></div>
-          <div style="text-align:right;">
-            <button id="quiz-done-btn" class="combine-btn" type="button" style="display:none;" onclick="closeAllModals()">전투로 돌아가기</button>
-          </div>
+          <div class="minsp-sub" id="minsp-skill"></div>
+          <div class="minsp-eco" id="minsp-eco"></div>
         </div>
       </div>
-    </div>
-
-    <!-- 첫 화면 (타이틀 화면) -->
-    <div id="title-screen">
-      <div class="title-card">
-        <div class="title-badge">4학년 2학기 과학 2단원 · 생물과 환경</div>
-        <h1 class="title-h1">🌿 운빨 생태계 디펜스</h1>
-        <p class="title-sub">
-          보라색 오염 포탈에서 쏟아지는 폐수와 쓰레기 괴물로부터 숲을 지켜요!<br />
-          같은 생물 <strong>3마리를 모아 상위 단계로 진화</strong>시키고, 전설의 <strong>신화 수호신</strong>을 소환하세요!
-        </p>
-        <div class="title-showcase">
-          <span class="tier-step" style="border-color:#7ce843;color:#c9ff9e;">🌱 생산자·기초</span>
-          <span class="tier-arrow">▶</span>
-          <span class="tier-step" style="border-color:#3ea6ff;color:#9fd4ff;">🐿️ 1차 소비자</span>
-          <span class="tier-arrow">▶</span>
-          <span class="tier-step" style="border-color:#c96bff;color:#e8c2ff;">🐸 2차 소비자</span>
-          <span class="tier-arrow">▶</span>
-          <span class="tier-step" style="border-color:#ffb326;color:#ffe09c;">🦅 3차 소비자</span>
-          <span class="tier-arrow">▶</span>
-          <span class="tier-step" style="border-color:#ff4466;color:#ffb0be;">🐯 신화 수호신</span>
-        </div>
-        <div class="diff-row" id="diff-row">
-          <button class="diff-opt" type="button" data-waves="20" data-gold="180" data-label="입문">
-            <strong>🌱 입문 (20웨이브)</strong>
-            <span>여유로운 골드 · 빠른 클리어</span>
-          </button>
-          <button class="diff-opt selected" type="button" data-waves="35" data-gold="150" data-label="기본">
-            <strong>🌲 기본 (35웨이브)</strong>
-            <span>수업 추천 · 균형 잡힌 도전</span>
-          </button>
-          <button class="diff-opt" type="button" data-waves="50" data-gold="120" data-label="도전">
-            <strong>🏔️ 도전 (50웨이브)</strong>
-            <span>신화 수호신 총출동 모드</span>
-          </button>
-        </div>
-        <button id="btn-start-game" class="start-btn" type="button">⚔️ 숲 수호 시작하기</button>
-        <div class="title-tip">💡 생물을 끌어서 자리를 바꾸거나, 같은 생물 3마리를 겹쳐 진화시켜 보세요! 퀴즈를 맞히면 행운의 💎 수정을 얻어요.</div>
+      <div class="minsp-btns">
+        <button id="minsp-merge-btn" class="merge" type="button">⚡ 3마리 진화</button>
+        <button id="minsp-sell-btn" class="sell" type="button">🌿 방생</button>
       </div>
     </div>
+  </div>
 
-    <!-- 게임 결과 화면 -->
-    <div id="game-end-screen">
-      <div class="end-card">
-        <div class="end-title" id="end-title">게임 오버</div>
-        <div class="end-stats" id="end-stats"></div>
-        <div class="end-btns">
-          <button class="restart-btn" type="button" onclick="resetGame(true)">다시 도전하기</button>
-          <button class="restart-btn secondary" type="button" onclick="returnToTitle()">첫 화면으로</button>
-        </div>
+  <!-- 모바일 세로 하단 2줄 대형 터치 컨트롤 -->
+  <div id="mobile-controls">
+    <div class="mctrl-row">
+      <button id="m-btn-summon" class="mctrl-btn primary" type="button">
+        <span>🎲 생물 소환</span>
+        <small id="m-summon-cost">80G</small>
+      </button>
+      <button id="m-btn-lucky" class="mctrl-btn lucky" type="button">
+        <span>✨ 행운</span>
+        <small>💎 1</small>
+      </button>
+      <button id="m-btn-combine" class="mctrl-btn mythic" type="button">
+        <span>🌟 신화 조합</span>
+        <small>💎 1</small>
+        <span id="m-dot-mythic" class="mctrl-dot red"></span>
+      </button>
+    </div>
+    <div class="mctrl-row">
+      <button id="m-btn-upgrade" class="mctrl-btn sub" type="button">🌿 강화</button>
+      <button id="m-btn-mission" class="mctrl-btn sub" type="button">📜 미션</button>
+      <button id="m-btn-dex" class="mctrl-btn sub" type="button">📖 도감</button>
+      <button id="m-btn-quiz" class="mctrl-btn sub" type="button">
+        <span>🧠 퀴즈</span>
+        <span id="m-dot-quiz" class="mctrl-dot"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- 보스 / 미션 / 신화 알림 배너 (뷰포트 기준) -->
+<div id="alert-banner"></div>
+
+<!-- 하단 등급별 공격력 강화 드로어 (뷰포트 기준) -->
+<div id="upgrade-drawer"></div>
+
+<!-- 신화 조합 모달 -->
+<div id="mythic-backdrop" class="ui-backdrop" onclick="if(event.target===this) closeAllModals()">
+  <div class="ui-modal">
+    <div class="modal-header">
+      <span class="modal-title">🌟 신화 수호신 조합 (💎 수정 1 소모)</span>
+      <button class="close-btn" type="button" onclick="closeAllModals()">닫기</button>
+    </div>
+    <div class="modal-body">
+      <div class="recipe-list" id="recipe-list-container"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 미션 모달 -->
+<div id="mission-backdrop" class="ui-backdrop" onclick="if(event.target===this) closeAllModals()">
+  <div class="ui-modal">
+    <div class="modal-header">
+      <span class="modal-title">📜 생태계 보존 미션</span>
+      <button class="close-btn" type="button" onclick="closeAllModals()">닫기</button>
+    </div>
+    <div class="modal-body" id="mission-list-container"></div>
+  </div>
+</div>
+
+<!-- 생태 도감 모달 -->
+<div id="dex-backdrop" class="ui-backdrop" onclick="if(event.target===this) closeAllModals()">
+  <div class="ui-modal">
+    <div class="modal-header">
+      <span class="modal-title">📖 숲의 먹이 피라미드 도감</span>
+      <button class="close-btn" type="button" onclick="closeAllModals()">닫기</button>
+    </div>
+    <div class="modal-body" id="dex-container"></div>
+  </div>
+</div>
+
+<!-- 생태계 과학 퀴즈 모달 -->
+<div id="quiz-backdrop" class="ui-backdrop" onclick="if(event.target===this) closeAllModals()">
+  <div class="ui-modal">
+    <div class="modal-header">
+      <span class="modal-title">🧠 생태계 보급 퀴즈 (4학년 과학 2단원)</span>
+      <button class="close-btn" type="button" onclick="closeAllModals()">닫기</button>
+    </div>
+    <div class="modal-body">
+      <div class="quiz-meta">
+        <span id="quiz-progress">보상: 정답 시 💎 수정 +1 &amp; 120G</span>
+        <span id="quiz-solved-count">해결한 퀴즈: 0개</span>
+      </div>
+      <div class="quiz-question" id="quiz-question"></div>
+      <div class="quiz-choices" id="quiz-choices"></div>
+      <div class="quiz-feedback" id="quiz-feedback"></div>
+      <div style="text-align:right;">
+        <button id="quiz-done-btn" class="combine-btn" type="button" style="display:none;" onclick="closeAllModals()">전투로 돌아가기</button>
       </div>
     </div>
   </div>
 </div>
 
+<!-- 첫 화면 (타이틀 화면) -->
+<div id="title-screen">
+  <div class="title-card">
+    <div class="title-badge">4학년 2학기 과학 2단원 · 생물과 환경</div>
+    <h1 class="title-h1">🌿 운빨 생태계 디펜스</h1>
+    <p class="title-sub">
+      보라색 오염 포탈에서 쏟아지는 폐수와 쓰레기 괴물로부터 숲을 지켜요!<br />
+      같은 생물 <strong>3마리를 모아 상위 단계로 진화</strong>시키고, 전설의 <strong>신화 수호신</strong>을 소환하세요!
+    </p>
+    <div class="title-showcase">
+      <span class="tier-step" style="border-color:#7ce843;color:#c9ff9e;">🌱 생산자·기초</span>
+      <span class="tier-arrow">▶</span>
+      <span class="tier-step" style="border-color:#3ea6ff;color:#9fd4ff;">🐿️ 1차 소비자</span>
+      <span class="tier-arrow">▶</span>
+      <span class="tier-step" style="border-color:#c96bff;color:#e8c2ff;">🐸 2차 소비자</span>
+      <span class="tier-arrow">▶</span>
+      <span class="tier-step" style="border-color:#ffb326;color:#ffe09c;">🦅 3차 소비자</span>
+      <span class="tier-arrow">▶</span>
+      <span class="tier-step" style="border-color:#ff4466;color:#ffb0be;">🐯 신화 수호신</span>
+    </div>
+    <div class="diff-row" id="diff-row">
+      <button class="diff-opt" type="button" data-waves="20" data-gold="180" data-label="입문">
+        <strong>🌱 입문 (20웨이브)</strong>
+        <span>여유로운 골드 · 빠른 클리어</span>
+      </button>
+      <button class="diff-opt selected" type="button" data-waves="35" data-gold="150" data-label="기본">
+        <strong>🌲 기본 (35웨이브)</strong>
+        <span>수업 추천 · 균형 잡힌 도전</span>
+      </button>
+      <button class="diff-opt" type="button" data-waves="50" data-gold="120" data-label="도전">
+        <strong>🏔️ 도전 (50웨이브)</strong>
+        <span>신화 수호신 총출동 모드</span>
+      </button>
+    </div>
+    <button id="btn-start-game" class="start-btn" type="button">⚔️ 숲 수호 시작하기</button>
+    <div class="title-tip">💡 생물을 끌어서 자리를 바꾸거나, 같은 생물 3마리를 겹쳐 진화시켜 보세요! 퀴즈를 맞히면 행운의 💎 수정을 얻어요.</div>
+  </div>
+</div>
+
+<!-- 게임 결과 화면 -->
+<div id="game-end-screen">
+  <div class="end-card">
+    <div class="end-title" id="end-title">게임 오버</div>
+    <div class="end-stats" id="end-stats"></div>
+    <div class="end-btns">
+      <button class="restart-btn" type="button" onclick="resetGame(true)">다시 도전하기</button>
+      <button class="restart-btn secondary" type="button" onclick="returnToTitle()">첫 화면으로</button>
+    </div>
+  </div>
+</div>
+
 <script>
-// --- 반응형 16:9 스테이지 스케일링 ---
+// --- 반응형 스테이지 스케일링 & 모바일 세로 줌인 카메라 ---
 const STAGE_W = 1280;
 const STAGE_H = 720;
+const LANDSCAPE_VIEW = { x: 0, y: 0, w: 1280, h: 720 };
+// 모바일 세로에서는 좌우 숲 여백과 상·하단 목재 바를 제외하고 포탈+흙길+6x4 전장만 2.4배 확대
+const PORTRAIT_VIEW  = { x: 185, y: 82, w: 850, h: 536 };
+let isPortraitMode = false;
+let activeView = LANDSCAPE_VIEW;
 let currentScale = 1;
 
 function resizeStage() {
   const wrap = document.getElementById('viewport-wrap');
   const stage = document.getElementById('game-stage');
-  if (!wrap || !stage) return;
-  const cs = getComputedStyle(wrap);
-  const availW = Math.max(280, wrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
-  const availH = Math.max(200, wrap.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
-  currentScale = Math.min(availW / STAGE_W, availH / STAGE_H, 1.35);
-  stage.style.transform = `scale(${currentScale})`;
+  const cv = document.getElementById('gameCanvas');
+  if (!wrap || !stage || !cv) return;
+
+  isPortraitMode = window.innerHeight > window.innerWidth * 1.02;
+  document.body.classList.toggle('is-portrait', isPortraitMode);
+  activeView = isPortraitMode ? PORTRAIT_VIEW : LANDSCAPE_VIEW;
+
+  if (isPortraitMode) {
+    // 고선명 크롭 캔버스 해상도 (약 1.2x 레티나 선명도)
+    const targetW = 1020;
+    const targetH = 643;
+    if (cv.width !== targetW || cv.height !== targetH) {
+      cv.width = targetW;
+      cv.height = targetH;
+    }
+    stage.style.transform = 'none';
+  } else {
+    if (cv.width !== STAGE_W || cv.height !== STAGE_H) {
+      cv.width = STAGE_W;
+      cv.height = STAGE_H;
+    }
+    const cs = getComputedStyle(wrap);
+    const availW = Math.max(280, wrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+    const availH = Math.max(200, wrap.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
+    currentScale = Math.min(availW / STAGE_W, availH / STAGE_H, 1.35);
+    stage.style.transform = `scale(${currentScale})`;
+  }
 }
 window.addEventListener('resize', resizeStage);
 window.addEventListener('orientationchange', () => setTimeout(resizeStage, 120));
@@ -2183,15 +2760,22 @@ function upgradeTier(tier) {
   updateHUDDom();
 }
 
-// --- 유닛 선택 인스펙터 ---
+// --- 유닛 선택 인스펙터 (PC + 모바일 도킹 바 동기화) ---
 function selectUnit(unit) {
   game.selectedUnit = unit;
   const box = document.getElementById('unit-inspector');
+  const mEmpty = document.getElementById('minsp-empty');
+  const mBody = document.getElementById('minsp-body');
   if (!unit) {
     box.classList.remove('show');
+    if (mEmpty) mEmpty.style.display = 'block';
+    if (mBody) mBody.classList.remove('active');
     return;
   }
   box.classList.add('show');
+  if (mEmpty) mEmpty.style.display = 'none';
+  if (mBody) mBody.classList.add('active');
+
   document.getElementById('insp-name').textContent = unit.name;
   const tierEl = document.getElementById('insp-tier');
   tierEl.textContent = TIERS[unit.tier].name;
@@ -2205,28 +2789,60 @@ function selectUnit(unit) {
   drawSprite(ictx, unit.r, unit.c, 48, 48, 86);
 
   const sameCount = game.units.filter(u => u.id === unit.id).length;
+  const dmg = unit.getDamage();
+  const aps = (1 / unit.getAspd()).toFixed(2);
   document.getElementById('insp-stats').innerHTML = `
-    <div>⚔️ 공격력 <strong>${unit.getDamage()}</strong></div>
-    <div>⏱️ 공속 <strong>${(1 / unit.getAspd()).toFixed(2)}/초</strong></div>
+    <div>⚔️ 공격력 <strong>${dmg}</strong></div>
+    <div>⏱️ 공속 <strong>${aps}/초</strong></div>
     <div>🎯 사거리 <strong>${unit.range}</strong></div>
     <div>🐾 보유 <strong>${sameCount}마리</strong></div>
   `;
   document.getElementById('insp-skill').textContent = `✨ 능력: ${unit.skill}`;
   document.getElementById('insp-eco').textContent = `🌿 생태 역할: ${unit.eco}`;
 
+  const mergeDisabled = (unit.tier === 'MYTHIC' || unit.tier === 'LEGENDARY') ? true : sameCount < 3;
+  const mergeLabel = unit.tier === 'MYTHIC'
+    ? '🌟 최고 등급'
+    : unit.tier === 'LEGENDARY'
+      ? '🌟 신화 조합 재료'
+      : sameCount >= 3 ? '⚡ 3마리 진화!' : `진화 (${sameCount}/3)`;
+  const sellLabel = `🌿 방생 (+${TIERS[unit.tier].sell}G)`;
+
   const mergeBtn = document.getElementById('insp-merge-btn');
-  if (unit.tier === 'MYTHIC' || unit.tier === 'LEGENDARY') {
-    mergeBtn.disabled = true;
-    mergeBtn.textContent = unit.tier === 'MYTHIC' ? '🌟 최고 등급' : '🌟 신화 조합 재료';
-  } else {
-    mergeBtn.disabled = sameCount < 3;
-    mergeBtn.textContent = sameCount >= 3 ? '⚡ 3마리 진화!' : `진화 (${sameCount}/3)`;
-  }
+  mergeBtn.disabled = mergeDisabled;
+  mergeBtn.textContent = mergeLabel;
   mergeBtn.onclick = () => mergeByTarget(unit);
 
   const sellBtn = document.getElementById('insp-sell-btn');
-  sellBtn.textContent = `🌿 방생 (+${TIERS[unit.tier].sell}G)`;
+  sellBtn.textContent = sellLabel;
   sellBtn.onclick = () => sellUnit(unit);
+
+  // 모바일 도킹 인스펙터 동기화
+  const mIcon = document.getElementById('minsp-icon');
+  const mCanvas = document.getElementById('minsp-canvas');
+  if (mCanvas && mIcon) {
+    mIcon.style.borderColor = TIERS[unit.tier].color;
+    const mctx = mCanvas.getContext('2d');
+    mctx.clearRect(0, 0, mCanvas.width, mCanvas.height);
+    drawSprite(mctx, unit.r, unit.c, 48, 48, 86);
+    document.getElementById('minsp-name').textContent = unit.name;
+    const mTier = document.getElementById('minsp-tier');
+    mTier.textContent = TIERS[unit.tier].name;
+    mTier.style.background = TIERS[unit.tier].color;
+    mTier.style.color = TIERS[unit.tier].textCol;
+    document.getElementById('minsp-stat-line').textContent = `⚔️${dmg} · ⏱${aps}/초 · 보유 ${sameCount}`;
+    document.getElementById('minsp-skill').textContent = `✨ ${unit.skill}`;
+    document.getElementById('minsp-eco').textContent = `🌿 ${unit.eco}`;
+
+    const mMerge = document.getElementById('minsp-merge-btn');
+    mMerge.disabled = mergeDisabled;
+    mMerge.textContent = mergeLabel;
+    mMerge.onclick = () => mergeByTarget(unit);
+
+    const mSell = document.getElementById('minsp-sell-btn');
+    mSell.textContent = sellLabel;
+    mSell.onclick = () => sellUnit(unit);
+  }
 }
 
 // --- 드로어 & 모달 관리 ---
@@ -2469,19 +3085,53 @@ function checkMissions() {
   });
 }
 
+let hudSyncAccum = 0;
+
 function updateHUDDom() {
-  document.getElementById('pill-units').textContent = `🐾 ${game.units.length} / ${game.rows * game.cols}`;
+  const maxUnits = game.rows * game.cols;
+  document.getElementById('pill-units').textContent = `🐾 ${game.units.length} / ${maxUnits}`;
   const spdBtn = document.getElementById('btn-speed');
   spdBtn.textContent = `⚡ ${game.gameSpeed}배속`;
   spdBtn.classList.toggle('active-speed', game.gameSpeed === 2);
+
+  // 모바일 세로 상단 HUD & 하단 컨트롤 동기화
+  const mSpd = document.getElementById('m-btn-speed');
+  if (mSpd) {
+    mSpd.textContent = `⚡${game.gameSpeed}x`;
+    mSpd.classList.toggle('active-speed', game.gameSpeed === 2);
+  }
+  const mWave = document.getElementById('mhud-wave');
+  if (mWave) {
+    mWave.textContent = `🌊 WAVE ${game.wave}/${game.maxWaves}`;
+    const remainSec = Math.max(0, Math.ceil((game.waveDuration - game.waveTimer) / 60));
+    const mTimer = document.getElementById('mhud-timer');
+    mTimer.textContent = `⏱ ${remainSec}초`;
+    mTimer.classList.toggle('urgent', remainSec <= 5);
+
+    const ratio = Math.min(1, game.monsters.length / game.maxMonsters);
+    const fill = document.getElementById('mhud-danger-fill');
+    fill.style.width = `${Math.round(ratio * 100)}%`;
+    fill.style.background = ratio > 0.75 ? '#e63946' : ratio > 0.45 ? '#f4a261' : '#52b788';
+    document.getElementById('mhud-danger-txt').textContent = `🛡️ ${game.monsters.length} / ${game.maxMonsters}`;
+
+    document.getElementById('mhud-gold').textContent = `🪙 ${game.gold.toLocaleString()}G`;
+    document.getElementById('mhud-gem').textContent = `💎 ${game.gems}`;
+    document.getElementById('mhud-units').textContent = `🐾 ${game.units.length} / ${maxUnits}`;
+
+    document.getElementById('m-summon-cost').textContent = `${game.summonCost}G`;
+    document.getElementById('m-btn-summon').classList.toggle('disabled', game.gold < game.summonCost || game.units.length >= maxUnits);
+    document.getElementById('m-btn-lucky').classList.toggle('disabled', game.gems < 1 || game.units.length >= maxUnits);
+    document.getElementById('m-dot-mythic').classList.toggle('show', hasAnyMythicReady());
+    document.getElementById('m-dot-quiz').classList.toggle('show', !!game.quizReady);
+  }
 }
 
-// --- 포인터 좌표 변환 (반응형 스케일 대응) ---
+// --- 포인터 좌표 변환 (가로 스케일 + 모바일 세로 줌인 크롭 모두 대응) ---
 function getCanvasPos(clientX, clientY) {
   const rect = game.canvas.getBoundingClientRect();
   return {
-    x: (clientX - rect.left) * (STAGE_W / rect.width),
-    y: (clientY - rect.top) * (STAGE_H / rect.height)
+    x: activeView.x + (clientX - rect.left) * (activeView.w / rect.width),
+    y: activeView.y + (clientY - rect.top) * (activeView.h / rect.height)
   };
 }
 
@@ -2491,18 +3141,20 @@ function handlePointerDown(e) {
   game.mouseX = pos.x;
   game.mouseY = pos.y;
 
-  // 하단 버튼 클릭 검사
-  for (const btn of game.buttons) {
-    if (pos.x >= btn.x && pos.x <= btn.x + btn.w && pos.y >= btn.y - 16 && pos.y <= btn.y + btn.h) {
-      AudioSynth.play('click');
-      if (btn.id === 'summon') summonUnit();
-      else if (btn.id === 'lucky') luckyDraw();
-      else if (btn.id === 'combine') openModal('mythic-backdrop');
-      else if (btn.id === 'upgrade') toggleUpgradeDrawer();
-      else if (btn.id === 'mission') openModal('mission-backdrop');
-      else if (btn.id === 'dex') openModal('dex-backdrop');
-      else if (btn.id === 'quiz') openModal('quiz-backdrop');
-      return;
+  // 가로 모드에서만 캔버스 하단 목재 바 버튼 클릭 검사 (세로 모드는 하단 HTML 버튼 사용)
+  if (!isPortraitMode) {
+    for (const btn of game.buttons) {
+      if (pos.x >= btn.x && pos.x <= btn.x + btn.w && pos.y >= btn.y - 16 && pos.y <= btn.y + btn.h) {
+        AudioSynth.play('click');
+        if (btn.id === 'summon') summonUnit();
+        else if (btn.id === 'lucky') luckyDraw();
+        else if (btn.id === 'combine') openModal('mythic-backdrop');
+        else if (btn.id === 'upgrade') toggleUpgradeDrawer();
+        else if (btn.id === 'mission') openModal('mission-backdrop');
+        else if (btn.id === 'dex') openModal('dex-backdrop');
+        else if (btn.id === 'quiz') openModal('quiz-backdrop');
+        return;
+      }
     }
   }
 
@@ -2534,12 +3186,14 @@ function handlePointerMove(e) {
   game.mouseX = pos.x;
   game.mouseY = pos.y;
 
-  // 버튼 호버 체크
+  // 가로 모드 버튼 호버 체크
   game.hoverBtn = null;
-  for (const btn of game.buttons) {
-    if (pos.x >= btn.x && pos.x <= btn.x + btn.w && pos.y >= btn.y - 16 && pos.y <= btn.y + btn.h) {
-      game.hoverBtn = btn.id;
-      break;
+  if (!isPortraitMode) {
+    for (const btn of game.buttons) {
+      if (pos.x >= btn.x && pos.x <= btn.x + btn.w && pos.y >= btn.y - 16 && pos.y <= btn.y + btn.h) {
+        game.hoverBtn = btn.id;
+        break;
+      }
     }
   }
   game.canvas.style.cursor = game.draggedUnit ? 'grabbing' : game.hoverBtn ? 'pointer' : 'default';
@@ -2637,6 +3291,7 @@ function update(dt) {
       game.monsters.push(new Monster(game.wave, true));
       showAlert(`🚨 WAVE ${game.wave} 오염 대괴수 BOSS 출현!`, false, 3000);
     }
+    updateHUDDom();
   }
 
   // 몬스터 주기적 스폰
@@ -2686,11 +3341,26 @@ function update(dt) {
   }
 
   checkMissions();
+
+  // 모바일 HUD 주기적 갱신 (초당 약 8회)
+  hudSyncAccum += dt;
+  if (hudSyncAccum >= 0.14) {
+    hudSyncAccum = 0;
+    updateHUDDom();
+  }
 }
 
 function render() {
   const ctx = game.ctx;
-  ctx.clearRect(0, 0, STAGE_W, STAGE_H);
+  const cw = game.canvas.width;
+  const ch = game.canvas.height;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, cw, ch);
+
+  ctx.save();
+  // 카메라 변환 (가로: 1:1 1280x720, 모바일 세로: 핵심 전장 850x536 줌인)
+  ctx.scale(cw / activeView.w, ch / activeView.h);
+  ctx.translate(-activeView.x, -activeView.y);
 
   // 1. 배틀맵 배경
   if (bgImg.complete && bgImg.naturalWidth > 0) {
@@ -2781,9 +3451,13 @@ function render() {
     ctx.restore();
   }
 
-  // 8. 맵 상단 HUD 및 하단 액션바 정밀 오버레이
-  drawTopHUD(ctx);
-  drawBottomBar(ctx);
+  // 8. 가로 모드에서만 캔버스 상단 HUD 및 하단 액션바 오버레이 그리기
+  if (!isPortraitMode) {
+    drawTopHUD(ctx);
+    drawBottomBar(ctx);
+  }
+
+  ctx.restore();
 }
 
 function drawTopHUD(ctx) {
@@ -3003,19 +3677,42 @@ function initApp() {
     resetGame(true);
   });
 
-  // 좌측 상단 배속 / 효과음 토글
-  document.getElementById('btn-speed').addEventListener('click', () => {
+  // 좌측 상단 배속 / 효과음 토글 (PC + 모바일 동기화)
+  const toggleSpeed = () => {
     game.gameSpeed = game.gameSpeed === 1 ? 2 : 1;
     AudioSynth.play('click');
     updateHUDDom();
-  });
+  };
+  document.getElementById('btn-speed').addEventListener('click', toggleSpeed);
+  document.getElementById('m-btn-speed').addEventListener('click', toggleSpeed);
 
   const sfxBtn = document.getElementById('btn-sfx');
-  sfxBtn.addEventListener('click', () => {
+  const mSfxBtn = document.getElementById('m-btn-sfx');
+  const toggleSfx = () => {
     AudioSynth.muted = !AudioSynth.muted;
     sfxBtn.textContent = AudioSynth.muted ? '🔇 효과음 끔' : '🔊 효과음';
+    mSfxBtn.textContent = AudioSynth.muted ? '🔇' : '🔊';
     if (!AudioSynth.muted) AudioSynth.play('click');
-  });
+  };
+  sfxBtn.addEventListener('click', toggleSfx);
+  mSfxBtn.addEventListener('click', toggleSfx);
+
+  // 모바일 세로 하단 7개 대형 버튼 연결
+  const bindMob = (id, fn) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', () => {
+      if (!game.started || game.gameOver || game.gameWon) return;
+      AudioSynth.play('click');
+      fn();
+    });
+  };
+  bindMob('m-btn-summon', summonUnit);
+  bindMob('m-btn-lucky', luckyDraw);
+  bindMob('m-btn-combine', () => openModal('mythic-backdrop'));
+  bindMob('m-btn-upgrade', toggleUpgradeDrawer);
+  bindMob('m-btn-mission', () => openModal('mission-backdrop'));
+  bindMob('m-btn-dex', () => openModal('dex-backdrop'));
+  bindMob('m-btn-quiz', () => openModal('quiz-backdrop'));
 
   // 배움 놀이터 공통 일시정지 메뉴 연동
   window.addEventListener('baeum-menu-open', () => { game.menuPaused = true; });
