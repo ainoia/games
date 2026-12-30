@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
   <title>운빨 생태계 디펜스</title>
   <script>
     window.__baeumGameKey = 'lucky-eco-defense';
@@ -14,6 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;700;900&display=swap" rel="stylesheet" />
   <style>
     :root {
+      color-scheme: dark;
       --bg-deep: #0e1710;
       --panel-bg: rgba(18, 30, 20, 0.96);
       --panel-border: #8c6a3e;
@@ -281,15 +283,53 @@
       cursor: not-allowed;
     }
 
+    @keyframes mergePulse {
+      0%, 100% {
+        box-shadow: 0 4px 0 #8a4a00, 0 0 12px rgba(255, 215, 64, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+        transform: translateY(0) scale(1);
+      }
+      50% {
+        box-shadow: 0 4px 0 #8a4a00, 0 0 24px rgba(255, 230, 90, 0.95), 0 0 0 3px rgba(255, 238, 140, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        transform: translateY(-1px) scale(1.025);
+      }
+    }
+
+    @keyframes mergeShimmer {
+      0% { transform: translateX(-140%) skewX(-24deg); }
+      55%, 100% { transform: translateX(260%) skewX(-24deg); }
+    }
+
     .insp-btn.merge {
-      background: linear-gradient(180deg, #ffca3a, #e08e00);
-      color: #241300;
+      position: relative;
+      overflow: hidden;
+      background: #253127;
+      border: 1.5px solid #445746;
+      color: #8c9e8d;
+    }
+
+    .insp-btn.merge.ready {
+      background: linear-gradient(180deg, #ffe566 0%, #ffad0a 58%, #e07b00 100%);
+      border: 2.5px solid #fff7c2;
+      color: #241000;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+      font-weight: 900;
+      animation: mergePulse 1.35s ease-in-out infinite;
+    }
+
+    .insp-btn.merge.ready::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+      animation: mergeShimmer 2.1s ease-in-out infinite;
+      pointer-events: none;
     }
 
     .insp-btn.sell {
       background: linear-gradient(180deg, #4b6150, #324236);
       color: #f0f5ef;
-      border: 1px solid #6b8871;
+      border: 1.5px solid #6b8871;
     }
 
     .insp-close {
@@ -1237,27 +1277,85 @@
 
     .minsp-btns button {
       flex: 1;
-      height: 38px;
-      border-radius: 10px;
+      height: 44px;
+      border-radius: 12px;
       border: none;
       font-family: var(--font-display);
-      font-size: 15px;
+      font-size: 16px;
       cursor: pointer;
     }
 
     .minsp-btns .merge {
-      background: linear-gradient(180deg, #ffca3a, #e08e00);
-      color: #241300;
+      position: relative;
+      overflow: hidden;
+      background: #253127;
+      border: 1.5px solid #445746;
+      color: #8c9e8d;
     }
 
     .minsp-btns .merge:disabled {
-      opacity: 0.45;
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .minsp-btns .merge.ready {
+      background: linear-gradient(180deg, #ffe566 0%, #ffad0a 58%, #e07b00 100%);
+      border: 2.5px solid #fff7c2;
+      color: #241000;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+      font-size: 17px;
+      animation: mergePulse 1.35s ease-in-out infinite;
+    }
+
+    .minsp-btns .merge.ready::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+      animation: mergeShimmer 2.1s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .minsp-btns .merge.ready:active {
+      transform: translateY(2px) scale(0.98);
+      animation: none;
     }
 
     .minsp-btns .sell {
       background: linear-gradient(180deg, #4b6150, #324236);
       color: #f0f5ef;
-      border: 1px solid #6b8871;
+      border: 1.5px solid #6b8871;
+    }
+
+    /* 모바일 도킹 바 내 원클릭 빠른 진화 버튼 목록 (유닛 미선택 시) */
+    .quick-merge-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 6px;
+    }
+
+    .quick-merge-btn {
+      position: relative;
+      overflow: hidden;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffe566 0%, #ffad0a 60%, #e07b00 100%);
+      border: 2px solid #fff7c2;
+      color: #241000;
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      cursor: pointer;
+      animation: mergePulse 1.4s ease-in-out infinite;
+    }
+
+    .mctrl-btn.mythic.ready {
+      background: linear-gradient(180deg, #ffe05c 0%, #f59400 60%, #c96200 100%);
+      border: 2.5px solid #fff7c2;
+      color: #241000;
+      animation: mergePulse 1.4s ease-in-out infinite;
     }
 
     /* 모바일 하단 2줄 대형 터치 컨트롤 */
@@ -1592,17 +1690,17 @@
       <span class="tier-step" style="border-color:#ff4466;color:#ffb0be;">🐯 신화 수호신</span>
     </div>
     <div class="diff-row" id="diff-row">
-      <button class="diff-opt" type="button" data-waves="20" data-gold="180" data-label="입문">
+      <button class="diff-opt" type="button" data-waves="20" data-gold="160" data-label="입문">
         <strong>🌱 입문 (20웨이브)</strong>
-        <span>여유로운 골드 · 빠른 클리어</span>
+        <span>시작 💎1 · 여유로운 수업 체험</span>
       </button>
-      <button class="diff-opt selected" type="button" data-waves="35" data-gold="150" data-label="기본">
+      <button class="diff-opt selected" type="button" data-waves="35" data-gold="130" data-label="기본">
         <strong>🌲 기본 (35웨이브)</strong>
-        <span>수업 추천 · 균형 잡힌 도전</span>
+        <span>전략 진화 · 신화 💎2 소모</span>
       </button>
-      <button class="diff-opt" type="button" data-waves="50" data-gold="120" data-label="도전">
-        <strong>🏔️ 도전 (50웨이브)</strong>
-        <span>신화 수호신 총출동 모드</span>
+      <button class="diff-opt" type="button" data-waves="50" data-gold="110" data-label="도전">
+        <strong>🔥 어려움 (50웨이브)</strong>
+        <span>강력한 방어력 · 쌍둥이 보스 · 70마리 제한</span>
       </button>
     </div>
     <button id="btn-start-game" class="start-btn" type="button">⚔️ 숲 수호 시작하기</button>
@@ -1786,15 +1884,15 @@ const UNIT_TEMPLATES = {
   mole:        { id: 'mole',        name: '두더지 광부',     tier: 'EPIC',   r: 2, c: 4, atk: 125, aspd: 1.08, range: 145, skill: '지진 충격파 (반경 85px 광역 + 25% 기절)',   eco: '땅속을 파며 지렁이와 굼벵이를 잡아먹고 흙에 공기를 통하게 해요.', bulletColor: '#c9935b', splash: 85 },
 
   // Row 3: 3차 소비자 (LEGENDARY)
-  owl:         { id: 'owl',         name: '폭풍 수리부엉이', tier: 'LEGENDARY', r: 3, c: 0, atk: 440, aspd: 1.05, range: 215, skill: '폭풍 회오리 (반경 100px 광역 + 25% 기절)', eco: '밤하늘을 날며 숲의 먹이사슬 위쪽을 지키는 3차 소비자예요.', bulletColor: '#7be8ff', splash: 100 },
-  bear:        { id: 'bear',        name: '대지 파괴자 불곰',tier: 'LEGENDARY', r: 3, c: 1, atk: 580, aspd: 1.32, range: 160, skill: '통나무 강타 (반경 95px 광역 + 강한 둔화)',  eco: '숲의 힘센 최상위 잡식성 포식자예요.', bulletColor: '#ffaa44', splash: 95 },
-  wolf:        { id: 'wolf',        name: '늑대 대장',       tier: 'LEGENDARY', r: 3, c: 2, atk: 390, aspd: 0.84, range: 175, skill: '무리의 포효 (모든 아군 공격력 +25% 버프)',  eco: '무리를 지어 초식동물 수를 조절해 생태계 평형을 유지해요.', bulletColor: '#b8d0ff' },
-  falcon:      { id: 'falcon',      name: '그림자 매',       tier: 'LEGENDARY', r: 3, c: 3, atk: 510, aspd: 0.68, range: 225, skill: '급강하 일격 (보스에게 피해 300%!)',         eco: '매우 빠른 비행으로 먹이를 사냥하는 3차 소비자예요.', bulletColor: '#c48aff' },
-  eagle:       { id: 'eagle',       name: '황금 검독수리',   tier: 'LEGENDARY', r: 3, c: 4, atk: 480, aspd: 0.88, range: 225, skill: '황금 깃털 폭격 (광역 85px + 치명타 30%)',   eco: '하늘의 최상위 포식자로 생태계 정점에 있어요.', bulletColor: '#ffe04d', splash: 85 },
+  owl:         { id: 'owl',         name: '폭풍 수리부엉이', tier: 'LEGENDARY', r: 3, c: 0, atk: 330, aspd: 1.08, range: 215, skill: '폭풍 회오리 (반경 100px 광역 + 25% 기절)', eco: '밤하늘을 날며 숲의 먹이사슬 위쪽을 지키는 3차 소비자예요.', bulletColor: '#7be8ff', splash: 100 },
+  bear:        { id: 'bear',        name: '대지 파괴자 불곰',tier: 'LEGENDARY', r: 3, c: 1, atk: 440, aspd: 1.35, range: 160, skill: '통나무 강타 (반경 95px 광역 + 강한 둔화)',  eco: '숲의 힘센 최상위 잡식성 포식자예요.', bulletColor: '#ffaa44', splash: 95 },
+  wolf:        { id: 'wolf',        name: '늑대 대장',       tier: 'LEGENDARY', r: 3, c: 2, atk: 290, aspd: 0.86, range: 175, skill: '무리의 포효 (모든 아군 공격력 +25% 버프)',  eco: '무리를 지어 초식동물 수를 조절해 생태계 평형을 유지해요.', bulletColor: '#b8d0ff' },
+  falcon:      { id: 'falcon',      name: '그림자 매',       tier: 'LEGENDARY', r: 3, c: 3, atk: 380, aspd: 0.70, range: 225, skill: '급강하 일격 (보스에게 피해 300%!)',         eco: '매우 빠른 비행으로 먹이를 사냥하는 3차 소비자예요.', bulletColor: '#c48aff' },
+  eagle:       { id: 'eagle',       name: '황금 검독수리',   tier: 'LEGENDARY', r: 3, c: 4, atk: 360, aspd: 0.90, range: 225, skill: '황금 깃털 폭격 (광역 85px + 치명타 30%)',   eco: '하늘의 최상위 포식자로 생태계 정점에 있어요.', bulletColor: '#ffe04d', splash: 85 },
 
   // Row 4: 신화 수호신 (MYTHIC)
-  tiger:       { id: 'tiger',       name: '백두산 천둥 호랑이', tier: 'MYTHIC', r: 4, c: 0, atk: 1650, aspd: 0.72, range: 230, skill: '천둥 연쇄 강타(광역) + 모든 아군 공속 +50%', eco: '우리나라 숲을 상징하는 전설의 최상위 수호신이에요.', bulletColor: '#45f5ff', splash: 115 },
-  stag:        { id: 'stag',        name: '숲의 신령 사슴',     tier: 'MYTHIC', r: 4, c: 1, atk: 1350, aspd: 0.88, range: 240, skill: '신령의 빛(광역) + 5초마다 골드(+35G)·수정 생성', eco: '숲의 생명력과 자연의 조화를 수호하는 신비한 존재예요.', bulletColor: '#fff59c', splash: 110 }
+  tiger:       { id: 'tiger',       name: '백두산 천둥 호랑이', tier: 'MYTHIC', r: 4, c: 0, atk: 1180, aspd: 0.74, range: 230, skill: '천둥 연쇄 강타(광역) + 모든 아군 공속 +50%', eco: '우리나라 숲을 상징하는 전설의 최상위 수호신이에요.', bulletColor: '#45f5ff', splash: 115 },
+  stag:        { id: 'stag',        name: '숲의 신령 사슴',     tier: 'MYTHIC', r: 4, c: 1, atk: 960,  aspd: 0.90, range: 240, skill: '신령의 빛(광역 둔화) + 8초마다 골드(+28G) 생성', eco: '숲의 생명력과 자연의 조화를 수호하는 신비한 존재예요.', bulletColor: '#fff59c', splash: 110 }
 };
 
 const MYTHIC_RECIPES = [
@@ -1808,17 +1906,17 @@ const MYTHIC_RECIPES = [
     result: 'stag',
     name: '숲의 신령 사슴',
     materials: ['owl', 'dandelion', 'magpie'],
-    desc: '신령의 빛 광역 공격 + 5초마다 35G(30% 확률 수정 +1) 생성!'
+    desc: '신령의 빛 광역 둔화 공격 + 8초마다 28G 안정 보급!'
   }
 ];
 
 const MISSIONS_TEMPLATE = [
-  { id: 'm1', title: '생산자 군단',     desc: '생산자·기초 생물 5마리 이상 동시 보유', condition: () => game.units.filter(u => u.tier === 'COMMON').length >= 5, reward: { gold: 260, gem: 0 } },
-  { id: 'm2', title: '1차 소비자 동맹', desc: '1차 소비자 생물 4마리 이상 동시 보유',  condition: () => game.units.filter(u => u.tier === 'RARE').length >= 4,   reward: { gold: 150, gem: 1 } },
-  { id: 'm3', title: '2차 소비자 집결', desc: '2차 소비자 생물 3마리 이상 동시 보유',  condition: () => game.units.filter(u => u.tier === 'EPIC').length >= 3,   reward: { gold: 350, gem: 1 } },
-  { id: 'm4', title: '최상위 포식자',   desc: '3차 소비자 생물 2마리 이상 동시 보유',  condition: () => game.units.filter(u => u.tier === 'LEGENDARY').length >= 2, reward: { gold: 450, gem: 1 } },
-  { id: 'm5', title: '수호신 강림',     desc: '신화 수호신 1마리 이상 조합 소환',      condition: () => game.units.filter(u => u.tier === 'MYTHIC').length >= 1, reward: { gold: 500, gem: 2 } },
-  { id: 'm6', title: '생태계 퀴즈 박사',desc: '생태계 보급 퀴즈 3문제 이상 정답',      condition: () => game.quizSolved >= 3, reward: { gold: 300, gem: 2 } }
+  { id: 'm1', title: '생산자 군단',     desc: '생산자·기초 생물 5마리 이상 동시 보유', condition: () => game.units.filter(u => u.tier === 'COMMON').length >= 5, reward: { gold: 180, gem: 0 } },
+  { id: 'm2', title: '1차 소비자 동맹', desc: '1차 소비자 생물 4마리 이상 동시 보유',  condition: () => game.units.filter(u => u.tier === 'RARE').length >= 4,   reward: { gold: 120, gem: 1 } },
+  { id: 'm3', title: '2차 소비자 집결', desc: '2차 소비자 생물 3마리 이상 동시 보유',  condition: () => game.units.filter(u => u.tier === 'EPIC').length >= 3,   reward: { gold: 240, gem: 0 } },
+  { id: 'm4', title: '최상위 포식자',   desc: '3차 소비자 생물 2마리 이상 동시 보유',  condition: () => game.units.filter(u => u.tier === 'LEGENDARY').length >= 2, reward: { gold: 300, gem: 1 } },
+  { id: 'm5', title: '수호신 강림',     desc: '신화 수호신 1마리 이상 조합 소환',      condition: () => game.units.filter(u => u.tier === 'MYTHIC').length >= 1, reward: { gold: 350, gem: 1 } },
+  { id: 'm6', title: '생태계 퀴즈 박사',desc: '생태계 보급 퀴즈 3문제 이상 정답',      condition: () => game.quizSolved >= 3, reward: { gold: 200, gem: 1 } }
 ];
 
 // 4학년 2학기 과학 2단원 '생물과 환경' 퀴즈 은행
@@ -2041,18 +2139,13 @@ class Unit {
     if (this.recoil > 0) this.recoil = Math.max(0, this.recoil - dt * 5);
     if (this.spawnPop > 0) this.spawnPop = Math.max(0, this.spawnPop - dt * 3.5);
 
-    // 숲의 신령 사슴: 5초마다 골드 + 확률 수정 생성
+    // 숲의 신령 사슴: 8초마다 안정 골드 보급 (+28G)
     if (this.id === 'stag') {
       this.resourceTimer += dt;
-      if (this.resourceTimer >= 5.0) {
-        this.resourceTimer -= 5.0;
-        game.gold += 35;
-        let msg = '+35G';
-        if (Math.random() < 0.30) {
-          game.gems += 1;
-          msg = '+35G +💎1';
-        }
-        game.floatingTexts.push(new FloatingText(msg, this.x, this.y - 34, '#fff27a', 15));
+      if (this.resourceTimer >= 8.0) {
+        this.resourceTimer -= 8.0;
+        game.gold += 28;
+        game.floatingTexts.push(new FloatingText('+28G', this.x, this.y - 34, '#fff27a', 15));
         game.effects.push(new RingEffect(this.x, this.y, 64, '#fff59c', 0.45));
       }
     }
@@ -2138,21 +2231,28 @@ class Unit {
       ctx.fillText(this.name.slice(0, 3), cx, cy + 4);
     }
 
-    // 3마리 합성 가능 배지
+    // 3마리 합성 가능 타일 테두리 + 상단 배지
     if (!isDragged && canMergeUnit(this)) {
-      const pulse = 0.7 + 0.3 * Math.sin(performance.now() / 180);
+      const pulse = 0.65 + 0.35 * Math.sin(performance.now() / 180);
       ctx.save();
-      ctx.globalAlpha = pulse;
-      ctx.fillStyle = '#ffca28';
-      ctx.strokeStyle = '#4a2600';
+      const tx = game.gridX + (this.gridIndex % game.cols) * game.tileW;
+      const ty = game.gridY + Math.floor(this.gridIndex / game.cols) * game.tileH;
+      ctx.globalAlpha = pulse * 0.85;
+      ctx.strokeStyle = '#ffe259';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(tx + 3, ty + 3, game.tileW - 6, game.tileH - 6);
+
+      ctx.globalAlpha = 0.82 + 0.18 * pulse;
+      ctx.fillStyle = '#ffd43b';
+      ctx.strokeStyle = '#3b1c00';
       ctx.lineWidth = 2;
-      roundRect(ctx, this.x - 24, this.y - 40, 48, 16, 8);
+      roundRect(ctx, this.x - 27, this.y - 42, 54, 18, 9);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#2b1400';
-      ctx.font = 'bold 10px "Noto Sans KR", sans-serif';
+      ctx.fillStyle = '#261000';
+      ctx.font = 'bold 11px "Noto Sans KR", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('⚡진화!', this.x, this.y - 28.5);
+      ctx.fillText('⚡진화!', this.x, this.y - 29.5);
       ctx.restore();
     }
 
@@ -2181,23 +2281,35 @@ class Unit {
   }
 }
 
+// --- 난이도별 정밀 밸런스 프리셋 ---
+const DIFF_PRESETS = {
+  20: { label: '입문', hpMul: 0.95, growth: 1.11,  armorMul: 0.75, bossHpMul: 14, maxMonsters: 80, startGold: 160, startGems: 1, summonStep: 10, upBase: 100, upStep: 80,  mythicGems: 1, quizInterval: 2, quizGold: 90, luckyFail: 20, spawnMul: 1.0,  killGoldMul: 0.92 },
+  35: { label: '기본', hpMul: 1.40, growth: 1.135, armorMul: 1.25, bossHpMul: 19, maxMonsters: 80, startGold: 130, startGems: 0, summonStep: 12, upBase: 110, upStep: 95,  mythicGems: 2, quizInterval: 3, quizGold: 80, luckyFail: 35, spawnMul: 0.86, killGoldMul: 0.74 },
+  50: { label: '어려움', hpMul: 2.20, growth: 1.152, armorMul: 1.85, bossHpMul: 25, maxMonsters: 70, startGold: 110, startGems: 0, summonStep: 15, upBase: 120, upStep: 115, mythicGems: 2, quizInterval: 3, quizGold: 60, luckyFail: 38, spawnMul: 0.72, killGoldMul: 0.60 }
+};
+
+function getDiff() {
+  return DIFF_PRESETS[game.maxWaves] || DIFF_PRESETS[35];
+}
+
 // --- 몬스터 클래스 ---
 class Monster {
   constructor(wave, isBoss = false) {
+    const D = getDiff();
     this.isBoss = isBoss;
-    const base = 95 + wave * 68 + Math.pow(Math.max(0, wave - 6), 1.75) * 28;
-    const diffMul = game.maxWaves === 20 ? 0.88 : game.maxWaves === 50 ? 1.06 : 1.0;
-    this.maxHp = Math.floor(base * diffMul * (isBoss ? 14 : 1));
+    const expScale = Math.pow(D.growth, Math.max(0, wave - 1));
+    const base = (115 + wave * 82) * expScale;
+    this.maxHp = Math.floor(base * D.hpMul * (isBoss ? D.bossHpMul : 1));
     this.hp = this.maxHp;
 
     // 2종 일반 몬스터 (Col 2: 보라 슬라임 빠름 / Col 3: 쓰레기 골렘 단단함), 보스 (Col 4)
-    this.typeIndex = isBoss ? 4 : (Math.random() < 0.52 ? 2 : 3);
+    this.typeIndex = isBoss ? 4 : (Math.random() < 0.50 ? 2 : 3);
     const fast = this.typeIndex === 2;
-    if (this.typeIndex === 3) this.maxHp = Math.floor(this.maxHp * 1.25);
+    if (this.typeIndex === 3) this.maxHp = Math.floor(this.maxHp * 1.32);
     this.hp = this.maxHp;
 
-    this.baseSpeed = (isBoss ? 44 : fast ? 74 : 58) + Math.min(28, wave * 0.7);
-    this.armor = Math.floor(wave * (this.typeIndex === 3 ? 0.9 : 0.45));
+    this.baseSpeed = (isBoss ? 50 : fast ? 80 : 62) + Math.min(34, wave * 0.85);
+    this.armor = Math.floor(wave * (this.typeIndex === 3 ? 2.4 : isBoss ? 2.8 : 1.3) * D.armorMul);
     this.progress = 0;
     this.wpIndex = 0;
 
@@ -2298,6 +2410,7 @@ class Monster {
     }
     if (unit.id === 'earthworm') { this.slowTimer = Math.max(this.slowTimer, 1.5); this.slowFactor = Math.min(this.slowFactor, 0.75); }
     if (unit.id === 'snail')     { this.slowTimer = Math.max(this.slowTimer, 2.2); this.slowFactor = Math.min(this.slowFactor, 0.65); }
+    if (unit.id === 'stag')      { this.slowTimer = Math.max(this.slowTimer, 2.0); this.slowFactor = Math.min(this.slowFactor, 0.72); }
     if (unit.id === 'bear')      { this.slowTimer = Math.max(this.slowTimer, 2.5); this.slowFactor = Math.min(this.slowFactor, 0.55); }
     if (unit.id === 'grasshopper' && Math.random() < 0.25) this.stunTimer = Math.max(this.stunTimer, 1.0);
     if (unit.id === 'frog'        && Math.random() < 0.30) this.stunTimer = Math.max(this.stunTimer, 1.5);
@@ -2322,15 +2435,18 @@ class Monster {
   }
 
   onDeath() {
+    const D = getDiff();
     game.totalKills++;
     if (this.isBoss) {
-      game.gems += 2;
-      game.gold += 300;
-      game.floatingTexts.push(new FloatingText('🎉 보스 처치! +300G +💎2', this.x, this.y - 42, '#ffd859', 18));
-      showAlert('🎉 오염 대괴수 보스 처치! (+300G, 💎 수정 2)', true, 2600);
+      const bossGems = game.wave >= 20 ? 2 : 1;
+      const bossGold = game.wave >= 20 ? 240 : 150;
+      game.gems += bossGems;
+      game.gold += bossGold;
+      game.floatingTexts.push(new FloatingText(`🎉 보스 처치! +${bossGold}G +💎${bossGems}`, this.x, this.y - 42, '#ffd859', 18));
+      showAlert(`🎉 오염 대괴수 보스 처치! (+${bossGold}G, 💎 수정 ${bossGems})`, true, 2600);
       AudioSynth.play('upgrade');
     } else {
-      const reward = Math.floor(11 + game.wave * 0.75);
+      const reward = Math.max(4, Math.floor((8 + game.wave * 0.48) * D.killGoldMul));
       game.gold += reward;
     }
     for (let i = 0; i < (this.isBoss ? 18 : 6); i++) {
@@ -2581,12 +2697,19 @@ function canMergeUnit(unit) {
 }
 
 function hasAnyMythicReady() {
-  if (game.gems < 1) return false;
+  if (game.gems < getDiff().mythicGems) return false;
   return MYTHIC_RECIPES.some(r => r.materials.every(mat => game.units.some(u => u.id === mat)));
+}
+
+function getUpgradeCost(tier) {
+  const D = getDiff();
+  const lv = game.upgrades[tier] || 1;
+  return D.upBase + (lv - 1) * D.upStep;
 }
 
 // --- 게임 핵심 로직 (소환 / 행운 / 합성 / 조합 / 방생 / 강화) ---
 function summonUnit() {
+  const D = getDiff();
   if (game.gold < game.summonCost) {
     game.floatingTexts.push(new FloatingText('골드가 부족해요!', 400, 648, '#ff7878', 15));
     AudioSynth.play('wrong');
@@ -2601,15 +2724,15 @@ function summonUnit() {
 
   AudioSynth.play('summon');
   game.gold -= game.summonCost;
-  game.summonCost += 10;
+  game.summonCost += D.summonStep;
   game.totalSummons++;
 
   const slot = emptySlots[Math.floor(Math.random() * emptySlots.length)];
   const rand = Math.random() * 100;
   let chosenTier = 'COMMON';
-  if (rand < 1.5) chosenTier = 'LEGENDARY';
-  else if (rand < 7.5) chosenTier = 'EPIC';
-  else if (rand < 29) chosenTier = 'RARE';
+  if (rand < 1.0) chosenTier = 'LEGENDARY';
+  else if (rand < 6.0) chosenTier = 'EPIC';
+  else if (rand < 26.0) chosenTier = 'RARE';
 
   const pool = Object.values(UNIT_TEMPLATES).filter(u => u.tier === chosenTier);
   const template = pool[Math.floor(Math.random() * pool.length)];
@@ -2623,6 +2746,7 @@ function summonUnit() {
 }
 
 function luckyDraw() {
+  const D = getDiff();
   if (game.gems < 1) {
     game.floatingTexts.push(new FloatingText('💎 수정이 필요해요! (보스·미션·퀴즈)', 560, 648, '#5ee8ff', 15));
     AudioSynth.play('wrong');
@@ -2635,15 +2759,26 @@ function luckyDraw() {
     return;
   }
 
-  AudioSynth.play('merge');
   game.gems -= 1;
+  const rand = Math.random() * 100;
+
+  // 진짜 운빨 도박: 실패(꽝) 확률 존재!
+  if (rand < D.luckyFail) {
+    AudioSynth.play('wrong');
+    game.gold += 25;
+    game.floatingTexts.push(new FloatingText('💨 아쉽다! 행운 실패 (+25G)', 640, 320, '#ff9c9c', 17));
+    updateHUDDom();
+    return;
+  }
+
+  AudioSynth.play('merge');
   game.totalSummons++;
 
   const slot = emptySlots[Math.floor(Math.random() * emptySlots.length)];
-  const rand = Math.random() * 100;
+  const r2 = ((rand - D.luckyFail) / (100 - D.luckyFail)) * 100;
   let chosenTier = 'RARE';
-  if (rand < 18) chosenTier = 'LEGENDARY';
-  else if (rand < 55) chosenTier = 'EPIC';
+  if (r2 < 8) chosenTier = 'LEGENDARY';
+  else if (r2 < 38) chosenTier = 'EPIC';
 
   const pool = Object.values(UNIT_TEMPLATES).filter(u => u.tier === chosenTier);
   const template = pool[Math.floor(Math.random() * pool.length)];
@@ -2712,8 +2847,9 @@ function sellUnit(unit) {
 }
 
 function executeMythicCombine(recipeId) {
+  const D = getDiff();
   const recipe = MYTHIC_RECIPES.find(r => r.result === recipeId);
-  if (!recipe || game.gems < 1) return;
+  if (!recipe || game.gems < D.mythicGems) return;
 
   const foundList = [];
   for (const mat of recipe.materials) {
@@ -2723,7 +2859,7 @@ function executeMythicCombine(recipeId) {
   }
 
   AudioSynth.play('mythic');
-  game.gems -= 1;
+  game.gems -= D.mythicGems;
   const targetIndex = foundList[0].gridIndex;
   foundList.forEach(u => {
     game.grid[u.gridIndex].unit = null;
@@ -2746,7 +2882,7 @@ function executeMythicCombine(recipeId) {
 }
 
 function upgradeTier(tier) {
-  const cost = game.upgrades[tier] * 120;
+  const cost = getUpgradeCost(tier);
   if (game.gold < cost) {
     AudioSynth.play('wrong');
     return;
@@ -2770,6 +2906,8 @@ function selectUnit(unit) {
     box.classList.remove('show');
     if (mEmpty) mEmpty.style.display = 'block';
     if (mBody) mBody.classList.remove('active');
+    lastQuickMergeKey = '__dirty__';
+    renderMobileQuickMerge();
     return;
   }
   box.classList.add('show');
@@ -2801,15 +2939,17 @@ function selectUnit(unit) {
   document.getElementById('insp-eco').textContent = `🌿 생태 역할: ${unit.eco}`;
 
   const mergeDisabled = (unit.tier === 'MYTHIC' || unit.tier === 'LEGENDARY') ? true : sameCount < 3;
+  const mergeReady = !mergeDisabled;
   const mergeLabel = unit.tier === 'MYTHIC'
     ? '🌟 최고 등급'
     : unit.tier === 'LEGENDARY'
       ? '🌟 신화 조합 재료'
-      : sameCount >= 3 ? '⚡ 3마리 진화!' : `진화 (${sameCount}/3)`;
+      : mergeReady ? '⚡ 지금 진화하기! (3→1)' : `진화 대기 (${sameCount}/3)`;
   const sellLabel = `🌿 방생 (+${TIERS[unit.tier].sell}G)`;
 
   const mergeBtn = document.getElementById('insp-merge-btn');
   mergeBtn.disabled = mergeDisabled;
+  mergeBtn.classList.toggle('ready', mergeReady);
   mergeBtn.textContent = mergeLabel;
   mergeBtn.onclick = () => mergeByTarget(unit);
 
@@ -2836,6 +2976,7 @@ function selectUnit(unit) {
 
     const mMerge = document.getElementById('minsp-merge-btn');
     mMerge.disabled = mergeDisabled;
+    mMerge.classList.toggle('ready', mergeReady);
     mMerge.textContent = mergeLabel;
     mMerge.onclick = () => mergeByTarget(unit);
 
@@ -2861,7 +3002,7 @@ function renderUpgradeDrawer() {
   drawer.innerHTML = '';
   TIER_ORDER.forEach(tier => {
     const lv = game.upgrades[tier];
-    const cost = lv * 120;
+    const cost = getUpgradeCost(tier);
     const can = game.gold >= cost;
     const card = document.createElement('button');
     card.type = 'button';
@@ -2896,12 +3037,15 @@ function closeAllModals() {
 }
 
 function renderMythicRecipes() {
+  const D = getDiff();
+  const titleEl = document.querySelector('#mythic-backdrop .modal-title');
+  if (titleEl) titleEl.textContent = `🌟 신화 수호신 조합 (💎 수정 ${D.mythicGems} 소모)`;
   const container = document.getElementById('recipe-list-container');
   container.innerHTML = '';
   MYTHIC_RECIPES.forEach(r => {
     const tpl = UNIT_TEMPLATES[r.result];
     const hasMats = r.materials.every(mat => game.units.some(u => u.id === mat));
-    const canCombine = hasMats && game.gems >= 1;
+    const canCombine = hasMats && game.gems >= D.mythicGems;
 
     const item = document.createElement('div');
     item.className = 'recipe-item';
@@ -2922,7 +3066,7 @@ function renderMythicRecipes() {
     const matHtml = r.materials.map(m => {
       const owned = game.units.some(u => u.id === m);
       return `<span class="mat-chip ${owned ? 'ok' : ''}">${owned ? '✓ ' : ''}${UNIT_TEMPLATES[m].name}</span>`;
-    }).join('') + `<span class="mat-chip ${game.gems >= 1 ? 'ok' : ''}">${game.gems >= 1 ? '✓ ' : ''}💎 수정 1</span>`;
+    }).join('') + `<span class="mat-chip ${game.gems >= D.mythicGems ? 'ok' : ''}">${game.gems >= D.mythicGems ? '✓ ' : ''}💎 수정 ${D.mythicGems}</span>`;
 
     info.innerHTML = `
       <span class="recipe-name">${r.name}</span>
@@ -3009,10 +3153,12 @@ function renderDex() {
 
 // --- 생태계 보급 퀴즈 ---
 function openQuiz() {
+  const D = getDiff();
   const qEl = document.getElementById('quiz-question');
   const chEl = document.getElementById('quiz-choices');
   const fbEl = document.getElementById('quiz-feedback');
   const doneBtn = document.getElementById('quiz-done-btn');
+  document.getElementById('quiz-progress').textContent = `보상: 정답 시 💎 수정 +1 & ${D.quizGold}G (${D.quizInterval}웨이브마다 1회)`;
   document.getElementById('quiz-solved-count').textContent = `해결한 퀴즈: ${game.quizSolved}개`;
 
   fbEl.className = 'quiz-feedback';
@@ -3021,7 +3167,8 @@ function openQuiz() {
   chEl.innerHTML = '';
 
   if (!game.quizReady) {
-    qEl.textContent = '이번 웨이브의 생태계 퀴즈를 이미 풀었어요! 다음 웨이브가 시작되면 새 보급 퀴즈가 도착해요.';
+    const nextW = game.nextQuizWave || (game.wave + D.quizInterval);
+    qEl.textContent = `이번 보급 퀴즈를 이미 풀었어요! WAVE ${nextW}에 새 생태계 보급 퀴즈가 도착해요.`;
     doneBtn.style.display = 'inline-block';
     return;
   }
@@ -3044,6 +3191,7 @@ function openQuiz() {
     btn.textContent = `${ci + 1}. ${choice}`;
     btn.onclick = () => {
       game.quizReady = false;
+      game.nextQuizWave = game.wave + D.quizInterval;
       const allBtns = chEl.querySelectorAll('button');
       allBtns.forEach((b, bi) => {
         b.disabled = true;
@@ -3053,15 +3201,15 @@ function openQuiz() {
       if (ci === item.answer) {
         game.quizSolved++;
         game.gems += 1;
-        game.gold += 120;
+        game.gold += D.quizGold;
         AudioSynth.play('correct');
         fbEl.className = 'quiz-feedback ok show';
-        fbEl.innerHTML = `<strong>🎉 정답이에요! 💎 수정 +1 &amp; +120G 획득!</strong><br/>${item.exp}`;
+        fbEl.innerHTML = `<strong>🎉 정답이에요! 💎 수정 +1 &amp; +${D.quizGold}G 획득!</strong><br/>${item.exp}`;
       } else {
-        game.gold += 30;
+        game.gold += 20;
         AudioSynth.play('wrong');
         fbEl.className = 'quiz-feedback no show';
-        fbEl.innerHTML = `<strong>아쉬워요! 정답은 ${item.answer + 1}번이에요. (도전 보너스 +30G)</strong><br/>${item.exp}`;
+        fbEl.innerHTML = `<strong>아쉬워요! 정답은 ${item.answer + 1}번이에요. (도전 보너스 +20G)</strong><br/>${item.exp}`;
       }
       document.getElementById('quiz-solved-count').textContent = `해결한 퀴즈: ${game.quizSolved}개`;
       doneBtn.style.display = 'inline-block';
@@ -3118,12 +3266,61 @@ function updateHUDDom() {
     document.getElementById('mhud-gem').textContent = `💎 ${game.gems}`;
     document.getElementById('mhud-units').textContent = `🐾 ${game.units.length} / ${maxUnits}`;
 
+    const mythicReady = hasAnyMythicReady();
     document.getElementById('m-summon-cost').textContent = `${game.summonCost}G`;
     document.getElementById('m-btn-summon').classList.toggle('disabled', game.gold < game.summonCost || game.units.length >= maxUnits);
     document.getElementById('m-btn-lucky').classList.toggle('disabled', game.gems < 1 || game.units.length >= maxUnits);
-    document.getElementById('m-dot-mythic').classList.toggle('show', hasAnyMythicReady());
+    document.getElementById('m-btn-combine').classList.toggle('ready', mythicReady);
+    document.getElementById('m-dot-mythic').classList.toggle('show', mythicReady);
     document.getElementById('m-dot-quiz').classList.toggle('show', !!game.quizReady);
+
+    // 선택된 유닛이 살아 있으면 3마리 달성 즉시 버튼 상태 자동 반영
+    if (game.selectedUnit && game.units.includes(game.selectedUnit)) {
+      const sameCnt = game.units.filter(u => u.id === game.selectedUnit.id).length;
+      const canNow = canMergeUnit(game.selectedUnit);
+      const mMerge = document.getElementById('minsp-merge-btn');
+      if (mMerge && mMerge.classList.contains('ready') !== canNow) {
+        selectUnit(game.selectedUnit);
+      } else if (mMerge && !canNow && game.selectedUnit.tier !== 'MYTHIC' && game.selectedUnit.tier !== 'LEGENDARY') {
+        mMerge.textContent = `진화 대기 (${sameCnt}/3)`;
+      }
+    } else {
+      // 유닛 미선택 시: 진화 가능한 생물이 있으면 원클릭 진화 버튼 자동 표시
+      renderMobileQuickMerge();
+    }
   }
+}
+
+let lastQuickMergeKey = '';
+function renderMobileQuickMerge() {
+  const mEmpty = document.getElementById('minsp-empty');
+  if (!mEmpty || game.selectedUnit) return;
+  const readyUnits = [];
+  const seen = new Set();
+  for (const u of game.units) {
+    if (!seen.has(u.id) && canMergeUnit(u)) {
+      seen.add(u.id);
+      readyUnits.push(u);
+    }
+  }
+  const key = readyUnits.map(u => u.id).join(',');
+  if (key === lastQuickMergeKey) return;
+  lastQuickMergeKey = key;
+
+  if (readyUnits.length === 0) {
+    mEmpty.innerHTML = '💡 아래 <strong>[생물 소환]</strong>을 눌러 배치하고, 생물을 탭하거나 끌어 <strong>3마리 진화</strong>를 해 보세요!';
+    return;
+  }
+  mEmpty.innerHTML = '<div style="color:#ffe46b;margin-bottom:4px;">⚡ 3마리 모였어요! 눌러서 바로 진화시키세요!</div><div class="quick-merge-wrap" id="quick-merge-wrap"></div>';
+  const wrap = mEmpty.querySelector('#quick-merge-wrap');
+  readyUnits.slice(0, 3).forEach(u => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'quick-merge-btn';
+    b.textContent = `⚡ ${u.name} 진화!`;
+    b.onclick = () => mergeByTarget(u);
+    wrap.appendChild(b);
+  });
 }
 
 // --- 포인터 좌표 변환 (가로 스케일 + 모바일 세로 줌인 크롭 모두 대응) ---
@@ -3265,6 +3462,7 @@ function gameLoop(ts) {
 }
 
 function update(dt) {
+  const D = getDiff();
   if (game.flashAlpha > 0) game.flashAlpha = Math.max(0, game.flashAlpha - dt * 1.4);
 
   // 웨이브 타이머
@@ -3272,7 +3470,9 @@ function update(dt) {
   if (game.waveTimer >= game.waveDuration) {
     game.waveTimer = 0;
     game.wave++;
-    game.quizReady = true;
+    if (game.wave >= (game.nextQuizWave || 1)) {
+      game.quizReady = true;
+    }
 
     if (game.wave > game.maxWaves) {
       game.gameWon = true;
@@ -3282,25 +3482,43 @@ function update(dt) {
     }
 
     // 웨이브 클리어 보너스
-    const waveBonus = 45 + game.wave * 5;
+    const waveBonus = Math.floor((35 + game.wave * 3.5) * D.killGoldMul);
     game.gold += waveBonus;
     game.floatingTexts.push(new FloatingText(`WAVE ${game.wave}! +${waveBonus}G`, 640, 128, '#ffd859', 18));
 
     if (game.wave % 5 === 0) {
       AudioSynth.play('boss');
       game.monsters.push(new Monster(game.wave, true));
-      showAlert(`🚨 WAVE ${game.wave} 오염 대괴수 BOSS 출현!`, false, 3000);
+      // 도전 모드 30웨이브 이상 보스전에는 쌍둥이 보스 출현!
+      if (game.maxWaves === 50 && game.wave >= 30) {
+        const b2 = new Monster(game.wave, true);
+        b2.progress = -20;
+        game.monsters.push(b2);
+        showAlert(`🚨🚨 WAVE ${game.wave} 쌍둥이 오염 대괴수 BOSS 출현!`, false, 3400);
+      } else {
+        showAlert(`🚨 WAVE ${game.wave} 오염 대괴수 BOSS 출현!`, false, 3000);
+      }
     }
     updateHUDDom();
   }
 
-  // 몬스터 주기적 스폰
-  const spawnInterval = Math.max(0.55, 1.85 - game.wave * 0.025);
+  // 몬스터 주기적 스폰 (난이도·웨이브별 가속 및 멀티 스폰 러시!)
+  const spawnInterval = Math.max(0.36, (1.72 - game.wave * 0.028) * D.spawnMul);
   game.spawnAccum += dt;
   if (game.spawnAccum >= spawnInterval) {
     game.spawnAccum -= spawnInterval;
-    if (game.wave % 5 !== 0 || game.waveTimer > 240) {
-      game.monsters.push(new Monster(game.wave, false));
+    const isBossWave = game.wave % 5 === 0;
+    if (!isBossWave || game.maxWaves === 50 || game.waveTimer > 210) {
+      let count = 1;
+      if (game.maxWaves === 50) {
+        if (game.wave >= 25) count = Math.random() < 0.35 ? 3 : 2;
+        else if (game.wave >= 10 && Math.random() < 0.42) count = 2;
+      } else if (game.maxWaves === 35) {
+        if (game.wave >= 22 && Math.random() < 0.35) count = 2;
+      }
+      for (let k = 0; k < count; k++) {
+        game.monsters.push(new Monster(game.wave, false));
+      }
     }
   }
 
@@ -3611,6 +3829,7 @@ function showEndScreen(won) {
 }
 
 function resetGame(startNow = true) {
+  const D = getDiff();
   closeAllModals();
   selectUnit(null);
   document.getElementById('game-end-screen').classList.remove('show');
@@ -3618,9 +3837,10 @@ function resetGame(startNow = true) {
 
   initGrid();
   game.started = startNow;
-  game.gold = game.startGold;
-  game.gems = 1;
-  game.summonCost = 80;
+  game.gold = D.startGold;
+  game.gems = D.startGems;
+  game.maxMonsters = D.maxMonsters;
+  game.summonCost = 60;
   game.wave = 1;
   game.waveTimer = 0;
   game.spawnAccum = 0;
@@ -3631,6 +3851,7 @@ function resetGame(startNow = true) {
   game.totalSummons = 0;
   game.quizSolved = 0;
   game.quizReady = true;
+  game.nextQuizWave = 1;
   game.usedQuizIdx = [];
   game.units = [];
   game.monsters = [];
@@ -3640,9 +3861,11 @@ function resetGame(startNow = true) {
   game.floatingTexts = [];
   game.upgrades = { COMMON: 1, RARE: 1, EPIC: 1, LEGENDARY: 1 };
   game.missions = MISSIONS_TEMPLATE.map(m => ({ ...m, done: false }));
+  const mCombSmall = document.querySelector('#m-btn-combine small');
+  if (mCombSmall) mCombSmall.textContent = `💎 ${D.mythicGems}`;
   updateHUDDom();
   if (startNow) {
-    showAlert('🌿 WAVE 1 시작! 아래 [생물 소환]을 눌러 숲을 지켜요!', true, 2800);
+    showAlert(`🌿 [${D.label}] WAVE 1 시작! [생물 소환]으로 숲을 지켜요!`, true, 2800);
   }
 }
 
