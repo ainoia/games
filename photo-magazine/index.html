@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="초등 4학년 2학기 미술 10단원 찰칵! 세상 속으로 - 찰칵! 주니어 포토 매거진"
+    />
+    <title>찰칵! 주니어 포토 매거진</title>
+    <script>
+      window.__baeumGameKey = 'photo-magazine';
+      window.__baeumFixedToolbar = true;
+    </script>
+    <script src="../menu.js?v=photo-magazine-20261230"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/style.css" />
+    <script type="module" src="./js/main.js"></script>
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <header id="top-bar" class="top-bar" aria-label="상단 메뉴">
+        <div class="top-bar__left" id="top-bar-left"></div>
+        <div class="top-bar__center" id="top-bar-center"></div>
+        <div class="top-bar__right" id="top-bar-right">
+          <button
+            type="button"
+            id="btn-mute"
+            class="btn-sound"
+            aria-pressed="false"
+            aria-label="소리 켜기 또는 음소거"
+          >
+            <span class="btn-sound__icon" aria-hidden="true">🔊</span>
+            <span class="btn-sound__label">소리 켜짐</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="screen-root" class="screen-root" aria-live="polite"></main>
+
+      <!-- 커스텀 확인 모달 -->
+      <div id="app-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-card">
+          <h2 id="modal-title" class="modal-card__title">확인해 주세요</h2>
+          <p id="modal-body" class="modal-card__body"></p>
+          <div class="modal-card__actions">
+            <button type="button" id="modal-cancel" class="btn btn--secondary">취소</button>
+            <button type="button" id="modal-confirm" class="btn btn--primary">확인</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 짧은 안내 토스트 -->
+      <div id="app-toast" class="toast" role="status" aria-live="polite" hidden></div>
+    </div>
+  </body>
+</html>

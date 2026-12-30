@@ -12,7 +12,7 @@
   var BASE=new URL('./',me?me.src:'https://ainoia.github.io/games/').href,HUB=W.__baeumHub||BASE,K=W.__baeumGameKey||location.pathname.replace(/\/(index\.html)?$/,'').split('/').pop();
 
   /* 게임 설명 버튼 (guide.js) */
-  (function(){var g=D.createElement('script');g.src=BASE+'guide.js'+(K==='sentence-detective'?'?v=sentence-final-r1':K==='gas-balloon'?'?v=gas-balloon-20261229-r10':K==='endangered-popup'?'?v=endangered-popup-20261229':['starlight-library','art-street'].includes(K)?'?v=20261229-library-art':K==='art4-2-7-dancheong'?'?v=dancheong-v3-20261229':K==='meokbit-studio'?'?v=meokbit-20261228':['angle-kingdom','sentence-detective','starlight-library'].includes(K)?'?v=three-games-20261228-r2':'');(D.head||R).appendChild(g)})();
+  (function(){var g=D.createElement('script');g.src=BASE+'guide.js'+(K==='photo-magazine'?'?v=photo-magazine-20261230':K==='sentence-detective'?'?v=sentence-final-r1':K==='gas-balloon'?'?v=gas-balloon-20261229-r10':K==='endangered-popup'?'?v=endangered-popup-20261229':['starlight-library','art-street'].includes(K)?'?v=20261229-library-art':K==='art4-2-7-dancheong'?'?v=dancheong-v3-20261229':K==='meokbit-studio'?'?v=meokbit-20261228':['angle-kingdom','sentence-detective','starlight-library'].includes(K)?'?v=three-games-20261228-r2':'');(D.head||R).appendChild(g)})();
 
   /* ---------- 시간 멈추기 ---------- */
   var nST=W.setTimeout.bind(W),nCT=W.clearTimeout.bind(W),nSI=W.setInterval.bind(W),nRA=W.requestAnimationFrame.bind(W),nCR=W.cancelAnimationFrame.bind(W),nPN=performance.now.bind(performance),nDN=Date.now.bind(Date);
@@ -96,6 +96,7 @@
   TH['angle-kingdom']={bg:'#fff8e8',bd:'5px solid #75421e',ink:'#4f2e16',tt:'#a14a27',p:'background:#9b5a28;color:#fff;border:3px solid #75421e;box-shadow:0 5px 0 #603718',b:'background:#fff8e8;border:2px solid #ad8050',ic:'#75421e',r:18,v:'rgba(52,31,18,.68)'};
   TH['sentence-detective']={bg:'#fff9e9',bd:'4px solid #345848',ink:'#234c45',tt:'#345848',p:'background:#345848;color:#fff;border:2px solid #b89153;box-shadow:0 4px 0 #213e34',b:'background:#fff;border:2px solid #b89153',ic:'#345848',r:18,v:'rgba(23,62,56,.68)'};
   TH['endangered-popup']={bg:'#fbf8f1',bd:'4px solid #2f5e46',ink:'#21372c',tt:'#2f5e46',p:'background:#2f5e46;color:#fff;border:0;box-shadow:0 4px 0 #1f4030',b:'background:#fff;border:2px solid #c9bfa9',ic:'#2f5e46',r:16,v:'rgba(20,38,29,.62)'};
+  TH['photo-magazine']={bg:'#fffaf0',bd:'4px solid #242b38',ink:'#242b38',tt:'#e85a47',p:'background:#e85a47;color:#fff;border:2px solid #c43f2d;box-shadow:0 4px 0 #c43f2d',b:'background:#fff;border:2px solid #c8b694',ic:'#1d7c7a',r:18,v:'rgba(24,30,42,.62)'};
   TH['angle-racing'].own='#pz';TH['rune-forest'].own='#pauseB';TH.byeolharang.self=true;
   /* near: 게임이 오른쪽 위에 직접 만든 버튼. 전체 화면, 일시정지 버튼과 같은 모양으로 입히고 나란히 세운다
      after: 게임 버튼을 전체 화면 버튼의 왼쪽에 둔다(없으면 오른쪽). css: 그 게임에만 더할 모양 */
