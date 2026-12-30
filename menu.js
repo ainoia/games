@@ -12,7 +12,7 @@
   var BASE=new URL('./',me?me.src:'https://ainoia.github.io/games/').href,HUB=W.__baeumHub||BASE,K=W.__baeumGameKey||location.pathname.replace(/\/(index\.html)?$/,'').split('/').pop();
 
   /* 게임 설명 버튼 (guide.js) */
-  (function(){var g=D.createElement('script');g.src=BASE+'guide.js'+(K==='photo-magazine'?'?v=photo-magazine-20261230':K==='sentence-detective'?'?v=sentence-final-r1':K==='gas-balloon'?'?v=gas-balloon-20261229-r10':K==='endangered-popup'?'?v=endangered-popup-20261229':['starlight-library','art-street'].includes(K)?'?v=20261229-library-art':K==='art4-2-7-dancheong'?'?v=dancheong-v3-20261229':K==='meokbit-studio'?'?v=meokbit-20261228':['angle-kingdom','sentence-detective','starlight-library'].includes(K)?'?v=three-games-20261228-r2':'');(D.head||R).appendChild(g)})();
+  (function(){var g=D.createElement('script');g.src=BASE+'guide.js'+(K==='photo-magazine'?'?v=photo-magazine-20261230':K==='sentence-detective'?'?v=sentence-final-r1':K==='gas-balloon'?'?v=gas-balloon-20261229-r10':K==='endangered-popup'?'?v=endangered-popup-20261229':['starlight-library','art-street'].includes(K)?'?v=20261229-library-art':K==='art4-2-7-dancheong'?'?v=dancheong-v3-20261229':K==='meokbit-studio'?'?v=meokbit-20261230-final':['angle-kingdom','sentence-detective','starlight-library'].includes(K)?'?v=three-games-20261228-r2':'');(D.head||R).appendChild(g)})();
 
   /* ---------- 시간 멈추기 ---------- */
   var nST=W.setTimeout.bind(W),nCT=W.clearTimeout.bind(W),nSI=W.setInterval.bind(W),nRA=W.requestAnimationFrame.bind(W),nCR=W.cancelAnimationFrame.bind(W),nPN=performance.now.bind(performance),nDN=Date.now.bind(Date);
