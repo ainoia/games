@@ -52,6 +52,26 @@
         linear-gradient(to bottom, transparent 49.4%, rgba(245, 158, 11, 0.45) 49.4%, rgba(245, 158, 11, 0.45) 50.6%, transparent 50.6%);
       touch-action: none;
     }
+    .dict-cell {
+      position: relative;
+      background-image:
+        linear-gradient(to right, transparent 49.5%, rgba(244, 63, 94, 0.16) 49.5%, rgba(244, 63, 94, 0.16) 50.5%, transparent 50.5%),
+        linear-gradient(to bottom, transparent 49.5%, rgba(244, 63, 94, 0.16) 49.5%, rgba(244, 63, 94, 0.16) 50.5%, transparent 50.5%);
+    }
+    #app-main.quiz-mode {
+      max-width: 74rem;
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - 72px);
+      min-height: calc(100dvh - 72px);
+      padding-top: 0.75rem;
+      padding-bottom: 1rem;
+    }
+    @media (max-width: 899px) {
+      #app-main.quiz-mode {
+        min-height: calc(100dvh - 122px);
+      }
+    }
     .english-lines {
       background-color: transparent;
       background-image:
@@ -584,7 +604,8 @@
       records: {},
       stickers: {},
       weakHanja: {},
-      weakKorean: []
+      weakKorean: [],
+      inProgress: {}
     };
 
     let state = loadState();
@@ -611,7 +632,8 @@
           records: parsed.records || {},
           stickers: parsed.stickers || {},
           weakHanja: parsed.weakHanja || {},
-          weakKorean: Array.isArray(parsed.weakKorean) ? parsed.weakKorean : []
+          weakKorean: Array.isArray(parsed.weakKorean) ? parsed.weakKorean : [],
+          inProgress: parsed.inProgress && typeof parsed.inProgress === 'object' ? parsed.inProgress : {}
         };
       } catch (e) {
         return JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -621,7 +643,89 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      } catch (e) {
+        // Fallback: strip transient dictation image previews if storage quota is tight
+        try {
+          if (state.inProgress) {
+            Object.keys(state.inProgress).forEach(k => {
+              if (state.inProgress[k] && state.inProgress[k].sub) {
+                state.inProgress[k].sub.dictImageData = null;
+              }
+            });
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+    }
+
+    function progressKey(dateStr, subjectId, weakOnly) {
+      return `${dateStr}__${subjectId}${weakOnly ? '__weak' : ''}`;
+    }
+
+    function getSavedQuizProgress(dateStr, subjectId, weakOnly) {
+      if (!state.inProgress) return null;
+      const saved = state.inProgress[progressKey(dateStr, subjectId, weakOnly)];
+      if (!saved || !Array.isArray(saved.questions) || saved.questions.length === 0) return null;
+      if (typeof saved.idx !== 'number' || saved.idx < 0 || saved.idx >= saved.questions.length) return null;
+      return saved;
+    }
+
+    function saveActiveQuizProgress() {
+      const qz = ui.activeQuiz;
+      if (!qz) return;
+      if (!state.inProgress) state.inProgress = {};
+      const key = progressKey(qz.dateStr, qz.subjectId, qz.isWeakReview);
+      const hasProgress = qz.idx > 0 || qz.solved ||
+        (qz.sub && (
+          qz.sub.carryStep > 1 ||
+          (qz.sub.matchedLefts && qz.sub.matchedLefts.length > 0) ||
+          (qz.sub.orderSelected && qz.sub.orderSelected.length > 0) ||
+          qz.sub.dictRevealed
+        ));
+      if (!hasProgress) {
+        if (state.inProgress[key]) {
+          delete state.inProgress[key];
+          saveState();
+        }
+        return;
+      }
+      state.inProgress[key] = {
+        dateStr: qz.dateStr,
+        subjectId: qz.subjectId,
+        seedOffset: qz.seedOffset ?? ui.seedOffset,
+        questions: qz.questions,
+        idx: qz.idx,
+        combo: qz.combo,
+        firstTryWrong: qz.firstTryWrong || {},
+        solved: Boolean(qz.solved),
+        feedback: qz.feedback || null,
+        traceDone: Boolean(qz.traceDone),
+        isWeakReview: Boolean(qz.isWeakReview),
+        sub: qz.sub ? { ...qz.sub, dictImageData: null } : null
+      };
+      saveState();
+    }
+
+    function clearQuizProgress(dateStr, subjectId, weakOnly) {
+      if (!state.inProgress) return;
+      const key = progressKey(dateStr, subjectId, weakOnly);
+      if (state.inProgress[key]) {
+        delete state.inProgress[key];
+        saveState();
+      }
+    }
+
+    function clearDateQuizProgress(dateStr) {
+      if (!state.inProgress) return;
+      const prefix = `${dateStr}__`;
+      let changed = false;
+      Object.keys(state.inProgress).forEach(k => {
+        if (k.startsWith(prefix)) {
+          delete state.inProgress[k];
+          changed = true;
+        }
+      });
+      if (changed) saveState();
     }
 
     function getLevelInfo(xp) {
@@ -835,6 +939,11 @@
         if (rec[s.id] && rec[s.id].done) {
           doneSubjects++;
           doneQuestions += QUESTIONS_PER_SUBJECT;
+        } else {
+          const saved = getSavedQuizProgress(dateStr, s.id, false);
+          if (saved) {
+            doneQuestions += Math.min(QUESTIONS_PER_SUBJECT, saved.idx + (saved.solved ? 1 : 0));
+          }
         }
       });
       return { doneSubjects, doneQuestions, totalQuestions: TOTAL_DAILY_QUESTIONS };
@@ -1654,16 +1763,25 @@
     }
 
     function initDrawCanvas(canvasEl, strokeColor, lineWidth, onStroke) {
-      if (!canvasEl) return { clear: () => {} };
+      if (!canvasEl) return { clear: () => {}, drawImageUrl: () => {} };
       const ctx = canvasEl.getContext('2d');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const initialRect = canvasEl.getBoundingClientRect();
+      if (initialRect.width > 10 && initialRect.height > 10) {
+        canvasEl.width = Math.round(initialRect.width * dpr);
+        canvasEl.height = Math.round(initialRect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
       let drawing = false;
       let strokeCount = 0;
 
       function getPos(e) {
         const rect = canvasEl.getBoundingClientRect();
+        const scaleX = (canvasEl.width / dpr) / (rect.width || 1);
+        const scaleY = (canvasEl.height / dpr) / (rect.height || 1);
         return {
-          x: (e.clientX - rect.left) * (canvasEl.width / rect.width),
-          y: (e.clientY - rect.top) * (canvasEl.height / rect.height)
+          x: (e.clientX - rect.left) * scaleX,
+          y: (e.clientY - rect.top) * scaleY
         };
       }
 
@@ -1676,10 +1794,12 @@
         const p = getPos(e);
         ctx.beginPath();
         ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x + 0.01, p.y + 0.01);
         ctx.strokeStyle = strokeColor;
         ctx.lineWidth = lineWidth;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
+        ctx.stroke();
       });
 
       canvasEl.addEventListener('pointermove', (e) => {
@@ -1702,8 +1822,22 @@
 
       return {
         clear: () => {
+          ctx.save();
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
           ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+          ctx.restore();
           strokeCount = 0;
+        },
+        drawImageUrl: (url) => {
+          if (!url) return;
+          const img = new Image();
+          img.onload = () => {
+            ctx.save();
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.drawImage(img, 0, 0, canvasEl.width, canvasEl.height);
+            ctx.restore();
+          };
+          img.src = url;
         }
       };
     }
@@ -1715,6 +1849,7 @@
       updateNavUI();
       updateTimerDisplay();
       const main = document.getElementById('app-main');
+      main.classList.toggle('quiz-mode', Boolean(ui.activeQuiz && !ui.stageClear));
       if (ui.stageClear) {
         renderStageClearView(main);
       } else if (ui.activeQuiz) {
@@ -1873,9 +2008,15 @@
             const sRec = rec[s.id];
             const done = Boolean(sRec && sRec.done);
             const stars = done ? (sRec.firstCorrect >= 13 ? 3 : sRec.firstCorrect >= 10 ? 2 : 1) : 0;
+            const inProg = getSavedQuizProgress(ui.selectedDate, s.id, false);
+            const hasInProg = Boolean(inProg && (inProg.idx > 0 || inProg.solved));
+            const solvedCount = hasInProg ? Math.min(inProg.questions.length, inProg.idx + (inProg.solved ? 1 : 0)) : 0;
+            const resumeNum = hasInProg
+              ? (inProg.solved && inProg.idx + 1 < inProg.questions.length ? inProg.idx + 2 : inProg.idx + 1)
+              : 1;
             const topicText = s.id === 'korean' ? info.topic.kor : s.id === 'math' ? info.topic.math : s.id === 'english' ? info.topic.eng : info.topic.hanja;
             return `
-              <div class="bg-white rounded-3xl border-2 ${done ? 'border-emerald-300' : s.border} shadow-sm overflow-hidden flex flex-col justify-between transition hover:shadow-md">
+              <div class="bg-white rounded-3xl border-2 ${done ? 'border-emerald-300' : hasInProg ? 'border-sky-400' : s.border} shadow-sm overflow-hidden flex flex-col justify-between transition hover:shadow-md">
                 <div>
                   <div class="bg-gradient-to-r ${s.grad} px-5 py-3.5 text-white flex items-center justify-between">
                     <div class="flex items-center gap-3">
@@ -1888,7 +2029,9 @@
                     <div class="text-right">
                       ${done
                         ? `<div class="text-base leading-none">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div><div class="text-[11px] font-extrabold mt-1 bg-white/25 px-2 py-0.5 rounded-full">${sRec.firstCorrect}/${QUESTIONS_PER_SUBJECT}</div>`
-                        : `<span class="px-3 py-1 rounded-full text-xs font-black bg-white/25">${QUESTIONS_PER_SUBJECT}문제</span>`
+                        : hasInProg
+                          ? `<span class="px-3 py-1 rounded-full text-xs font-black bg-white text-sky-700 shadow-xs">진행 중 ${solvedCount}/${inProg.questions.length}</span>`
+                          : `<span class="px-3 py-1 rounded-full text-xs font-black bg-white/25">${QUESTIONS_PER_SUBJECT}문제</span>`
                       }
                     </div>
                   </div>
@@ -1896,9 +2039,20 @@
                     <div class="text-xs sm:text-sm font-bold text-slate-700 ${s.softBg} rounded-2xl px-3.5 py-2.5 mb-4 border ${s.border}">
                       <span class="${s.text} font-black">이번 주 미션:</span> ${topicText}
                     </div>
-                    <button type="button" data-start-subject="${s.id}" class="start-quest-btn btn-3d w-full min-h-[54px] rounded-2xl font-black text-base text-white border-b-4 shadow-sm flex items-center justify-center gap-2 ${done ? 'bg-emerald-500 hover:bg-emerald-600 border-emerald-700' : s.btnBg}">
-                      ${done ? '다시 복습하기 🔄' : `${s.shortName} ${QUESTIONS_PER_SUBJECT}문제 도전!`} <i data-lucide="play" class="w-4 h-4 fill-current"></i>
-                    </button>
+                    ${hasInProg ? `
+                      <div class="flex items-stretch gap-2">
+                        <button type="button" data-start-subject="${s.id}" class="start-quest-btn btn-3d flex-1 min-h-[54px] rounded-2xl font-black text-base text-white border-b-4 shadow-sm flex items-center justify-center gap-2 ${s.btnBg}">
+                          ${done ? `복습 이어서 (${resumeNum}번부터)` : `이어서 풀기 (${resumeNum}번부터)`} <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                        </button>
+                        <button type="button" data-restart-subject="${s.id}" title="1번 문제부터 다시 시작" class="restart-quest-btn btn-3d px-3.5 min-h-[54px] rounded-2xl font-extrabold text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 border-b-4 border-slate-300 shrink-0">
+                          처음부터
+                        </button>
+                      </div>
+                    ` : `
+                      <button type="button" data-start-subject="${s.id}" class="start-quest-btn btn-3d w-full min-h-[54px] rounded-2xl font-black text-base text-white border-b-4 shadow-sm flex items-center justify-center gap-2 ${done ? 'bg-emerald-500 hover:bg-emerald-600 border-emerald-700' : s.btnBg}">
+                        ${done ? '다시 복습하기 🔄' : `${s.shortName} ${QUESTIONS_PER_SUBJECT}문제 도전!`} <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                      </button>
+                    `}
                   </div>
                 </div>
               </div>
@@ -1938,11 +2092,23 @@
       });
       container.querySelectorAll('.start-quest-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          startSubjectQuiz(ui.selectedDate, btn.dataset.startSubject, false);
+          playSFX('tap');
+          startSubjectQuiz(ui.selectedDate, btn.dataset.startSubject, false, false);
+        });
+      });
+      container.querySelectorAll('.restart-quest-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sid = btn.dataset.restartSubject;
+          openModal('처음부터 다시 풀까요?', '지금까지 풀던 진행 기록을 지우고 1번 문제부터 새로 시작합니다.', () => {
+            clearQuizProgress(ui.selectedDate, sid, false);
+            closeModal();
+            startSubjectQuiz(ui.selectedDate, sid, false, true);
+          });
         });
       });
       document.getElementById('btn-refresh-set').addEventListener('click', () => {
         ui.seedOffset++;
+        clearDateQuizProgress(ui.selectedDate);
         showToast('오늘의 60문제를 새롭게 바꿨어요!');
         render();
       });
@@ -1972,12 +2138,48 @@
       return sub;
     }
 
-    function startSubjectQuiz(dateStr, subjectId, weakOnly) {
-      const questions = generateSubjectQuestions(dateStr, subjectId, ui.seedOffset, weakOnly);
+    function startSubjectQuiz(dateStr, subjectId, weakOnly, forceRestart) {
       ui.stageClear = null;
+      const saved = !forceRestart ? getSavedQuizProgress(dateStr, subjectId, weakOnly) : null;
+      if (saved && (saved.idx > 0 || saved.solved)) {
+        let resumeIdx = saved.idx;
+        let solved = Boolean(saved.solved);
+        let feedback = saved.feedback || null;
+        let traceDone = Boolean(saved.traceDone);
+        let sub = saved.sub ? { ...initQuestionSubState(saved.questions[resumeIdx]), ...saved.sub, dictImageData: null } : initQuestionSubState(saved.questions[resumeIdx]);
+        // If the previous question was already solved before exiting, advance directly to the next question
+        if (solved && resumeIdx + 1 < saved.questions.length) {
+          resumeIdx++;
+          solved = false;
+          feedback = null;
+          traceDone = false;
+          sub = initQuestionSubState(saved.questions[resumeIdx]);
+        }
+        ui.activeQuiz = {
+          dateStr,
+          subjectId,
+          seedOffset: saved.seedOffset ?? ui.seedOffset,
+          questions: saved.questions,
+          idx: resumeIdx,
+          combo: Number(saved.combo) || 0,
+          firstTryWrong: saved.firstTryWrong || {},
+          solved,
+          feedback,
+          showScratch: false,
+          traceDone,
+          isWeakReview: Boolean(weakOnly),
+          sub
+        };
+        saveActiveQuizProgress();
+        showToast(`${resumeIdx + 1}번 문제부터 이어서 풀어요! ✏️`);
+        render();
+        return;
+      }
+      const questions = generateSubjectQuestions(dateStr, subjectId, ui.seedOffset, weakOnly);
       ui.activeQuiz = {
         dateStr,
         subjectId,
+        seedOffset: ui.seedOffset,
         questions,
         idx: 0,
         combo: 0,
@@ -1995,11 +2197,11 @@
     function renderNumpadHTML(currentVal, disabled) {
       const keys = ['1','2','3','4','5','6','7','8','9','⌫','0','확인'];
       return `
-        <div class="w-full max-w-xs mx-auto">
-          <div class="mb-2 h-12 rounded-2xl border-2 border-sky-300 bg-sky-50 flex items-center justify-center text-3xl font-black text-sky-900 tracking-widest shadow-inner">
-            ${currentVal ? escapeHtml(currentVal) : '<span class="text-sky-300 text-lg">숫자를 눌러요</span>'}
+        <div class="w-full max-w-sm mx-auto">
+          <div class="mb-3 h-16 rounded-2xl border-2 border-sky-300 bg-sky-50 flex items-center justify-center text-4xl font-black text-sky-900 tracking-widest shadow-inner">
+            ${currentVal ? escapeHtml(currentVal) : '<span class="text-sky-300 text-xl">숫자를 눌러요</span>'}
           </div>
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid grid-cols-3 gap-2.5">
             ${keys.map(k => {
               const isAction = k === '확인';
               const isDel = k === '⌫';
@@ -2009,7 +2211,7 @@
                   ? 'bg-rose-100 hover:bg-rose-200 text-rose-700 border-rose-300'
                   : 'bg-white hover:bg-sky-50 text-slate-800 border-slate-300';
               return `
-                <button type="button" data-numkey="${k}" ${disabled ? 'disabled' : ''} class="numpad-btn btn-3d min-h-[48px] sm:min-h-[52px] rounded-xl border-2 border-b-4 font-black text-xl disabled:opacity-40 ${cls}">
+                <button type="button" data-numkey="${k}" ${disabled ? 'disabled' : ''} class="numpad-btn btn-3d min-h-[58px] sm:min-h-[68px] rounded-2xl border-2 border-b-4 font-black text-2xl sm:text-3xl disabled:opacity-40 ${cls}">
                   ${k}
                 </button>
               `;
@@ -2025,6 +2227,7 @@
       const q = qz.questions[qz.idx];
       const stepNum = qz.idx + 1;
       const total = qz.questions.length;
+      const isDictation = q.type === 'dictation';
 
       const mascotBubble = qz.feedback
         ? (qz.feedback.ok
@@ -2034,80 +2237,58 @@
 
       let questionBody = '';
       if (q.story) {
-        questionBody += `<div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5 mb-2 text-sm sm:text-base leading-relaxed text-slate-800 font-bold">${escapeHtml(q.story)}</div>`;
+        questionBody += `<div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 sm:p-5 mb-3 text-base sm:text-lg leading-relaxed text-slate-800 font-bold">${escapeHtml(q.story)}</div>`;
       }
       if (q.visualEmoji) {
-        questionBody += `<div class="text-5xl sm:text-6xl text-center my-1.5">${q.visualEmoji}</div>`;
+        questionBody += `<div class="text-6xl sm:text-7xl lg:text-8xl text-center my-3 sm:my-4">${q.visualEmoji}</div>`;
       }
       if (q.bigDisplay) {
-        questionBody += `<div class="text-3xl sm:text-5xl font-black text-center my-2 text-violet-800 tracking-wide">${escapeHtml(q.bigDisplay)}</div>`;
+        questionBody += `<div class="text-4xl sm:text-5xl lg:text-6xl font-black text-center my-3 text-violet-800 tracking-wide">${escapeHtml(q.bigDisplay)}</div>`;
       }
       if (q.bigHanja && q.type !== 'trace') {
-        questionBody += `<div class="hanja-font text-6xl sm:text-7xl font-bold text-center my-2 text-amber-900">${q.bigHanja}</div>`;
+        questionBody += `<div class="hanja-font text-7xl sm:text-8xl font-bold text-center my-3 text-amber-900">${q.bigHanja}</div>`;
       }
       if (q.mathExpr) {
-        questionBody += `<div class="text-2xl sm:text-4xl font-black text-center my-2 text-sky-900 bg-sky-50 py-2.5 px-4 rounded-2xl border-2 border-sky-200">${escapeHtml(q.mathExpr)}</div>`;
+        questionBody += `<div class="text-3xl sm:text-4xl lg:text-5xl font-black text-center my-3 text-sky-900 bg-sky-50 py-4 px-5 rounded-2xl border-2 border-sky-200">${escapeHtml(q.mathExpr)}</div>`;
       }
       if (q.visualHtml) {
-        questionBody += `<div class="my-1.5">${q.visualHtml}</div>`;
+        questionBody += `<div class="my-2.5">${q.visualHtml}</div>`;
       }
       if (q.subCaption) {
-        questionBody += `<div class="text-center text-xs sm:text-sm font-extrabold text-slate-500 mt-1">${escapeHtml(q.subCaption)}</div>`;
+        questionBody += `<div class="text-center text-sm sm:text-base font-extrabold text-slate-500 mt-1.5">${escapeHtml(q.subCaption)}</div>`;
       }
 
-      // If carry2step, show 2-step summary cards on the LEFT side so right side stays compact with numpad!
+      // If carry2step, show 2-step summary cards on the LEFT side so right side stays spacious with numpad!
       if (q.type === 'carry2step') {
         const step = qz.sub.carryStep;
         questionBody += `
-          <div class="grid grid-cols-2 gap-2 mt-2">
-            <div class="p-2.5 rounded-xl border-2 ${step === 1 && !qz.solved ? 'border-sky-500 bg-sky-50' : 'border-emerald-300 bg-emerald-50'}">
-              <div class="text-[11px] font-black ${step === 1 && !qz.solved ? 'text-sky-700' : 'text-emerald-700'}">1단계 · 10 만들기</div>
-              <div class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">${q.a} + <span class="px-2 rounded-md ${step > 1 || qz.solved ? 'bg-emerald-500 text-white' : 'bg-white border border-sky-400 text-sky-700'}">${step > 1 || qz.solved ? q.toTen : '?'}</span> = 10</div>
+          <div class="grid grid-cols-2 gap-3 mt-3">
+            <div class="p-3.5 rounded-2xl border-2 ${step === 1 && !qz.solved ? 'border-sky-500 bg-sky-50' : 'border-emerald-300 bg-emerald-50'}">
+              <div class="text-xs sm:text-sm font-black ${step === 1 && !qz.solved ? 'text-sky-700' : 'text-emerald-700'}">1단계 · 10 만들기</div>
+              <div class="text-xl sm:text-2xl font-black text-slate-900 mt-1">${q.a} + <span class="px-2.5 rounded-lg ${step > 1 || qz.solved ? 'bg-emerald-500 text-white' : 'bg-white border border-sky-400 text-sky-700'}">${step > 1 || qz.solved ? q.toTen : '?'}</span> = 10</div>
             </div>
-            <div class="p-2.5 rounded-xl border-2 ${step === 2 && !qz.solved ? 'border-rose-500 bg-rose-50' : qz.solved ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-slate-50 opacity-60'}">
-              <div class="text-[11px] font-black ${step === 2 && !qz.solved ? 'text-rose-700' : qz.solved ? 'text-emerald-700' : 'text-slate-500'}">2단계 · 남은 ${q.rem} 더하기</div>
-              <div class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">10 + ${q.rem} = <span class="px-2 rounded-md ${qz.solved ? 'bg-emerald-500 text-white' : 'bg-white border border-rose-400 text-rose-700'}">${qz.solved ? q.answer : '?'}</span></div>
+            <div class="p-3.5 rounded-2xl border-2 ${step === 2 && !qz.solved ? 'border-rose-500 bg-rose-50' : qz.solved ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-slate-50 opacity-60'}">
+              <div class="text-xs sm:text-sm font-black ${step === 2 && !qz.solved ? 'text-rose-700' : qz.solved ? 'text-emerald-700' : 'text-slate-500'}">2단계 · 남은 ${q.rem} 더하기</div>
+              <div class="text-xl sm:text-2xl font-black text-slate-900 mt-1">10 + ${q.rem} = <span class="px-2.5 rounded-lg ${qz.solved ? 'bg-emerald-500 text-white' : 'bg-white border border-rose-400 text-rose-700'}">${qz.solved ? q.answer : '?'}</span></div>
             </div>
           </div>
-          <p class="text-center text-xs sm:text-sm font-black mt-2 ${step === 1 ? 'text-sky-800' : 'text-rose-700'}">
+          <p class="text-center text-sm sm:text-base font-black mt-3 ${step === 1 ? 'text-sky-800' : 'text-rose-700'}">
             ${qz.solved ? '2단계 모두 완료했어요!' : step === 1 ? `먼저 ${q.a}이(가) 10이 되려면 얼마가 필요할까요?` : `좋아요! 이제 10에 남은 ${q.rem}을 더하면 얼마일까요?`}
           </p>
-        `;
-      }
-
-      // If dictation, show listen controls + hint on the LEFT side and S-Pen writing notebook on the RIGHT!
-      if (q.type === 'dictation') {
-        questionBody += `
-          <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3.5 mt-2 text-center">
-            <div class="flex flex-wrap items-center justify-center gap-2 mb-2">
-              <button id="btn-dict-play" type="button" class="btn-3d px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white border-b-4 border-rose-700 font-black text-sm flex items-center gap-1.5 shadow-sm">
-                <i data-lucide="volume-2" class="w-4 h-4"></i> 받아쓰기 듣기
-              </button>
-              <button id="btn-dict-slow" type="button" class="btn-3d px-4 py-2.5 rounded-xl bg-white hover:bg-rose-100 text-rose-700 border-2 border-rose-300 border-b-4 font-black text-sm flex items-center gap-1.5">
-                <i data-lucide="snail" class="w-4 h-4"></i> 천천히 듣기
-              </button>
-            </div>
-            <p class="text-xs sm:text-sm font-extrabold text-rose-700">힌트: ${escapeHtml(q.hint)}</p>
-            <div class="mt-2 flex justify-center">
-              <button id="btn-toggle-dict-mode" type="button" class="text-xs font-extrabold text-rose-600 underline hover:text-rose-800">
-                ${qz.sub.dictMode === 'pen' ? '⌨️ 키보드로 입력하기' : '✍️ S펜으로 직접 쓰기'}
-              </button>
-            </div>
-          </div>
         `;
       }
 
       let interactionHtml = '';
       if (q.type === 'choice') {
         interactionHtml = `
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-2 gap-3.5 sm:gap-4">
             ${q.choices.map((ch, i) => {
               const isAns = ch === q.answer;
               const disabledStyle = qz.solved
                 ? (isAns ? 'bg-emerald-500 text-white border-emerald-700 border-b-4 shadow-md' : 'bg-slate-100 text-slate-400 border-slate-200 border-b-2')
                 : 'bg-white hover:bg-sky-50 text-slate-900 border-sky-200 hover:border-sky-400 border-b-4 shadow-sm btn-3d';
               return `
-                <button type="button" data-choice-idx="${i}" ${qz.solved ? 'disabled' : ''} class="choice-btn min-h-[64px] sm:min-h-[72px] px-3 py-3 rounded-2xl border-2 font-black transition ${q.choicesAreHanja ? 'hanja-font text-4xl' : 'text-base sm:text-xl'} ${disabledStyle}">
+                <button type="button" data-choice-idx="${i}" ${qz.solved ? 'disabled' : ''} class="choice-btn min-h-[82px] sm:min-h-[96px] lg:min-h-[112px] px-4 py-4 rounded-2xl border-2 font-black transition ${q.choicesAreHanja ? 'hanja-font text-5xl sm:text-6xl' : 'text-xl sm:text-2xl lg:text-3xl'} ${disabledStyle}">
                   ${escapeHtml(ch)}
                 </button>
               `;
@@ -2119,90 +2300,111 @@
       } else if (q.type === 'sentence_order') {
         const chosenWords = qz.sub.orderSelected.map(idx => ({ idx, text: q.tiles[idx] }));
         interactionHtml = `
-          <div class="space-y-3">
-            <div class="min-h-[64px] p-3 rounded-2xl border-2 border-dashed border-rose-300 bg-rose-50/60 flex flex-wrap items-center justify-center gap-2">
+          <div class="space-y-4">
+            <div class="min-h-[84px] p-4 rounded-2xl border-2 border-dashed border-rose-300 bg-rose-50/60 flex flex-wrap items-center justify-center gap-2.5">
               ${chosenWords.length === 0
-                ? '<span class="text-rose-400 font-bold text-sm">아래 낱말 카드를 순서대로 눌러 보세요!</span>'
+                ? '<span class="text-rose-400 font-bold text-base sm:text-lg">아래 낱말 카드를 순서대로 눌러 보세요!</span>'
                 : chosenWords.map(item => `
-                    <button type="button" data-unpick-tile="${item.idx}" ${qz.solved ? 'disabled' : ''} class="unpick-tile-btn px-3.5 py-2 rounded-xl bg-rose-500 text-white font-black text-base sm:text-lg shadow-sm">
+                    <button type="button" data-unpick-tile="${item.idx}" ${qz.solved ? 'disabled' : ''} class="unpick-tile-btn px-4 py-2.5 rounded-xl bg-rose-500 text-white font-black text-lg sm:text-2xl shadow-sm">
                       ${escapeHtml(item.text)}
                     </button>
                   `).join('')}
             </div>
-            <div class="flex flex-wrap items-center justify-center gap-2">
+            <div class="flex flex-wrap items-center justify-center gap-3">
               ${q.tiles.map((t, i) => {
                 const used = qz.sub.orderSelected.includes(i);
                 return `
-                  <button type="button" data-pick-tile="${i}" ${used || qz.solved ? 'disabled' : ''} class="pick-tile-btn btn-3d px-4 py-2.5 rounded-2xl border-2 border-b-4 font-black text-base sm:text-lg ${used ? 'opacity-25 bg-slate-100 border-slate-200 text-slate-400' : 'bg-white hover:bg-amber-50 border-amber-300 text-slate-900'}">
+                  <button type="button" data-pick-tile="${i}" ${used || qz.solved ? 'disabled' : ''} class="pick-tile-btn btn-3d px-5 py-3.5 rounded-2xl border-2 border-b-4 font-black text-lg sm:text-2xl ${used ? 'opacity-25 bg-slate-100 border-slate-200 text-slate-400' : 'bg-white hover:bg-amber-50 border-amber-300 text-slate-900'}">
                     ${escapeHtml(t)}
                   </button>
                 `;
               }).join('')}
             </div>
-            <div class="flex items-center justify-center gap-2.5">
-              <button id="btn-order-reset" type="button" ${qz.solved ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm">다시 놓기</button>
-              <button id="btn-order-check" type="button" ${qz.solved ? 'disabled' : ''} class="btn-3d px-6 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 disabled:opacity-40 text-white border-b-4 border-rose-700 font-black text-sm sm:text-base">문장 확인!</button>
+            <div class="flex items-center justify-center gap-3 pt-1">
+              <button id="btn-order-reset" type="button" ${qz.solved ? 'disabled' : ''} class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm sm:text-base">다시 놓기</button>
+              <button id="btn-order-check" type="button" ${qz.solved ? 'disabled' : ''} class="btn-3d px-8 py-3 rounded-xl bg-rose-500 hover:bg-rose-600 disabled:opacity-40 text-white border-b-4 border-rose-700 font-black text-base sm:text-lg">문장 확인!</button>
             </div>
           </div>
         `;
       } else if (q.type === 'match_pairs') {
         interactionHtml = `
           <div>
-            <div class="grid grid-cols-2 gap-3">
-              <div class="space-y-2">
+            <div class="grid grid-cols-2 gap-3.5 sm:gap-4">
+              <div class="space-y-3">
                 ${q.pairs.map((p, i) => {
                   const matched = qz.sub.matchedLefts.includes(i);
                   const selected = qz.sub.matchLeftSel === i;
                   return `
-                    <button type="button" data-mleft="${i}" ${matched || qz.solved ? 'disabled' : ''} class="mleft-btn btn-3d w-full min-h-[52px] px-2.5 py-2 rounded-xl border-2 border-b-4 font-black transition ${q.leftIsHanja ? 'hanja-font text-3xl' : 'text-lg sm:text-xl'} ${matched ? 'bg-emerald-100 border-emerald-400 text-emerald-700 opacity-70' : selected ? 'bg-sky-500 border-sky-700 text-white scale-[1.02]' : 'bg-white hover:bg-sky-50 border-sky-200 text-slate-900'}">
+                    <button type="button" data-mleft="${i}" ${matched || qz.solved ? 'disabled' : ''} class="mleft-btn btn-3d w-full min-h-[64px] sm:min-h-[76px] px-3 py-3 rounded-2xl border-2 border-b-4 font-black transition ${q.leftIsHanja ? 'hanja-font text-4xl sm:text-5xl' : 'text-xl sm:text-2xl'} ${matched ? 'bg-emerald-100 border-emerald-400 text-emerald-700 opacity-70' : selected ? 'bg-sky-500 border-sky-700 text-white scale-[1.02]' : 'bg-white hover:bg-sky-50 border-sky-200 text-slate-900'}">
                       ${escapeHtml(p.left)} ${matched ? '✓' : ''}
                     </button>
                   `;
                 }).join('')}
               </div>
-              <div class="space-y-2">
+              <div class="space-y-3">
                 ${qz.sub.matchRightOrder.map(r => {
                   const matched = qz.sub.matchedLefts.includes(r.idx);
                   return `
-                    <button type="button" data-mright="${r.idx}" ${matched || qz.solved ? 'disabled' : ''} class="mright-btn btn-3d w-full min-h-[52px] px-2.5 py-2 rounded-xl border-2 border-b-4 font-black text-base sm:text-lg transition ${matched ? 'bg-emerald-100 border-emerald-400 text-emerald-700 opacity-70' : 'bg-white hover:bg-amber-50 border-amber-200 text-slate-900'}">
+                    <button type="button" data-mright="${r.idx}" ${matched || qz.solved ? 'disabled' : ''} class="mright-btn btn-3d w-full min-h-[64px] sm:min-h-[76px] px-3 py-3 rounded-2xl border-2 border-b-4 font-black text-lg sm:text-2xl transition ${matched ? 'bg-emerald-100 border-emerald-400 text-emerald-700 opacity-70' : 'bg-white hover:bg-amber-50 border-amber-200 text-slate-900'}">
                       ${escapeHtml(r.text)} ${matched ? '✓' : ''}
                     </button>
                   `;
                 }).join('')}
               </div>
             </div>
-            <p class="text-center text-xs font-extrabold text-slate-500 mt-2">왼쪽 카드 → 오른쪽 짝꿍 카드 터치! (${qz.sub.matchedLefts.length}/4)</p>
+            <p class="text-center text-sm font-extrabold text-slate-500 mt-3">왼쪽 카드 → 오른쪽 짝꿍 카드 터치! (${qz.sub.matchedLefts.length}/4)</p>
           </div>
         `;
       } else if (q.type === 'dictation') {
         if (qz.sub.dictMode === 'pen') {
-          const boxCount = Math.min(10, Math.max(4, q.answer.length));
+          const charCount = Math.max(2, q.answer.length);
+          const twoRows = charCount > 5;
+          const cols = twoRows ? Math.ceil(charCount / 2) : charCount;
+          const totalCells = twoRows ? cols * 2 : charCount;
+          const notebookMaxW = !twoRows
+            ? (charCount <= 2 ? 'max-w-[660px]' : charCount === 3 ? 'max-w-[900px]' : 'w-full')
+            : 'w-full';
+          const notebookHeight = twoRows
+            ? 'h-[290px] sm:h-[330px] lg:h-[350px]'
+            : 'h-[250px] sm:h-[285px] lg:h-[300px]';
           interactionHtml = `
-            <div class="flex flex-col items-center">
-              <div class="w-full flex items-center justify-between mb-1.5">
-                <span class="text-xs font-black text-rose-700">✍️ S펜·손가락 받아쓰기 공책 (${q.answer.length}칸)</span>
-                <button id="btn-dict-clear" type="button" ${qz.solved ? 'disabled' : ''} class="text-xs font-extrabold text-slate-600 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg">지우기</button>
-              </div>
-              <div class="relative w-full h-40 sm:h-44 rounded-2xl border-3 border-2 border-rose-300 bg-white overflow-hidden shadow-inner">
-                <div class="absolute inset-0 grid pointer-events-none" style="grid-template-columns: repeat(${boxCount}, minmax(0, 1fr));">
-                  ${Array.from({ length: boxCount }).map((_, bi) => `<div class="border-r border-dashed border-rose-200 last:border-r-0 flex items-end justify-center pb-1 text-[10px] font-bold text-rose-200">${bi + 1}</div>`).join('')}
+            <div class="flex flex-col items-center w-full">
+              <div class="w-full ${notebookMaxW} flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm sm:text-base font-black text-rose-700">✍️ S펜 · 손가락 받아쓰기 공책 (${q.answer.length}칸)</span>
+                  <span class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-xs sm:text-sm font-extrabold text-rose-700">💡 ${escapeHtml(q.hint)}</span>
                 </div>
-                <canvas id="dict-canvas" width="520" height="176" class="relative z-10 w-full h-full cursor-crosshair" style="touch-action:none;"></canvas>
+                <button id="btn-dict-clear" type="button" ${qz.solved ? 'disabled' : ''} class="btn-3d text-sm font-extrabold text-slate-700 bg-slate-100 hover:bg-slate-200 px-4 py-1.5 rounded-xl border border-slate-200 flex items-center gap-1.5">
+                  <i data-lucide="eraser" class="w-4 h-4"></i> 다 지우기
+                </button>
+              </div>
+              <div class="relative w-full ${notebookMaxW} ${notebookHeight} rounded-3xl border-[3px] border-rose-300 bg-white overflow-hidden shadow-inner">
+                <div class="absolute inset-0 grid pointer-events-none" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr)); ${twoRows ? 'grid-template-rows: repeat(2, minmax(0, 1fr));' : ''}">
+                  ${Array.from({ length: totalCells }).map((_, bi) => {
+                    const isActiveCell = bi < q.answer.length;
+                    const isFirstRow = twoRows && bi < cols;
+                    const isLastCol = (bi + 1) % cols === 0;
+                    return `<div class="${isActiveCell ? 'dict-cell' : 'bg-rose-50/40'} ${!isLastCol ? 'border-r-2 border-dashed border-rose-200' : ''} ${isFirstRow ? 'border-b-2 border-rose-300' : ''} flex items-start justify-start p-2 text-xs sm:text-sm font-black ${isActiveCell ? 'text-rose-300' : 'text-transparent'}">${bi + 1}</div>`;
+                  }).join('')}
+                </div>
+                <canvas id="dict-canvas" class="relative z-10 w-full h-full cursor-crosshair block" style="touch-action:none;"></canvas>
               </div>
 
               ${!qz.sub.dictRevealed && !qz.solved ? `
-                <button id="btn-dict-reveal" type="button" class="btn-3d mt-3 w-full py-3 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white border-b-4 border-rose-700 font-black text-base shadow-sm">
+                <button id="btn-dict-reveal" type="button" class="btn-3d mt-3.5 w-full max-w-xl py-3.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white border-b-4 border-rose-700 font-black text-lg sm:text-xl shadow-md">
                   다 썼어요! 정답 비교하기 👀
                 </button>
               ` : ''}
 
               ${qz.sub.dictRevealed && !qz.solved ? `
-                <div class="w-full mt-2.5 p-3 rounded-2xl bg-amber-50 border-2 border-amber-300 text-center pop-in">
-                  <div class="text-xs font-extrabold text-amber-800">정답과 내 글씨를 비교해 보세요!</div>
-                  <div class="text-2xl sm:text-3xl font-black text-rose-700 tracking-widest my-1">${escapeHtml(q.answer)}</div>
-                  <div class="grid grid-cols-2 gap-2 mt-2">
-                    <button id="btn-dict-self-ok" type="button" class="btn-3d py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white border-b-4 border-emerald-700 font-black text-sm">⭕ 똑같이 잘 썼어요!</button>
-                    <button id="btn-dict-self-retry" type="button" class="btn-3d py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 border-b-4 border-amber-600 font-black text-sm">✏️ 틀렸어요 (다시 쓰기)</button>
+                <div class="w-full max-w-3xl mt-3.5 px-4 py-3 rounded-2xl bg-amber-50 border-2 border-amber-300 flex flex-wrap items-center justify-between gap-3 pop-in">
+                  <div class="flex items-center gap-3 mx-auto sm:mx-0">
+                    <span class="text-xs sm:text-sm font-extrabold text-amber-800">정답 비교</span>
+                    <span class="text-2xl sm:text-3xl font-black text-rose-700 tracking-widest bg-white px-4 py-1 rounded-xl border border-amber-200">${escapeHtml(q.answer)}</span>
+                  </div>
+                  <div class="flex items-center gap-2.5 flex-1 sm:flex-initial justify-center">
+                    <button id="btn-dict-self-ok" type="button" class="btn-3d flex-1 sm:flex-initial px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white border-b-4 border-emerald-700 font-black text-sm sm:text-base">⭕ 잘 썼어요!</button>
+                    <button id="btn-dict-self-retry" type="button" class="btn-3d flex-1 sm:flex-initial px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 border-b-4 border-amber-600 font-black text-sm sm:text-base">✏️ 다시 쓰기</button>
                   </div>
                 </div>
               ` : ''}
@@ -2210,26 +2412,29 @@
           `;
         } else {
           interactionHtml = `
-            <form id="dictation-form" class="space-y-3">
-              <input id="dictation-input" type="text" autocomplete="off" placeholder="들리는 대로 정확하게 써 보세요" ${qz.solved ? 'disabled' : ''} value="${qz.solved ? escapeHtml(q.answer) : ''}" class="w-full text-center text-2xl font-black px-4 py-3.5 rounded-2xl border-2 border-rose-300 focus:outline-none focus:border-rose-500 bg-white select-text" />
-              <button type="submit" ${qz.solved ? 'disabled' : ''} class="btn-3d w-full py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-700 disabled:opacity-40 text-white border-b-4 border-rose-800 font-black text-base">확인</button>
+            <form id="dictation-form" class="w-full max-w-xl mx-auto space-y-4 py-4">
+              <div class="text-center">
+                <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-sm font-extrabold text-rose-700">💡 힌트: ${escapeHtml(q.hint)}</span>
+              </div>
+              <input id="dictation-input" type="text" autocomplete="off" placeholder="들리는 대로 정확하게 써 보세요" ${qz.solved ? 'disabled' : ''} value="${qz.solved ? escapeHtml(q.answer) : ''}" class="w-full text-center text-3xl font-black px-5 py-5 rounded-2xl border-2 border-rose-300 focus:outline-none focus:border-rose-500 bg-white select-text shadow-inner" />
+              <button type="submit" ${qz.solved ? 'disabled' : ''} class="btn-3d w-full py-4 rounded-2xl bg-rose-600 hover:bg-rose-700 disabled:opacity-40 text-white border-b-4 border-rose-800 font-black text-lg sm:text-xl">확인</button>
             </form>
           `;
         }
       } else if (q.type === 'trace') {
         const isEng = q.traceStyle === 'english';
         interactionHtml = `
-          <div class="flex flex-col items-center">
-            <div class="relative ${isEng ? 'w-full max-w-sm h-48' : 'w-56 h-56 sm:w-60 sm:h-60'} rounded-3xl border-4 ${isEng ? 'border-violet-400' : 'border-amber-400'} bg-white overflow-hidden shadow-inner">
-              <div class="${isEng ? 'font-black text-[84px] text-violet-200/80 tracking-wider' : 'hanja-font text-[170px] text-amber-200/75'} absolute inset-0 flex items-center justify-center pointer-events-none leading-none">${escapeHtml(q.bigTraceText || q.bigHanja || '')}</div>
-              <canvas id="trace-canvas" width="${isEng ? 384 : 240}" height="${isEng ? 192 : 240}" class="${isEng ? 'english-lines' : 'writing-grid'} relative z-10 w-full h-full cursor-crosshair"></canvas>
+          <div class="flex flex-col items-center w-full">
+            <div class="relative ${isEng ? 'w-full max-w-xl h-56 sm:h-64 lg:h-72' : 'w-72 h-72 sm:w-80 sm:h-80 lg:w-[340px] lg:h-[340px]'} rounded-3xl border-4 ${isEng ? 'border-violet-400' : 'border-amber-400'} bg-white overflow-hidden shadow-inner">
+              <div class="${isEng ? 'font-black text-[96px] sm:text-[120px] text-violet-200/80 tracking-wider' : 'hanja-font text-[210px] sm:text-[240px] lg:text-[260px] text-amber-200/75'} absolute inset-0 flex items-center justify-center pointer-events-none leading-none">${escapeHtml(q.bigTraceText || q.bigHanja || '')}</div>
+              <canvas id="trace-canvas" class="${isEng ? 'english-lines' : 'writing-grid'} relative z-10 w-full h-full cursor-crosshair block"></canvas>
             </div>
-            <div class="flex items-center gap-2.5 mt-3">
-              <button id="btn-trace-clear" type="button" class="btn-3d px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border-b-4 border-slate-300 font-black text-sm flex items-center gap-1.5">
+            <div class="flex items-center gap-3 mt-4">
+              <button id="btn-trace-clear" type="button" class="btn-3d px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 border-b-4 border-slate-300 font-black text-base flex items-center gap-1.5">
                 <i data-lucide="eraser" class="w-4 h-4"></i> 다시 쓰기
               </button>
-              <button id="btn-trace-done" type="button" ${qz.solved ? 'disabled' : ''} class="btn-3d px-6 py-2.5 rounded-xl ${isEng ? 'bg-violet-500 hover:bg-violet-600 border-violet-700' : 'bg-amber-500 hover:bg-amber-600 border-amber-700'} disabled:opacity-50 text-white border-b-4 font-black text-sm flex items-center gap-1.5 shadow-sm">
-                <i data-lucide="check-circle-2" class="w-4 h-4"></i> 다 썼어요!
+              <button id="btn-trace-done" type="button" ${qz.solved ? 'disabled' : ''} class="btn-3d px-8 py-3 rounded-2xl ${isEng ? 'bg-violet-500 hover:bg-violet-600 border-violet-700' : 'bg-amber-500 hover:bg-amber-600 border-amber-700'} disabled:opacity-50 text-white border-b-4 font-black text-base sm:text-lg flex items-center gap-1.5 shadow-sm">
+                <i data-lucide="check-circle-2" class="w-5 h-5"></i> 다 썼어요!
               </button>
             </div>
           </div>
@@ -2240,86 +2445,115 @@
       if (qz.feedback) {
         const ok = qz.feedback.ok;
         feedbackHtml = `
-          <div class="mt-3 p-3 rounded-2xl border-2 pop-in ${ok ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-amber-50 border-amber-300 text-amber-900'}">
-            <div class="font-black text-sm">${ok ? '🌟 정답이에요! (+10 XP)' : '💪 아쉬워요! 다시 해 볼까요?'}</div>
-            <div class="text-xs sm:text-sm font-bold mt-0.5">${escapeHtml(qz.feedback.msg)}</div>
+          <div class="mt-3 p-3.5 rounded-2xl border-2 pop-in ${ok ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-amber-50 border-amber-300 text-amber-900'}">
+            <div class="font-black text-base sm:text-lg">${ok ? '🌟 정답이에요! (+10 XP)' : '💪 아쉬워요! 다시 해 볼까요?'}</div>
+            <div class="text-sm sm:text-base font-bold mt-0.5">${escapeHtml(qz.feedback.msg)}</div>
           </div>
         `;
       }
 
       const scratchHtml = qz.showScratch ? `
-        <div class="mt-3 bg-sky-50/70 border-2 border-dashed border-sky-300 rounded-2xl p-3 pop-in">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-xs font-black text-sky-800">✏️ S펜 · 손가락 연습장</span>
-            <button id="btn-scratch-clear" type="button" class="text-xs font-extrabold text-slate-600 px-2.5 py-1 bg-white rounded-lg border border-slate-200">지우기</button>
+        <div class="mt-4 bg-sky-50/70 border-2 border-dashed border-sky-300 rounded-2xl p-3.5 pop-in">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-sm font-black text-sky-800">✏️ S펜 · 손가락 연습장</span>
+            <button id="btn-scratch-clear" type="button" class="text-xs sm:text-sm font-extrabold text-slate-600 px-3 py-1.5 bg-white rounded-xl border border-slate-200">지우기</button>
           </div>
-          <canvas id="scratch-canvas" width="760" height="140" class="scratch-canvas w-full h-32 rounded-xl border border-sky-200 cursor-crosshair"></canvas>
+          <canvas id="scratch-canvas" class="scratch-canvas w-full h-44 sm:h-52 rounded-xl border border-sky-200 cursor-crosshair block"></canvas>
         </div>
       ` : '';
 
-      container.innerHTML = `
-        <div class="max-w-5xl mx-auto">
-          <!-- Compact Single-Row Quiz Top Bar + Mascot (Zero-Scroll Tablet Design) -->
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2 bg-white/90 border border-sky-100 rounded-2xl px-3 py-2 shadow-xs">
-            <div class="flex items-center gap-2">
-              <button id="btn-quiz-exit" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs flex items-center gap-1">
-                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> 맵
+      const nextBtnHtml = qz.solved ? `
+        <button id="btn-quiz-next" type="button" class="btn-3d mt-4 w-full ${isDictation ? 'max-w-xl mx-auto' : ''} py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white border-b-4 border-emerald-700 font-black text-lg sm:text-xl shadow-md flex items-center justify-center gap-2">
+          ${stepNum === total ? '스테이지 클리어! 🎉' : '다음 문제로!'} <i data-lucide="arrow-right" class="w-5 h-5"></i>
+        </button>
+      ` : '';
+
+      const cardContentHtml = isDictation ? `
+        <div class="flex flex-col gap-3 w-full">
+          <div class="flex flex-wrap items-center justify-between gap-2.5 bg-rose-50/85 border-2 border-rose-200 rounded-2xl px-4 py-3">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <span class="px-3 py-1 rounded-full text-xs sm:text-sm font-black ${subj.softBg} ${subj.text} border ${subj.border} shrink-0">${escapeHtml(q.badge)}</span>
+              <h2 class="text-base sm:text-xl font-black text-slate-900 leading-snug">${escapeHtml(q.prompt)}</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-dict-play" type="button" class="btn-3d px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white border-b-4 border-rose-700 font-black text-sm sm:text-base flex items-center gap-1.5 shadow-sm">
+                <i data-lucide="volume-2" class="w-4 h-4"></i> 받아쓰기 듣기
               </button>
-              <span class="px-2.5 py-1 rounded-full text-xs font-black bg-gradient-to-r ${subj.grad} text-white">${subj.emoji} ${subj.shortName} ${stepNum}/${total}</span>
-              ${qz.combo >= 2 ? `<span class="px-2 py-0.5 rounded-full text-xs font-black bg-orange-500 text-white">🔥${qz.combo}</span>` : ''}
+              <button id="btn-dict-slow" type="button" class="btn-3d px-4 py-2 rounded-xl bg-white hover:bg-rose-100 text-rose-700 border-2 border-rose-300 border-b-4 font-black text-sm sm:text-base flex items-center gap-1.5">
+                <i data-lucide="snail" class="w-4 h-4"></i> 천천히 듣기
+              </button>
+              <button id="btn-toggle-dict-mode" type="button" class="px-3 py-2 rounded-xl bg-white/90 hover:bg-white text-xs sm:text-sm font-extrabold text-rose-600 border border-rose-200">
+                ${qz.sub.dictMode === 'pen' ? '⌨️ 키보드' : '✍️ S펜 쓰기'}
+              </button>
             </div>
-            <div class="hidden sm:flex items-center gap-2">
-              <img src="${MASCOT_URL}" alt="코치 곰돌이" class="w-7 h-7 rounded-lg object-cover border border-amber-300" />
-              <span class="text-xs font-extrabold text-slate-700">${escapeHtml(mascotBubble)}</span>
-            </div>
-            <button id="btn-toggle-scratch" type="button" class="px-3 py-1.5 rounded-xl border font-extrabold text-xs flex items-center gap-1 ${qz.showScratch ? 'bg-sky-500 border-sky-600 text-white' : 'bg-white border-sky-200 text-sky-700 hover:bg-sky-50'}">
-              <i data-lucide="pencil" class="w-3.5 h-3.5"></i> 연습장
-            </button>
           </div>
-
-          <!-- Slim 15-Step Progress Strip -->
-          <div class="grid gap-1 mb-3" style="grid-template-columns: repeat(${total}, minmax(0, 1fr));">
-            ${qz.questions.map((_, i) => `
-              <div class="h-2 rounded-full transition-all ${i < qz.idx ? 'bg-emerald-400' : i === qz.idx ? 'bg-sky-500' : 'bg-white border border-sky-200'}"></div>
-            `).join('')}
-          </div>
-
-          <!-- One-Screen 2-Column Landscape Question Card -->
-          <div class="bg-white rounded-3xl border-2 border-sky-200 shadow-md p-4 sm:p-6 pop-in">
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-center">
-              <!-- LEFT: Question, Audio & Visual -->
-              <div class="md:col-span-6 flex flex-col justify-center">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                  <span class="px-3 py-1 rounded-full text-xs font-black ${subj.softBg} ${subj.text} border ${subj.border}">${escapeHtml(q.badge)}</span>
-                  <div class="flex items-center gap-1.5">
-                    ${q.ttsEn ? `
-                      <button id="btn-speak-en" type="button" class="btn-3d px-3 py-1.5 rounded-xl bg-violet-500 hover:bg-violet-600 text-white border-b-2 border-violet-700 font-extrabold text-xs flex items-center gap-1">
-                        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> 영어 듣기
-                      </button>
-                      <button id="btn-speak-en-slow" type="button" class="px-2.5 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 font-extrabold text-xs">천천히</button>
-                    ` : ''}
-                    ${q.ttsKo ? `
-                      <button id="btn-speak-ko" type="button" class="btn-3d px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 border-b-2 border-amber-600 font-extrabold text-xs flex items-center gap-1">
-                        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> 읽어주기
-                      </button>
-                    ` : ''}
-                  </div>
-                </div>
-                <h2 class="text-lg sm:text-xl font-black text-slate-900 leading-snug mb-2">${escapeHtml(q.prompt)}</h2>
-                ${questionBody}
-                ${feedbackHtml}
-              </div>
-
-              <!-- RIGHT: Interactive Answer Zone & Next Button -->
-              <div class="md:col-span-6 flex flex-col justify-center">
-                ${interactionHtml}
-                ${qz.solved ? `
-                  <button id="btn-quiz-next" type="button" class="btn-3d mt-4 w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white border-b-4 border-emerald-700 font-black text-base sm:text-lg shadow-md flex items-center justify-center gap-2">
-                    ${stepNum === total ? '스테이지 클리어! 🎉' : '다음 문제로!'} <i data-lucide="arrow-right" class="w-5 h-5"></i>
+          ${interactionHtml}
+          ${feedbackHtml ? `<div class="w-full max-w-2xl mx-auto">${feedbackHtml}</div>` : ''}
+          ${nextBtnHtml}
+        </div>
+      ` : `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-center">
+          <!-- LEFT: Question, Audio & Visual -->
+          <div class="md:col-span-6 flex flex-col justify-center">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-black ${subj.softBg} ${subj.text} border ${subj.border}">${escapeHtml(q.badge)}</span>
+              <div class="flex items-center gap-2">
+                ${q.ttsEn ? `
+                  <button id="btn-speak-en" type="button" class="btn-3d px-3.5 py-2 rounded-xl bg-violet-500 hover:bg-violet-600 text-white border-b-2 border-violet-700 font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
+                    <i data-lucide="volume-2" class="w-4 h-4"></i> 영어 듣기
+                  </button>
+                  <button id="btn-speak-en-slow" type="button" class="px-3 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 font-extrabold text-xs sm:text-sm">천천히</button>
+                ` : ''}
+                ${q.ttsKo ? `
+                  <button id="btn-speak-ko" type="button" class="btn-3d px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 border-b-2 border-amber-600 font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
+                    <i data-lucide="volume-2" class="w-4 h-4"></i> 읽어주기
                   </button>
                 ` : ''}
               </div>
             </div>
+            <h2 class="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 leading-snug mb-3">${escapeHtml(q.prompt)}</h2>
+            ${questionBody}
+            ${feedbackHtml}
+          </div>
+
+          <!-- RIGHT: Interactive Answer Zone & Next Button -->
+          <div class="md:col-span-6 flex flex-col justify-center">
+            ${interactionHtml}
+            ${nextBtnHtml}
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = `
+        <div class="w-full flex-1 flex flex-col">
+          <!-- Compact Single-Row Quiz Top Bar + Mascot -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2 bg-white/95 border border-sky-100 rounded-2xl px-3.5 py-2 shadow-xs">
+            <div class="flex items-center gap-2">
+              <button id="btn-quiz-exit" type="button" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm flex items-center gap-1">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> 맵
+              </button>
+              <span class="px-3 py-1 rounded-full text-xs sm:text-sm font-black bg-gradient-to-r ${subj.grad} text-white">${subj.emoji} ${subj.shortName} ${stepNum}/${total}</span>
+              ${qz.combo >= 2 ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-orange-500 text-white">🔥${qz.combo}</span>` : ''}
+            </div>
+            <div class="hidden sm:flex items-center gap-2">
+              <img src="${MASCOT_URL}" alt="코치 곰돌이" class="w-8 h-8 rounded-lg object-cover border border-amber-300" />
+              <span class="text-sm font-extrabold text-slate-700">${escapeHtml(mascotBubble)}</span>
+            </div>
+            <button id="btn-toggle-scratch" type="button" class="px-3.5 py-1.5 rounded-xl border font-extrabold text-xs sm:text-sm flex items-center gap-1 ${qz.showScratch ? 'bg-sky-500 border-sky-600 text-white' : 'bg-white border-sky-200 text-sky-700 hover:bg-sky-50'}">
+              <i data-lucide="pencil" class="w-4 h-4"></i> 연습장
+            </button>
+          </div>
+
+          <!-- Slim 15-Step Progress Strip -->
+          <div class="grid gap-1.5 mb-2.5" style="grid-template-columns: repeat(${total}, minmax(0, 1fr));">
+            ${qz.questions.map((_, i) => `
+              <div class="h-2.5 rounded-full transition-all ${i < qz.idx ? 'bg-emerald-400' : i === qz.idx ? 'bg-sky-500' : 'bg-white border border-sky-200'}"></div>
+            `).join('')}
+          </div>
+
+          <!-- Full-Height Spacious Tablet Question Card -->
+          <div class="flex-1 flex flex-col justify-center bg-white rounded-3xl border-2 border-sky-200 shadow-md ${isDictation ? 'p-4 sm:p-6' : 'p-5 sm:p-8 lg:p-10'} pop-in">
+            ${cardContentHtml}
             ${scratchHtml}
           </div>
         </div>
@@ -2327,7 +2561,9 @@
 
       // Bind Quiz Events
       document.getElementById('btn-quiz-exit').addEventListener('click', () => {
+        playSFX('tap');
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        saveActiveQuizProgress();
         ui.activeQuiz = null;
         render();
       });
@@ -2368,6 +2604,7 @@
                     qz.sub.carryStep = 2;
                     qz.sub.numVal = '';
                     qz.feedback = null;
+                    saveActiveQuizProgress();
                     showToast(`맞아요! ${q.a} + ${q.toTen} = 10! 이제 2단계!`);
                     render();
                   } else {
@@ -2375,6 +2612,7 @@
                     qz.firstTryWrong[q.id] = true;
                     qz.sub.numVal = '';
                     qz.feedback = { ok: false, msg: `파란 동그라미 ${q.a}개에 몇 개를 더 채우면 첫 번째 10칸이 꽉 찰까요?` };
+                    saveActiveQuizProgress();
                     render();
                   }
                 } else {
@@ -2391,17 +2629,26 @@
         container.querySelectorAll('.pick-tile-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             const idx = Number(btn.dataset.pickTile);
-            if (!qz.sub.orderSelected.includes(idx)) { qz.sub.orderSelected.push(idx); render(); }
+            if (!qz.sub.orderSelected.includes(idx)) {
+              qz.sub.orderSelected.push(idx);
+              saveActiveQuizProgress();
+              render();
+            }
           });
         });
         container.querySelectorAll('.unpick-tile-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             const idx = Number(btn.dataset.unpickTile);
             qz.sub.orderSelected = qz.sub.orderSelected.filter(x => x !== idx);
+            saveActiveQuizProgress();
             render();
           });
         });
-        document.getElementById('btn-order-reset').addEventListener('click', () => { qz.sub.orderSelected = []; render(); });
+        document.getElementById('btn-order-reset').addEventListener('click', () => {
+          qz.sub.orderSelected = [];
+          saveActiveQuizProgress();
+          render();
+        });
         document.getElementById('btn-order-check').addEventListener('click', () => {
           if (qz.sub.orderSelected.length < q.tiles.length) { showToast('낱말 카드를 모두 골라 문장을 완성해 주세요!'); return; }
           const built = qz.sub.orderSelected.map(i => q.tiles[i]).join(' ');
@@ -2424,12 +2671,17 @@
               playSFX('correct');
               qz.sub.matchedLefts.push(ri);
               qz.sub.matchLeftSel = null;
-              if (qz.sub.matchedLefts.length === q.pairs.length) handleAnswerSubmit(true, q);
-              else render();
+              if (qz.sub.matchedLefts.length === q.pairs.length) {
+                handleAnswerSubmit(true, q);
+              } else {
+                saveActiveQuizProgress();
+                render();
+              }
             } else {
               playSFX('wrong');
               qz.firstTryWrong[q.id] = true;
               qz.sub.matchLeftSel = null;
+              saveActiveQuizProgress();
               showToast('아쉬워요! 다시 짝을 찾아 볼까요?');
               render();
             }
@@ -2442,15 +2694,15 @@
           qz.sub.dictMode = qz.sub.dictMode === 'pen' ? 'keyboard' : 'pen';
           qz.sub.dictRevealed = false;
           qz.sub.dictDrawn = false;
+          qz.sub.dictImageData = null;
+          saveActiveQuizProgress();
           render();
         });
         if (qz.sub.dictMode === 'pen') {
           const dc = document.getElementById('dict-canvas');
-          const dpad = initDrawCanvas(dc, '#1E293B', 4.5, (cnt) => { if (cnt >= 1) qz.sub.dictDrawn = true; });
+          const dpad = initDrawCanvas(dc, '#1E293B', 6.5, (cnt) => { if (cnt >= 1) qz.sub.dictDrawn = true; });
           if (dc && qz.sub.dictImageData) {
-            const img = new Image();
-            img.onload = () => dc.getContext('2d').drawImage(img, 0, 0);
-            img.src = qz.sub.dictImageData;
+            dpad.drawImageUrl(qz.sub.dictImageData);
           }
           const clr = document.getElementById('btn-dict-clear');
           if (clr) clr.addEventListener('click', () => { dpad.clear(); qz.sub.dictDrawn = false; qz.sub.dictImageData = null; });
@@ -2459,6 +2711,7 @@
             if (!qz.sub.dictDrawn) { showToast('먼저 받아쓰기 공책에 S펜으로 써 보세요!'); return; }
             if (dc) qz.sub.dictImageData = dc.toDataURL();
             qz.sub.dictRevealed = true;
+            saveActiveQuizProgress();
             render();
           });
           const okBtn = document.getElementById('btn-dict-self-ok');
@@ -2484,7 +2737,7 @@
       } else if (q.type === 'trace') {
         const tc = document.getElementById('trace-canvas');
         const color = q.traceStyle === 'english' ? '#6D28D9' : '#B45309';
-        const pad = initDrawCanvas(tc, color, 9, (count) => { if (count >= 1) qz.traceDone = true; });
+        const pad = initDrawCanvas(tc, color, 11, (count) => { if (count >= 1) qz.traceDone = true; });
         document.getElementById('btn-trace-clear').addEventListener('click', () => { pad.clear(); qz.traceDone = false; });
         document.getElementById('btn-trace-done').addEventListener('click', () => {
           if (!qz.traceDone) { showToast('칸에 직접 따라 써 보세요!'); return; }
@@ -2494,7 +2747,7 @@
 
       if (qz.showScratch) {
         const sc = document.getElementById('scratch-canvas');
-        const spad = initDrawCanvas(sc, '#0284C7', 3.5);
+        const spad = initDrawCanvas(sc, '#0284C7', 4.5);
         document.getElementById('btn-scratch-clear').addEventListener('click', () => spad.clear());
       }
 
@@ -2508,6 +2761,7 @@
             qz.feedback = null;
             qz.traceDone = false;
             qz.sub = initQuestionSubState(qz.questions[qz.idx]);
+            saveActiveQuizProgress();
             render();
           } else {
             finishSubjectQuiz();
@@ -2541,6 +2795,7 @@
         }
         qz.feedback = { ok: false, msg: q.type === 'dictation' ? `힌트: ${q.hint}. 다시 들어보고 써 볼까요?` : '괜찮아요! 천천히 다시 풀어 보세요.' };
       }
+      saveActiveQuizProgress();
       render();
     }
 
@@ -2565,6 +2820,7 @@
           state.xp += 100;
         }
       }
+      clearQuizProgress(qz.dateStr, qz.subjectId, qz.isWeakReview);
       saveState();
 
       playSFX('fanfare');
@@ -2981,6 +3237,7 @@
       btn.addEventListener('click', () => {
         playSFX('tap');
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        saveActiveQuizProgress();
         ui.activeQuiz = null;
         ui.stageClear = null;
         ui.tab = btn.dataset.tab;
@@ -2991,6 +3248,7 @@
     document.getElementById('btn-logo-home').addEventListener('click', () => {
       playSFX('tap');
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      saveActiveQuizProgress();
       ui.activeQuiz = null;
       ui.stageClear = null;
       ui.tab = 'home';
@@ -3007,7 +3265,10 @@
 
     window.addEventListener('baeum-menu-open', () => {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      saveActiveQuizProgress();
     });
+    window.addEventListener('baeum-menu-leave', saveActiveQuizProgress);
+    window.addEventListener('pagehide', saveActiveQuizProgress);
 
     document.getElementById('modal-cancel').addEventListener('click', closeModal);
     document.getElementById('modal-confirm').addEventListener('click', () => {
