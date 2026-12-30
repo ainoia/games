@@ -1,0 +1,3409 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>팝비트 리듬! — 3D 아케이드 리듬게임</title>
+  <script>
+    window.__baeumGameKey = 'popbeat';
+    window.__baeumFixedToolbar = true;
+  </script>
+  <script src="../menu.js?v=popbeat-20261230"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Jua&family=Noto+Sans+KR:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-display: 'Jua', 'Noto Sans KR', 'Inter', sans-serif;
+      --font-body: 'Noto Sans KR', 'Inter', sans-serif;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-body);
+      background: radial-gradient(circle at 50% 0%, #2d1b69 0%, #150d38 55%, #0c0922 100%);
+      color: #ffffff;
+      overflow-x: hidden;
+      overscroll-behavior: none;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .font-display {
+      font-family: var(--font-display);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+    }
+    .song-card {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .song-card:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.15);
+    }
+    .song-card.selected {
+      background: linear-gradient(135deg, rgba(255, 92, 168, 0.3), rgba(56, 189, 248, 0.28));
+      border-color: #fde047;
+      box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.48), 0 12px 26px rgba(0, 0, 0, 0.32);
+    }
+    .diff-btn {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .diff-btn.active-easy {
+      background: linear-gradient(135deg, #22c55e, #10b981);
+      border-color: #bbf7d0;
+      box-shadow: 0 6px 20px rgba(34, 197, 94, 0.42);
+      transform: translateY(-1px);
+    }
+    .diff-btn.active-normal {
+      background: linear-gradient(135deg, #3b82f6, #06b6d4);
+      border-color: #bae6fd;
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.42);
+      transform: translateY(-1px);
+    }
+    .diff-btn.active-hard {
+      background: linear-gradient(135deg, #ec4899, #f97316);
+      border-color: #fbcfe8;
+      box-shadow: 0 6px 20px rgba(236, 72, 153, 0.48);
+      transform: translateY(-1px);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #fde047, #fb923c);
+      color: #1e1042;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(251, 146, 60, 0.45);
+    }
+    .play-stage {
+      height: 100dvh;
+      width: 100%;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 25%, #231458 0%, #0d0826 70%, #060414 100%);
+    }
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    /* 3D Arcade Keycap Pads */
+    .pad-btn {
+      position: relative;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      transform: translateY(0px);
+      transition: transform 0.05s cubic-bezier(0.22, 1, 0.36, 1), filter 0.05s ease, box-shadow 0.05s ease;
+    }
+    .pad-btn::after {
+      content: '';
+      position: absolute;
+      inset: 3px 4px auto 4px;
+      height: 36%;
+      border-radius: 10px 10px 4px 4px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.65), rgba(255,255,255,0.05));
+      pointer-events: none;
+    }
+    .pad-btn.pressed {
+      transform: translateY(5px) scale(0.97);
+      filter: brightness(1.38) saturate(1.2);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.82); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes feverGlow {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.85)); transform: translate(-50%, 0) scale(1); }
+      50% { filter: drop-shadow(0 0 16px rgba(244, 114, 182, 0.95)); transform: translate(-50%, 0) scale(1.05); }
+    }
+    .animate-fever {
+      animation: feverGlow 0.9s ease-in-out infinite;
+    }
+    /* 배움 놀이터 우측 상단 공통 3버튼(게임 설명·전체화면·일시정지) 전용 여백 */
+    #menuScreen {
+      padding-top: 62px !important;
+    }
+    @media (min-width: 1460px) {
+      #menuScreen {
+        padding-top: 24px !important;
+      }
+    }
+    #gameTopHud {
+      padding-top: 60px;
+    }
+    @media (min-width: 900px) {
+      #gameTopHud {
+        padding-top: 10px;
+        padding-right: 256px;
+      }
+    }
+    #resultScreen {
+      padding-top: 64px;
+    }
+    #toast {
+      top: 64px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-pink-400 selection:text-white">
+  <!-- Decorative Background Orbs -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10">
+    <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-pink-500/25 blur-3xl"></div>
+    <div class="absolute top-1/3 -right-24 w-80 h-80 rounded-full bg-cyan-400/20 blur-3xl"></div>
+    <div class="absolute -bottom-24 left-1/3 w-80 h-80 rounded-full bg-yellow-400/15 blur-3xl"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-slate-900/95 border border-yellow-300/60 text-yellow-200 text-sm font-bold shadow-2xl whitespace-nowrap"></div>
+
+  <!-- ===================== MENU SCREEN ===================== -->
+  <main id="menuScreen" class="max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-6 min-h-screen flex flex-col gap-4">
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-2 pt-1">
+      <div class="flex items-center gap-2.5 min-w-0 flex-1">
+        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-pink-500 via-purple-500 to-cyan-400 flex items-center justify-center shadow-lg text-xl sm:text-2xl shrink-0">
+          🎵
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-display text-xl sm:text-3xl tracking-wide bg-gradient-to-r from-yellow-300 via-pink-300 to-cyan-300 bg-clip-text text-transparent leading-tight whitespace-nowrap">
+            팝비트 리듬!
+          </h1>
+          <p class="text-[11px] sm:text-sm text-indigo-200/90 leading-snug">3D 아케이드 · 교과서·클래식·무료곡·내 노래</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="openLeaderboardMenuBtn" type="button" class="glass-card px-2.5 h-9 sm:h-auto sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-bold hover:bg-white/20 transition flex items-center justify-center gap-1 whitespace-nowrap shrink-0 border-yellow-300/40" aria-label="온라인 순위표">
+          <span>🏆</span>
+          <span class="text-yellow-200">순위표</span>
+        </button>
+        <button id="vibeToggleMenu" type="button" class="glass-card w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-bold hover:bg-white/20 transition flex items-center justify-center gap-1 whitespace-nowrap shrink-0" aria-label="진동 켜기 끄기">
+          <span id="vibeIconMenu">📳</span>
+          <span class="hidden sm:inline" id="vibeTextMenu">진동 켜짐</span>
+        </button>
+        <button id="soundToggleMenu" type="button" class="glass-card w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-bold hover:bg-white/20 transition flex items-center justify-center gap-1 whitespace-nowrap shrink-0" aria-label="소리 켜기 끄기">
+          <span id="soundIconMenu">🔊</span>
+          <span class="hidden sm:inline" id="soundTextMenu">소리 켜짐</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Category Tabs -->
+    <section class="glass-card rounded-2xl p-1.5 sm:p-2 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+      <button type="button" data-tab="textbook" class="tab-btn active py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition text-center whitespace-nowrap flex items-center justify-center gap-1">
+        📚 교과서 노래
+      </button>
+      <button type="button" data-tab="classic" class="tab-btn py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold text-indigo-100 hover:bg-white/10 transition text-center whitespace-nowrap flex items-center justify-center gap-1">
+        🎻 클래식
+      </button>
+      <button type="button" data-tab="free" class="tab-btn py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold text-indigo-100 hover:bg-white/10 transition text-center whitespace-nowrap flex items-center justify-center gap-1">
+        ⚡ 신나는 무료곡
+      </button>
+      <button type="button" data-tab="upload" class="tab-btn py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold text-indigo-100 hover:bg-white/10 transition text-center whitespace-nowrap flex items-center justify-center gap-1">
+        <span>🎧</span> <span>내 노래</span>
+      </button>
+    </section>
+
+    <!-- Song List / Upload Area -->
+    <section class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col gap-3">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
+        <h2 id="tabHeading" class="font-display text-lg sm:text-xl text-yellow-200 whitespace-nowrap">📚 신나는 교과서 노래</h2>
+        <span id="deviceHint" class="self-start sm:self-auto text-[11px] sm:text-xs px-2.5 py-1 rounded-full bg-white/10 text-cyan-200 font-semibold whitespace-nowrap">
+          3D 트랙 · 롱노트 · PC/태블릿/폰 지원
+        </span>
+      </div>
+
+      <!-- Built-in Song Grid -->
+      <div id="songGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+
+      <!-- Upload Custom Song Panel -->
+      <div id="uploadPanel" class="hidden flex-col gap-3">
+        <label for="audioFileInput" class="cursor-pointer rounded-2xl border-2 border-dashed border-cyan-300/60 bg-indigo-950/40 hover:bg-indigo-900/50 transition p-5 sm:p-6 flex flex-col items-center justify-center text-center gap-2">
+          <div class="text-4xl">🎤</div>
+          <div class="font-display text-lg sm:text-xl text-white">좋아하는 최신 가요·OST 파일을 올려봐!</div>
+          <p class="text-xs sm:text-sm text-indigo-200 max-w-md">
+            PC·태블릿·휴대폰에 저장된 <strong>MP3, M4A, WAV, OGG</strong> 파일을 고르면 박자와 롱노트까지 자동 분석해서 바로 리듬게임으로 만들어 줘!
+          </p>
+          <span class="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-extrabold text-sm shadow-lg">
+            📁 내 노래 파일 선택하기
+          </span>
+          <input id="audioFileInput" type="file" accept="audio/*" class="hidden" />
+        </label>
+
+        <!-- Uploaded Song Status Card -->
+        <div id="uploadedSongInfo" class="hidden rounded-2xl bg-gradient-to-r from-pink-500/25 to-cyan-500/25 border border-yellow-300/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-xl bg-yellow-300/20 flex items-center justify-center text-2xl shrink-0">💿</div>
+            <div class="min-w-0">
+              <div id="uploadedTitle" class="font-bold text-white truncate text-sm sm:text-base">내 노래</div>
+              <div id="uploadedMeta" class="text-xs text-cyan-200">분석 완료!</div>
+            </div>
+          </div>
+          <button id="changeFileBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold shrink-0 transition">
+            다른 노래 고르기
+          </button>
+        </div>
+
+        <div id="analyzingBox" class="hidden rounded-2xl bg-indigo-950/60 border border-cyan-300/40 p-4 flex items-center justify-center gap-3 text-sm font-bold text-cyan-200">
+          <span class="inline-block w-5 h-5 border-2 border-cyan-300 border-t-transparent rounded-full animate-spin"></span>
+          <span>노래 박자를 분석하고 있어... 잠깐만 기다려 줘!</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Difficulty & Settings -->
+    <section class="grid grid-cols-1 md:grid-cols-12 gap-3">
+      <!-- Difficulty Selector -->
+      <div class="md:col-span-7 glass-card rounded-3xl p-4 flex flex-col gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <h3 class="font-display text-base sm:text-lg text-yellow-200 whitespace-nowrap">⭐ 난이도 선택</h3>
+          <span id="diffSummaryBadge" class="text-[11px] sm:text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-400/20 text-emerald-200 whitespace-nowrap">초4 추천 · 3키 · 넉넉한 판정</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-diff="easy" class="diff-btn active-easy rounded-2xl border border-white/20 p-2.5 sm:p-3 text-left flex flex-col gap-0.5">
+            <span class="font-display text-base sm:text-lg text-white">쉬움 🌱</span>
+            <span class="text-[11px] sm:text-xs text-white/90 font-bold whitespace-nowrap">3키 (D·F·J)</span>
+            <span class="text-[10px] sm:text-[11px] text-white/80">판정 넉넉함</span>
+          </button>
+          <button type="button" data-diff="normal" class="diff-btn rounded-2xl border border-white/20 bg-white/5 hover:bg-white/10 p-2.5 sm:p-3 text-left flex flex-col gap-0.5">
+            <span class="font-display text-base sm:text-lg text-white">보통 ⚡</span>
+            <span class="text-[11px] sm:text-xs text-white/90 font-bold whitespace-nowrap">4키 (D·F·J·K)</span>
+            <span class="text-[10px] sm:text-[11px] text-white/80">표준 판정</span>
+          </button>
+          <button type="button" data-diff="hard" class="diff-btn rounded-2xl border border-white/20 bg-white/5 hover:bg-white/10 p-2.5 sm:p-3 text-left flex flex-col gap-0.5">
+            <span class="font-display text-base sm:text-lg text-white">어려움 🔥</span>
+            <span class="text-[11px] sm:text-xs text-white/90 font-bold whitespace-nowrap">6키 <span class="hidden sm:inline">(S·D·F·J·K·L)</span><span class="sm:hidden">(S~L)</span></span>
+            <span class="text-[10px] sm:text-[11px] text-white/80">깐깐한 판정</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Speed & Sync Options -->
+      <div class="md:col-span-5 glass-card rounded-3xl p-4 flex flex-col justify-between gap-3">
+        <div>
+          <div class="flex items-center justify-between text-xs sm:text-sm font-bold mb-1.5">
+            <span class="text-indigo-100">🚀 노트 속도</span>
+            <span id="speedLabel" class="text-yellow-300">보통 (1.0x)</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-speed="0.82" class="speed-btn py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition">느리게</button>
+            <button type="button" data-speed="1.0" class="speed-btn py-1.5 rounded-xl bg-yellow-300 text-slate-950 text-xs font-extrabold transition">보통</button>
+            <button type="button" data-speed="1.28" class="speed-btn py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition">빠르게</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between text-xs sm:text-sm font-bold mb-1">
+            <span class="text-indigo-100">🎛️ 싱크 미세조절</span>
+            <span id="offsetLabel" class="text-cyan-300">0 ms</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="offsetMinus" type="button" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 font-black text-sm">-</button>
+            <input id="offsetSlider" type="range" min="-150" max="150" step="10" value="0" class="flex-1 accent-cyan-400 cursor-pointer" />
+            <button id="offsetPlus" type="button" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 font-black text-sm">+</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Start CTA Bar -->
+    <section class="mt-auto pb-2">
+      <button id="startGameBtn" type="button" class="w-full py-4 px-5 rounded-3xl bg-gradient-to-r from-yellow-300 via-pink-400 to-cyan-300 text-slate-950 font-display text-xl sm:text-2xl tracking-wide shadow-2xl hover:brightness-105 active:scale-[0.99] transition flex items-center justify-center gap-2.5">
+        <span class="whitespace-nowrap">🎮 지금 플레이 시작!</span>
+        <span id="startSongName" class="text-xs sm:text-base font-sans font-extrabold bg-slate-950/15 px-3 py-0.5 rounded-full truncate max-w-[42%]">학교종이 땡땡땡</span>
+      </button>
+    </section>
+  </main>
+
+  <!-- ===================== GAME SCREEN ===================== -->
+  <section id="gameScreen" class="hidden play-stage relative flex flex-col">
+    <!-- Top HUD -->
+    <div id="gameTopHud" class="relative z-20 px-3 sm:px-5 pb-1.5 flex items-center justify-between gap-2 bg-gradient-to-b from-slate-950/85 to-transparent">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="pauseBtn" type="button" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 flex items-center justify-center text-base sm:text-lg font-bold shrink-0" aria-label="일시정지">
+          ⏸️
+        </button>
+        <div class="min-w-0">
+          <div id="hudSongTitle" class="font-bold text-xs sm:text-sm text-white truncate max-w-[120px] sm:max-w-[240px]">학교종이 땡땡땡</div>
+          <div class="flex items-center gap-1.5">
+            <span id="hudDiffBadge" class="text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/30 text-emerald-200 whitespace-nowrap">쉬움 3키</span>
+            <span id="hudAccuracy" class="text-[11px] sm:text-xs text-cyan-200 font-bold">100%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <div class="text-right mr-1">
+          <div class="text-[10px] text-indigo-200 font-bold uppercase tracking-wider">SCORE</div>
+          <div id="hudScore" class="font-display text-xl sm:text-2xl text-yellow-300 leading-none">0</div>
+        </div>
+        <button id="vibeInGameBtn" type="button" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 flex items-center justify-center text-base sm:text-lg shrink-0" aria-label="진동 켜기 끄기">
+          📳
+        </button>
+        <button id="muteInGameBtn" type="button" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 flex items-center justify-center text-base sm:text-lg shrink-0" aria-label="음소거">
+          🔊
+        </button>
+      </div>
+    </div>
+
+    <!-- Song Progress Bar -->
+    <div class="relative z-20 px-3 sm:px-5 pb-1">
+      <div class="w-full h-2 rounded-full bg-white/15 overflow-hidden">
+        <div id="progressBar" class="h-full w-0 bg-gradient-to-r from-yellow-300 via-pink-400 to-cyan-300 transition-[width] duration-100"></div>
+      </div>
+    </div>
+
+    <!-- 3D Canvas Playfield -->
+    <div id="canvasContainer" class="relative flex-1 w-full min-h-0">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- Fever Banner -->
+      <div id="feverBadge" class="pointer-events-none hidden absolute top-2 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-r from-yellow-300 via-pink-400 to-cyan-300 text-slate-950 font-display text-xs sm:text-base shadow-lg animate-fever whitespace-nowrap">
+        🔥 FEVER TIME! 점수 x1.5 🔥
+      </div>
+
+      <!-- Countdown Overlay -->
+      <div id="countdownOverlay" class="pointer-events-none hidden absolute inset-0 flex items-center justify-center bg-slate-950/35 z-30">
+        <div id="countdownText" class="font-display text-7xl sm:text-8xl text-yellow-300 drop-shadow-[0_6px_24px_rgba(253,224,71,0.75)]">3</div>
+      </div>
+    </div>
+
+    <!-- Bottom 3D Arcade Touch Pads -->
+    <div id="touchPadsContainer" class="relative z-20 w-full max-w-3xl mx-auto px-2 sm:px-4 pb-3 pt-1.5 grid gap-1.5 sm:gap-2.5 shrink-0" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));"></div>
+
+    <!-- Pause Modal -->
+    <div id="pauseModal" class="hidden absolute inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="glass-card rounded-3xl p-6 max-w-xs w-full text-center flex flex-col gap-3 animate-pop">
+        <div class="text-4xl">⏸️</div>
+        <h3 class="font-display text-2xl text-yellow-300">잠깐 멈춤!</h3>
+        <p class="text-xs text-indigo-200">손 좀 풀고 다시 달려볼까?</p>
+        <button id="resumeBtn" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-extrabold text-base shadow-lg">
+          ▶ 계속하기
+        </button>
+        <button id="vibePauseBtn" type="button" class="w-full py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 font-bold text-sm">
+          📳 진동: 켜짐
+        </button>
+        <button id="restartBtn" type="button" class="w-full py-3 rounded-2xl bg-white/15 hover:bg-white/25 font-bold text-sm">
+          🔄 처음부터 다시
+        </button>
+        <button id="quitToMenuBtn" type="button" class="w-full py-3 rounded-2xl bg-rose-500/30 hover:bg-rose-500/45 text-rose-100 font-bold text-sm">
+          🏠 노래 고르러 가기
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== RESULT SCREEN ===================== -->
+  <section id="resultScreen" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-md w-full text-center flex flex-col gap-4 animate-pop shadow-2xl">
+      <div class="flex flex-col items-center gap-1">
+        <span id="newBestBadge" class="hidden px-3 py-1 rounded-full bg-yellow-300 text-slate-950 font-extrabold text-xs mb-1 shadow">
+          🏆 NEW BEST! 신기록 달성!
+        </span>
+        <div id="resultRank" class="font-display text-7xl sm:text-8xl leading-none bg-gradient-to-b from-yellow-200 via-yellow-400 to-orange-400 bg-clip-text text-transparent drop-shadow-lg">
+          S
+        </div>
+        <h2 id="resultPraise" class="font-display text-2xl text-white mt-1">완전 리듬 천재야! ✨</h2>
+        <p id="resultSongMeta" class="text-xs sm:text-sm text-indigo-200">학교종이 땡땡땡 · 쉬움 (3키)</p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <div class="rounded-2xl bg-white/10 p-3">
+          <div class="text-[11px] text-indigo-200 font-semibold">최종 점수</div>
+          <div id="resScore" class="font-display text-xl sm:text-2xl text-yellow-300">0</div>
+        </div>
+        <div class="rounded-2xl bg-white/10 p-3">
+          <div class="text-[11px] text-indigo-200 font-semibold">정확도</div>
+          <div id="resAcc" class="font-display text-xl sm:text-2xl text-cyan-300">100%</div>
+        </div>
+        <div class="rounded-2xl bg-white/10 p-3">
+          <div class="text-[11px] text-indigo-200 font-semibold">최대 콤보</div>
+          <div id="resCombo" class="font-display text-xl sm:text-2xl text-pink-300">0</div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-slate-950/35 p-3.5 grid grid-cols-3 gap-2 text-xs sm:text-sm font-bold">
+        <div>
+          <div class="text-yellow-300">PERFECT ✨</div>
+          <div id="resPerfect" class="text-lg text-white">0</div>
+        </div>
+        <div>
+          <div class="text-cyan-300">GOOD 👍</div>
+          <div id="resGood" class="text-lg text-white">0</div>
+        </div>
+        <div>
+          <div class="text-rose-300">MISS 💦</div>
+          <div id="resMiss" class="text-lg text-white">0</div>
+        </div>
+      </div>
+
+      <!-- Leaderboard Score Submit Box -->
+      <div class="rounded-2xl bg-indigo-950/60 border border-yellow-300/35 p-3.5 text-left flex flex-col gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-display text-sm sm:text-base text-yellow-200">🏆 순위표에 점수 올리기</span>
+          <span id="resultLbModeBadge" class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 whitespace-nowrap">🌐 온라인 순위표</span>
+        </div>
+        <p id="resultNickHint" class="text-[11px] text-indigo-200/90 leading-snug">
+          별명을 적고 올려 봐! <strong>진짜 이름은 쓰지 말고</strong> 멋진 별명을 써 줘. (같은 별명은 최고 기록만 남아!)
+        </p>
+        <div id="submitScoreRow" class="flex items-center gap-2">
+          <input id="playerNameInput" type="text" maxlength="10" autocomplete="off" placeholder="별명 (예: 리듬고양이)" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-white placeholder-indigo-300/70 text-sm font-bold focus:outline-none focus:border-yellow-300" />
+          <button id="submitScoreBtn" type="button" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-yellow-300 to-orange-400 text-slate-950 font-extrabold text-xs sm:text-sm whitespace-nowrap shrink-0 shadow hover:brightness-105 active:scale-95 transition">
+            🚀 등록
+          </button>
+        </div>
+        <div id="submitStatusMsg" class="hidden text-xs font-bold text-emerald-300"></div>
+        <div class="flex items-center justify-between gap-2 pt-0.5">
+          <button id="openLeaderboardResultBtn" type="button" class="text-xs font-bold text-cyan-300 hover:text-cyan-200 underline underline-offset-2">
+            🏆 이 곡 순위표 보기
+          </button>
+          <span class="text-[11px] text-indigo-300/80">노래 · 난이도별 집계</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+        <button id="playAgainBtn" type="button" class="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-yellow-300 via-pink-400 to-cyan-300 text-slate-950 font-display text-lg shadow-lg">
+          🔄 한 번 더!
+        </button>
+        <button id="backToMenuBtn" type="button" class="flex-1 py-3.5 rounded-2xl bg-white/15 hover:bg-white/25 font-bold text-sm">
+          🎵 다른 노래 고르기
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LEADERBOARD MODAL ===================== -->
+  <div id="leaderboardModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="glass-card rounded-3xl p-4 sm:p-6 max-w-lg w-full max-h-[88dvh] flex flex-col gap-3 animate-pop">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <h3 class="font-display text-xl sm:text-2xl text-yellow-300 whitespace-nowrap">🏆 명예의 전당</h3>
+          <span id="lbConnectionBadge" class="text-[10px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/25 text-emerald-200 whitespace-nowrap">🌐 온라인 순위표</span>
+        </div>
+        <button id="closeLeaderboardBtn" type="button" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold shrink-0" aria-label="순위표 닫기">✕</button>
+      </div>
+
+      <!-- Filters -->
+      <div class="flex flex-col sm:flex-row gap-2">
+        <select id="lbSongSelect" aria-label="노래 선택" class="flex-1 px-3 py-2 rounded-xl bg-slate-900/80 border border-white/20 text-white text-xs sm:text-sm font-bold focus:outline-none focus:border-cyan-400"></select>
+        <div class="grid grid-cols-3 gap-1 bg-slate-900/60 p-1 rounded-xl shrink-0">
+          <button type="button" data-lbdiff="easy" class="lb-diff-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950">쉬움</button>
+          <button type="button" data-lbdiff="normal" class="lb-diff-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-indigo-200 hover:bg-white/10">보통</button>
+          <button type="button" data-lbdiff="hard" class="lb-diff-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-indigo-200 hover:bg-white/10">어려움</button>
+        </div>
+      </div>
+
+      <!-- List -->
+      <div id="lbListContainer" class="flex-1 overflow-y-auto min-h-[220px] max-h-[48dvh] rounded-2xl bg-slate-950/45 border border-white/10 p-2.5 flex flex-col gap-1.5"></div>
+
+      <div class="flex items-center justify-between gap-2 text-xs text-indigo-200">
+        <span id="lbFooterHint">상위 20명의 기록이 표시돼!</span>
+        <button id="lbRefreshBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 font-bold text-white whitespace-nowrap">
+          🔄 새로고침
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // =========================================================
+      // 1. DIFFICULTY & LANE CONFIGURATIONS
+      // =========================================================
+      const DIFFICULTIES = {
+        easy: {
+          id: 'easy',
+          name: '쉬움',
+          badge: '쉬움 3키',
+          summary: '초4 추천 · 3키 · 넉넉한 판정',
+          lanes: 3,
+          keys: ['d', 'f', 'j'],
+          altKeys: ['arrowleft', 'arrowdown', 'arrowright'],
+          keyLabels: ['D', 'F', 'J'],
+          colors: ['#ff5ca8', '#fde047', '#38bdf8'],
+          darkColors: ['#be185d', '#ca8a04', '#0284c7'],
+          glows: ['rgba(255,92,168,0.72)', 'rgba(253,224,71,0.72)', 'rgba(56,189,248,0.72)'],
+          perfectMs: 95,
+          goodMs: 175,
+          approachSec: 1.85,
+          minGapSec: 0.44,
+          onsetMult: 1.48,
+          doubleChance: 0
+        },
+        normal: {
+          id: 'normal',
+          name: '보통',
+          badge: '보통 4키',
+          summary: '표준 리듬 · 4키 · 적당한 판정',
+          lanes: 4,
+          keys: ['d', 'f', 'j', 'k'],
+          altKeys: ['arrowleft', 'arrowdown', 'arrowup', 'arrowright'],
+          keyLabels: ['D', 'F', 'J', 'K'],
+          colors: ['#ff5ca8', '#fde047', '#34d399', '#38bdf8'],
+          darkColors: ['#be185d', '#ca8a04', '#059669', '#0284c7'],
+          glows: ['rgba(255,92,168,0.72)', 'rgba(253,224,71,0.72)', 'rgba(52,211,153,0.72)', 'rgba(56,189,248,0.72)'],
+          perfectMs: 70,
+          goodMs: 135,
+          approachSec: 1.48,
+          minGapSec: 0.27,
+          onsetMult: 1.32,
+          doubleChance: 0.08
+        },
+        hard: {
+          id: 'hard',
+          name: '어려움',
+          badge: '어려움 6키',
+          summary: '고수 도전 · 6키 · 깐깐한 판정',
+          lanes: 6,
+          keys: ['s', 'd', 'f', 'j', 'k', 'l'],
+          altKeys: [],
+          keyLabels: ['S', 'D', 'F', 'J', 'K', 'L'],
+          colors: ['#fb7185', '#fb923c', '#fde047', '#34d399', '#38bdf8', '#c084fc'],
+          darkColors: ['#be123c', '#c2410c', '#ca8a04', '#059669', '#0284c7', '#7e22ce'],
+          glows: [
+            'rgba(251,113,133,0.75)',
+            'rgba(251,146,60,0.75)',
+            'rgba(253,224,71,0.75)',
+            'rgba(52,211,153,0.75)',
+            'rgba(56,189,248,0.75)',
+            'rgba(192,132,252,0.75)'
+          ],
+          perfectMs: 45,
+          goodMs: 95,
+          approachSec: 1.15,
+          minGapSec: 0.165,
+          onsetMult: 1.18,
+          doubleChance: 0.22
+        }
+      };
+
+      // =========================================================
+      // 2. BUILT-IN SONGS (교과서 6곡 + 클래식 6곡 + 무료 오리지널 6곡 = 18곡)
+      // =========================================================
+      const NOTE_FREQ = {
+        C3: 130.81, 'C#3': 138.59, D3: 146.83, 'D#3': 155.56, E3: 164.81, F3: 174.61, 'F#3': 185.00,
+        G3: 196.00, 'G#3': 207.65, A3: 220.00, 'A#3': 233.08, B3: 246.94,
+        C4: 261.63, 'C#4': 277.18, D4: 293.66, 'D#4': 311.13, E4: 329.63, F4: 349.23, 'F#4': 369.99,
+        G4: 392.00, 'G#4': 415.30, A4: 440.00, 'A#4': 466.16, B4: 493.88,
+        C5: 523.25, 'C#5': 554.37, D5: 587.33, 'D#5': 622.25, E5: 659.25, F5: 698.46, 'F#5': 739.99,
+        G5: 783.99, 'G#5': 830.61, A5: 880.00, 'A#5': 932.33, B5: 987.77,
+        C6: 1046.50, 'C#6': 1108.73, D6: 1174.66, 'D#6': 1244.51, E6: 1318.51, F6: 1396.91, 'F#6': 1479.98, G6: 1567.98
+      };
+
+      const BUILTIN_SONGS = [
+        /* ---------- 📚 교과서 노래 (6곡) ---------- */
+        {
+          id: 'school_bell',
+          category: 'textbook',
+          title: '학교종이 땡땡땡',
+          subtitle: '신나는 팝 리믹스',
+          emoji: '🏫',
+          bpm: 118,
+          accent: 'from-pink-500 to-orange-400',
+          synthType: 'triangle',
+          chords: ['C3', 'F3', 'C3', 'G3', 'C3', 'F3', 'G3', 'C3'],
+          melody: [
+            ['G4', 1], ['G4', 1], ['A4', 1], ['A4', 1],
+            ['G4', 1], ['G4', 1], ['E4', 2],
+            ['G4', 1], ['G4', 1], ['E4', 1], ['E4', 1],
+            ['D4', 3], [null, 1],
+            ['G4', 1], ['G4', 1], ['A4', 1], ['A4', 1],
+            ['G4', 1], ['G4', 1], ['E4', 2],
+            ['G4', 1], ['E4', 1], ['D4', 1], ['E4', 1],
+            ['C4', 3], [null, 1],
+            ['G5', 1], ['G5', 1], ['A5', 1], ['A5', 1],
+            ['G5', 1], ['G5', 1], ['E5', 2],
+            ['G5', 1], ['G5', 1], ['E5', 1], ['E5', 1],
+            ['D5', 3], [null, 1],
+            ['G5', 1], ['G5', 1], ['A5', 1], ['A5', 1],
+            ['G5', 1], ['G5', 1], ['E5', 2],
+            ['G5', 1], ['E5', 1], ['D5', 1], ['E5', 1],
+            ['C5', 4]
+          ]
+        },
+        {
+          id: 'twinkle_star',
+          category: 'textbook',
+          title: '작은 별',
+          subtitle: '반짝반짝 스파클 믹스',
+          emoji: '⭐',
+          bpm: 122,
+          accent: 'from-yellow-400 to-cyan-400',
+          synthType: 'sine',
+          chords: ['C3', 'F3', 'C3', 'G3', 'C3', 'G3', 'C3', 'G3', 'C3', 'F3', 'C3', 'G3'],
+          melody: [
+            ['C4', 1], ['C4', 1], ['G4', 1], ['G4', 1],
+            ['A4', 1], ['A4', 1], ['G4', 2],
+            ['F4', 1], ['F4', 1], ['E4', 1], ['E4', 1],
+            ['D4', 1], ['D4', 1], ['C4', 2],
+            ['G4', 1], ['G4', 1], ['F4', 1], ['F4', 1],
+            ['E4', 1], ['E4', 1], ['D4', 2],
+            ['G4', 1], ['G4', 1], ['F4', 1], ['F4', 1],
+            ['E4', 1], ['E4', 1], ['D4', 2],
+            ['C5', 1], ['C5', 1], ['G5', 1], ['G5', 1],
+            ['A5', 1], ['A5', 1], ['G5', 2],
+            ['F5', 1], ['F5', 1], ['E5', 1], ['E5', 1],
+            ['D5', 1], ['D5', 1], ['C5', 2]
+          ]
+        },
+        {
+          id: 'hometown_spring',
+          category: 'textbook',
+          title: '고향의 봄',
+          subtitle: '산들바람 마림바 믹스',
+          emoji: '🌸',
+          bpm: 112,
+          accent: 'from-rose-400 to-purple-500',
+          synthType: 'triangle',
+          chords: ['C3', 'F3', 'C3', 'G3', 'F3', 'C3', 'G3', 'C3'],
+          melody: [
+            ['G4', 1], ['G4', 1], ['E4', 1], ['G4', 1],
+            ['C5', 1.5], ['A4', 0.5], ['G4', 2],
+            ['E4', 1], ['E4', 1], ['D4', 1], ['E4', 1],
+            ['G4', 3], [null, 1],
+            ['A4', 1], ['A4', 1], ['G4', 1], ['A4', 1],
+            ['C5', 1.5], ['A4', 0.5], ['G4', 2],
+            ['E4', 1], ['G4', 1], ['D4', 1], ['E4', 1],
+            ['C4', 3], [null, 1],
+            ['G5', 1], ['G5', 1], ['E5', 1], ['G5', 1],
+            ['C6', 1.5], ['A5', 0.5], ['G5', 2],
+            ['E5', 1], ['G5', 1], ['D5', 1], ['E5', 1],
+            ['C5', 4]
+          ]
+        },
+        {
+          id: 'butterfly',
+          category: 'textbook',
+          title: '나비야',
+          subtitle: '전래 동요 · 통통 레트로 믹스',
+          emoji: '🦋',
+          bpm: 124,
+          accent: 'from-emerald-400 to-teal-500',
+          synthType: 'triangle',
+          chords: ['C3', 'G3', 'C3', 'C3', 'G3', 'C3', 'G3', 'C3'],
+          melody: [
+            ['G4', 1], ['E4', 1], ['E4', 2],
+            ['F4', 1], ['D4', 1], ['D4', 2],
+            ['C4', 1], ['D4', 1], ['E4', 1], ['F4', 1],
+            ['G4', 1], ['G4', 1], ['G4', 2],
+            ['G4', 1], ['E4', 1], ['E4', 1], ['E4', 1],
+            ['F4', 1], ['D4', 1], ['D4', 2],
+            ['C4', 1], ['E4', 1], ['G4', 1], ['G4', 1],
+            ['E4', 1], ['E4', 1], ['E4', 2],
+            ['D4', 1], ['D4', 1], ['D4', 1], ['D4', 1],
+            ['D4', 1], ['E4', 1], ['F4', 2],
+            ['E4', 1], ['E4', 1], ['E4', 1], ['E4', 1],
+            ['E4', 1], ['F4', 1], ['G4', 2],
+            ['G5', 1], ['E5', 1], ['E5', 2],
+            ['F5', 1], ['D5', 1], ['D5', 2],
+            ['C5', 1], ['E5', 1], ['G5', 1], ['G5', 1],
+            ['E5', 1], ['E5', 1], ['C5', 2]
+          ]
+        },
+        {
+          id: 'airplane',
+          category: 'textbook',
+          title: '비행기',
+          subtitle: '전래 동요 · 스카이 댄스 믹스',
+          emoji: '✈️',
+          bpm: 128,
+          accent: 'from-sky-400 to-blue-600',
+          synthType: 'square',
+          chords: ['C3', 'C3', 'G3', 'C3', 'C3', 'C3', 'G3', 'C3'],
+          melody: [
+            ['E4', 1.5], ['D4', 0.5], ['C4', 1], ['D4', 1],
+            ['E4', 1], ['E4', 1], ['E4', 2],
+            ['D4', 1], ['D4', 1], ['D4', 2],
+            ['E4', 1], ['G4', 1], ['G4', 2],
+            ['E4', 1.5], ['D4', 0.5], ['C4', 1], ['D4', 1],
+            ['E4', 1], ['E4', 1], ['E4', 2],
+            ['D4', 1], ['D4', 1], ['E4', 1.5], ['D4', 0.5],
+            ['C4', 4],
+            ['E5', 1.5], ['D5', 0.5], ['C5', 1], ['D5', 1],
+            ['E5', 1], ['E5', 1], ['E5', 2],
+            ['D5', 1], ['D5', 1], ['D5', 2],
+            ['E5', 1], ['G5', 1], ['G5', 2],
+            ['E5', 1.5], ['D5', 0.5], ['C5', 1], ['D5', 1],
+            ['E5', 1], ['E5', 1], ['E5', 2],
+            ['D5', 1], ['D5', 1], ['E5', 1.5], ['D5', 0.5],
+            ['C5', 4]
+          ]
+        },
+        {
+          id: 'arirang',
+          category: 'textbook',
+          title: '아리랑',
+          subtitle: '한국 전래 민요 · 세마치 퓨전 믹스',
+          emoji: '🏮',
+          bpm: 116,
+          beatsPerBar: 3,
+          accent: 'from-rose-500 to-amber-400',
+          synthType: 'triangle',
+          chords: ['C3', 'G3', 'C3', 'G3', 'C3', 'A3', 'G3', 'C3'],
+          melody: [
+            ['G4', 1.5], ['A4', 0.5], ['G4', 1],
+            ['G4', 1.5], ['A4', 0.5], ['G4', 1],
+            ['C5', 1], ['D5', 1], ['E5', 1],
+            ['D5', 1.5], ['C5', 0.5], ['D5', 1],
+            ['E5', 1], ['E5', 1], ['D5', 1],
+            ['C5', 1], ['A4', 1], ['G4', 1],
+            ['A4', 1], ['C5', 1], ['A4', 0.5], ['G4', 0.5],
+            ['G4', 3],
+            ['C5', 2], ['C5', 1],
+            ['C5', 1.5], ['A4', 0.5], ['G4', 1],
+            ['E5', 1], ['E5', 1], ['D5', 1],
+            ['C5', 2], ['D5', 1],
+            ['E5', 1], ['G5', 1], ['E5', 1],
+            ['D5', 1], ['C5', 1], ['A4', 1],
+            ['G4', 1.5], ['A4', 0.5], ['C5', 1],
+            ['C5', 3],
+            ['G5', 1.5], ['A5', 0.5], ['G5', 1],
+            ['E5', 1], ['D5', 1], ['C5', 1],
+            ['A4', 1], ['C5', 1], ['D5', 1],
+            ['C5', 3]
+          ]
+        },
+
+        /* ---------- 🎻 클래식 (6곡) ---------- */
+        {
+          id: 'ode_to_joy',
+          category: 'classic',
+          title: '환희의 송가',
+          subtitle: '베토벤 · 페스티벌 비트',
+          emoji: '🎺',
+          bpm: 126,
+          accent: 'from-amber-400 to-rose-500',
+          synthType: 'sawtooth',
+          chords: ['C3', 'G3', 'C3', 'G3', 'C3', 'G3', 'C3', 'C3'],
+          melody: [
+            ['E4', 1], ['E4', 1], ['F4', 1], ['G4', 1],
+            ['G4', 1], ['F4', 1], ['E4', 1], ['D4', 1],
+            ['C4', 1], ['C4', 1], ['D4', 1], ['E4', 1],
+            ['E4', 1.5], ['D4', 0.5], ['D4', 2],
+            ['E4', 1], ['E4', 1], ['F4', 1], ['G4', 1],
+            ['G4', 1], ['F4', 1], ['E4', 1], ['D4', 1],
+            ['C4', 1], ['C4', 1], ['D4', 1], ['E4', 1],
+            ['D4', 1.5], ['C4', 0.5], ['C4', 2],
+            ['E5', 1], ['E5', 1], ['F5', 1], ['G5', 1],
+            ['G5', 1], ['F5', 1], ['E5', 1], ['D5', 1],
+            ['C5', 1], ['C5', 1], ['D5', 1], ['E5', 1],
+            ['D5', 1.5], ['C5', 0.5], ['C5', 2]
+          ]
+        },
+        {
+          id: 'turkish_march',
+          category: 'classic',
+          title: '터키 행진곡',
+          subtitle: '모차르트 · 아케이드 믹스',
+          emoji: '🎹',
+          bpm: 134,
+          accent: 'from-purple-500 to-pink-500',
+          synthType: 'square',
+          chords: ['A3', 'A3', 'D3', 'E3', 'A3', 'C3', 'D3', 'E3'],
+          melody: [
+            ['B4', 0.5], ['A4', 0.5], ['G#4', 0.5], ['A4', 0.5], ['C5', 2],
+            ['D5', 0.5], ['C5', 0.5], ['B4', 0.5], ['C5', 0.5], ['E5', 2],
+            ['F5', 0.5], ['E5', 0.5], ['D#5', 0.5], ['E5', 0.5],
+            ['B5', 0.5], ['A5', 0.5], ['G#5', 0.5], ['A5', 0.5],
+            ['B5', 0.5], ['A5', 0.5], ['G#5', 0.5], ['A5', 0.5], ['C6', 2],
+            ['A5', 1], ['C6', 1], ['G5', 0.5], ['A5', 0.5], ['B5', 0.5], ['A5', 0.5],
+            ['G5', 0.5], ['A5', 0.5], ['B5', 0.5], ['A5', 0.5], ['G5', 0.5], ['F#5', 0.5], ['E5', 2],
+            ['B4', 0.5], ['A4', 0.5], ['G#4', 0.5], ['A4', 0.5], ['C5', 2],
+            ['D5', 0.5], ['C5', 0.5], ['B4', 0.5], ['C5', 0.5], ['E5', 2],
+            ['F5', 0.5], ['E5', 0.5], ['D#5', 0.5], ['E5', 0.5], ['A5', 2]
+          ]
+        },
+        {
+          id: 'fur_elise',
+          category: 'classic',
+          title: '엘리제를 위하여',
+          subtitle: '베토벤 · 일렉트로 믹스',
+          emoji: '🎻',
+          bpm: 124,
+          accent: 'from-cyan-400 to-indigo-500',
+          synthType: 'triangle',
+          chords: ['A3', 'E3', 'A3', 'C3', 'G3', 'A3', 'E3', 'A3'],
+          melody: [
+            ['E5', 0.5], ['D#5', 0.5], ['E5', 0.5], ['D#5', 0.5], ['E5', 0.5], ['B4', 0.5], ['D5', 0.5], ['C5', 0.5],
+            ['A4', 1.5], [null, 0.5], ['C4', 0.5], ['E4', 0.5], ['A4', 0.5], ['B4', 1.5],
+            ['E4', 0.5], ['G#4', 0.5], ['B4', 0.5], ['C5', 1.5], [null, 0.5],
+            ['E5', 0.5], ['D#5', 0.5], ['E5', 0.5], ['D#5', 0.5], ['E5', 0.5], ['B4', 0.5], ['D5', 0.5], ['C5', 0.5],
+            ['A4', 1.5], [null, 0.5], ['C4', 0.5], ['E4', 0.5], ['A4', 0.5], ['B4', 1.5],
+            ['E4', 0.5], ['C5', 0.5], ['B4', 0.5], ['A4', 2],
+            ['B4', 0.5], ['C5', 0.5], ['D5', 0.5], ['E5', 1.5],
+            ['G4', 0.5], ['F5', 0.5], ['E5', 0.5], ['D5', 1.5],
+            ['F4', 0.5], ['E5', 0.5], ['D5', 0.5], ['C5', 1.5],
+            ['E4', 0.5], ['D5', 0.5], ['C5', 0.5], ['B4', 2],
+            ['E5', 0.5], ['D#5', 0.5], ['E5', 0.5], ['D#5', 0.5], ['E5', 0.5], ['B4', 0.5], ['D5', 0.5], ['C5', 0.5],
+            ['A4', 3]
+          ]
+        },
+        {
+          id: 'canon_rock',
+          category: 'classic',
+          title: '캐논 변주곡',
+          subtitle: '파헬벨 · 일렉트로 락 믹스',
+          emoji: '🎸',
+          bpm: 130,
+          accent: 'from-violet-500 to-fuchsia-500',
+          synthType: 'sawtooth',
+          chords: ['C3', 'G3', 'A3', 'E3', 'F3', 'C3', 'F3', 'G3'],
+          melody: [
+            ['E5', 2], ['D5', 2], ['C5', 2], ['B4', 2],
+            ['A4', 2], ['G4', 2], ['A4', 2], ['B4', 2],
+            ['C5', 1], ['E5', 1], ['G5', 1], ['E5', 1],
+            ['D5', 1], ['B4', 1], ['G4', 1], ['B4', 1],
+            ['A4', 1], ['C5', 1], ['E5', 1], ['C5', 1],
+            ['G4', 1], ['B4', 1], ['E5', 1], ['B4', 1],
+            ['F4', 1], ['A4', 1], ['C5', 1], ['A4', 1],
+            ['G4', 1], ['C5', 1], ['E5', 1], ['C5', 1],
+            ['A4', 1], ['C5', 1], ['F5', 1], ['A5', 1],
+            ['G5', 1], ['F5', 1], ['E5', 1], ['D5', 1],
+            ['E5', 0.5], ['F5', 0.5], ['G5', 0.5], ['E5', 0.5], ['D5', 0.5], ['E5', 0.5], ['F5', 0.5], ['D5', 0.5],
+            ['C5', 0.5], ['D5', 0.5], ['E5', 0.5], ['C5', 0.5], ['B4', 0.5], ['C5', 0.5], ['D5', 0.5], ['B4', 0.5],
+            ['A4', 0.5], ['B4', 0.5], ['C5', 0.5], ['A4', 0.5], ['G4', 0.5], ['A4', 0.5], ['B4', 0.5], ['G4', 0.5],
+            ['A4', 1], ['C5', 1], ['B4', 1], ['D5', 1],
+            ['C5', 4]
+          ]
+        },
+        {
+          id: 'spring_vivaldi',
+          category: 'classic',
+          title: '사계 · 봄',
+          subtitle: '비발디 · 스파클 팝 믹스',
+          emoji: '🌷',
+          bpm: 128,
+          accent: 'from-lime-400 to-emerald-500',
+          synthType: 'triangle',
+          chords: ['C3', 'C3', 'G3', 'C3', 'F3', 'G3', 'C3', 'C3'],
+          melody: [
+            ['C5', 1], ['E5', 1], ['E5', 1], ['E5', 1],
+            ['D5', 0.5], ['C5', 0.5], ['G5', 2], ['G5', 0.5], ['F5', 0.5],
+            ['E5', 1], ['E5', 1], ['E5', 1], ['D5', 0.5], ['C5', 0.5],
+            ['G5', 2], ['G5', 0.5], ['F5', 0.5], ['E5', 1],
+            ['F5', 0.5], ['G5', 0.5], ['F5', 1], ['E5', 1], ['D5', 1],
+            ['C5', 1], ['E5', 1], ['E5', 1], ['E5', 1],
+            ['D5', 0.5], ['C5', 0.5], ['G5', 2], ['G5', 0.5], ['F5', 0.5],
+            ['E5', 1], ['F5', 0.5], ['G5', 0.5], ['A5', 1], ['G5', 1],
+            ['F5', 1], ['E5', 1], ['D5', 1], ['G4', 1],
+            ['C5', 0.5], ['D5', 0.5], ['E5', 0.5], ['F5', 0.5], ['G5', 1], ['E5', 1],
+            ['A5', 1], ['G5', 1], ['F5', 1], ['D5', 1],
+            ['E5', 1], ['G5', 1], ['C6', 2],
+            ['G5', 1], ['E5', 1], ['C5', 2]
+          ]
+        },
+        {
+          id: 'cancan_heaven',
+          category: 'classic',
+          title: '천국과 지옥 (캉캉)',
+          subtitle: '오펜바흐 · 스피드 아케이드',
+          emoji: '🎪',
+          bpm: 144,
+          accent: 'from-red-500 to-amber-400',
+          synthType: 'square',
+          chords: ['C3', 'G3', 'C3', 'F3', 'C3', 'G3', 'C3', 'C3'],
+          melody: [
+            ['C5', 2], ['D5', 1], ['F5', 1],
+            ['E5', 1], ['D5', 1], ['G5', 1], ['G5', 1],
+            ['G5', 1], ['A5', 1], ['E5', 1], ['F5', 1],
+            ['D5', 1], ['D5', 1], ['D5', 1], ['F5', 1],
+            ['E5', 1], ['D5', 1], ['C5', 1], ['C6', 1],
+            ['B5', 1], ['A5', 1], ['G5', 1], ['F5', 1],
+            ['E5', 1], ['D5', 1], ['C5', 2],
+            ['C5', 2], ['D5', 1], ['F5', 1],
+            ['E5', 1], ['D5', 1], ['G5', 1], ['G5', 1],
+            ['G5', 1], ['A5', 1], ['E5', 1], ['F5', 1],
+            ['D5', 1], ['D5', 1], ['D5', 1], ['F5', 1],
+            ['E5', 1], ['D5', 1], ['C5', 1], ['G5', 1],
+            ['E5', 0.5], ['F5', 0.5], ['G5', 0.5], ['A5', 0.5], ['G5', 1], ['E5', 1],
+            ['C6', 1], ['G5', 1], ['C6', 2]
+          ]
+        },
+
+        /* ---------- ⚡ 신나는 무료곡 (저작권 걱정 0% · 퍼블릭 도메인 & 오리지널 6곡) ---------- */
+        {
+          id: 'korobeiniki',
+          category: 'free',
+          title: '코로베이니키',
+          subtitle: '러시아 민요 · 8비트 블록 믹스',
+          emoji: '🧱',
+          bpm: 138,
+          accent: 'from-indigo-500 to-cyan-400',
+          synthType: 'square',
+          chords: ['E3', 'B3', 'A3', 'E3', 'D3', 'A3', 'B3', 'E3'],
+          melody: [
+            ['E5', 1], ['B4', 0.5], ['C5', 0.5], ['D5', 1], ['C5', 0.5], ['B4', 0.5],
+            ['A4', 1], ['A4', 0.5], ['C5', 0.5], ['E5', 1], ['D5', 0.5], ['C5', 0.5],
+            ['B4', 1.5], ['C5', 0.5], ['D5', 1], ['E5', 1],
+            ['C5', 1], ['A4', 1], ['A4', 2],
+            [null, 0.5], ['D5', 1], ['F5', 0.5], ['A5', 1], ['G5', 0.5], ['F5', 0.5],
+            ['E5', 1.5], ['C5', 0.5], ['E5', 1], ['D5', 0.5], ['C5', 0.5],
+            ['B4', 1], ['B4', 0.5], ['C5', 0.5], ['D5', 1], ['E5', 1],
+            ['C5', 1], ['A4', 1], ['A4', 2],
+            ['E5', 2], ['C5', 2], ['D5', 2], ['B4', 2],
+            ['C5', 2], ['A4', 2], ['G#4', 2], ['B4', 2],
+            ['E5', 2], ['C5', 2], ['D5', 2], ['B4', 2],
+            ['C5', 1], ['E5', 1], ['A5', 2], ['G#5', 2], ['A5', 2]
+          ]
+        },
+        {
+          id: 'jingle_pop',
+          category: 'free',
+          title: '징글벨 파티',
+          subtitle: '퍼블릭 도메인 · 일렉트로 댄스',
+          emoji: '🔔',
+          bpm: 134,
+          accent: 'from-rose-500 to-emerald-400',
+          synthType: 'triangle',
+          chords: ['C3', 'C3', 'C3', 'C3', 'F3', 'C3', 'D3', 'G3'],
+          melody: [
+            ['E5', 1], ['E5', 1], ['E5', 2],
+            ['E5', 1], ['E5', 1], ['E5', 2],
+            ['E5', 1], ['G5', 1], ['C5', 1.5], ['D5', 0.5],
+            ['E5', 4],
+            ['F5', 1], ['F5', 1], ['F5', 1.5], ['F5', 0.5],
+            ['F5', 1], ['E5', 1], ['E5', 1], ['E5', 0.5], ['E5', 0.5],
+            ['E5', 1], ['D5', 1], ['D5', 1], ['E5', 1],
+            ['D5', 2], ['G5', 2],
+            ['E5', 1], ['E5', 1], ['E5', 2],
+            ['E5', 1], ['E5', 1], ['E5', 2],
+            ['E5', 1], ['G5', 1], ['C5', 1.5], ['D5', 0.5],
+            ['E5', 4],
+            ['F5', 1], ['F5', 1], ['F5', 1.5], ['F5', 0.5],
+            ['F5', 1], ['E5', 1], ['E5', 1], ['E5', 0.5], ['E5', 0.5],
+            ['G5', 1], ['G5', 1], ['F5', 1], ['D5', 1],
+            ['C5', 4]
+          ]
+        },
+        {
+          id: 'neon_starlight',
+          category: 'free',
+          title: '네온 스타라이트',
+          subtitle: '오리지널 · K-신스팝',
+          emoji: '🌟',
+          bpm: 128,
+          accent: 'from-pink-500 to-violet-500',
+          synthType: 'sawtooth',
+          chords: ['F3', 'G3', 'E3', 'A3', 'D3', 'G3', 'C3', 'C3'],
+          melody: [
+            ['C5', 0.5], ['E5', 0.5], ['G5', 1], ['A5', 1], ['G5', 1],
+            ['F5', 0.5], ['E5', 0.5], ['D5', 1], ['G5', 2],
+            ['E5', 0.5], ['G5', 0.5], ['B5', 1], ['A5', 1], ['G5', 1],
+            ['E5', 1], ['D5', 1], ['C5', 2],
+            ['A4', 1], ['C5', 0.5], ['D5', 0.5], ['E5', 1], ['G5', 1],
+            ['F5', 1], ['E5', 0.5], ['D5', 0.5], ['D5', 2],
+            ['C5', 0.5], ['D5', 0.5], ['E5', 0.5], ['G5', 0.5], ['C6', 1], ['B5', 1],
+            ['A5', 1], ['G5', 1], ['G5', 2],
+            ['A5', 1], ['G5', 0.5], ['E5', 0.5], ['F5', 1], ['A5', 1],
+            ['G5', 1], ['F5', 0.5], ['D5', 0.5], ['E5', 2],
+            ['D5', 0.5], ['E5', 0.5], ['F5', 1], ['G5', 1], ['B5', 1],
+            ['C6', 1], ['G5', 1], ['E5', 1], ['C5', 1],
+            ['C6', 4]
+          ]
+        },
+        {
+          id: 'pixel_dash',
+          category: 'free',
+          title: '픽셀 대시!',
+          subtitle: '오리지널 · 8비트 오락실 런',
+          emoji: '🕹️',
+          bpm: 140,
+          accent: 'from-amber-400 to-orange-500',
+          synthType: 'square',
+          chords: ['C3', 'G3', 'A3', 'F3', 'C3', 'G3', 'F3', 'G3'],
+          melody: [
+            ['C5', 0.5], ['E5', 0.5], ['G5', 0.5], ['C6', 0.5], ['B5', 1], ['G5', 1],
+            ['A5', 0.5], ['G5', 0.5], ['F5', 0.5], ['E5', 0.5], ['D5', 2],
+            ['E5', 0.5], ['G5', 0.5], ['A5', 0.5], ['C6', 0.5], ['A5', 1], ['E5', 1],
+            ['F5', 0.5], ['A5', 0.5], ['G5', 1], ['C5', 2],
+            ['C5', 0.5], ['D5', 0.5], ['E5', 0.5], ['F5', 0.5], ['G5', 1], ['E5', 1],
+            ['D5', 0.5], ['E5', 0.5], ['F5', 0.5], ['G5', 0.5], ['B4', 2],
+            ['A4', 0.5], ['C5', 0.5], ['F5', 0.5], ['A5', 0.5], ['G5', 1], ['F5', 1],
+            ['E5', 1], ['D5', 1], ['G5', 2],
+            ['C6', 0.5], ['B5', 0.5], ['A5', 0.5], ['G5', 0.5], ['A5', 1], ['G5', 1],
+            ['F5', 0.5], ['E5', 0.5], ['D5', 0.5], ['C5', 0.5], ['D5', 1], ['G5', 1],
+            ['E5', 0.5], ['G5', 0.5], ['C6', 1], ['B5', 0.5], ['A5', 0.5], ['G5', 1],
+            ['C6', 4]
+          ]
+        },
+        {
+          id: 'sunshine_picnic',
+          category: 'free',
+          title: '선샤인 피크닉',
+          subtitle: '오리지널 · 트로피컬 팝',
+          emoji: '☀️',
+          bpm: 122,
+          accent: 'from-yellow-300 to-teal-400',
+          synthType: 'sine',
+          chords: ['C3', 'A3', 'F3', 'G3', 'C3', 'A3', 'D3', 'G3'],
+          melody: [
+            ['E5', 1], ['G5', 0.5], ['E5', 0.5], ['C5', 1], ['D5', 1],
+            ['E5', 1.5], ['D5', 0.5], ['C5', 2],
+            ['A4', 1], ['C5', 0.5], ['E5', 0.5], ['G5', 1], ['E5', 1],
+            ['D5', 1.5], ['E5', 0.5], ['D5', 2],
+            ['F5', 1], ['E5', 0.5], ['D5', 0.5], ['C5', 1], ['A4', 1],
+            ['G4', 1], ['C5', 1], ['E5', 2],
+            ['D5', 1], ['E5', 0.5], ['F5', 0.5], ['G5', 1], ['A5', 1],
+            ['G5', 3], [null, 1],
+            ['E5', 1], ['G5', 0.5], ['A5', 0.5], ['C6', 1], ['A5', 1],
+            ['G5', 1.5], ['E5', 0.5], ['C5', 2],
+            ['F5', 1], ['A5', 0.5], ['G5', 0.5], ['E5', 1], ['D5', 1],
+            ['C5', 4]
+          ]
+        },
+        {
+          id: 'cyber_wave',
+          category: 'free',
+          title: '사이버 웨이브',
+          subtitle: '오리지널 · 퓨처 EDM 챌린지',
+          emoji: '🚀',
+          bpm: 146,
+          accent: 'from-cyan-400 to-fuchsia-500',
+          synthType: 'sawtooth',
+          chords: ['A3', 'F3', 'C3', 'G3', 'A3', 'F3', 'D3', 'E3'],
+          melody: [
+            ['A4', 0.5], ['C5', 0.5], ['E5', 0.5], ['A5', 0.5], ['G5', 1], ['E5', 1],
+            ['F5', 0.5], ['E5', 0.5], ['C5', 0.5], ['A4', 0.5], ['C5', 1], ['F5', 1],
+            ['G5', 0.5], ['E5', 0.5], ['C5', 0.5], ['G5', 0.5], ['A5', 1], ['G5', 1],
+            ['B5', 0.5], ['A5', 0.5], ['G5', 0.5], ['E5', 0.5], ['D5', 2],
+            ['A5', 0.5], ['G5', 0.5], ['E5', 0.5], ['C5', 0.5], ['E5', 1], ['A5', 1],
+            ['F5', 0.5], ['G5', 0.5], ['A5', 0.5], ['C6', 0.5], ['A5', 1], ['F5', 1],
+            ['D5', 0.5], ['F5', 0.5], ['A5', 0.5], ['D6', 0.5], ['C6', 1], ['A5', 1],
+            ['B5', 1], ['G#5', 1], ['E5', 2],
+            ['A5', 0.5], ['A5', 0.5], ['C6', 0.5], ['B5', 0.5], ['A5', 1], ['E5', 1],
+            ['F5', 0.5], ['F5', 0.5], ['A5', 0.5], ['G5', 0.5], ['F5', 1], ['C5', 1],
+            ['G5', 0.5], ['A5', 0.5], ['B5', 0.5], ['C6', 0.5], ['D6', 1], ['B5', 1],
+            ['A5', 4]
+          ]
+        }
+      ];
+
+      // =========================================================
+      // 3. APP STATE
+      // =========================================================
+      const state = {
+        activeTab: 'textbook',
+        selectedSongId: 'school_bell',
+        difficulty: 'easy',
+        speedMult: 1.0,
+        offsetMs: 0,
+        muted: false,
+        vibrateEnabled: true,
+        customSong: null,
+        bestScores: {},
+        localLeaderboard: {}, // { `${songId}__${diffId}`: [ { id, name, score, rank, acc, maxCombo, createdAt } ] }
+        playerName: '',
+        lastRunRecord: null,
+        lastRunSubmitted: false,
+        lbFilterSongId: 'school_bell',
+        lbFilterDiff: 'easy',
+        // Game runtime
+        audioCtx: null,
+        noiseBuffer: null,
+        analyser: null,
+        eqData: null,
+        masterGainNode: null,
+        activeBuffer: null,
+        activeSource: null,
+        activeBpm: 120,
+        isPlaying: false,
+        isPaused: false,
+        isCountingDown: false,
+        playbackStartCtxTime: 0,
+        pausedSongTime: 0,
+        songDuration: 0,
+        notes: [], // { time, duration, lane, hit, missed, holding, holdDone, lastTickTime }
+        score: 0,
+        combo: 0,
+        maxCombo: 0,
+        perfect: 0,
+        good: 0,
+        miss: 0,
+        lanePressed: [],
+        laneFlash: [],
+        laneImpact: [], // receptor bounce 0..1
+        particles: [],
+        shockwaves: [], // { lane, color, radius, alpha }
+        floatingTexts: [],
+        milestoneBanner: null, // { text, life }
+        comboPop: 1.0,
+        shakeTime: 0,
+        shakeMag: 0,
+        bgPulse: 0,
+        rafId: null,
+        countdownTimer: null
+      };
+
+      // Safe localStorage load
+      try {
+        const saved = localStorage.getItem('popbeat_best_scores_v1');
+        if (saved) state.bestScores = JSON.parse(saved);
+        const savedVibe = localStorage.getItem('popbeat_vibe_v1');
+        if (savedVibe !== null) state.vibrateEnabled = savedVibe === '1';
+        const savedLb = localStorage.getItem('popbeat_local_lb_v1');
+        if (savedLb) state.localLeaderboard = JSON.parse(savedLb);
+        const savedName = localStorage.getItem('popbeat_player_name_v1');
+        if (savedName) state.playerName = savedName;
+      } catch (e) {}
+
+      function saveBestScore(songId, diffId, score, rank) {
+        const key = `${songId}__${diffId}`;
+        const prev = state.bestScores[key];
+        const isNewBest = !prev || score > prev.score;
+        if (isNewBest) {
+          state.bestScores[key] = { score, rank };
+          try {
+            localStorage.setItem('popbeat_best_scores_v1', JSON.stringify(state.bestScores));
+          } catch (e) {}
+        }
+        return isNewBest;
+      }
+
+      function triggerHaptic(pattern) {
+        if (!state.vibrateEnabled) return;
+        try {
+          if (navigator && typeof navigator.vibrate === 'function') {
+            navigator.vibrate(pattern);
+          }
+        } catch (e) {}
+      }
+
+      // =========================================================
+      // 4. DOM REFERENCES
+      // =========================================================
+      const el = {
+        toast: document.getElementById('toast'),
+        menuScreen: document.getElementById('menuScreen'),
+        gameScreen: document.getElementById('gameScreen'),
+        resultScreen: document.getElementById('resultScreen'),
+        tabBtns: document.querySelectorAll('.tab-btn'),
+        tabHeading: document.getElementById('tabHeading'),
+        songGrid: document.getElementById('songGrid'),
+        uploadPanel: document.getElementById('uploadPanel'),
+        audioFileInput: document.getElementById('audioFileInput'),
+        uploadedSongInfo: document.getElementById('uploadedSongInfo'),
+        uploadedTitle: document.getElementById('uploadedTitle'),
+        uploadedMeta: document.getElementById('uploadedMeta'),
+        changeFileBtn: document.getElementById('changeFileBtn'),
+        analyzingBox: document.getElementById('analyzingBox'),
+        diffBtns: document.querySelectorAll('.diff-btn'),
+        diffSummaryBadge: document.getElementById('diffSummaryBadge'),
+        speedBtns: document.querySelectorAll('.speed-btn'),
+        speedLabel: document.getElementById('speedLabel'),
+        offsetSlider: document.getElementById('offsetSlider'),
+        offsetLabel: document.getElementById('offsetLabel'),
+        offsetMinus: document.getElementById('offsetMinus'),
+        offsetPlus: document.getElementById('offsetPlus'),
+        startGameBtn: document.getElementById('startGameBtn'),
+        startSongName: document.getElementById('startSongName'),
+        vibeToggleMenu: document.getElementById('vibeToggleMenu'),
+        vibeIconMenu: document.getElementById('vibeIconMenu'),
+        vibeTextMenu: document.getElementById('vibeTextMenu'),
+        soundToggleMenu: document.getElementById('soundToggleMenu'),
+        soundIconMenu: document.getElementById('soundIconMenu'),
+        soundTextMenu: document.getElementById('soundTextMenu'),
+
+        // Game HUD
+        pauseBtn: document.getElementById('pauseBtn'),
+        vibeInGameBtn: document.getElementById('vibeInGameBtn'),
+        muteInGameBtn: document.getElementById('muteInGameBtn'),
+        hudSongTitle: document.getElementById('hudSongTitle'),
+        hudDiffBadge: document.getElementById('hudDiffBadge'),
+        hudAccuracy: document.getElementById('hudAccuracy'),
+        hudScore: document.getElementById('hudScore'),
+        progressBar: document.getElementById('progressBar'),
+        canvasContainer: document.getElementById('canvasContainer'),
+        gameCanvas: document.getElementById('gameCanvas'),
+        touchPadsContainer: document.getElementById('touchPadsContainer'),
+        feverBadge: document.getElementById('feverBadge'),
+        countdownOverlay: document.getElementById('countdownOverlay'),
+        countdownText: document.getElementById('countdownText'),
+        pauseModal: document.getElementById('pauseModal'),
+        resumeBtn: document.getElementById('resumeBtn'),
+        vibePauseBtn: document.getElementById('vibePauseBtn'),
+        restartBtn: document.getElementById('restartBtn'),
+        quitToMenuBtn: document.getElementById('quitToMenuBtn'),
+        // Result
+        newBestBadge: document.getElementById('newBestBadge'),
+        resultRank: document.getElementById('resultRank'),
+        resultPraise: document.getElementById('resultPraise'),
+        resultSongMeta: document.getElementById('resultSongMeta'),
+        resScore: document.getElementById('resScore'),
+        resAcc: document.getElementById('resAcc'),
+        resCombo: document.getElementById('resCombo'),
+        resPerfect: document.getElementById('resPerfect'),
+        resGood: document.getElementById('resGood'),
+        resMiss: document.getElementById('resMiss'),
+        playAgainBtn: document.getElementById('playAgainBtn'),
+        backToMenuBtn: document.getElementById('backToMenuBtn'),
+        // Leaderboard
+        openLeaderboardMenuBtn: document.getElementById('openLeaderboardMenuBtn'),
+        resultLbModeBadge: document.getElementById('resultLbModeBadge'),
+        resultNickHint: document.getElementById('resultNickHint'),
+        playerNameInput: document.getElementById('playerNameInput'),
+        submitScoreBtn: document.getElementById('submitScoreBtn'),
+        submitStatusMsg: document.getElementById('submitStatusMsg'),
+        openLeaderboardResultBtn: document.getElementById('openLeaderboardResultBtn'),
+        leaderboardModal: document.getElementById('leaderboardModal'),
+        lbConnectionBadge: document.getElementById('lbConnectionBadge'),
+        closeLeaderboardBtn: document.getElementById('closeLeaderboardBtn'),
+        lbSongSelect: document.getElementById('lbSongSelect'),
+        lbDiffBtns: document.querySelectorAll('.lb-diff-btn'),
+        lbListContainer: document.getElementById('lbListContainer'),
+        lbFooterHint: document.getElementById('lbFooterHint'),
+        lbRefreshBtn: document.getElementById('lbRefreshBtn')
+      };
+
+      const ctx = el.gameCanvas.getContext('2d');
+      let toastTimeout = null;
+
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.remove('hidden');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => el.toast.classList.add('hidden'), 2400);
+      }
+
+      // =========================================================
+      // 5. AUDIO ENGINE (Arcade Layered SFX + Analyser + Synth)
+      // =========================================================
+      function ensureAudioCtx() {
+        if (!state.audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          state.audioCtx = new AC();
+          // Pre-build short noise buffer for snappy clap/percussion hit SFX
+          const len = Math.floor(state.audioCtx.sampleRate * 0.08);
+          const buf = state.audioCtx.createBuffer(1, len, state.audioCtx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+          state.noiseBuffer = buf;
+        }
+        if (state.audioCtx.state === 'suspended') {
+          state.audioCtx.resume();
+        }
+        return state.audioCtx;
+      }
+
+      // Commercial arcade-style layered percussion + sparkle hit SFX
+      function playHitSFX(quality) {
+        if (state.muted || !state.audioCtx) return;
+        const ac = state.audioCtx;
+        const now = ac.currentTime;
+
+        if (quality === 'perfect') {
+          // 1) Crisp arcade clap/snap transient
+          if (state.noiseBuffer) {
+            const ns = ac.createBufferSource();
+            ns.buffer = state.noiseBuffer;
+            const bp = ac.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.setValueAtTime(2400, now);
+            bp.Q.value = 1.4;
+            const ng = ac.createGain();
+            ng.gain.setValueAtTime(0.24, now);
+            ng.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+            ns.connect(bp);
+            bp.connect(ng);
+            ng.connect(ac.destination);
+            ns.start(now);
+            ns.stop(now + 0.05);
+          }
+          // 2) Punchy low-mid tactile thump
+          const pop = ac.createOscillator();
+          const pg = ac.createGain();
+          pop.type = 'sine';
+          pop.frequency.setValueAtTime(240, now);
+          pop.frequency.exponentialRampToValueAtTime(85, now + 0.055);
+          pg.gain.setValueAtTime(0.22, now);
+          pg.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+          pop.connect(pg);
+          pg.connect(ac.destination);
+          pop.start(now);
+          pop.stop(now + 0.07);
+
+          // 3) Bright crystalline sparkle chime
+          const chime = ac.createOscillator();
+          const cg = ac.createGain();
+          chime.type = 'triangle';
+          chime.frequency.setValueAtTime(1046.5, now);
+          chime.frequency.exponentialRampToValueAtTime(1568, now + 0.07);
+          cg.gain.setValueAtTime(0.14, now);
+          cg.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          chime.connect(cg);
+          cg.connect(ac.destination);
+          chime.start(now);
+          chime.stop(now + 0.12);
+        } else if (quality === 'good') {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(660, now + 0.045);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (quality === 'holdTick') {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1318, now);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.045);
+        } else {
+          // Soft muted miss thud
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(135, now);
+          osc.frequency.exponentialRampToValueAtTime(75, now + 0.07);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        }
+      }
+
+      function playTickSFX(high) {
+        if (state.muted || !state.audioCtx) return;
+        const ac = state.audioCtx;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(high ? 1046.5 : 587.33, now);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      }
+
+      function playUiSFX(kind) {
+        if (state.muted) return;
+        try {
+          const ac = ensureAudioCtx();
+          const now = ac.currentTime;
+          if (kind === 'success') {
+            [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+              const osc = ac.createOscillator();
+              const g = ac.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, now + i * 0.065);
+              g.gain.setValueAtTime(0.14, now + i * 0.065);
+              g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.065 + 0.18);
+              osc.connect(g);
+              g.connect(ac.destination);
+              osc.start(now + i * 0.065);
+              osc.stop(now + i * 0.065 + 0.2);
+            });
+          } else {
+            const osc = ac.createOscillator();
+            const g = ac.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(kind === 'tab' ? 660 : 520, now);
+            osc.frequency.exponentialRampToValueAtTime(kind === 'tab' ? 880 : 680, now + 0.045);
+            g.gain.setValueAtTime(0.08, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+            osc.connect(g);
+            g.connect(ac.destination);
+            osc.start(now);
+            osc.stop(now + 0.065);
+          }
+        } catch (e) {}
+      }
+
+      async function renderBuiltinSongBuffer(song) {
+        const beatSec = 60 / song.bpm;
+        const leadIn = 1.6;
+        let totalBeats = 0;
+        for (const [, dur] of song.melody) totalBeats += dur;
+        const totalDuration = leadIn + totalBeats * beatSec + 1.5;
+
+        const sampleRate = 44100;
+        const OfflineAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        const off = new OfflineAC(2, Math.ceil(totalDuration * sampleRate), sampleRate);
+
+        const master = off.createGain();
+        master.gain.value = 0.72;
+        master.connect(off.destination);
+
+        const noiseLen = Math.floor(sampleRate * 0.25);
+        const noiseBuf = off.createBuffer(1, noiseLen, sampleRate);
+        const noiseData = noiseBuf.getChannelData(0);
+        for (let i = 0; i < noiseLen; i++) noiseData[i] = Math.random() * 2 - 1;
+
+        function scheduleKick(t) {
+          const osc = off.createOscillator();
+          const g = off.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(145, t);
+          osc.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+          g.gain.setValueAtTime(0.52, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+          osc.connect(g);
+          g.connect(master);
+          osc.start(t);
+          osc.stop(t + 0.17);
+        }
+
+        function scheduleSnare(t) {
+          const src = off.createBufferSource();
+          src.buffer = noiseBuf;
+          const filter = off.createBiquadFilter();
+          filter.type = 'highpass';
+          filter.frequency.value = 1200;
+          const g = off.createGain();
+          g.gain.setValueAtTime(0.22, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+          src.connect(filter);
+          filter.connect(g);
+          g.connect(master);
+          src.start(t);
+          src.stop(t + 0.13);
+        }
+
+        function scheduleHat(t) {
+          const src = off.createBufferSource();
+          src.buffer = noiseBuf;
+          const filter = off.createBiquadFilter();
+          filter.type = 'highpass';
+          filter.frequency.value = 6000;
+          const g = off.createGain();
+          g.gain.setValueAtTime(0.07, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+          src.connect(filter);
+          filter.connect(g);
+          g.connect(master);
+          src.start(t);
+          src.stop(t + 0.05);
+        }
+
+        const beatsPerBar = song.beatsPerBar || 4;
+        const numBars = Math.ceil(totalBeats / beatsPerBar);
+        for (let b = 0; b < totalBeats; b++) {
+          const t = leadIn + b * beatSec;
+          const inBar = b % beatsPerBar;
+          if (beatsPerBar === 3) {
+            if (inBar === 0) scheduleKick(t);
+            if (inBar === 1 || inBar === 2) scheduleSnare(t);
+          } else {
+            if (inBar === 0 || inBar === 2) scheduleKick(t);
+            if (inBar === 1 || inBar === 3) scheduleSnare(t);
+          }
+          scheduleHat(t);
+          scheduleHat(t + beatSec * 0.5);
+        }
+
+        for (let bar = 0; bar < numBars; bar++) {
+          const chordRoot = song.chords[bar % song.chords.length];
+          const freq = NOTE_FREQ[chordRoot] || 130.81;
+          for (let step = 0; step < beatsPerBar; step++) {
+            const t = leadIn + (bar * beatsPerBar + step) * beatSec;
+            const osc = off.createOscillator();
+            const g = off.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(step === 0 ? freq : (step % 2 === 1 ? freq * 1.5 : freq * 1.25), t);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.22, t + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, t + beatSec * 0.85);
+            osc.connect(g);
+            g.connect(master);
+            osc.start(t);
+            osc.stop(t + beatSec * 0.9);
+          }
+        }
+
+        let curBeat = 0;
+        for (const [noteName, dur] of song.melody) {
+          if (noteName && NOTE_FREQ[noteName]) {
+            const t = leadIn + curBeat * beatSec;
+            const len = Math.max(0.08, dur * beatSec * 0.88);
+            const freq = NOTE_FREQ[noteName];
+
+            const osc = off.createOscillator();
+            const filter = off.createBiquadFilter();
+            const g = off.createGain();
+
+            osc.type = song.synthType || 'triangle';
+            osc.frequency.setValueAtTime(freq, t);
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(2600, t);
+
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(song.synthType === 'square' || song.synthType === 'sawtooth' ? 0.16 : 0.28, t + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.001, t + len);
+
+            osc.connect(filter);
+            filter.connect(g);
+            g.connect(master);
+            osc.start(t);
+            osc.stop(t + len + 0.02);
+          }
+          curBeat += dur;
+        }
+
+        return await off.startRendering();
+      }
+
+      // =========================================================
+      // 6. BEATMAP GENERATION (With Hold Notes!)
+      // =========================================================
+      function generateBuiltinBeatmap(song, diff) {
+        const beatSec = 60 / song.bpm;
+        const leadIn = 1.6;
+        const notes = [];
+        let curBeat = 0;
+        let lastTime = -10;
+        let prevLane = Math.floor(diff.lanes / 2);
+
+        for (let i = 0; i < song.melody.length; i++) {
+          const [noteName, dur] = song.melody[i];
+          const t = leadIn + curBeat * beatSec;
+
+          if (noteName && (t - lastTime) >= diff.minGapSec * 0.85) {
+            const freq = NOTE_FREQ[noteName] || 440;
+            const norm = Math.max(0, Math.min(0.999, (Math.log2(freq / 240)) / 2.1));
+            let lane = Math.floor(norm * diff.lanes);
+
+            if (lane === prevLane && i % 2 === 1) {
+              lane = (lane + (i % 3 === 0 ? 1 : -1) + diff.lanes) % diff.lanes;
+            }
+
+            // Long Hold Notes for sustained phrase-ending notes (dur >= 2 beats)
+            const holdDur = dur >= 2 ? Math.max(0.45, (dur - 0.55) * beatSec) : 0;
+
+            notes.push({
+              time: t,
+              duration: holdDur,
+              lane,
+              hit: false,
+              missed: false,
+              holding: false,
+              holdDone: false,
+              lastTickTime: t
+            });
+
+            if (diff.id === 'hard' && holdDur === 0 && Math.abs(curBeat % 4) < 0.01 && i % 2 === 0) {
+              const pairLane = (lane + 3) % diff.lanes;
+              notes.push({
+                time: t,
+                duration: 0,
+                lane: pairLane,
+                hit: false,
+                missed: false,
+                holding: false,
+                holdDone: false,
+                lastTickTime: t,
+                isDouble: true
+              });
+            }
+
+            lastTime = t + holdDur * 0.7;
+            prevLane = lane;
+          }
+          curBeat += dur;
+        }
+        return notes.sort((a, b) => a.time - b.time);
+      }
+
+      function analyzeAudioBufferOnsets(audioBuffer) {
+        const sr = audioBuffer.sampleRate;
+        const ch0 = audioBuffer.getChannelData(0);
+        const ch1 = audioBuffer.numberOfChannels > 1 ? audioBuffer.getChannelData(1) : null;
+        const len = ch0.length;
+
+        const hop = 512;
+        const win = 1024;
+        const numFrames = Math.floor((len - win) / hop);
+        const lowFlux = new Float32Array(numFrames);
+        const highFlux = new Float32Array(numFrames);
+
+        const alpha = 0.12;
+        let lpPrev = 0;
+        let prevLowE = 0;
+        let prevHighE = 0;
+
+        for (let f = 0; f < numFrames; f++) {
+          const start = f * hop;
+          let lowE = 0;
+          let highE = 0;
+          for (let i = 0; i < win; i++) {
+            const idx = start + i;
+            const s = ch1 ? (ch0[idx] + ch1[idx]) * 0.5 : ch0[idx];
+            lpPrev = lpPrev + alpha * (s - lpPrev);
+            const hp = s - lpPrev;
+            lowE += lpPrev * lpPrev;
+            highE += hp * hp;
+          }
+          lowE = Math.sqrt(lowE / win);
+          highE = Math.sqrt(highE / win);
+
+          lowFlux[f] = Math.max(0, lowE - prevLowE);
+          highFlux[f] = Math.max(0, highE - prevHighE);
+          prevLowE = lowE;
+          prevHighE = highE;
+        }
+
+        const combined = new Float32Array(numFrames);
+        for (let f = 0; f < numFrames; f++) {
+          combined[f] = lowFlux[f] * 1.25 + highFlux[f] * 0.85;
+        }
+
+        const candidates = [];
+        const localHalf = 18;
+        for (let f = localHalf; f < numFrames - localHalf; f++) {
+          let avg = 0;
+          for (let k = f - localHalf; k <= f + localHalf; k++) avg += combined[k];
+          avg /= (localHalf * 2 + 1);
+
+          const val = combined[f];
+          if (val > 0.012 && val > combined[f - 1] && val >= combined[f + 1] && val > avg * 1.12) {
+            const time = (f * hop) / sr;
+            if (time >= 1.2 && time <= audioBuffer.duration - 1.2) {
+              candidates.push({
+                time,
+                strength: val / (avg + 0.0001),
+                isLowHeavy: lowFlux[f] > highFlux[f]
+              });
+            }
+          }
+        }
+
+        const strong = candidates.filter(c => c.strength > 1.55);
+        const intervals = [];
+        for (let i = 1; i < strong.length; i++) {
+          const dt = strong[i].time - strong[i - 1].time;
+          if (dt >= 0.3 && dt <= 0.85) intervals.push(dt);
+        }
+        let estBpm = 120;
+        if (intervals.length > 4) {
+          intervals.sort((a, b) => a - b);
+          const med = intervals[Math.floor(intervals.length / 2)];
+          estBpm = Math.round(Math.max(80, Math.min(165, 60 / med)));
+        }
+
+        return { candidates, estBpm };
+      }
+
+      function generateCustomBeatmap(customSong, diff) {
+        const { candidates } = customSong.analysis;
+        const filtered = [];
+        let lastTime = -10;
+        for (let i = 0; i < candidates.length; i++) {
+          const c = candidates[i];
+          if (c.strength < diff.onsetMult) continue;
+          if (c.time - lastTime < diff.minGapSec) continue;
+          filtered.push(c);
+          lastTime = c.time;
+        }
+
+        const notes = [];
+        let prevLane = Math.floor(diff.lanes / 2);
+        let dir = 1;
+
+        for (let i = 0; i < filtered.length; i++) {
+          const c = filtered[i];
+          const next = filtered[i + 1];
+          const gapToNext = next ? (next.time - c.time) : 1.0;
+
+          let lane;
+          if (c.isLowHeavy) {
+            lane = (prevLane + dir + diff.lanes) % diff.lanes;
+          } else {
+            const jump = (i % 2 === 0) ? 1 : 2;
+            lane = (prevLane + dir * jump + diff.lanes * 2) % diff.lanes;
+          }
+          if (lane === prevLane) lane = (lane + 1) % diff.lanes;
+          if (lane === 0) dir = 1;
+          if (lane === diff.lanes - 1) dir = -1;
+
+          // Turn strong peaks with generous musical space into Hold Notes!
+          let holdDur = 0;
+          if (gapToNext >= 0.88 && c.strength > diff.onsetMult * 1.15 && i % 3 === 0) {
+            holdDur = Math.min(0.85, gapToNext - 0.32);
+          }
+
+          notes.push({
+            time: c.time,
+            duration: holdDur,
+            lane,
+            hit: false,
+            missed: false,
+            holding: false,
+            holdDone: false,
+            lastTickTime: c.time
+          });
+
+          if (holdDur === 0 && diff.doubleChance > 0 && c.strength > diff.onsetMult * 1.65 && (notes.length % Math.round(1 / diff.doubleChance) === 0)) {
+            const pairLane = (lane + Math.floor(diff.lanes / 2)) % diff.lanes;
+            if (pairLane !== lane) {
+              notes.push({
+                time: c.time,
+                duration: 0,
+                lane: pairLane,
+                hit: false,
+                missed: false,
+                holding: false,
+                holdDone: false,
+                lastTickTime: c.time,
+                isDouble: true
+              });
+            }
+          }
+          prevLane = lane;
+        }
+
+        if (notes.length < 10) {
+          const step = Math.max(diff.minGapSec * 1.4, 0.5);
+          for (let t = 1.6; t < customSong.duration - 1.5; t += step) {
+            notes.push({
+              time: t,
+              duration: 0,
+              lane: notes.length % diff.lanes,
+              hit: false,
+              missed: false,
+              holding: false,
+              holdDone: false,
+              lastTickTime: t
+            });
+          }
+        }
+        return notes.sort((a, b) => a.time - b.time);
+      }
+
+      // =========================================================
+      // 7. MENU UI RENDERING & EVENTS
+      // =========================================================
+      function getSelectedSongObj() {
+        if (state.selectedSongId === 'custom' && state.customSong) return state.customSong;
+        return BUILTIN_SONGS.find(s => s.id === state.selectedSongId) || BUILTIN_SONGS[0];
+      }
+
+      function syncVibrationUI() {
+        const icon = state.vibrateEnabled ? '📳' : '📴';
+        el.vibeIconMenu.textContent = icon;
+        el.vibeTextMenu.textContent = state.vibrateEnabled ? '진동 켜짐' : '진동 꺼짐';
+        el.vibeInGameBtn.textContent = icon;
+        el.vibePauseBtn.textContent = state.vibrateEnabled ? '📳 진동: 켜짐' : '📴 진동: 꺼짐';
+        el.vibeToggleMenu.classList.toggle('opacity-60', !state.vibrateEnabled);
+        el.vibeInGameBtn.classList.toggle('opacity-60', !state.vibrateEnabled);
+      }
+
+      function toggleVibration() {
+        state.vibrateEnabled = !state.vibrateEnabled;
+        try { localStorage.setItem('popbeat_vibe_v1', state.vibrateEnabled ? '1' : '0'); } catch (e) {}
+        syncVibrationUI();
+        if (state.vibrateEnabled) {
+          triggerHaptic(18);
+          showToast('📳 진동 켜짐! (터치할 때 손맛이 느껴져)');
+        } else {
+          showToast('📴 진동 꺼짐!');
+        }
+      }
+
+      el.vibeToggleMenu.addEventListener('click', toggleVibration);
+      el.vibeInGameBtn.addEventListener('click', toggleVibration);
+      el.vibePauseBtn.addEventListener('click', toggleVibration);
+
+      function renderSongGrid() {
+        const isUpload = state.activeTab === 'upload';
+        el.songGrid.classList.toggle('hidden', isUpload);
+        el.uploadPanel.classList.toggle('hidden', !isUpload);
+        el.uploadPanel.classList.toggle('flex', isUpload);
+
+        if (state.activeTab === 'textbook') el.tabHeading.textContent = '📚 신나는 교과서 노래 (6곡)';
+        else if (state.activeTab === 'classic') el.tabHeading.textContent = '🎻 리듬 타는 클래식 명곡 (6곡)';
+        else if (state.activeTab === 'free') el.tabHeading.textContent = '⚡ 저작권 없는 신나는 무료곡 (6곡)';
+        else el.tabHeading.textContent = '🎧 내 노래 파일로 플레이 (로컬 기록)';
+
+        if (!isUpload) {
+          const songs = BUILTIN_SONGS.filter(s => s.category === state.activeTab);
+          el.songGrid.innerHTML = '';
+          songs.forEach(song => {
+            const best = state.bestScores[`${song.id}__${state.difficulty}`];
+            const isSel = state.selectedSongId === song.id;
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = `song-card text-left rounded-2xl border border-white/15 bg-white/10 p-3.5 sm:p-4 flex flex-col gap-2 ${isSel ? 'selected' : ''}`;
+            card.innerHTML = `
+              <div class="flex items-start justify-between gap-2">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${song.accent} flex items-center justify-center text-2xl shadow-md">${song.emoji}</div>
+                ${best ? `<span class="px-2 py-0.5 rounded-full bg-yellow-300/20 border border-yellow-300/50 text-yellow-200 text-[11px] font-extrabold">${best.rank} · ${best.score.toLocaleString()}</span>` : `<span class="px-2 py-0.5 rounded-full bg-white/10 text-indigo-200 text-[11px] font-bold">BPM ${song.bpm}</span>`}
+              </div>
+              <div>
+                <div class="font-display text-lg text-white leading-snug">${song.title}</div>
+                <div class="text-xs text-indigo-200/90">${song.subtitle}</div>
+              </div>
+            `;
+            card.addEventListener('click', () => {
+              playUiSFX('click');
+              state.selectedSongId = song.id;
+              renderSongGrid();
+              updateStartButton();
+            });
+            el.songGrid.appendChild(card);
+          });
+        }
+        updateStartButton();
+      }
+
+      function updateStartButton() {
+        const song = getSelectedSongObj();
+        el.startSongName.textContent = song ? song.title : '노래 선택';
+      }
+
+      function updateDifficultyUI() {
+        const d = DIFFICULTIES[state.difficulty];
+        el.diffSummaryBadge.textContent = d.summary;
+        el.diffBtns.forEach(btn => {
+          const id = btn.dataset.diff;
+          btn.classList.remove('active-easy', 'active-normal', 'active-hard', 'bg-white/5');
+          if (id === state.difficulty) btn.classList.add(`active-${id}`);
+          else btn.classList.add('bg-white/5');
+        });
+        renderSongGrid();
+      }
+
+      el.tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          playUiSFX('tab');
+          state.activeTab = btn.dataset.tab;
+          el.tabBtns.forEach(b => {
+            b.classList.toggle('active', b === btn);
+            b.classList.toggle('text-indigo-100', b !== btn);
+          });
+          if (state.activeTab === 'upload') {
+            if (state.customSong) state.selectedSongId = 'custom';
+          } else {
+            const firstInTab = BUILTIN_SONGS.find(s => s.category === state.activeTab);
+            if (firstInTab && (state.selectedSongId === 'custom' || BUILTIN_SONGS.find(s => s.id === state.selectedSongId)?.category !== state.activeTab)) {
+              state.selectedSongId = firstInTab.id;
+            }
+          }
+          renderSongGrid();
+        });
+      });
+
+      el.diffBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.difficulty = btn.dataset.diff;
+          updateDifficultyUI();
+        });
+      });
+
+      el.speedBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.speedMult = parseFloat(btn.dataset.speed);
+          el.speedBtns.forEach(b => {
+            const active = b === btn;
+            b.className = active
+              ? 'speed-btn py-1.5 rounded-xl bg-yellow-300 text-slate-950 text-xs font-extrabold transition'
+              : 'speed-btn py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition';
+          });
+          const names = { 0.82: '느리게 (0.8x)', 1.0: '보통 (1.0x)', 1.28: '빠르게 (1.3x)' };
+          el.speedLabel.textContent = names[state.speedMult] || `${state.speedMult}x`;
+        });
+      });
+
+      function setOffset(val) {
+        state.offsetMs = Math.max(-150, Math.min(150, val));
+        el.offsetSlider.value = state.offsetMs;
+        el.offsetLabel.textContent = `${state.offsetMs > 0 ? '+' : ''}${state.offsetMs} ms`;
+      }
+      el.offsetSlider.addEventListener('input', e => setOffset(parseInt(e.target.value, 10)));
+      el.offsetMinus.addEventListener('click', () => setOffset(state.offsetMs - 10));
+      el.offsetPlus.addEventListener('click', () => setOffset(state.offsetMs + 10));
+
+      function syncBaeumAudioFlags() {
+        window.__popbeatPlaying = !!(state.isPlaying || state.isCountingDown);
+        window.__popbeatMuted = !!state.muted;
+      }
+
+      function toggleMute() {
+        state.muted = !state.muted;
+        syncBaeumAudioFlags();
+        const icon = state.muted ? '🔇' : '🔊';
+        el.soundIconMenu.textContent = icon;
+        el.muteInGameBtn.textContent = icon;
+        el.soundTextMenu.textContent = state.muted ? '소리 꺼짐' : '소리 켜짐';
+        if (state.masterGainNode) state.masterGainNode.gain.value = state.muted ? 0 : 0.9;
+      }
+      el.soundToggleMenu.addEventListener('click', toggleMute);
+      el.muteInGameBtn.addEventListener('click', toggleMute);
+
+      // 배움 놀이터 공통 일시정지 창 열릴 때 눌린 레인 상태 정리
+      window.addEventListener('baeum-menu-open', () => {
+        if (state.lanePressed && state.lanePressed.length) {
+          for (let i = 0; i < state.lanePressed.length; i++) {
+            state.lanePressed[i] = false;
+            const pad = el.touchPadsContainer.querySelector(`[data-lane="${i}"]`);
+            if (pad) pad.classList.remove('pressed');
+          }
+        }
+        activePointers.clear();
+      });
+
+      async function handleFileUpload(file) {
+        if (!file) return;
+        el.analyzingBox.classList.remove('hidden');
+        el.uploadedSongInfo.classList.add('hidden');
+        try {
+          const ac = ensureAudioCtx();
+          const arrayBuf = await file.arrayBuffer();
+          const decoded = await ac.decodeAudioData(arrayBuf);
+          const analysis = analyzeAudioBufferOnsets(decoded);
+          const cleanName = file.name.replace(/\.[^/.]+$/, '');
+          state.customSong = {
+            id: 'custom',
+            category: 'upload',
+            title: cleanName,
+            duration: decoded.duration,
+            bpm: analysis.estBpm,
+            audioBuffer: decoded,
+            analysis
+          };
+          state.selectedSongId = 'custom';
+          const mins = Math.floor(decoded.duration / 60);
+          const secs = Math.floor(decoded.duration % 60).toString().padStart(2, '0');
+          el.uploadedTitle.textContent = cleanName;
+          el.uploadedMeta.textContent = `길이 ${mins}:${secs} · 자동 분석 완료 (약 ${analysis.estBpm} BPM)`;
+          el.uploadedSongInfo.classList.remove('hidden');
+          updateStartButton();
+          showToast('🎵 노래 분석 완료! 바로 플레이해 봐!');
+        } catch (err) {
+          showToast('⚠️ 이 파일은 재생할 수 없어. MP3, M4A, WAV 파일을 골라줘!');
+        } finally {
+          el.analyzingBox.classList.add('hidden');
+        }
+      }
+
+      el.audioFileInput.addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleFileUpload(file);
+        e.target.value = '';
+      });
+      el.changeFileBtn.addEventListener('click', () => el.audioFileInput.click());
+
+      // =========================================================
+      // 8. 3D PERSPECTIVE GEOMETRY & ARCADE TOUCH PADS
+      // =========================================================
+      let canvasW = 600;
+      let canvasH = 500;
+      let topY = 14;
+      let hitLineY = 440;
+      let topW = 220;
+      let bottomW = 560;
+      let centerX = 300;
+      const activePointers = new Map(); // pointerId -> lane for multi-touch hold notes
+
+      function resizeCanvas() {
+        const rect = el.canvasContainer.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvasW = rect.width;
+        canvasH = rect.height;
+        el.gameCanvas.width = Math.floor(canvasW * dpr);
+        el.gameCanvas.height = Math.floor(canvasH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        centerX = canvasW / 2;
+        bottomW = Math.max(260, Math.min(canvasW - 14, 760));
+        topW = bottomW * 0.42;
+        topY = Math.max(10, canvasH * 0.03);
+        hitLineY = canvasH - Math.max(36, Math.min(58, canvasH * 0.1));
+
+        if (state.isPlaying || state.isCountingDown) renderGameFrame(getSongTime());
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      // Perspective mapping: linear progress (0=far top, 1=hitLine) -> curved 3D depth
+      function depthAt(progress) {
+        if (progress <= 0) return 0;
+        return Math.pow(progress, 1.55);
+      }
+      function yAt(depth) {
+        return topY + depth * (hitLineY - topY);
+      }
+      function laneBoundsAt(depth, lane, numLanes) {
+        const w = topW + depth * (bottomW - topW);
+        const leftEdge = centerX - w / 2;
+        const lw = w / numLanes;
+        return {
+          x1: leftEdge + lane * lw,
+          x2: leftEdge + (lane + 1) * lw,
+          cx: leftEdge + (lane + 0.5) * lw,
+          lw
+        };
+      }
+
+      function buildTouchPads(diff) {
+        el.touchPadsContainer.innerHTML = '';
+        el.touchPadsContainer.style.gridTemplateColumns = `repeat(${diff.lanes}, minmax(0, 1fr))`;
+
+        for (let i = 0; i < diff.lanes; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.lane = String(i);
+          btn.className = 'pad-btn h-16 sm:h-20 rounded-2xl border-2 border-white/50 flex flex-col items-center justify-center font-display overflow-hidden';
+          btn.style.background = `linear-gradient(180deg, ${diff.colors[i]} 0%, ${diff.darkColors[i]} 100%)`;
+          btn.style.boxShadow = `0 6px 0 ${diff.darkColors[i]}, 0 10px 22px ${diff.glows[i]}`;
+          btn.innerHTML = `
+            <span class="relative z-10 text-slate-950 text-xl sm:text-2xl leading-none font-black drop-shadow-sm">${diff.keyLabels[i]}</span>
+            <span class="relative z-10 text-[9px] sm:text-[11px] text-slate-950/75 font-sans font-extrabold mt-0.5 tracking-wider">TAP</span>
+          `;
+
+          btn.addEventListener('pointerdown', (ev) => {
+            ev.preventDefault();
+            try { btn.setPointerCapture(ev.pointerId); } catch (e) {}
+            activePointers.set(ev.pointerId, i);
+            handleLanePress(i);
+          });
+          const onUp = (ev) => {
+            ev.preventDefault();
+            if (activePointers.has(ev.pointerId)) {
+              const lane = activePointers.get(ev.pointerId);
+              activePointers.delete(ev.pointerId);
+              handleLaneRelease(lane);
+            }
+          };
+          btn.addEventListener('pointerup', onUp);
+          btn.addEventListener('pointercancel', onUp);
+
+          el.touchPadsContainer.appendChild(btn);
+        }
+      }
+
+      // Direct canvas multi-touch support (including holding long notes on canvas!)
+      el.gameCanvas.addEventListener('pointerdown', (e) => {
+        if (!state.isPlaying || state.isPaused) return;
+        e.preventDefault();
+        const rect = el.gameCanvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const diff = DIFFICULTIES[state.difficulty];
+        const leftEdge = centerX - bottomW / 2;
+        const rel = (x - leftEdge) / bottomW;
+        if (rel >= -0.05 && rel <= 1.05) {
+          const lane = Math.min(diff.lanes - 1, Math.max(0, Math.floor(rel * diff.lanes)));
+          activePointers.set(e.pointerId, lane);
+          handleLanePress(lane);
+        }
+      });
+      const releaseCanvasPointer = (e) => {
+        if (activePointers.has(e.pointerId)) {
+          const lane = activePointers.get(e.pointerId);
+          activePointers.delete(e.pointerId);
+          handleLaneRelease(lane);
+        }
+      };
+      el.gameCanvas.addEventListener('pointerup', releaseCanvasPointer);
+      el.gameCanvas.addEventListener('pointercancel', releaseCanvasPointer);
+
+      // Keyboard input
+      window.addEventListener('keydown', (e) => {
+        if (e.repeat) return;
+        if (e.key === 'Escape' && state.isPlaying) {
+          if (state.isPaused) resumeGame();
+          else pauseGame();
+          return;
+        }
+        if (!state.isPlaying || state.isPaused) return;
+        const key = e.key.toLowerCase();
+        const diff = DIFFICULTIES[state.difficulty];
+        let lane = diff.keys.indexOf(key);
+        if (lane === -1 && diff.altKeys.length) lane = diff.altKeys.indexOf(key);
+        if (lane !== -1) {
+          e.preventDefault();
+          handleLanePress(lane);
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (!state.isPlaying) return;
+        const key = e.key.toLowerCase();
+        const diff = DIFFICULTIES[state.difficulty];
+        let lane = diff.keys.indexOf(key);
+        if (lane === -1 && diff.altKeys.length) lane = diff.altKeys.indexOf(key);
+        if (lane !== -1) handleLaneRelease(lane);
+      });
+
+      // =========================================================
+      // 9. GAMEPLAY LOGIC (HOLD NOTES, HAPTICS, JUICE, PAUSE)
+      // =========================================================
+      function getSongTime() {
+        if (!state.audioCtx) return 0;
+        if (state.isPaused) return state.pausedSongTime;
+        if (state.isCountingDown) return 0;
+        return state.audioCtx.currentTime - state.playbackStartCtxTime;
+      }
+
+      function stopActiveAudio() {
+        if (state.activeSource) {
+          try { state.activeSource.onended = null; state.activeSource.stop(); } catch (e) {}
+          state.activeSource = null;
+        }
+        if (state.rafId) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+        if (state.countdownTimer) {
+          clearInterval(state.countdownTimer);
+          state.countdownTimer = null;
+        }
+      }
+
+      async function startGame() {
+        if (state.activeTab === 'upload' && !state.customSong) {
+          showToast('📁 먼저 내 노래(MP3/M4A/WAV) 파일을 골라줘!');
+          el.audioFileInput.click();
+          return;
+        }
+
+        ensureAudioCtx();
+        const song = getSelectedSongObj();
+        const diff = DIFFICULTIES[state.difficulty];
+
+        el.startGameBtn.disabled = true;
+        el.startGameBtn.classList.add('opacity-70');
+
+        try {
+          if (song.id === 'custom') {
+            state.activeBuffer = song.audioBuffer;
+            state.activeBpm = song.bpm || 120;
+            state.notes = generateCustomBeatmap(song, diff);
+          } else {
+            state.activeBuffer = await renderBuiltinSongBuffer(song);
+            state.activeBpm = song.bpm;
+            state.notes = generateBuiltinBeatmap(song, diff);
+          }
+        } catch (err) {
+          showToast('오디오 준비 중 문제가 생겼어. 다시 눌러줘!');
+          el.startGameBtn.disabled = false;
+          el.startGameBtn.classList.remove('opacity-70');
+          return;
+        }
+
+        el.startGameBtn.disabled = false;
+        el.startGameBtn.classList.remove('opacity-70');
+
+        stopActiveAudio();
+        activePointers.clear();
+        state.songDuration = state.activeBuffer.duration;
+        state.score = 0;
+        state.combo = 0;
+        state.maxCombo = 0;
+        state.perfect = 0;
+        state.good = 0;
+        state.miss = 0;
+        state.isPlaying = false;
+        state.isPaused = false;
+        state.isCountingDown = true;
+        syncBaeumAudioFlags();
+        state.pausedSongTime = 0;
+        state.lanePressed = new Array(diff.lanes).fill(false);
+        state.laneFlash = new Array(diff.lanes).fill(0);
+        state.laneImpact = new Array(diff.lanes).fill(0);
+        state.particles = [];
+        state.shockwaves = [];
+        state.floatingTexts = [];
+        state.milestoneBanner = null;
+        state.comboPop = 1.0;
+        state.shakeTime = 0;
+        state.bgPulse = 0;
+
+        el.hudSongTitle.textContent = song.title;
+        el.hudDiffBadge.textContent = diff.badge;
+        el.hudScore.textContent = '0';
+        el.hudAccuracy.textContent = '100%';
+        el.progressBar.style.width = '0%';
+        el.feverBadge.classList.add('hidden');
+        el.pauseModal.classList.add('hidden');
+
+        el.menuScreen.classList.add('hidden');
+        el.resultScreen.classList.add('hidden');
+        el.gameScreen.classList.remove('hidden');
+
+        buildTouchPads(diff);
+        resizeCanvas();
+        renderGameFrame(0);
+
+        let count = 3;
+        el.countdownText.textContent = String(count);
+        el.countdownOverlay.classList.remove('hidden');
+        playTickSFX(false);
+
+        state.countdownTimer = setInterval(() => {
+          count--;
+          if (count > 0) {
+            el.countdownText.textContent = String(count);
+            playTickSFX(false);
+          } else if (count === 0) {
+            el.countdownText.textContent = 'GO!';
+            playTickSFX(true);
+            triggerHaptic(22);
+          } else {
+            clearInterval(state.countdownTimer);
+            state.countdownTimer = null;
+            el.countdownOverlay.classList.add('hidden');
+            state.isCountingDown = false;
+            beginAudioPlayback(0);
+          }
+        }, 600);
+      }
+
+      function beginAudioPlayback(offsetSec) {
+        const ac = ensureAudioCtx();
+        const src = ac.createBufferSource();
+        src.buffer = state.activeBuffer;
+
+        const analyser = ac.createAnalyser();
+        analyser.fftSize = 64;
+        analyser.smoothingTimeConstant = 0.78;
+        state.analyser = analyser;
+        state.eqData = new Uint8Array(analyser.frequencyBinCount);
+
+        const gainNode = ac.createGain();
+        gainNode.gain.value = state.muted ? 0 : 0.9;
+        state.masterGainNode = gainNode;
+
+        src.connect(analyser);
+        analyser.connect(gainNode);
+        gainNode.connect(ac.destination);
+
+        state.activeSource = src;
+        state.playbackStartCtxTime = ac.currentTime - offsetSec;
+        state.isPlaying = true;
+        state.isPaused = false;
+        state.isCountingDown = false;
+        syncBaeumAudioFlags();
+
+        src.start(0, offsetSec);
+        src.onended = () => {
+          if (state.isPlaying && !state.isPaused) finishGame();
+        };
+
+        gameLoop();
+      }
+
+      function pauseGame() {
+        if (!state.isPlaying || state.isPaused || state.isCountingDown) return;
+        state.pausedSongTime = getSongTime();
+        state.isPaused = true;
+        if (state.activeSource) {
+          try { state.activeSource.onended = null; state.activeSource.stop(); } catch (e) {}
+          state.activeSource = null;
+        }
+        if (state.rafId) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+        el.pauseModal.classList.remove('hidden');
+      }
+
+      function resumeGame() {
+        if (!state.isPaused) return;
+        el.pauseModal.classList.add('hidden');
+        beginAudioPlayback(state.pausedSongTime);
+      }
+
+      function checkMilestone(combo) {
+        if (combo === 10 || combo === 25 || combo === 50 || combo === 100) {
+          const labels = {
+            10: '🌟 10 COMBO! 좋아!',
+            25: '⚡ 25 COMBO! 대단해!',
+            50: '🔥 50 COMBO! 리듬 천재!',
+            100: '👑 100 COMBO! 전설 달성!'
+          };
+          state.milestoneBanner = { text: labels[combo], life: 1.0 };
+          state.shakeTime = 12;
+          state.shakeMag = 4.5;
+          triggerHaptic([16, 30, 16]);
+        }
+      }
+
+      function handleLanePress(lane) {
+        if (!state.isPlaying || state.isPaused) return;
+        const diff = DIFFICULTIES[state.difficulty];
+        state.lanePressed[lane] = true;
+        state.laneFlash[lane] = 1.0;
+        state.laneImpact[lane] = 1.0;
+
+        const pad = el.touchPadsContainer.querySelector(`[data-lane="${lane}"]`);
+        if (pad) pad.classList.add('pressed');
+
+        const songTime = getSongTime() + state.offsetMs / 1000;
+        const goodSec = diff.goodMs / 1000;
+        const perfSec = diff.perfectMs / 1000;
+
+        let bestNote = null;
+        let bestAbs = Infinity;
+        let bestSigned = 0;
+        for (let i = 0; i < state.notes.length; i++) {
+          const n = state.notes[i];
+          if (n.hit || n.missed || n.lane !== lane) continue;
+          const signed = n.time - songTime; // >0 means pressed early (FAST), <0 means late (SLOW)
+          const dt = Math.abs(signed);
+          if (dt <= goodSec && dt < bestAbs) {
+            bestAbs = dt;
+            bestSigned = signed;
+            bestNote = n;
+          }
+          if (signed > goodSec) break;
+        }
+
+        if (bestNote) {
+          bestNote.hit = true;
+          if (bestNote.duration > 0) {
+            bestNote.holding = true;
+            bestNote.lastTickTime = songTime;
+          }
+          const isPerfect = bestAbs <= perfSec;
+          const feverMult = state.combo >= 15 ? 1.5 : 1.0;
+
+          state.combo++;
+          state.comboPop = 1.48;
+          if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+          checkMilestone(state.combo);
+
+          if (isPerfect) {
+            state.perfect++;
+            state.score += Math.round(320 * feverMult + state.combo * 6);
+            spawnHitBurst(lane, diff.colors[lane], 22);
+            spawnShockwave(lane, diff.colors[lane]);
+            spawnFloatText('PERFECT! ✨', '#fde047', lane, '');
+            playHitSFX('perfect');
+            triggerHaptic(14);
+            state.bgPulse = 1.0;
+            state.shakeTime = 6;
+            state.shakeMag = 2.6;
+          } else {
+            state.good++;
+            state.score += Math.round(190 * feverMult + state.combo * 2);
+            const timingHint = bestSigned > 0 ? 'FAST' : 'SLOW';
+            spawnHitBurst(lane, '#38bdf8', 13);
+            spawnShockwave(lane, '#38bdf8');
+            spawnFloatText('GOOD! 👍', '#7dd3fc', lane, timingHint);
+            playHitSFX('good');
+            triggerHaptic(8);
+            state.bgPulse = 0.55;
+          }
+
+          if (state.combo >= 15) el.feverBadge.classList.remove('hidden');
+          updateHUD();
+        }
+      }
+
+      function handleLaneRelease(lane) {
+        state.lanePressed[lane] = false;
+        const pad = el.touchPadsContainer.querySelector(`[data-lane="${lane}"]`);
+        if (pad) pad.classList.remove('pressed');
+
+        // Check active hold note on this lane
+        const songTime = getSongTime() + state.offsetMs / 1000;
+        for (let i = 0; i < state.notes.length; i++) {
+          const n = state.notes[i];
+          if (n.holding && n.lane === lane) {
+            const endTime = n.time + n.duration;
+            n.holding = false;
+            n.holdDone = true;
+            // Forgiving release window (within 180ms of tail) counts as clean finish!
+            if (endTime - songTime <= 0.18) {
+              state.score += 150;
+              spawnHitBurst(lane, DIFFICULTIES[state.difficulty].colors[lane], 14);
+              spawnShockwave(lane, '#fde047');
+              updateHUD();
+            }
+          }
+        }
+      }
+
+      function spawnShockwave(lane, color) {
+        state.shockwaves.push({ lane, color, radius: 14, alpha: 1.0 });
+      }
+
+      function spawnHitBurst(lane, color, count) {
+        const diff = DIFFICULTIES[state.difficulty];
+        const b = laneBoundsAt(1, lane, diff.lanes);
+        for (let i = 0; i < count; i++) {
+          const angle = -Math.PI + Math.random() * Math.PI * 2;
+          const speed = 2.2 + Math.random() * 6.0;
+          state.particles.push({
+            x: b.cx + (Math.random() - 0.5) * b.lw * 0.45,
+            y: hitLineY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2.4,
+            size: 3 + Math.random() * 5.5,
+            color: i % 3 === 0 ? '#ffffff' : color,
+            life: 1.0,
+            star: i % 2 === 0
+          });
+        }
+      }
+
+      function spawnFloatText(text, color, lane, sub) {
+        const diff = DIFFICULTIES[state.difficulty];
+        const b = laneBoundsAt(1, lane, diff.lanes);
+        state.floatingTexts.push({
+          text,
+          sub: sub || '',
+          color,
+          x: b.cx,
+          y: hitLineY - 28,
+          life: 1.0
+        });
+      }
+
+      function updateHUD() {
+        el.hudScore.textContent = state.score.toLocaleString();
+        const judged = state.perfect + state.good + state.miss;
+        const acc = judged === 0 ? 100 : Math.round(((state.perfect + state.good * 0.65) / judged) * 100);
+        el.hudAccuracy.textContent = `${acc}%`;
+      }
+
+      function finishGame() {
+        stopActiveAudio();
+        state.isPlaying = false;
+        state.isPaused = false;
+        state.isCountingDown = false;
+        syncBaeumAudioFlags();
+
+        const judged = state.perfect + state.good + state.miss;
+        const acc = judged === 0 ? 100 : Math.round(((state.perfect + state.good * 0.65) / judged) * 100);
+
+        let rank = 'C';
+        let praise = '끝까지 완주했어! 다음엔 더 잘할 수 있어 💪';
+        if (acc >= 97 && state.miss === 0) {
+          rank = 'S+';
+          praise = '퍼펙트 풀콤보! 전설의 리듬 마스터! 👑';
+        } else if (acc >= 92) {
+          rank = 'S';
+          praise = '완전 리듬 천재야! 최고였어! ✨';
+        } else if (acc >= 82) {
+          rank = 'A';
+          praise = '우와 엄청 잘한다! S랭크가 코앞이야! 🌟';
+        } else if (acc >= 68) {
+          rank = 'B';
+          praise = '리듬감 좋아! 한 번 더 하면 훨씬 높아질걸? 🎵';
+        }
+
+        const song = getSelectedSongObj();
+        const diff = DIFFICULTIES[state.difficulty];
+        const isNewBest = saveBestScore(song.id, diff.id, state.score, rank);
+
+        el.newBestBadge.classList.toggle('hidden', !isNewBest || state.score === 0);
+        el.resultRank.textContent = rank;
+        el.resultPraise.textContent = praise;
+        el.resultSongMeta.textContent = `${song.title} · ${diff.name} (${diff.lanes}키)`;
+        el.resScore.textContent = state.score.toLocaleString();
+        el.resAcc.textContent = `${acc}%`;
+        el.resCombo.textContent = `${state.maxCombo}`;
+        el.resPerfect.textContent = `${state.perfect}`;
+        el.resGood.textContent = `${state.good}`;
+        el.resMiss.textContent = `${state.miss}`;
+
+        state.lastRunRecord = {
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          songId: song.id,
+          songTitle: song.title,
+          diffId: diff.id,
+          score: state.score,
+          rank,
+          acc,
+          maxCombo: state.maxCombo,
+          createdAt: Date.now()
+        };
+        state.lastRunSubmitted = false;
+        el.playerNameInput.value = state.playerName || '';
+        el.submitScoreBtn.disabled = false;
+        el.submitScoreBtn.textContent = '🚀 등록';
+        el.submitStatusMsg.classList.add('hidden');
+        syncFirebaseBadges();
+
+        el.gameScreen.classList.add('hidden');
+        el.resultScreen.classList.remove('hidden');
+
+        if ((rank === 'S+' || rank === 'S' || rank === 'A') && typeof confetti === 'function') {
+          confetti({ particleCount: 110, spread: 80, origin: { y: 0.6 } });
+        }
+      }
+
+      // =========================================================
+      // 10. 3D ARCADE RENDER LOOP (EQ + 3D HIGHWAY + HOLD NOTES)
+      // =========================================================
+      function drawStar(x, y, r, color, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const a = (i * 4 * Math.PI) / 5 - Math.PI / 2;
+          const px = x + Math.cos(a) * r;
+          const py = y + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function renderGameFrame(rawSongTime) {
+        const diff = DIFFICULTIES[state.difficulty];
+        const songTime = rawSongTime + state.offsetMs / 1000;
+        const approach = diff.approachSec / state.speedMult;
+        const isFever = state.combo >= 15;
+
+        ctx.clearRect(0, 0, canvasW, canvasH);
+        ctx.save();
+
+        // Micro screen shake on big hits / milestones
+        if (state.shakeTime > 0) {
+          const sx = (Math.random() - 0.5) * state.shakeMag;
+          const sy = (Math.random() - 0.5) * state.shakeMag;
+          ctx.translate(sx, sy);
+          state.shakeTime--;
+          state.shakeMag *= 0.85;
+        }
+
+        // 1) Audio-Reactive Equalizer Background
+        let bassEnergy = 0;
+        if (state.analyser && state.eqData && state.isPlaying) {
+          state.analyser.getByteFrequencyData(state.eqData);
+          const barCount = 16;
+          const maxBarH = canvasH * 0.42;
+          const barGap = canvasW / (barCount * 2);
+          bassEnergy = (state.eqData[0] + state.eqData[1] + state.eqData[2]) / (3 * 255);
+
+          for (let i = 0; i < barCount; i++) {
+            const val = state.eqData[i] / 255;
+            const h = Math.max(4, val * maxBarH);
+            const hue = isFever ? (rawSongTime * 110 + i * 22) % 360 : 200 + i * 9;
+            ctx.fillStyle = `hsla(${hue}, 92%, 62%, ${0.14 + val * 0.24})`;
+            // Symmetric left & right bars behind the highway
+            const xRight = centerX + i * barGap;
+            const xLeft = centerX - (i + 1) * barGap;
+            ctx.fillRect(xRight, canvasH - h, Math.max(3, barGap - 3), h);
+            ctx.fillRect(xLeft, canvasH - h, Math.max(3, barGap - 3), h);
+          }
+        }
+
+        // Stage ambient pulse glow
+        const pulseAmt = Math.max(state.bgPulse, bassEnergy * 0.8);
+        if (pulseAmt > 0.02 || isFever) {
+          const gAlpha = isFever ? 0.22 + pulseAmt * 0.14 : pulseAmt * 0.18;
+          const grad = ctx.createRadialGradient(centerX, hitLineY, 15, centerX, hitLineY * 0.75, bottomW * 0.9);
+          grad.addColorStop(0, isFever ? `rgba(244, 114, 182, ${gAlpha})` : `rgba(56, 189, 248, ${gAlpha})`);
+          grad.addColorStop(0.55, isFever ? `rgba(253, 224, 71, ${gAlpha * 0.45})` : `rgba(139, 92, 246, ${gAlpha * 0.4})`);
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, canvasW, canvasH);
+          state.bgPulse *= 0.88;
+        }
+
+        // 2) 3D Perspective Trapezoid Highway Surface
+        const topLeft = centerX - topW / 2;
+        const topRight = centerX + topW / 2;
+        const botLeft = centerX - bottomW / 2;
+        const botRight = centerX + bottomW / 2;
+        const botY = canvasH;
+
+        // Extend trapezoid edges down to canvasH
+        const extRatio = (botY - topY) / (hitLineY - topY);
+        const fullBotW = topW + extRatio * (bottomW - topW);
+        const fBotLeft = centerX - fullBotW / 2;
+        const fBotRight = centerX + fullBotW / 2;
+
+        const hwGrad = ctx.createLinearGradient(0, topY, 0, botY);
+        hwGrad.addColorStop(0, 'rgba(12, 8, 38, 0.55)');
+        hwGrad.addColorStop(0.35, 'rgba(16, 10, 48, 0.84)');
+        hwGrad.addColorStop(1, 'rgba(10, 6, 32, 0.95)');
+
+        ctx.beginPath();
+        ctx.moveTo(topLeft, topY);
+        ctx.lineTo(topRight, topY);
+        ctx.lineTo(fBotRight, botY);
+        ctx.lineTo(fBotLeft, botY);
+        ctx.closePath();
+        ctx.fillStyle = hwGrad;
+        ctx.fill();
+
+        // 3) Scrolling BPM Beat Grid Lines on the 3D Highway
+        const beatSec = 60 / (state.activeBpm || 120);
+        const firstBeat = Math.floor(songTime / beatSec);
+        ctx.save();
+        for (let b = firstBeat; b <= firstBeat + 8; b++) {
+          const bt = b * beatSec;
+          const dt = bt - songTime;
+          if (dt < 0 || dt > approach) continue;
+          const p = depthAt(1 - dt / approach);
+          const gy = yAt(p);
+          const gw = topW + p * (bottomW - topW);
+          const isMeasure = b % 4 === 0;
+          ctx.strokeStyle = isMeasure ? 'rgba(255, 255, 255, 0.22)' : 'rgba(255, 255, 255, 0.08)';
+          ctx.lineWidth = isMeasure ? 2 : 1;
+          ctx.beginPath();
+          ctx.moveTo(centerX - gw / 2, gy);
+          ctx.lineTo(centerX + gw / 2, gy);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 4) Perspective Lane Dividers & Press Light Beams
+        for (let i = 0; i < diff.lanes; i++) {
+          const tb = laneBoundsAt(0, i, diff.lanes);
+          const bb = laneBoundsAt(1, i, diff.lanes);
+
+          // Lane divider line
+          if (i > 0) {
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(tb.x1, topY);
+            ctx.lineTo(bb.x1, hitLineY);
+            ctx.stroke();
+          }
+
+          // Tapered 3D press beam
+          if (state.lanePressed[i]) state.laneFlash[i] = Math.max(state.laneFlash[i], 0.85);
+          if (state.laneFlash[i] > 0.02) {
+            const bGrad = ctx.createLinearGradient(0, hitLineY, 0, topY);
+            bGrad.addColorStop(0, diff.glows[i]);
+            bGrad.addColorStop(0.55, diff.glows[i].replace(/0\.\d+\)/, '0.18)'));
+            bGrad.addColorStop(1, 'rgba(255,255,255,0)');
+
+            ctx.save();
+            ctx.globalAlpha = state.laneFlash[i] * 0.65;
+            ctx.fillStyle = bGrad;
+            ctx.beginPath();
+            ctx.moveTo(tb.x1, topY);
+            ctx.lineTo(tb.x2, topY);
+            ctx.lineTo(bb.x2, hitLineY);
+            ctx.lineTo(bb.x1, hitLineY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+            state.laneFlash[i] *= 0.85;
+          }
+        }
+
+        // Glowing Neon Side Rails
+        ctx.save();
+        const railColor = isFever ? `hsl(${(rawSongTime * 160) % 360}, 95%, 65%)` : '#38bdf8';
+        ctx.strokeStyle = railColor;
+        ctx.lineWidth = isFever ? 4 : 2.5;
+        ctx.shadowColor = railColor;
+        ctx.shadowBlur = isFever ? 18 : 10;
+        ctx.beginPath();
+        ctx.moveTo(topLeft, topY);
+        ctx.lineTo(fBotLeft, botY);
+        ctx.moveTo(topRight, topY);
+        ctx.lineTo(fBotRight, botY);
+        ctx.stroke();
+        ctx.restore();
+
+        // 5) Glowing Judgment Bar & 3D Receptors
+        ctx.save();
+        ctx.strokeStyle = isFever ? '#fde047' : '#ffffff';
+        ctx.lineWidth = 4;
+        ctx.shadowColor = isFever ? '#fde047' : '#38bdf8';
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.moveTo(botLeft + 2, hitLineY);
+        ctx.lineTo(botRight - 2, hitLineY);
+        ctx.stroke();
+        ctx.restore();
+
+        for (let i = 0; i < diff.lanes; i++) {
+          const b = laneBoundsAt(1, i, diff.lanes);
+          const pressed = state.lanePressed[i];
+          const imp = state.laneImpact[i] || 0;
+          state.laneImpact[i] = imp * 0.82;
+
+          const padX = Math.max(4, b.lw * 0.1);
+          const h = (18 + imp * 6);
+          ctx.save();
+          ctx.fillStyle = pressed ? diff.colors[i] : 'rgba(255,255,255,0.12)';
+          ctx.strokeStyle = pressed ? '#ffffff' : diff.colors[i];
+          ctx.lineWidth = pressed ? 3.5 : 2.5;
+          ctx.shadowColor = diff.colors[i];
+          ctx.shadowBlur = pressed ? 18 : 8;
+          ctx.beginPath();
+          ctx.roundRect(b.x1 + padX, hitLineY - h / 2, b.lw - padX * 2, h, 8);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 6) Process Hold Notes, Misses & Draw 3D Crystal Notes
+        const missThreshold = diff.goodMs / 1000;
+        for (let i = 0; i < state.notes.length; i++) {
+          const n = state.notes[i];
+
+          // Active hold-note tick scoring & continuous sparks
+          if (n.holding) {
+            const endTime = n.time + n.duration;
+            if (songTime >= endTime) {
+              n.holding = false;
+              n.holdDone = true;
+              state.score += 220;
+              state.combo++;
+              state.comboPop = 1.35;
+              if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+              spawnHitBurst(n.lane, diff.colors[n.lane], 18);
+              spawnShockwave(n.lane, '#fde047');
+              playHitSFX('perfect');
+              triggerHaptic(10);
+              updateHUD();
+              continue;
+            } else if (songTime - n.lastTickTime >= 0.13) {
+              n.lastTickTime = songTime;
+              state.score += 45;
+              spawnHitBurst(n.lane, diff.colors[n.lane], 4);
+              playHitSFX('holdTick');
+              updateHUD();
+            }
+          }
+
+          if ((n.hit && !n.holding) || n.missed || n.holdDone) continue;
+
+          const headDt = n.time - songTime;
+          if (!n.hit && state.isPlaying && headDt < -missThreshold) {
+            n.missed = true;
+            state.miss++;
+            state.combo = 0;
+            el.feverBadge.classList.add('hidden');
+            spawnFloatText('MISS', '#fb7185', n.lane, '');
+            playHitSFX('miss');
+            updateHUD();
+            continue;
+          }
+
+          if (headDt > approach) break;
+
+          const headProg = n.holding ? 1.0 : Math.max(0, 1 - headDt / approach);
+          const headDepth = depthAt(headProg);
+          const headY = yAt(headDepth);
+          const hb = laneBoundsAt(headDepth, n.lane, diff.lanes);
+          const color = diff.colors[n.lane];
+
+          // Draw Hold Note 3D Glowing Ribbon Tail
+          if (n.duration > 0) {
+            const tailDt = (n.time + n.duration) - songTime;
+            const tailProg = Math.max(0, Math.min(1.02, 1 - tailDt / approach));
+            const tailDepth = depthAt(tailProg);
+            const tailY = yAt(tailDepth);
+            const tb = laneBoundsAt(tailDepth, n.lane, diff.lanes);
+
+            const hInset = hb.lw * 0.22;
+            const tInset = tb.lw * 0.22;
+
+            ctx.save();
+            const rGrad = ctx.createLinearGradient(0, tailY, 0, headY);
+            rGrad.addColorStop(0, color + '88');
+            rGrad.addColorStop(1, color + 'ee');
+            ctx.fillStyle = rGrad;
+            ctx.shadowColor = color;
+            ctx.shadowBlur = n.holding ? 20 : 10;
+            ctx.beginPath();
+            ctx.moveTo(tb.x1 + tInset, tailY);
+            ctx.lineTo(tb.x2 - tInset, tailY);
+            ctx.lineTo(hb.x2 - hInset, headY);
+            ctx.lineTo(hb.x1 + hInset, headY);
+            ctx.closePath();
+            ctx.fill();
+
+            // Bright white inner energy beam
+            const hCore = hb.lw * 0.39;
+            const tCore = tb.lw * 0.39;
+            ctx.fillStyle = 'rgba(255,255,255,0.72)';
+            ctx.beginPath();
+            ctx.moveTo(tb.x1 + tCore, tailY);
+            ctx.lineTo(tb.x2 - tCore, tailY);
+            ctx.lineTo(hb.x2 - hCore, headY);
+            ctx.lineTo(hb.x1 + hCore, headY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Draw 3D Crystal Head Note
+          const noteH = Math.max(8, (10 + headDepth * 16));
+          const padX = Math.max(3, hb.lw * 0.09);
+          const nw = hb.lw - padX * 2;
+          const x = hb.x1 + padX;
+          const y = headY - noteH / 2;
+
+          ctx.save();
+          ctx.shadowColor = diff.glows[n.lane];
+          ctx.shadowBlur = 10 + headDepth * 10;
+
+          // Crystal gradient body
+          const nGrad = ctx.createLinearGradient(x, y, x, y + noteH);
+          nGrad.addColorStop(0, '#ffffff');
+          nGrad.addColorStop(0.28, color);
+          nGrad.addColorStop(1, diff.darkColors[n.lane]);
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.roundRect(x, y, nw, noteH, Math.max(4, noteH * 0.36));
+          ctx.fill();
+
+          // Crisp rim
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          // Inner bright core bar
+          ctx.fillStyle = 'rgba(255,255,255,0.85)';
+          ctx.beginPath();
+          ctx.roundRect(x + nw * 0.16, y + noteH * 0.28, nw * 0.68, Math.max(2, noteH * 0.22), 4);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 7) 3D Perspective Shockwave Rings
+        for (let i = state.shockwaves.length - 1; i >= 0; i--) {
+          const sw = state.shockwaves[i];
+          sw.radius += 4.2;
+          sw.alpha -= 0.055;
+          if (sw.alpha <= 0) {
+            state.shockwaves.splice(i, 1);
+            continue;
+          }
+          const b = laneBoundsAt(1, sw.lane, diff.lanes);
+          ctx.save();
+          ctx.globalAlpha = sw.alpha;
+          ctx.strokeStyle = sw.color;
+          ctx.lineWidth = 3.5 * sw.alpha;
+          ctx.shadowColor = sw.color;
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.ellipse(b.cx, hitLineY, sw.radius, sw.radius * 0.38, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 8) Bouncy Spring Combo Counter
+        if (state.combo >= 2) {
+          state.comboPop += (1.0 - state.comboPop) * 0.2;
+          ctx.save();
+          ctx.translate(centerX, canvasH * 0.34);
+          ctx.scale(state.comboPop, state.comboPop);
+          ctx.textAlign = 'center';
+          ctx.font = `900 ${Math.min(66, Math.max(42, canvasW * 0.095))}px Jua, sans-serif`;
+          ctx.fillStyle = isFever ? '#fde047' : '#ffffff';
+          ctx.shadowColor = isFever ? 'rgba(244,114,182,0.9)' : 'rgba(56,189,248,0.8)';
+          ctx.shadowBlur = 20;
+          ctx.fillText(String(state.combo), 0, 0);
+
+          ctx.font = '800 13px Inter, sans-serif';
+          ctx.fillStyle = isFever ? '#fbcfe8' : '#bae6fd';
+          ctx.shadowBlur = 0;
+          ctx.fillText('COMBO', 0, 20);
+          ctx.restore();
+        }
+
+        // Milestone Banner
+        if (state.milestoneBanner) {
+          const mb = state.milestoneBanner;
+          mb.life -= 0.018;
+          if (mb.life <= 0) {
+            state.milestoneBanner = null;
+          } else {
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, mb.life * 2);
+            ctx.textAlign = 'center';
+            ctx.font = '900 22px Jua, Noto Sans KR, sans-serif';
+            ctx.fillStyle = '#fde047';
+            ctx.shadowColor = 'rgba(236, 72, 153, 0.9)';
+            ctx.shadowBlur = 14;
+            ctx.fillText(mb.text, centerX, canvasH * 0.22 - (1 - mb.life) * 18);
+            ctx.restore();
+          }
+        }
+
+        // 9) Particles
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.16;
+          p.life -= 0.032;
+          if (p.life <= 0) {
+            state.particles.splice(i, 1);
+            continue;
+          }
+          if (p.star) {
+            drawStar(p.x, p.y, p.size * p.life, p.color, p.life);
+          } else {
+            ctx.save();
+            ctx.globalAlpha = p.life;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        // 10) Floating Judgment Texts (+ FAST/SLOW)
+        for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = state.floatingTexts[i];
+          ft.y -= 1.3;
+          ft.life -= 0.035;
+          if (ft.life <= 0) {
+            state.floatingTexts.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = ft.life;
+          ctx.textAlign = 'center';
+          ctx.font = '900 19px Jua, Noto Sans KR, sans-serif';
+          ctx.fillStyle = ft.color;
+          ctx.shadowColor = 'rgba(0,0,0,0.75)';
+          ctx.shadowBlur = 7;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          if (ft.sub) {
+            ctx.font = '800 11px Inter, sans-serif';
+            ctx.fillStyle = ft.sub === 'FAST' ? '#38bdf8' : '#fb923c';
+            ctx.fillText(ft.sub, ft.x, ft.y + 15);
+          }
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      function gameLoop() {
+        if (!state.isPlaying || state.isPaused) return;
+        const t = getSongTime();
+        const pct = Math.min(100, Math.max(0, (t / state.songDuration) * 100));
+        el.progressBar.style.width = `${pct}%`;
+
+        renderGameFrame(t);
+
+        if (t >= state.songDuration + 0.25) {
+          finishGame();
+          return;
+        }
+        state.rafId = requestAnimationFrame(gameLoop);
+      }
+
+      // =========================================================
+      // 11. NAVIGATION BUTTONS & INIT
+      // =========================================================
+      el.startGameBtn.addEventListener('click', startGame);
+      el.pauseBtn.addEventListener('click', pauseGame);
+      el.resumeBtn.addEventListener('click', resumeGame);
+      el.restartBtn.addEventListener('click', () => {
+        el.pauseModal.classList.add('hidden');
+        startGame();
+      });
+      el.quitToMenuBtn.addEventListener('click', () => {
+        stopActiveAudio();
+        state.isPlaying = false;
+        state.isPaused = false;
+        state.isCountingDown = false;
+        syncBaeumAudioFlags();
+        el.pauseModal.classList.add('hidden');
+        el.gameScreen.classList.add('hidden');
+        el.menuScreen.classList.remove('hidden');
+        renderSongGrid();
+      });
+      el.playAgainBtn.addEventListener('click', startGame);
+      el.backToMenuBtn.addEventListener('click', () => {
+        el.resultScreen.classList.add('hidden');
+        el.menuScreen.classList.remove('hidden');
+        renderSongGrid();
+      });
+
+      // =========================================================
+      // 12. ONLINE (BAEUM FIREBASE REST) & LOCAL LEADERBOARD SERVICE
+      //     - 게임 플레이 중에는 Firebase에 접속하지 않음 (0 커넥션)
+      //     - 오직 [점수 등록] 및 [순위표 조회/새로고침] 시에만 짧게 REST 요청
+      // =========================================================
+      const BAEUM_DB_ROOT = (
+        typeof window.__DB === 'string' && /^https?:\/\/[^/]+\/?$/.test(window.__DB)
+          ? window.__DB.replace(/\/+$/, '')
+          : 'https://class-games-f8f6f-default-rtdb.asia-southeast1.firebasedatabase.app'
+      ) + '/rooms/popbeat/0000/scores';
+
+      function sanitizeKey(str) {
+        return String(str || 'song').replace(/[.#$\[\]\/]/g, '_');
+      }
+
+      function makeNickKey(name) {
+        const norm = String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        let h1 = 0xdeadbeef;
+        let h2 = 0x41c6ce57;
+        for (let i = 0; i < norm.length; i++) {
+          const c = norm.charCodeAt(i);
+          h1 = Math.imul(h1 ^ c, 2654435761);
+          h2 = Math.imul(h2 ^ c, 1597334677);
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        return 'u_' + (h2 >>> 0).toString(36) + (h1 >>> 0).toString(36);
+      }
+
+      function fbFetch(path, method, body) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 8000);
+        const url = `${BAEUM_DB_ROOT}/${path}.json`;
+        const opts = {
+          method: method || 'GET',
+          cache: 'no-store',
+          signal: ctrl.signal
+        };
+        if (body !== undefined) {
+          opts.headers = { 'Content-Type': 'application/json' };
+          opts.body = JSON.stringify(body);
+        }
+        return fetch(url, opts)
+          .then(res => {
+            if (!res.ok) {
+              const err = new Error(`HTTP ${res.status}`);
+              err.status = res.status;
+              throw err;
+            }
+            return res.json();
+          })
+          .finally(() => clearTimeout(timer));
+      }
+
+      function isOnlineSong(songId) {
+        return !!songId && songId !== 'custom';
+      }
+
+      function sortScoreList(list) {
+        return list
+          .filter(item => item && typeof item.score === 'number')
+          .sort((a, b) => (b.score - a.score) || ((b.acc || 0) - (a.acc || 0)) || ((a.createdAt || 0) - (b.createdAt || 0)));
+      }
+
+      function syncFirebaseBadges() {
+        const resSongId = state.lastRunRecord ? state.lastRunRecord.songId : getSelectedSongObj().id;
+        const resOnline = isOnlineSong(resSongId);
+        el.resultLbModeBadge.textContent = resOnline ? '🌐 온라인 순위표' : '🏠 이 기기 순위표';
+        el.resultLbModeBadge.className = resOnline
+          ? 'text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 whitespace-nowrap'
+          : 'text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-cyan-200 whitespace-nowrap';
+        if (el.resultNickHint) {
+          el.resultNickHint.innerHTML = resOnline
+            ? '별명을 적고 올려 봐! <strong>진짜 이름은 쓰지 말고</strong> 멋진 별명을 써 줘. (같은 별명은 최고 기록만 남아!)'
+            : '내 노래 파일은 <strong>이 기기 순위표</strong>에만 저장돼! 온라인 순위표는 기본 노래 18곡에서 겨룰 수 있어.';
+        }
+
+        const lbOnline = isOnlineSong(state.lbFilterSongId);
+        el.lbConnectionBadge.textContent = lbOnline ? '🌐 온라인 순위표' : '🏠 이 기기 순위표';
+        el.lbConnectionBadge.className = lbOnline
+          ? 'text-[10px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/25 text-emerald-200 whitespace-nowrap'
+          : 'text-[10px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white/10 text-cyan-200 whitespace-nowrap';
+      }
+
+      function saveLocalScoreEntry(key, entry) {
+        if (!state.localLeaderboard[key]) state.localLeaderboard[key] = [];
+        const normName = entry.name.trim().toLowerCase();
+        const existingIdx = state.localLeaderboard[key].findIndex(
+          x => String(x.name || '').trim().toLowerCase() === normName
+        );
+        if (existingIdx >= 0) {
+          const prev = state.localLeaderboard[key][existingIdx];
+          if (entry.score > prev.score || (entry.score === prev.score && (entry.acc || 0) > (prev.acc || 0))) {
+            state.localLeaderboard[key][existingIdx] = entry;
+          }
+        } else {
+          state.localLeaderboard[key].push(entry);
+        }
+        state.localLeaderboard[key] = sortScoreList(state.localLeaderboard[key]).slice(0, 30);
+        try {
+          localStorage.setItem('popbeat_local_lb_v1', JSON.stringify(state.localLeaderboard));
+        } catch (e) {}
+      }
+
+      async function pushScoreToFirebase(key, entry) {
+        const boardKey = sanitizeKey(key);
+        const uKey = makeNickKey(entry.name);
+        const path = `${boardKey}/${uKey}`;
+
+        const existing = await fbFetch(path, 'GET');
+        const isBetter = !existing
+          || typeof existing.score !== 'number'
+          || entry.score > existing.score
+          || (entry.score === existing.score && (entry.acc || 0) > (existing.acc || 0));
+
+        if (isBetter) {
+          await fbFetch(path, 'PUT', {
+            id: entry.id,
+            name: entry.name,
+            score: Math.round(entry.score),
+            rank: entry.rank,
+            acc: Math.round(entry.acc),
+            maxCombo: Math.round(entry.maxCombo),
+            createdAt: entry.createdAt
+          });
+        }
+
+        let myRank = 0;
+        try {
+          const all = await fbFetch(boardKey, 'GET');
+          const sorted = sortScoreList(all && typeof all === 'object' ? Object.values(all) : []);
+          const idx = sorted.findIndex(x => makeNickKey(x.name) === uKey);
+          if (idx >= 0) myRank = idx + 1;
+        } catch (e) {}
+
+        return { ok: true, keptOld: !isBetter, oldScore: existing ? existing.score : 0, myRank };
+      }
+
+      async function fetchScoresFromFirebase(key) {
+        const boardKey = sanitizeKey(key);
+        const data = await fbFetch(boardKey, 'GET');
+        if (!data || typeof data !== 'object') return [];
+        return sortScoreList(Object.values(data)).slice(0, 20);
+      }
+
+      async function submitCurrentScore() {
+        if (!state.lastRunRecord || state.lastRunSubmitted) return;
+        const name = (el.playerNameInput.value || '').trim().slice(0, 10);
+        if (!name) {
+          showToast('✏️ 순위표에 올릴 별명을 입력해 줘!');
+          el.playerNameInput.focus();
+          return;
+        }
+        state.playerName = name;
+        try { localStorage.setItem('popbeat_player_name_v1', name); } catch (e) {}
+
+        const rec = Object.assign({}, state.lastRunRecord, { name });
+        const key = `${rec.songId}__${rec.diffId}`;
+
+        el.submitScoreBtn.disabled = true;
+        el.submitScoreBtn.textContent = '올리는 중...';
+
+        // Always save locally as backup
+        saveLocalScoreEntry(key, rec);
+
+        if (isOnlineSong(rec.songId)) {
+          try {
+            const res = await pushScoreToFirebase(key, rec);
+            state.lastRunSubmitted = true;
+            playUiSFX('success');
+            if (res.keptOld) {
+              el.submitScoreBtn.textContent = '🏅 최고기록 유지';
+              const rankTxt = res.myRank ? ` (현재 전체 ${res.myRank}위)` : '';
+              el.submitStatusMsg.textContent = `🏅 '${name}'의 더 좋은 기록(${Number(res.oldScore).toLocaleString()}점)을 그대로 두었어!${rankTxt}`;
+              el.submitStatusMsg.className = 'text-xs font-bold text-cyan-200';
+              showToast('🏅 기존 최고 기록이 유지됐어!');
+            } else {
+              el.submitScoreBtn.textContent = '✅ 등록 완료';
+              const rankTxt = res.myRank ? ` 지금 전체 ${res.myRank}위야!` : '';
+              el.submitStatusMsg.textContent = `🌐 온라인 순위표에 등록됐어!${rankTxt} 명예의 전당을 확인해 봐!`;
+              el.submitStatusMsg.className = 'text-xs font-bold text-emerald-300';
+              showToast(res.myRank ? `🏆 온라인 ${res.myRank}위 달성!` : '🏆 온라인 순위표 등록 완료!');
+            }
+            el.submitStatusMsg.classList.remove('hidden');
+          } catch (err) {
+            el.submitScoreBtn.disabled = false;
+            el.submitScoreBtn.textContent = '🔄 다시 올리기';
+            el.submitStatusMsg.textContent = '⚠️ 서버에 연결하지 못해 이 기기에 먼저 저장했어. 인터넷을 확인하고 다시 눌러 줘!';
+            el.submitStatusMsg.className = 'text-xs font-bold text-amber-300';
+            el.submitStatusMsg.classList.remove('hidden');
+          }
+        } else {
+          state.lastRunSubmitted = true;
+          playUiSFX('success');
+          el.submitScoreBtn.textContent = '✅ 로컬 저장';
+          el.submitStatusMsg.textContent = '🏠 내 노래 기록을 이 기기 순위표에 저장했어!';
+          el.submitStatusMsg.className = 'text-xs font-bold text-cyan-200';
+          el.submitStatusMsg.classList.remove('hidden');
+          showToast('🏆 이 기기 순위표에 저장 완료!');
+        }
+      }
+
+      function populateLbSongOptions() {
+        el.lbSongSelect.innerHTML = '';
+        const groups = [
+          { cat: 'textbook', label: '📚 교과서 노래' },
+          { cat: 'classic', label: '🎻 클래식 명곡' },
+          { cat: 'free', label: '⚡ 신나는 무료곡' }
+        ];
+        groups.forEach(g => {
+          const og = document.createElement('optgroup');
+          og.label = g.label;
+          BUILTIN_SONGS.filter(s => s.category === g.cat).forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = s.id;
+            opt.textContent = `${s.emoji} ${s.title}`;
+            og.appendChild(opt);
+          });
+          el.lbSongSelect.appendChild(og);
+        });
+        if (state.customSong) {
+          const og = document.createElement('optgroup');
+          og.label = '🎧 내 노래 (이 기기 전용)';
+          const opt = document.createElement('option');
+          opt.value = 'custom';
+          opt.textContent = `🎧 ${state.customSong.title}`;
+          og.appendChild(opt);
+          el.lbSongSelect.appendChild(og);
+        }
+        el.lbSongSelect.value = state.lbFilterSongId;
+        if (!el.lbSongSelect.value) {
+          state.lbFilterSongId = BUILTIN_SONGS[0].id;
+          el.lbSongSelect.value = state.lbFilterSongId;
+        }
+      }
+
+      function updateLbDiffButtons() {
+        el.lbDiffBtns.forEach(btn => {
+          const active = btn.dataset.lbdiff === state.lbFilterDiff;
+          if (active) {
+            const bg = state.lbFilterDiff === 'easy' ? 'bg-emerald-400' : state.lbFilterDiff === 'normal' ? 'bg-cyan-400' : 'bg-pink-400';
+            btn.className = `lb-diff-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold ${bg} text-slate-950`;
+          } else {
+            btn.className = 'lb-diff-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-indigo-200 hover:bg-white/10';
+          }
+        });
+      }
+
+      async function loadAndRenderLeaderboard() {
+        syncFirebaseBadges();
+        const key = `${state.lbFilterSongId}__${state.lbFilterDiff}`;
+        el.lbListContainer.innerHTML = '<div class="py-10 text-center text-xs font-bold text-cyan-200">순위표를 불러오는 중...</div>';
+
+        let entries = [];
+        let sourceLabel = '이 기기 순위표 TOP 20';
+        if (isOnlineSong(state.lbFilterSongId)) {
+          try {
+            entries = await fetchScoresFromFirebase(key);
+            sourceLabel = '🌐 배움 놀이터 온라인 TOP 20';
+          } catch (err) {
+            entries = (state.localLeaderboard[key] || []).slice(0, 20);
+            sourceLabel = '⚠️ 서버 연결 실패 → 이 기기 기록 표시';
+          }
+        } else {
+          entries = (state.localLeaderboard[key] || []).slice(0, 20);
+        }
+        el.lbFooterHint.textContent = sourceLabel;
+
+        if (!entries || entries.length === 0) {
+          el.lbListContainer.innerHTML = `
+            <div class="py-10 text-center flex flex-col items-center gap-1.5">
+              <div class="text-3xl">🌟</div>
+              <div class="text-sm font-bold text-white">아직 등록된 기록이 없어!</div>
+              <div class="text-xs text-indigo-200">지금 플레이해서 첫 번째 1등에 도전해 봐!</div>
+            </div>
+          `;
+          return;
+        }
+
+        el.lbListContainer.innerHTML = '';
+        const medals = ['🥇', '🥈', '🥉'];
+        const myNickKey = state.playerName ? makeNickKey(state.playerName) : '';
+        entries.forEach((item, idx) => {
+          const isMe = (state.lastRunRecord && item.id === state.lastRunRecord.id)
+            || (myNickKey && makeNickKey(item.name) === myNickKey);
+          const row = document.createElement('div');
+          row.className = `flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border ${isMe ? 'bg-yellow-300/20 border-yellow-300/70' : 'bg-white/5 border-white/10'}`;
+          const posBadge = idx < 3
+            ? `<span class="text-lg w-7 text-center">${medals[idx]}</span>`
+            : `<span class="text-xs font-extrabold text-indigo-300 w-7 text-center">${idx + 1}위</span>`;
+          row.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              ${posBadge}
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-extrabold text-white truncate">${escapeHtml(item.name || '익명')}</div>
+                <div class="text-[10px] sm:text-[11px] text-indigo-200">정확도 ${item.acc || 0}% · 최대 ${item.maxCombo || 0}콤보</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="px-2 py-0.5 rounded-md bg-white/10 text-yellow-300 font-display text-xs">${escapeHtml(item.rank || '-')}</span>
+              <span class="font-display text-base sm:text-lg text-cyan-200">${Number(item.score || 0).toLocaleString()}</span>
+            </div>
+          `;
+          el.lbListContainer.appendChild(row);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function openLeaderboardModal(songId, diffId) {
+        playUiSFX('click');
+        state.lbFilterSongId = songId || getSelectedSongObj().id;
+        state.lbFilterDiff = diffId || state.difficulty;
+        populateLbSongOptions();
+        updateLbDiffButtons();
+        el.leaderboardModal.classList.remove('hidden');
+        loadAndRenderLeaderboard();
+      }
+
+      // Wire Leaderboard Events
+      el.openLeaderboardMenuBtn.addEventListener('click', () => openLeaderboardModal());
+      el.openLeaderboardResultBtn.addEventListener('click', () => openLeaderboardModal(state.lastRunRecord?.songId, state.lastRunRecord?.diffId));
+      el.closeLeaderboardBtn.addEventListener('click', () => el.leaderboardModal.classList.add('hidden'));
+      el.leaderboardModal.addEventListener('click', e => {
+        if (e.target === el.leaderboardModal) el.leaderboardModal.classList.add('hidden');
+      });
+      el.lbSongSelect.addEventListener('change', () => {
+        state.lbFilterSongId = el.lbSongSelect.value;
+        loadAndRenderLeaderboard();
+      });
+      el.lbDiffBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          playUiSFX('click');
+          state.lbFilterDiff = btn.dataset.lbdiff;
+          updateLbDiffButtons();
+          loadAndRenderLeaderboard();
+        });
+      });
+      el.lbRefreshBtn.addEventListener('click', () => {
+        playUiSFX('click');
+        loadAndRenderLeaderboard();
+      });
+      el.submitScoreBtn.addEventListener('click', submitCurrentScore);
+      el.playerNameInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') submitCurrentScore();
+      });
+
+      window.onload = () => {
+        syncBaeumAudioFlags();
+        syncVibrationUI();
+        syncFirebaseBadges();
+        updateDifficultyUI();
+        renderSongGrid();
+      };
+    })();
+  </script>
+</body>
+</html>
