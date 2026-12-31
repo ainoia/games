@@ -218,6 +218,10 @@
     ch:'C G Am F C G F G F G Em Am Dm G C G',
     a:"c'2 g e g|b2 g d g|a2 e c e|f2 a c' a|g2 c' e' c'|d'2 b g2|a2 f c' a|g4 z4",
     b:"a2 c' f' c'|b2 d' g' d'|g2 b e' b|a2 c' e' c'|f2 a d' a|g2 b d' b|c'2 g e' c'|g4 z4"};
+  SONG['timeslip-may15']={n:'타임슬립! 사라진 5월 15일을 찾아라',bpm:104,m:8,tr:0,l:'glk',l2:'fl',ac:'arp',dr:'hand',pad:1,
+    ch:'Am F C G Dm Am E Am F G Em Am Dm E Am Am',
+    a:"e2 a2 c'2 b2|a3 g f4|e2 g2 c'2 g2|b2 g2 d4|f2 a2 d'2 c'2|b2 a2 e4|^g2 b2 e'2 b2|a4 z4",
+    b:"a2 c'2 f'2 c'2|g2 b2 d'2 b2|e2 g2 b2 g2|a2 c'2 e'4|d2 f2 a2 f2|e2 ^g2 b2 ^g2|a2 c'2 e'2 c'2|a6 z2"};
 
   /* ---------- 악보 읽기 ---------- */
   var ST={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
@@ -313,6 +317,7 @@
   /* ---------- 게임에 원래 있던 소리 버튼: true면 꺼진 것 ---------- */
   var ls=function(k){try{return localStorage.getItem(k)}catch(e){return null}},js=function(k){try{return JSON.parse(ls(k))||{}}catch(e){return{}}},txt=function(q,re){return function(){var e=D.querySelector(q);return!!e&&re.test(e.textContent+(e.getAttribute('aria-label')||''))}},zero=function(k){return function(){return/^(0|false)$/.test(ls(k)||'')}};
   var MUTE={
+   'timeslip-may15':txt('#btn-sound',/🔇/),
    'parents-day-overcooked':txt('#btn-mute-title',/🔇/),
    'popbeat':function(){return !!W.__popbeatPlaying||!!W.__popbeatMuted},
    'pre-grade1':function(){return!!js('grade1_daily_worksheet_v3').muted},
@@ -325,7 +330,7 @@
    'fog-island':zero('fogisland.snd'),'gold-city':zero('goldcity.snd'),'town-meeting':zero('townhall.snd'),'rune-forest':zero('rune-snd'),'frost-city':zero('fc-snd'),
    'magic-island':txt('#bSnd',/켜기/),'village-solver':function(){return!!js('village-solver-v1').mute},'winter-safety':function(){return js('winter-safety-v1').snd===false}}[K]||function(){return false};
   /* menu.js를 쓰지 않는 게임의 일시정지 창: 보이면 음악도 멈춘다 */
-  var HOLD={'magic-island':'#pause','village-solver':'#menu'}[K],PREF='baeum-music',LOUD=/^(parents-day-overcooked|lucky-arbor-day-defense|fourcut-booth|lucky-eco-defense|popbeat|pre-grade1|photo-magazine|art4-2-7-dancheong|lumi-village|meokbit-studio|story-detective|opinion-park|fog-island|robot-errand|book-studio|memory-tower|chalk-school|letter-island|shadow-theater|heart-train|heart-train-legacy|rewind-school|story-relay|town-meeting)$/.test(K)?.19:.25;
+  var HOLD={'magic-island':'#pause','village-solver':'#menu'}[K],PREF='baeum-music',LOUD=/^(timeslip-may15|parents-day-overcooked|lucky-arbor-day-defense|fourcut-booth|lucky-eco-defense|popbeat|pre-grade1|photo-magazine|art4-2-7-dancheong|lumi-village|meokbit-studio|story-detective|opinion-park|fog-island|robot-errand|book-studio|memory-tower|chalk-school|letter-island|shadow-theater|heart-train|heart-train-legacy|rewind-school|story-relay|town-meeting)$/.test(K)?.19:.25;
   var ac=null,out=null,src=null,busy=false,touched=false,btn=null;
   var on=function(){return!!HOLD||ls(PREF)!=='0'};
   function want(){if(D.hidden||!on()||MUTE())return false;if(HOLD){var h=D.querySelector(HOLD);if(h&&h.getClientRects().length)return false}return true}

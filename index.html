@@ -331,6 +331,8 @@ const SITE={
      tags:['식목일 계기교육','전략 디펜스','사전 학습·퀴즈 16문항'],how:'식목일 핵심 공부 4쪽을 읽고 시작!<br>나무를 합쳐 진화하고 퀴즈로 이슬을 모아요',color:'#2e8b47',art:'luckyarbor'},
     {folder:'parents-day-overcooked',cat:'changche',label:'어버이날 계기교육',qr:'./parents-day-overcooked/qr.png',qrTarget:'https://ainoia.github.io/games/parents-day-overcooked/',title:'비밀 작전! 깜짝 어버이날 대소동',desc:'어른이 돌아오기 전에 설거지, 카네이션 접기, 빨래, 케이크까지 깜짝 파티를 완성해요! 별을 모아 전설 3D 홀로그램 감사 카드도 만들어요.',
      tags:['어버이날 계기교육','집안일 액션·스텔스','디지털 감사 카드'],how:'받는 분과 내 이름을 쓰고 시작!<br>발소리 경보가 울리면 소파로 달려가요',color:'#ff5a5f',art:'parentsover'},
+    {folder:'timeslip-may15',cat:'changche',label:'스승의날 계기교육',qr:'./timeslip-may15/qr.png',qrTarget:'https://ainoia.github.io/games/timeslip-may15/',title:'타임슬립! 사라진 5월 15일을 찾아라',desc:'1958년 강경여고와 1443년 조선 집현전으로 시간 여행을 떠나 11개의 추리 퍼즐을 풀어요! 스승의날을 되찾고 나만의 감사 카드도 만들어요.',
+     tags:['스승의날 계기교육','시공간 추리 어드벤처','감사 카드 만들기'],how:'[모험 시작하기]를 누르고 곳곳을 터치!<br>힌트를 적게 쓸수록 높은 탐정 등급을 받아요',color:'#c9475e',art:'timeslipmay15'},
     {folder:'pair-cards',cat:'multi',title:'마법사의 짝꿍 카드',desc:'카드를 두 장씩 뒤집어 문제와 답의 짝을 찾아요. 마법 주문 카드가 나오면 판이 뒤집혀요!',
      tags:['수학·영어·국어·사회·과학·한자','혼자·2~4명','반 전체 달리기'],how:'번호와 별명을 적고 시작!<br>달리기는 선생님이 열면 들어가요',color:'#54357a',art:'pair'},
     {folder:'snowball',cat:'multi',title:'눈싸움 대작전',desc:'귀여운 동물 친구가 되어 눈덩이를 던져요. 아웃되면 문제를 맞혀야 다시 나가요!',
@@ -379,6 +381,7 @@ if(SITE.counter&&/^https?:$/.test(location.protocol)&&/github\.io$/.test(locatio
 if(SITE.teacher){$('sign').textContent=`담임 ${SITE.teacher} 선생님`;$('made').textContent=`🎮 ${SITE.name}의 모든 게임은 ${SITE.teacher} 선생님이 우리 반을 위해 만들었어요.`}
 const d=new Date(),W='일월화수목금토';$('date').textContent=(SITE.cls?SITE.cls+' · ':'')+`${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일`;
 const ART={
+timeslipmay15:`<img src="./timeslip-may15/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 parentsover:`<img src="./parents-day-overcooked/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 luckyarbor:`<img src="./lucky-arbor-day-defense/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 luckyeco:`<img src="./lucky-eco-defense/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
