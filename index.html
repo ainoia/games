@@ -331,6 +331,8 @@ const SITE={
      tags:['4학년 여러 가지 기체','열기구 비행·실험','배달·정비·반 기록판'],how:'번호와 별명을 쓰고<br>탐험 시작!',color:'#d8503c',art:'gasb'},
     {folder:'climate-machine',sem:2,unit:4,cat:'sci',title:'출발! 2050 기후 타임머신',desc:'현재와 2050년을 순식간에 바꾸며 달리고 뛰어요! 탄소 유령을 잡고 씨앗을 심어 미래로 가는 길을 열어요.',
      tags:['4학년 기후변화','시간 바꾸기 점프 모험','친구 그림자와 달리기'],how:'번호와 별명을 쓰고<br>모험 시작!',color:'#0e8583',art:'climate'},
+    {folder:'lucky-arbor-day-defense',cat:'sci',label:'식목일 계기교육',qr:'./lucky-arbor-day-defense/qr.png',qrTarget:'https://ainoia.github.io/games/lucky-arbor-day-defense/',title:'운빨 식목일 디펜스',desc:'나무 정령을 소환하고 같은 나무 3그루를 모아 진화시켜요! 식목일 퀴즈로 이슬을 모아 신화 수호수와 함께 미세먼지·산불로부터 우리 숲을 지켜요.',
+     tags:['식목일 계기교육','전략 디펜스','사전 학습·퀴즈 16문항'],how:'식목일 핵심 공부 4쪽을 읽고 시작!<br>나무를 합쳐 진화하고 퀴즈로 이슬을 모아요',color:'#2e8b47',art:'luckyarbor'},
     {folder:'pair-cards',cat:'multi',title:'마법사의 짝꿍 카드',desc:'카드를 두 장씩 뒤집어 문제와 답의 짝을 찾아요. 마법 주문 카드가 나오면 판이 뒤집혀요!',
      tags:['수학·영어·국어·사회·과학·한자','혼자·2~4명','반 전체 달리기'],how:'번호와 별명을 적고 시작!<br>달리기는 선생님이 열면 들어가요',color:'#54357a',art:'pair'},
     {folder:'snowball',cat:'multi',title:'눈싸움 대작전',desc:'귀여운 동물 친구가 되어 눈덩이를 던져요. 아웃되면 문제를 맞혀야 다시 나가요!',
@@ -379,6 +381,7 @@ if(SITE.counter&&/^https?:$/.test(location.protocol)&&/github\.io$/.test(locatio
 if(SITE.teacher){$('sign').textContent=`담임 ${SITE.teacher} 선생님`;$('made').textContent=`🎮 ${SITE.name}의 모든 게임은 ${SITE.teacher} 선생님이 우리 반을 위해 만들었어요.`}
 const d=new Date(),W='일월화수목금토';$('date').textContent=(SITE.cls?SITE.cls+' · ':'')+`${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일`;
 const ART={
+luckyarbor:`<img src="./lucky-arbor-day-defense/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 luckyeco:`<img src="./lucky-eco-defense/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 fourcut:`<img src="./fourcut-booth/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 popbeat:`<img src="./popbeat/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
