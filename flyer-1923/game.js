@@ -145,9 +145,9 @@ function draw(t){
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const px=ox+x*S,py=oy+y*S;
   g.fillStyle=(x+y)%2?'#e3cb9b':'#dfc592';g.fillRect(px,py,S+1,S+1);if(ART.ground)tile(ART.ground,x,y,px,py);
   if(MAP[y][x]==='#'){const roof=y>0&&y<H-1&&x>0&&x<W-1;g.fillStyle=roof?'#55606b':'#8d7b66';g.fillRect(px,py,S+1,S+1);
-   g.strokeStyle=roof?'#3b434d':'#6c5c4a';g.lineWidth=2;for(let i=1;i<4;i++){g.beginPath();if(roof){g.moveTo(px+i*S/4,py);g.lineTo(px+i*S/4,py+S)}else{g.moveTo(px,py+i*S/4);g.lineTo(px+S,py+i*S/4)}g.stroke()}
-   if(ART.roof)tile(ART.roof,x,y,px,py);
-   if(free(x,y+1)){g.fillStyle='#a5825a';g.fillRect(px,py+S*.72,S+1,S*.28);if(ART.wall)g.drawImage(ART.wall,px,py+S*.5,S+1,S*.5)}}}
+   g.strokeStyle=ART.roof?'transparent':roof?'#3b434d':'#6c5c4a';g.lineWidth=2;for(let i=1;i<4;i++){g.beginPath();if(roof){g.moveTo(px+i*S/4,py);g.lineTo(px+i*S/4,py+S)}else{g.moveTo(px,py+i*S/4);g.lineTo(px+S,py+i*S/4)}g.stroke()}
+   if(ART.roof){tile(ART.roof,x,y,px,py);if(!roof){g.fillStyle='rgba(40,25,10,.35)';g.fillRect(px,py,S+1,S+1)}}
+   if(free(x,y+1)){if(ART.wall)g.drawImage(ART.wall,px,py+S*.5,S+1,S*.5);else{g.fillStyle='#a5825a';g.fillRect(px,py+S*.72,S+1,S*.28)}}}}
  /* 집 창문 */
  HOUSES.forEach((h,i)=>{const [dx,dy]=h.door,px=X(dx+(h.x-dx)),py=Y(h.y);
   const wi=ART[done[i]?'windowlit':'window'];if(wi)g.drawImage(wi,px-S*.45,py-S*.45,S*.9,S*.9);else{g.fillStyle=done[i]?'#ffe27a':'#f3e9cf';g.fillRect(px-S*.34,py-S*.34,S*.68,S*.68);g.strokeStyle='#5a3a22';g.lineWidth=3;g.strokeRect(px-S*.34,py-S*.34,S*.68,S*.68);
@@ -228,15 +228,15 @@ function jegiStep(dt){if(!J||!$('jc'))return;if(document.hidden)return;J.v+=420*
  $('kick').style.opacity=J.lock>0?.4:1;
  const c=$('jc').getContext('2d');
  if(ART.jegibg)c.drawImage(ART.jegibg,0,0,320,300);else{c.fillStyle='#cfe6ee';c.fillRect(0,0,320,300);c.fillStyle='#d8bd8a';c.fillRect(0,275,320,25)}
- c.fillStyle='rgba(255,207,74,.75)';c.fillRect(0,200,320,62);
+ c.fillStyle='rgba(255,207,74,.38)';c.fillRect(0,200,320,62);c.strokeStyle='#ffcf4a';c.lineWidth=4;c.strokeRect(2,200,316,62);
  const kimg=ART[J.kick>0?'kick2':'kick1'];
  if(kimg){const h=170,w=h*kimg.width/kimg.height;c.drawImage(kimg,130-w/2,290-h,w,h)}
  else{const k=J.kick>0;c.save();c.translate(110,285);c.rotate(k?-.12:0);person(c,0,0,150,'player');c.restore();c.strokeStyle='#4a3b2c';c.lineWidth=14;c.beginPath();c.moveTo(120,250);c.lineTo(k?175:135,k?238:282);c.stroke()}
  const x=180,y=J.y;if(ART.jegi){const h=58,w=h*ART.jegi.width/ART.jegi.height;c.drawImage(ART.jegi,x-w/2,y+12-h,w,h)}
  else{['#e2432a','#f0b23a','#3f8f4a','#2f6fc4'].forEach((col,i)=>{c.strokeStyle=col;c.lineWidth=5;c.beginPath();c.moveTo(x,y);c.lineTo(x-21+i*14,y-28);c.stroke()});el(c,x,y+4,14,8,'#b9902f')}}
 
-function finish(){good();open(`<h1>첫 골목 성공!</h1><canvas id="sc" width="480" height="180"></canvas><p>1923년 5월 1일, 소년들은 서울 거리에서 전단을 나눠 주었어요.<br>어린이를 사람답게 대해 달라는 약속이었지요.</p><div class="col"><button class="go" id="re">다시 해 보기</button></div>`);
- const c=$('sc').getContext('2d');if(ART.march){c.drawImage(ART.march,0,0,480,180)}else{c.fillStyle='#e3cb9b';c.fillRect(0,0,480,180);['player','child','child','child',...(pal?['friend']:[])].forEach((k,i)=>person(c,60+i*90,165,120,k))}
+function finish(){good();open(`<h1>첫 골목 성공!</h1><canvas id="sc" width="480" height="270"></canvas><p>1923년 5월 1일, 소년들은 서울 거리에서 전단을 나눠 주었어요.<br>어린이를 사람답게 대해 달라는 약속이었지요.</p><div class="col"><button class="go" id="re">다시 해 보기</button></div>`);
+ const c=$('sc').getContext('2d');if(ART.march){c.drawImage(ART.march,0,0,480,270)}else{c.fillStyle='#e3cb9b';c.fillRect(0,0,480,270);['player','child','child','child',...(pal?['friend']:[])].forEach((k,i)=>person(c,60+i*90,220,120,k))}
  $('re').onclick=()=>{reset();close()}}
 
 reset();
