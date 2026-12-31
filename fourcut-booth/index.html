@@ -8,7 +8,7 @@
     window.__baeumGameKey = 'fourcut-booth';
     window.__baeumFixedToolbar = true;
   </script>
-  <script src="../menu.js?v=fourcut-booth-20261231"></script>
+  <script src="../menu.js?v=fourcut-booth-20261231-r2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -208,15 +208,17 @@
 
     <!-- Left/Top: Live Canvas Preview Stage -->
     <section class="relative flex-1 min-h-0 stage-bg flex flex-col items-center justify-center px-2 pt-1.5 pb-1.5 sm:p-5 overflow-hidden">
-      <!-- Friendly Step Guide Pill -->
-      <div class="w-full max-w-xl flex items-center justify-between gap-1 sm:gap-2 mb-1.5 z-10">
-        <div id="statusBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border-2 border-pink-200 text-[11px] sm:text-xs font-bold text-zinc-800 shadow-sm leading-tight min-w-0 truncate">
+      <!-- Friendly Step Guide Pill & Quick Action Bar -->
+      <div class="w-full max-w-2xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2 mb-1.5 z-10">
+        <div id="statusBadge" class="inline-flex items-center justify-center sm:justify-start gap-1 px-2.5 py-0.5 sm:py-1 rounded-full bg-white border-2 border-pink-200 text-[11px] sm:text-xs font-bold text-zinc-800 shadow-sm leading-tight min-w-0">
           <span class="shrink-0">💡</span>
           <span id="statusText" class="truncate">① 사진 모양을 골라봐요!</span>
         </div>
-        <div class="flex items-center gap-1 shrink-0">
-          <button id="btnQuickName" type="button" title="제출할 번호와 이름 쓰기" class="px-2 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-200 text-[11px] sm:text-xs font-bold text-emerald-800 whitespace-nowrap shadow-sm transition max-w-[116px] truncate">👤 이름 쓰기</button>
-          <button id="btnToggleExpand" type="button" title="사진 크게 보기" class="lg:hidden px-2.5 py-1 rounded-xl bg-rose-500 hover:bg-rose-600 active:scale-95 text-white text-[11px] font-bold whitespace-nowrap shadow-sm transition">🔍 크게</button>
+        <div class="flex items-center justify-center sm:justify-end gap-1 shrink-0">
+          <button id="btnUndo" type="button" disabled title="되돌리기 (Ctrl+Z)" class="px-2 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-amber-50 border-2 border-amber-300 text-[11px] sm:text-xs font-bold text-amber-900 whitespace-nowrap shadow-sm transition">↩ 되돌리기</button>
+          <button id="btnRedo" type="button" disabled title="다시 실행 (Ctrl+Y)" class="px-1.5 py-1 rounded-xl bg-white hover:bg-amber-50 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white border-2 border-zinc-200 text-[11px] sm:text-xs font-bold text-zinc-700 whitespace-nowrap shadow-sm transition">↪</button>
+          <button id="btnQuickName" type="button" title="제출할 번호와 이름 쓰기" class="px-2 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-200 text-[11px] sm:text-xs font-bold text-emerald-800 whitespace-nowrap shadow-sm transition max-w-[92px] sm:max-w-[116px] truncate">👤 이름 쓰기</button>
+          <button id="btnToggleExpand" type="button" title="사진 크게 보기" class="lg:hidden px-2 py-1 rounded-xl bg-rose-500 hover:bg-rose-600 active:scale-95 text-white text-[11px] font-bold whitespace-nowrap shadow-sm transition">🔍 크게</button>
           <button id="btnDemoFill" type="button" title="예시 사진 채우기" class="px-2 py-1 rounded-xl bg-white hover:bg-pink-50 border-2 border-pink-200 text-[11px] sm:text-xs font-bold text-rose-600 whitespace-nowrap shadow-sm transition">예시사진</button>
           <button id="btnClearPhotos" type="button" title="사진 다 비우기" class="px-2 py-1 rounded-xl bg-white hover:bg-zinc-100 border-2 border-zinc-200 text-[11px] sm:text-xs font-bold text-zinc-600 whitespace-nowrap shadow-sm transition">비우기</button>
         </div>
@@ -224,7 +226,7 @@
 
       <!-- Canvas Container -->
       <div id="canvasStage" class="relative flex-1 w-full flex items-center justify-center min-h-0">
-        <canvas id="previewCanvas" class="rounded-md cursor-grab active:cursor-grabbing"></canvas>
+        <canvas id="previewCanvas" class="rounded-md"></canvas>
       </div>
 
       <!-- Swap Mode Banner -->
@@ -451,6 +453,10 @@
 
           <!-- Sticker Sub-panel -->
           <div id="subpanel-sticker" class="space-y-3">
+            <div class="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700">
+              <span>🔒</span>
+              <span>꾸미기 중에는 사진이 고정돼요! 스티커만 움직여요.</span>
+            </div>
             <div id="stickerControls" class="hidden p-3 rounded-3xl bg-rose-50 border-2 border-rose-200 space-y-2.5">
               <div class="flex items-center justify-between gap-1">
                 <span class="text-xs font-bold text-rose-700">✨ 고른 스티커 조절</span>
@@ -814,8 +820,28 @@
     <div id="bigStudentQr" class="qr-box bg-white p-5 rounded-3xl shadow-2xl max-w-[320px] w-full"></div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-5 py-3 rounded-full bg-zinc-900/95 text-white text-xs sm:text-sm font-bold shadow-xl pointer-events-none"></div>
+  <!-- Safe Confirmation Modal (prevents accidental overwrite of user photos) -->
+  <div id="confirmActionModal" class="hidden fixed inset-0 z-[58] bg-zinc-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-[28px] border-4 border-amber-200 shadow-2xl p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <span class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 text-xl flex items-center justify-center shrink-0">⚠️</span>
+        <div class="space-y-1">
+          <h3 id="confirmModalTitle" class="font-fun text-lg text-zinc-900">잠깐! 사진이 바뀌어요</h3>
+          <p id="confirmModalDesc" class="text-xs sm:text-sm text-zinc-600 leading-relaxed font-medium"></p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="btnConfirmCancel" type="button" class="py-2.5 px-3 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white text-xs sm:text-sm font-bold shadow-sm transition">내 사진 유지하기</button>
+        <button id="btnConfirmOk" type="button" class="py-2.5 px-3 rounded-2xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs sm:text-sm font-bold border-2 border-zinc-200 transition">바꿀래요</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification (with optional quick Undo button) -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] max-w-[92vw] px-4 py-2.5 rounded-full bg-zinc-900/95 text-white text-xs sm:text-sm font-bold shadow-xl flex items-center gap-2.5">
+    <span id="toastMsg" class="truncate"></span>
+    <button id="toastUndoBtn" type="button" class="hidden shrink-0 px-2.5 py-1 rounded-full bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-extrabold transition">↩ 되돌리기</button>
+  </div>
 
   <script>
     (() => {
@@ -985,7 +1011,7 @@
         photo: '② 사진을 손가락으로 옮겨봐요!',
         frame: '③ 예쁜 배경색과 틀을 골라봐요!',
         filter: '④ 사진 색감을 예쁘게 바꿔봐요!',
-        deco: '⑤ 스티커나 펜으로 꾸며봐요!',
+        deco: '⑤ 사진은 고정! 스티커만 옮겨봐요!',
         text: '⑥ 아래 제목과 날짜를 써봐요!',
       };
 
@@ -1003,6 +1029,7 @@
       function createEmptySlot() {
         return {
           img: null,
+          isDemo: false,
           zoom: 1,
           offsetX: 0,
           offsetY: 0,
@@ -1065,19 +1092,259 @@
       };
 
       // ============================================================
-      // 3. DOM REFERENCES
+      // 3. DOM REFERENCES & UNDO / REDO HISTORY
       // ============================================================
       const canvas = document.getElementById('previewCanvas');
       const statusText = document.getElementById('statusText');
       const toastEl = document.getElementById('toast');
+      const toastMsgEl = document.getElementById('toastMsg');
+      const toastUndoBtn = document.getElementById('toastUndoBtn');
+      const btnUndo = document.getElementById('btnUndo');
+      const btnRedo = document.getElementById('btnRedo');
 
       let toastTimer = null;
-      function showToast(msg) {
-        toastEl.textContent = msg;
+      function showToast(msg, opts = {}) {
+        toastMsgEl.textContent = msg;
+        const canQuickUndo = Boolean(opts.undoable && undoStack.length > 0);
+        toastUndoBtn.classList.toggle('hidden', !canQuickUndo);
         toastEl.classList.remove('hidden');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2400);
+        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), canQuickUndo ? 4500 : 2400);
       }
+
+      const MAX_HISTORY = 40;
+      const undoStack = [];
+      const redoStack = [];
+      let demoLoadToken = 0;
+
+      function hasRealPhotos() {
+        return state.slots.some(s => s && s.img && !s.isDemo);
+      }
+
+      function captureSnapshot() {
+        return {
+          layoutId: state.layoutId,
+          doubleStrip: state.doubleStrip,
+          showCutLine: state.showCutLine,
+          cornerRadius: state.cornerRadius,
+          gap: state.gap,
+          slots: state.slots.map(s => ({ ...s })),
+          selectedSlot: state.selectedSlot,
+          frameMode: state.frameMode,
+          frameColor: state.frameColor,
+          frameGradient: state.frameGradient,
+          themeFrame: state.themeFrame,
+          customFrameImg: state.customFrameImg,
+          filterScope: state.filterScope,
+          globalFilter: state.globalFilter,
+          globalBright: state.globalBright,
+          globalContrast: state.globalContrast,
+          globalSaturate: state.globalSaturate,
+          stickers: state.stickers.map(st => ({ ...st })),
+          selectedStickerId: state.selectedStickerId,
+          strokes: state.strokes.map(st => ({
+            ...st,
+            points: st.points.map(p => ({ x: p.x, y: p.y })),
+          })),
+          caption: state.caption,
+          showDate: state.showDate,
+          dateText: state.dateText,
+          fontId: state.fontId,
+          textColor: state.textColor,
+        };
+      }
+
+      function updateUndoButtons() {
+        btnUndo.disabled = undoStack.length === 0;
+        btnRedo.disabled = redoStack.length === 0;
+        if (undoStack.length > 0) {
+          btnUndo.title = `되돌리기: ${undoStack[undoStack.length - 1].label} (Ctrl+Z)`;
+        } else {
+          btnUndo.title = '되돌릴 내용이 없어요';
+        }
+        if (redoStack.length > 0) {
+          btnRedo.title = `다시 실행: ${redoStack[redoStack.length - 1].label} (Ctrl+Y)`;
+        } else {
+          btnRedo.title = '다시 실행할 내용이 없어요';
+        }
+      }
+
+      function commitUndoSnapshot(snap, label = '작업') {
+        if (!snap) return;
+        undoStack.push({ snap, label });
+        if (undoStack.length > MAX_HISTORY) undoStack.shift();
+        redoStack.length = 0;
+        updateUndoButtons();
+      }
+
+      function pushUndo(label = '작업') {
+        commitUndoSnapshot(captureSnapshot(), label);
+      }
+
+      function restoreSnapshot(snap) {
+        demoLoadToken++;
+        state.layoutId = snap.layoutId;
+        state.doubleStrip = snap.doubleStrip;
+        state.showCutLine = snap.showCutLine;
+        state.cornerRadius = snap.cornerRadius;
+        state.gap = snap.gap;
+        state.slots = snap.slots.map(s => ({ ...s }));
+        state.selectedSlot = Math.min(snap.selectedSlot, Math.max(0, getSlotCount() - 1));
+        state.swapSourceSlot = null;
+        document.getElementById('swapBanner').classList.add('hidden');
+
+        state.frameMode = snap.frameMode;
+        state.frameColor = snap.frameColor;
+        state.frameGradient = snap.frameGradient;
+        state.themeFrame = snap.themeFrame;
+        state.customFrameImg = snap.customFrameImg;
+
+        state.filterScope = snap.filterScope;
+        state.globalFilter = snap.globalFilter;
+        state.globalBright = snap.globalBright;
+        state.globalContrast = snap.globalContrast;
+        state.globalSaturate = snap.globalSaturate;
+
+        state.stickers = snap.stickers.map(st => ({ ...st }));
+        state.selectedStickerId = snap.selectedStickerId;
+        state.strokes = snap.strokes.map(st => ({
+          ...st,
+          points: st.points.map(p => ({ x: p.x, y: p.y })),
+        }));
+
+        state.caption = snap.caption;
+        state.showDate = snap.showDate;
+        state.dateText = snap.dateText;
+        state.fontId = snap.fontId;
+        state.textColor = snap.textColor;
+
+        // Sync all UI panels cleanly
+        renderLayoutGrid();
+        syncLayoutControls();
+        document.getElementById('toggleCutLine').checked = state.showCutLine;
+        document.getElementById('sliderGap').value = state.gap;
+        document.getElementById('valGap').textContent = `${state.gap}px`;
+        renderSlotSelector();
+        syncPhotoControls();
+        renderFrameControls();
+        document.getElementById('customColorPicker').value = state.frameColor;
+        document.getElementById('btnRemoveCustomFrame').classList.toggle('hidden', !state.customFrameImg);
+        syncFilterControls();
+        syncStickerControls();
+        document.getElementById('inputCaption').value = state.caption;
+        document.getElementById('toggleDate').checked = state.showDate;
+        document.getElementById('inputDateText').value = state.dateText;
+        renderFontGrid();
+        renderCanvas();
+      }
+
+      function performUndo() {
+        if (!undoStack.length) {
+          showToast('더 이상 되돌릴 내용이 없어요!');
+          return;
+        }
+        const entry = undoStack.pop();
+        redoStack.push({ snap: captureSnapshot(), label: entry.label });
+        restoreSnapshot(entry.snap);
+        updateUndoButtons();
+        if (typeof playTap === 'function') playTap();
+        showToast(`↩ '${entry.label}' 전으로 되돌렸어요!`);
+      }
+
+      function performRedo() {
+        if (!redoStack.length) return;
+        const entry = redoStack.pop();
+        undoStack.push({ snap: captureSnapshot(), label: entry.label });
+        restoreSnapshot(entry.snap);
+        updateUndoButtons();
+        if (typeof playTap === 'function') playTap();
+        showToast(`↪ '${entry.label}' 다시 적용했어요!`);
+      }
+
+      function bindGestureUndo(el, label) {
+        if (!el) return;
+        let preSnap = null;
+        let dirty = false;
+        const begin = () => {
+          if (!preSnap) {
+            preSnap = captureSnapshot();
+            dirty = false;
+          }
+        };
+        el.addEventListener('pointerdown', begin);
+        el.addEventListener('focus', begin);
+        el.addEventListener('input', () => {
+          if (!preSnap) preSnap = captureSnapshot();
+          dirty = true;
+        });
+        const finish = () => {
+          if (preSnap && dirty) {
+            commitUndoSnapshot(preSnap, label);
+          }
+          preSnap = null;
+          dirty = false;
+        };
+        el.addEventListener('change', finish);
+        el.addEventListener('blur', finish);
+      }
+
+      btnUndo.addEventListener('click', performUndo);
+      btnRedo.addEventListener('click', performRedo);
+      toastUndoBtn.addEventListener('click', () => {
+        toastEl.classList.add('hidden');
+        performUndo();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+          const k = e.key.toLowerCase();
+          if (k === 'z' && !e.shiftKey) {
+            if (undoStack.length > 0) {
+              e.preventDefault();
+              performUndo();
+            }
+          } else if (k === 'y' || (k === 'z' && e.shiftKey)) {
+            if (redoStack.length > 0) {
+              e.preventDefault();
+              performRedo();
+            }
+          }
+        }
+      });
+
+      // Safe confirmation modal for overwriting/clearing real user photos
+      const confirmModal = document.getElementById('confirmActionModal');
+      const confirmModalTitle = document.getElementById('confirmModalTitle');
+      const confirmModalDesc = document.getElementById('confirmModalDesc');
+      const btnConfirmCancel = document.getElementById('btnConfirmCancel');
+      const btnConfirmOk = document.getElementById('btnConfirmOk');
+      let pendingConfirmAction = null;
+
+      function openConfirmModal({ title, desc, okText = '바꿀래요', cancelText = '내 사진 유지하기', onConfirm }) {
+        confirmModalTitle.textContent = title;
+        confirmModalDesc.textContent = desc;
+        btnConfirmOk.textContent = okText;
+        btnConfirmCancel.textContent = cancelText;
+        pendingConfirmAction = onConfirm;
+        confirmModal.classList.remove('hidden');
+      }
+
+      function closeConfirmModal() {
+        pendingConfirmAction = null;
+        confirmModal.classList.add('hidden');
+      }
+
+      btnConfirmCancel.addEventListener('click', closeConfirmModal);
+      confirmModal.addEventListener('click', (e) => {
+        if (e.target === confirmModal) closeConfirmModal();
+      });
+      btnConfirmOk.addEventListener('click', () => {
+        const fn = pendingConfirmAction;
+        closeConfirmModal();
+        if (fn) fn();
+      });
 
       function getLayout() {
         return LAYOUTS.find(l => l.id === state.layoutId) || LAYOUTS[0];
@@ -1174,15 +1441,18 @@
       }
 
       function loadDemoPhotos() {
+        const token = ++demoLoadToken;
         const count = getSlotCount();
         let loaded = 0;
         for (let i = 0; i < count; i++) {
           const img = createDemoPhoto(i);
           img.onload = () => {
-            state.slots[i] = { ...createEmptySlot(), img };
+            if (token !== demoLoadToken) return;
+            state.slots[i] = { ...createEmptySlot(), img, isDemo: true };
             loaded++;
             if (loaded === count) {
               renderSlotSelector();
+              syncPhotoControls();
               renderCanvas();
             }
           };
@@ -2108,7 +2378,7 @@
       function hitTestSticker(pt) {
         for (let i = state.stickers.length - 1; i >= 0; i--) {
           const st = state.stickers[i];
-          const r = 62 * (st.scale || 1);
+          const r = Math.max(66, 66 * (st.scale || 1));
           if (Math.hypot(pt.x - st.x, pt.y - st.y) <= r) return st;
         }
         return null;
@@ -2127,17 +2397,21 @@
         canvas.setPointerCapture(e.pointerId);
         const pt = getCanvasPoint(e);
 
+        // 1) 마법 펜 그리기 모드 (사진 완전 고정)
         if (state.activeTab === 'deco' && state.decoMode === 'draw') {
+          const preSnap = captureSnapshot();
           const newStroke = { color: state.penColor, size: state.penSize, style: state.penStyle, stampChar: state.stampChar, points: [pt] };
           state.strokes.push(newStroke);
-          pointerState = { type: 'draw', stroke: newStroke };
+          pointerState = { type: 'draw', stroke: newStroke, preSnap };
           renderCanvas();
           return;
         }
 
+        // 2) 사진 자리 바꾸기 모드
         if (state.swapSourceSlot !== null) {
           const targetIdx = hitTestSlot(pt);
           if (targetIdx !== -1 && targetIdx !== state.swapSourceSlot) {
+            pushUndo('사진 자리 바꾸기');
             const tmp = state.slots[state.swapSourceSlot];
             state.slots[state.swapSourceSlot] = state.slots[targetIdx];
             state.slots[targetIdx] = tmp;
@@ -2151,34 +2425,73 @@
           return;
         }
 
+        // 3) ②사진 탭에서만 사진 위치 이동(팬) 허용
+        if (state.activeTab === 'photo') {
+          if (state.selectedStickerId !== null) {
+            state.selectedStickerId = null;
+            syncStickerControls();
+          }
+          const slotIdx = hitTestSlot(pt);
+          if (slotIdx !== -1) {
+            state.selectedSlot = slotIdx;
+            const slot = state.slots[slotIdx];
+            renderSlotSelector();
+            syncPhotoControls();
+            if (slot && slot.img) {
+              pointerState = {
+                type: 'pan',
+                slot,
+                startPt: pt,
+                origX: slot.offsetX || 0,
+                origY: slot.offsetY || 0,
+                moved: false,
+                preSnap: captureSnapshot(),
+              };
+            } else {
+              document.getElementById('singleFileInput').click();
+            }
+            renderCanvas();
+          }
+          return;
+        }
+
+        // 4) ⑤꾸미기(스티커) 탭: 오직 스티커만 선택/이동, 사진은 완전 고정!
         const hitSt = hitTestSticker(pt);
         if (hitSt) {
           state.selectedStickerId = hitSt.id;
-          pointerState = { type: 'sticker', sticker: hitSt, startPt: pt, origX: hitSt.x, origY: hitSt.y };
+          pointerState = {
+            type: 'sticker',
+            sticker: hitSt,
+            startPt: pt,
+            origX: hitSt.x,
+            origY: hitSt.y,
+            moved: false,
+            preSnap: captureSnapshot(),
+          };
           syncStickerControls();
           renderCanvas();
           return;
         } else if (state.selectedStickerId !== null) {
           state.selectedStickerId = null;
           syncStickerControls();
+          renderCanvas();
         }
 
+        if (state.activeTab === 'deco') {
+          // 꾸미기 중 빈 사진 영역을 잘못 눌러도 사진이 절대 움직이거나 열리지 않음
+          return;
+        }
+
+        // 5) 그 외 탭(①모양, ③틀, ④색감, ⑥글씨): 사진 이동은 고정, 필요한 슬롯 선택만 지원
         const slotIdx = hitTestSlot(pt);
         if (slotIdx !== -1) {
           state.selectedSlot = slotIdx;
           const slot = state.slots[slotIdx];
           renderSlotSelector();
           syncPhotoControls();
-          if (slot && slot.img) {
-            pointerState = {
-              type: 'pan',
-              slot,
-              startPt: pt,
-              origX: slot.offsetX || 0,
-              origY: slot.offsetY || 0,
-              moved: false,
-            };
-          } else {
+          if (state.activeTab === 'filter' && state.filterScope === 'single') {
+            syncFilterControls();
+          } else if (state.activeTab === 'layout' && (!slot || !slot.img || slot.isDemo)) {
             document.getElementById('singleFileInput').click();
           }
           renderCanvas();
@@ -2186,14 +2499,27 @@
       });
 
       canvas.addEventListener('pointermove', (e) => {
-        if (!pointerState) return;
         const pt = getCanvasPoint(e);
+        if (!pointerState) {
+          if (state.activeTab === 'deco' && state.decoMode === 'draw') {
+            canvas.style.cursor = 'crosshair';
+          } else if (state.activeTab === 'photo') {
+            canvas.style.cursor = 'grab';
+          } else {
+            canvas.style.cursor = hitTestSticker(pt) ? 'grab' : 'default';
+          }
+          return;
+        }
         if (pointerState.type === 'draw') {
           pointerState.stroke.points.push(pt);
           renderCanvas();
         } else if (pointerState.type === 'sticker') {
-          pointerState.sticker.x = pointerState.origX + (pt.x - pointerState.startPt.x);
-          pointerState.sticker.y = pointerState.origY + (pt.y - pointerState.startPt.y);
+          const dx = pt.x - pointerState.startPt.x;
+          const dy = pt.y - pointerState.startPt.y;
+          if (Math.hypot(dx, dy) > 2) pointerState.moved = true;
+          pointerState.sticker.x = pointerState.origX + dx;
+          pointerState.sticker.y = pointerState.origY + dy;
+          canvas.style.cursor = 'grabbing';
           renderCanvas();
         } else if (pointerState.type === 'pan') {
           const dx = pt.x - pointerState.startPt.x;
@@ -2201,12 +2527,28 @@
           if (Math.hypot(dx, dy) > 4) pointerState.moved = true;
           pointerState.slot.offsetX = pointerState.origX + dx;
           pointerState.slot.offsetY = pointerState.origY + dy;
+          canvas.style.cursor = 'grabbing';
           renderCanvas();
         }
       });
 
-      canvas.addEventListener('pointerup', () => { pointerState = null; });
-      canvas.addEventListener('pointercancel', () => { pointerState = null; });
+      function finishPointerInteraction() {
+        if (!pointerState) return;
+        if (pointerState.type === 'draw') {
+          commitUndoSnapshot(pointerState.preSnap, '펜 그리기');
+        } else if (pointerState.type === 'sticker' && pointerState.moved) {
+          commitUndoSnapshot(pointerState.preSnap, '스티커 옮기기');
+        } else if (pointerState.type === 'pan' && pointerState.moved) {
+          commitUndoSnapshot(pointerState.preSnap, '사진 위치 옮기기');
+        }
+        pointerState = null;
+        if (state.activeTab === 'deco' && state.decoMode === 'draw') canvas.style.cursor = 'crosshair';
+        else if (state.activeTab === 'photo') canvas.style.cursor = 'grab';
+        else canvas.style.cursor = 'default';
+      }
+
+      canvas.addEventListener('pointerup', finishPointerInteraction);
+      canvas.addEventListener('pointercancel', finishPointerInteraction);
 
       // ============================================================
       // 7. UI RENDERING & BINDINGS
@@ -2228,9 +2570,12 @@
 
         if (tabId === 'deco' && state.decoMode === 'draw') {
           canvas.style.cursor = 'crosshair';
-          statusText.textContent = '🖍️ 사진 위를 손가락으로 슥슥 그려봐요!';
-        } else {
+          statusText.textContent = '🖍️ 사진은 고정! 손가락으로 슥슥 그려봐요!';
+        } else if (tabId === 'photo') {
           canvas.style.cursor = 'grab';
+          statusText.textContent = TAB_HINTS.photo;
+        } else {
+          canvas.style.cursor = 'default';
           statusText.textContent = TAB_HINTS[tabId] || TAB_HINTS.layout;
         }
         renderCanvas();
@@ -2306,6 +2651,8 @@
             </div>
           `;
           btn.addEventListener('click', () => {
+            if (state.layoutId === l.id) return;
+            pushUndo('사진 모양 바꾸기');
             state.layoutId = l.id;
             if (!l.supportsDouble) state.doubleStrip = false;
             if (state.selectedSlot >= getSlotCount()) state.selectedSlot = 0;
@@ -2330,20 +2677,26 @@
       }
 
       document.getElementById('toggleDoubleStrip').addEventListener('change', (e) => {
+        pushUndo('2장 나란히 설정');
         state.doubleStrip = e.target.checked;
         syncLayoutControls();
         renderCanvas();
       });
       document.getElementById('toggleCutLine').addEventListener('change', (e) => {
+        pushUndo('가위 점선 설정');
         state.showCutLine = e.target.checked;
         renderCanvas();
       });
-      document.getElementById('sliderRadius').addEventListener('input', (e) => {
+      const sliderRadiusEl = document.getElementById('sliderRadius');
+      bindGestureUndo(sliderRadiusEl, '모서리 둥글기');
+      sliderRadiusEl.addEventListener('input', (e) => {
         state.cornerRadius = Number(e.target.value);
         document.getElementById('valRadius').textContent = `${state.cornerRadius}px`;
         renderCanvas();
       });
-      document.getElementById('sliderGap').addEventListener('input', (e) => {
+      const sliderGapEl = document.getElementById('sliderGap');
+      bindGestureUndo(sliderGapEl, '사진 사이 간격');
+      sliderGapEl.addEventListener('input', (e) => {
         state.gap = Number(e.target.value);
         document.getElementById('valGap').textContent = `${state.gap}px`;
         renderCanvas();
@@ -2385,28 +2738,33 @@
         document.getElementById('selectedCutLabel').textContent = `${state.selectedSlot + 1}번 사진`;
       }
 
-      document.getElementById('sliderZoom').addEventListener('input', (e) => {
+      const sliderZoomEl = document.getElementById('sliderZoom');
+      bindGestureUndo(sliderZoomEl, '사진 크기 조절');
+      sliderZoomEl.addEventListener('input', (e) => {
         const val = Number(e.target.value);
         state.slots[state.selectedSlot].zoom = val / 100;
         document.getElementById('valZoom').textContent = `${val}%`;
         renderCanvas();
       });
       document.getElementById('btnFlipSlot').addEventListener('click', () => {
+        pushUndo('사진 거울 뒤집기');
         const s = state.slots[state.selectedSlot];
         s.flipH = !s.flipH;
         renderCanvas();
       });
       document.getElementById('btnRotateSlot').addEventListener('click', () => {
+        pushUndo('사진 돌리기');
         const s = state.slots[state.selectedSlot];
         s.rotation = ((s.rotation || 0) + 90) % 360;
         renderCanvas();
       });
       document.getElementById('btnResetSlot').addEventListener('click', () => {
+        pushUndo('사진 원래대로');
         const s = state.slots[state.selectedSlot];
         s.zoom = 1; s.offsetX = 0; s.offsetY = 0; s.flipH = false; s.rotation = 0;
         syncPhotoControls();
         renderCanvas();
-        showToast(`${state.selectedSlot + 1}번 사진을 원래대로 돌렸어요!`);
+        showToast(`${state.selectedSlot + 1}번 사진을 원래대로 돌렸어요!`, { undoable: true });
       });
       document.getElementById('btnReplaceSlot').addEventListener('click', () => {
         document.getElementById('singleFileInput').click();
@@ -2439,6 +2797,8 @@
           }`;
           btn.innerHTML = `<div class="text-xs font-bold">${tf.name}</div><div class="text-[10px] text-zinc-500 mt-0.5">${tf.desc}</div>`;
           btn.addEventListener('click', () => {
+            if (state.themeFrame === tf.id) return;
+            pushUndo('무늬 틀 바꾸기');
             state.themeFrame = tf.id;
             renderFrameControls();
             renderCanvas();
@@ -2455,6 +2815,7 @@
           btn.style.backgroundColor = col;
           btn.className = `h-10 rounded-2xl border-2 transition ${active ? 'ring-2 ring-rose-500 ring-offset-2 border-rose-500 scale-105' : 'border-zinc-300'}`;
           btn.addEventListener('click', () => {
+            pushUndo('배경 색 바꾸기');
             state.frameMode = 'solid';
             state.frameColor = col;
             if (state.themeFrame === 'film') state.themeFrame = 'none';
@@ -2477,6 +2838,7 @@
           }`;
           btn.innerHTML = `<span class="px-1.5 rounded-full bg-white/80 text-zinc-800">${g.name}</span>`;
           btn.addEventListener('click', () => {
+            pushUndo('파스텔 배경 바꾸기');
             state.frameMode = 'gradient';
             state.frameGradient = g;
             if (state.themeFrame === 'film') state.themeFrame = 'none';
@@ -2487,7 +2849,9 @@
         });
       }
 
-      document.getElementById('customColorPicker').addEventListener('input', (e) => {
+      const customColorPickerEl = document.getElementById('customColorPicker');
+      bindGestureUndo(customColorPickerEl, '배경 색 바꾸기');
+      customColorPickerEl.addEventListener('input', (e) => {
         state.frameMode = 'solid';
         state.frameColor = e.target.value;
         if (state.themeFrame === 'film') state.themeFrame = 'none';
@@ -2506,6 +2870,7 @@
         reader.onload = () => {
           const img = new Image();
           img.onload = () => {
+            pushUndo('내 틀 이미지 씌우기');
             state.customFrameImg = img;
             document.getElementById('btnRemoveCustomFrame').classList.remove('hidden');
             renderCanvas();
@@ -2518,10 +2883,12 @@
       });
 
       document.getElementById('btnRemoveCustomFrame').addEventListener('click', () => {
+        if (!state.customFrameImg) return;
+        pushUndo('틀 이미지 지우기');
         state.customFrameImg = null;
         document.getElementById('btnRemoveCustomFrame').classList.add('hidden');
         renderCanvas();
-        showToast('틀 이미지를 지웠어요!');
+        showToast('틀 이미지를 지웠어요!', { undoable: true });
       });
 
       // --- Filter Tab ---
@@ -2553,6 +2920,7 @@
           }`;
           btn.textContent = f.name;
           btn.addEventListener('click', () => {
+            pushUndo('색감 필터 바꾸기');
             if (state.filterScope === 'all') state.globalFilter = f.id;
             else state.slots[state.selectedSlot].filter = f.id;
             syncFilterControls();
@@ -2575,7 +2943,9 @@
 
       ['Bright', 'Contrast', 'Saturate'].forEach(key => {
         const propMap = { Bright: ['globalBright', 'brightness'], Contrast: ['globalContrast', 'contrast'], Saturate: ['globalSaturate', 'saturate'] };
-        document.getElementById(`slider${key}`).addEventListener('input', (e) => {
+        const el = document.getElementById(`slider${key}`);
+        bindGestureUndo(el, '색감 조절');
+        el.addEventListener('input', (e) => {
           const v = Number(e.target.value);
           document.getElementById(`val${key}`).textContent = `${v}%`;
           const [gKey, sKey] = propMap[key];
@@ -2586,6 +2956,7 @@
       });
 
       document.getElementById('btnResetFilter').addEventListener('click', () => {
+        pushUndo('색감 초기화');
         if (state.filterScope === 'all') {
           state.globalFilter = 'none'; state.globalBright = 100; state.globalContrast = 100; state.globalSaturate = 100;
         } else {
@@ -2605,8 +2976,8 @@
         document.getElementById('subpanel-sticker').classList.toggle('hidden', !isSticker);
         document.getElementById('subpanel-draw').classList.toggle('hidden', isSticker);
         if (state.activeTab === 'deco') {
-          canvas.style.cursor = isSticker ? 'grab' : 'crosshair';
-          statusText.textContent = isSticker ? '⑤ 스티커를 누르면 사진에 뿅! 손가락으로 옮겨봐요!' : '🖍️ 사진 위를 손가락으로 슥슥 그려봐요!';
+          canvas.style.cursor = isSticker ? 'default' : 'crosshair';
+          statusText.textContent = isSticker ? '⑤ 사진은 고정! 스티커만 옮겨봐요!' : '🖍️ 사진은 고정! 손가락으로 슥슥 그려봐요!';
         }
       }
 
@@ -2614,6 +2985,7 @@
       document.getElementById('btnSubDraw').addEventListener('click', () => setDecoMode('draw'));
 
       function addSticker(payload) {
+        pushUndo('스티커 붙이기');
         const layout = getLayout();
         const id = Date.now() + Math.random();
         const st = {
@@ -2804,14 +3176,18 @@
         });
       }
 
-      document.getElementById('sliderStickerSize').addEventListener('input', (e) => {
+      const sliderStickerSizeEl = document.getElementById('sliderStickerSize');
+      bindGestureUndo(sliderStickerSizeEl, '스티커 크기 조절');
+      sliderStickerSizeEl.addEventListener('input', (e) => {
         const st = state.stickers.find(s => s.id === state.selectedStickerId);
         if (!st) return;
         st.scale = Number(e.target.value) / 100;
         document.getElementById('valStickerSize').textContent = `${e.target.value}%`;
         renderCanvas();
       });
-      document.getElementById('sliderStickerRot').addEventListener('input', (e) => {
+      const sliderStickerRotEl = document.getElementById('sliderStickerRot');
+      bindGestureUndo(sliderStickerRotEl, '스티커 돌리기');
+      sliderStickerRotEl.addEventListener('input', (e) => {
         const st = state.stickers.find(s => s.id === state.selectedStickerId);
         if (!st) return;
         st.rotation = Number(e.target.value);
@@ -2840,6 +3216,7 @@
       document.getElementById('btnFlipSticker').addEventListener('click', () => {
         const st = state.stickers.find(s => s.id === state.selectedStickerId);
         if (!st) return;
+        pushUndo('스티커 뒤집기');
         st.flipH = !st.flipH;
         renderCanvas();
       });
@@ -2863,6 +3240,7 @@
       document.getElementById('btnDupSticker').addEventListener('click', () => {
         const st = state.stickers.find(s => s.id === state.selectedStickerId);
         if (!st) return;
+        pushUndo('스티커 하나 더');
         const copy = { ...st, id: Date.now() + Math.random(), x: st.x + 36, y: st.y + 36 };
         state.stickers.push(copy);
         state.selectedStickerId = copy.id;
@@ -2870,17 +3248,21 @@
         renderCanvas();
       });
       document.getElementById('btnDelSticker').addEventListener('click', () => {
+        if (state.selectedStickerId === null) return;
+        pushUndo('스티커 지우기');
         state.stickers = state.stickers.filter(s => s.id !== state.selectedStickerId);
         state.selectedStickerId = null;
         syncStickerControls();
         renderCanvas();
       });
       document.getElementById('btnClearStickers').addEventListener('click', () => {
+        if (!state.stickers.length) { showToast('지울 스티커가 없어요!'); return; }
+        pushUndo('스티커 모두 지우기');
         state.stickers = [];
         state.selectedStickerId = null;
         syncStickerControls();
         renderCanvas();
-        showToast('스티커를 다 지웠어요!');
+        showToast('스티커를 다 지웠어요!', { undoable: true });
       });
 
       document.getElementById('sliderPenSize').addEventListener('input', (e) => {
@@ -2888,26 +3270,35 @@
         document.getElementById('valPenSize').textContent = `${state.penSize}px`;
       });
       document.getElementById('btnUndoDraw').addEventListener('click', () => {
+        if (!state.strokes.length) { showToast('지울 그림이 없어요!'); return; }
+        pushUndo('그림 한 획 지우기');
         state.strokes.pop();
         renderCanvas();
       });
       document.getElementById('btnClearDraw').addEventListener('click', () => {
+        if (!state.strokes.length) { showToast('지울 그림이 없어요!'); return; }
+        pushUndo('그림 모두 지우기');
         state.strokes = [];
         renderCanvas();
-        showToast('그림을 다 지웠어요!');
+        showToast('그림을 다 지웠어요!', { undoable: true });
       });
 
       // --- Text Tab ---
       document.getElementById('inputDateText').value = state.dateText;
-      document.getElementById('inputCaption').addEventListener('input', (e) => {
+      const inputCaptionEl = document.getElementById('inputCaption');
+      bindGestureUndo(inputCaptionEl, '제목 쓰기');
+      inputCaptionEl.addEventListener('input', (e) => {
         state.caption = e.target.value;
         renderCanvas();
       });
       document.getElementById('toggleDate').addEventListener('change', (e) => {
+        pushUndo('날짜 표시 설정');
         state.showDate = e.target.checked;
         renderCanvas();
       });
-      document.getElementById('inputDateText').addEventListener('input', (e) => {
+      const inputDateTextEl = document.getElementById('inputDateText');
+      bindGestureUndo(inputDateTextEl, '날짜 쓰기');
+      inputDateTextEl.addEventListener('input', (e) => {
         state.dateText = e.target.value;
         renderCanvas();
       });
@@ -2925,6 +3316,8 @@
           }`;
           btn.textContent = f.name;
           btn.addEventListener('click', () => {
+            if (state.fontId === f.id) return;
+            pushUndo('글씨체 바꾸기');
             state.fontId = f.id;
             renderFontGrid();
             renderCanvas();
@@ -2935,11 +3328,14 @@
 
       document.querySelectorAll('.tcolor-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          pushUndo('글씨 색 바꾸기');
           state.textColor = btn.dataset.tcolor;
           renderCanvas();
         });
       });
-      document.getElementById('customTextColor').addEventListener('input', (e) => {
+      const customTextColorEl = document.getElementById('customTextColor');
+      bindGestureUndo(customTextColorEl, '글씨 색 바꾸기');
+      customTextColorEl.addEventListener('input', (e) => {
         state.textColor = e.target.value;
         renderCanvas();
       });
@@ -2968,19 +3364,24 @@
       document.getElementById('batchFileInput').addEventListener('change', async (e) => {
         const files = Array.from(e.target.files || []);
         if (!files.length) return;
+        const preSnap = captureSnapshot();
+        demoLoadToken++;
         const count = getSlotCount();
         let placed = 0;
         for (let i = 0; i < Math.min(files.length, count); i++) {
           try {
             const img = await readImageFile(files[i]);
-            state.slots[i] = { ...createEmptySlot(), img };
+            state.slots[i] = { ...createEmptySlot(), img, isDemo: false };
             placed++;
           } catch (_) {}
         }
-        renderSlotSelector();
-        syncPhotoControls();
-        renderCanvas();
-        showToast(`사진 ${placed}장을 쏙 넣었어요!`);
+        if (placed > 0) {
+          commitUndoSnapshot(preSnap, '사진 넣기');
+          renderSlotSelector();
+          syncPhotoControls();
+          renderCanvas();
+          showToast(`사진 ${placed}장을 쏙 넣었어요!`);
+        }
         e.target.value = '';
       });
 
@@ -2988,8 +3389,11 @@
         const file = e.target.files[0];
         if (!file) return;
         try {
+          const preSnap = captureSnapshot();
           const img = await readImageFile(file);
-          state.slots[state.selectedSlot] = { ...createEmptySlot(), img };
+          demoLoadToken++;
+          state.slots[state.selectedSlot] = { ...createEmptySlot(), img, isDemo: false };
+          commitUndoSnapshot(preSnap, '사진 바꾸기');
           renderSlotSelector();
           syncPhotoControls();
           renderCanvas();
@@ -3002,30 +3406,69 @@
         const file = e.target.files[0];
         if (!file) return;
         try {
+          const preSnap = captureSnapshot();
           const img = await readImageFile(file);
+          demoLoadToken++;
           const count = getSlotCount();
           const targetIdx = state.camCapturedCount % count;
-          state.slots[targetIdx] = { ...createEmptySlot(), img };
+          state.slots[targetIdx] = { ...createEmptySlot(), img, isDemo: false };
+          commitUndoSnapshot(preSnap, '사진 찍기');
           state.camCapturedCount++;
           closeCameraModal();
           renderSlotSelector();
+          syncPhotoControls();
           renderCanvas();
           showToast(`${targetIdx + 1}번 칸에 찍은 사진을 넣었어요!`);
         } catch (_) {}
         e.target.value = '';
       });
 
-      document.getElementById('btnDemoFill').addEventListener('click', () => {
+      function applyDemoPhotosWithUndo() {
+        pushUndo('예시 사진 채우기');
         loadDemoPhotos();
-        showToast('예시 사진을 채웠어요!');
+        showToast('예시 사진을 채웠어요!', { undoable: true });
+      }
+
+      document.getElementById('btnDemoFill').addEventListener('click', () => {
+        if (hasRealPhotos()) {
+          openConfirmModal({
+            title: '예시 사진으로 바꿀까요?',
+            desc: '지금 불러온 내 사진이 예시 사진으로 바뀌어요. 바꿔도 위쪽 [↩ 되돌리기] 버튼으로 바로 되살릴 수 있어요!',
+            okText: '예시 사진 넣기',
+            cancelText: '내 사진 유지하기',
+            onConfirm: applyDemoPhotosWithUndo,
+          });
+        } else {
+          applyDemoPhotosWithUndo();
+        }
       });
 
-      document.getElementById('btnClearPhotos').addEventListener('click', () => {
+      function applyClearPhotosWithUndo() {
+        if (!state.slots.some(s => s && s.img)) {
+          showToast('이미 모든 사진 칸이 비어 있어요!');
+          return;
+        }
+        pushUndo('사진 모두 비우기');
+        demoLoadToken++;
         state.slots = Array.from({ length: 8 }, createEmptySlot);
         renderSlotSelector();
         syncPhotoControls();
         renderCanvas();
-        showToast('사진을 모두 비웠어요!');
+        showToast('사진을 모두 비웠어요!', { undoable: true });
+      }
+
+      document.getElementById('btnClearPhotos').addEventListener('click', () => {
+        if (hasRealPhotos()) {
+          openConfirmModal({
+            title: '사진을 모두 비울까요?',
+            desc: '불러온 사진이 모두 지워져요. 비워도 위쪽 [↩ 되돌리기] 버튼으로 바로 되살릴 수 있어요!',
+            okText: '모두 비우기',
+            cancelText: '내 사진 유지하기',
+            onConfirm: applyClearPhotosWithUndo,
+          });
+        } else {
+          applyClearPhotosWithUndo();
+        }
       });
 
       // ============================================================
@@ -3166,8 +3609,11 @@
         const img = new Image();
         const slotIdx = state.camCapturedCount % getSlotCount();
         img.onload = () => {
-          state.slots[slotIdx] = { ...createEmptySlot(), img };
+          pushUndo(`${slotIdx + 1}번 사진 촬영`);
+          demoLoadToken++;
+          state.slots[slotIdx] = { ...createEmptySlot(), img, isDemo: false };
           renderSlotSelector();
+          syncPhotoControls();
           renderCanvas();
         };
         img.src = c.toDataURL('image/jpeg', 0.94);
@@ -3930,6 +4376,7 @@ function doPost(e) {
       renderFontGrid();
       switchTab('layout');
       syncDriveConnectionUI();
+      updateUndoButtons();
       loadDemoPhotos();
     })();
   </script>
