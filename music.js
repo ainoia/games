@@ -192,6 +192,7 @@
     b:"d2 f2 a3 f|e2 c2 A4|c2 f2 a3 g|g2 e2 c4|f2 a2 d'3 a|c'2 a2 e4|f2 c2 A2 f2|e4 ^g4"}
   };
 
+  SONG['heart-train-legacy']=SONG['heart-train'];
   SONG['art4-2-7-dancheong']=SONG['meokbit-studio'];
   SONG['endangered-popup']={n:'숲과 강가의 팝업 도감',bpm:86,m:8,tr:0,l:'fl',l2:'box',ac:'arp',dr:'',pad:1,
     ch:'C G Am Em F C Dm G C Em Am F Dm G C C',
@@ -323,11 +324,11 @@
    'character-village':function(){return!!W.__cvQuiet},
    'angle-racing':txt('#snd',/켜기/),'bio-lab':function(){return ls('biolab-mute')==='1'},'nemo':function(){return!!js('nemo119').mute},'linerunner':txt('#soundBtn',/🔇/),
    'rewind-school':function(){return!!W.__bandOn||zero('rewsch.snd')()},
-   'book-studio':zero('bstudio.snd'),'shadow-theater':function(){return ls('shadow6.snd')==='0'||!!W.__quiet},'chalk-school':zero('chalk4.snd'),'lantern-forest':zero('lantern4.snd'),'heart-train':zero('htrain4.snd'),'letter-island':zero('isle4.snd'),'memory-tower':zero('tower6.snd'),'opinion-park':zero('opark.snd'),'robot-errand':zero('robot4.snd'),'story-detective':zero('storydet.snd'),
+   'book-studio':zero('bstudio.snd'),'shadow-theater':function(){return ls('shadow6.snd')==='0'||!!W.__quiet},'chalk-school':zero('chalk4.snd'),'lantern-forest':zero('lantern4.snd'),'heart-train-legacy':zero('htrain4.snd'),'letter-island':zero('isle4.snd'),'memory-tower':zero('tower6.snd'),'opinion-park':zero('opark.snd'),'robot-errand':zero('robot4.snd'),'story-detective':zero('storydet.snd'),
    'fog-island':zero('fogisland.snd'),'gold-city':zero('goldcity.snd'),'town-meeting':zero('townhall.snd'),'rune-forest':zero('rune-snd'),'frost-city':zero('fc-snd'),
    'magic-island':txt('#bSnd',/켜기/),'village-solver':function(){return!!js('village-solver-v1').mute},'winter-safety':function(){return js('winter-safety-v1').snd===false}}[K]||function(){return false};
   /* menu.js를 쓰지 않는 게임의 일시정지 창: 보이면 음악도 멈춘다 */
-  var HOLD={'magic-island':'#pause','village-solver':'#menu'}[K],PREF='baeum-music',LOUD=/^(lucky-arbor-day-defense|fourcut-booth|lucky-eco-defense|popbeat|pre-grade1|photo-magazine|art4-2-7-dancheong|lumi-village|meokbit-studio|story-detective|opinion-park|fog-island|robot-errand|book-studio|memory-tower|chalk-school|letter-island|shadow-theater|heart-train|lantern-forest|book-path|rewind-school|story-relay|town-meeting)$/.test(K)?.19:.25;
+  var HOLD={'magic-island':'#pause','village-solver':'#menu'}[K],PREF='baeum-music',LOUD=/^(lucky-arbor-day-defense|fourcut-booth|lucky-eco-defense|popbeat|pre-grade1|photo-magazine|art4-2-7-dancheong|lumi-village|meokbit-studio|story-detective|opinion-park|fog-island|robot-errand|book-studio|memory-tower|chalk-school|letter-island|shadow-theater|heart-train|heart-train-legacy|lantern-forest|book-path|rewind-school|story-relay|town-meeting)$/.test(K)?.19:.25;
   var ac=null,out=null,src=null,busy=false,touched=false,btn=null;
   var on=function(){return!!HOLD||ls(PREF)!=='0'};
   function want(){if(D.hidden||!on()||MUTE())return false;if(HOLD){var h=D.querySelector(HOLD);if(h&&h.getClientRects().length)return false}return true}

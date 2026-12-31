@@ -8,7 +8,7 @@
 (function(){
   if(window.__baeumGuide)return;window.__baeumGuide=true;
   /* 배경음악 (music.js) */
-  (function(){var c=document.currentScript,m=document.createElement('script');m.src=new URL('music.js'+(window.__baeumGameKey==='lucky-arbor-day-defense'?'?v=lucky-arbor-day-defense-20261231':window.__baeumGameKey==='fourcut-booth'?'?v=fourcut-booth-20261230':window.__baeumGameKey==='lucky-eco-defense'?'?v=lucky-eco-defense-20261230':window.__baeumGameKey==='popbeat'?'?v=popbeat-20261230':window.__baeumGameKey==='pre-grade1'?'?v=pre-grade1-20261230':window.__baeumGameKey==='art4-2-7-dancheong'?'?v=dancheong-v3-20261229':window.__baeumGameKey==='meokbit-studio'?'?v=meokbit-20261228':window.__baeumGameKey?'?v=three-games-20261228-r2':''),c?c.src:'https://ainoia.github.io/games/').href;document.head.appendChild(m)})();
+  (function(){var c=document.currentScript,m=document.createElement('script');m.src=new URL('music.js'+(['heart-train','heart-train-legacy'].includes(window.__baeumGameKey)?'?v=heart-train-20261231':window.__baeumGameKey==='lucky-arbor-day-defense'?'?v=lucky-arbor-day-defense-20261231':window.__baeumGameKey==='fourcut-booth'?'?v=fourcut-booth-20261230':window.__baeumGameKey==='lucky-eco-defense'?'?v=lucky-eco-defense-20261230':window.__baeumGameKey==='popbeat'?'?v=popbeat-20261230':window.__baeumGameKey==='pre-grade1'?'?v=pre-grade1-20261230':window.__baeumGameKey==='art4-2-7-dancheong'?'?v=dancheong-v3-20261229':window.__baeumGameKey==='meokbit-studio'?'?v=meokbit-20261228':window.__baeumGameKey?'?v=three-games-20261228-r2':''),c?c.src:'https://ainoia.github.io/games/').href;document.head.appendChild(m)})();
   var D=document,W=window,K=W.__baeumGameKey||location.pathname.replace(/\/(index\.html)?$/,'').split('/').pop();
   var ROOM='방 만드는 방법',NUM='처음 여는 방법',SOLO='시작하는 방법';
   var NET='학교 와이파이에 따라 방에 들어오지 못하는 태블릿이 있을 수 있어요. 수업 전에 태블릿 두 대로 먼저 확인해 주세요.';
@@ -141,7 +141,12 @@
    b:['읽다가 막힌 문장을 누르면 안개 표시가 붙어요. 막힌 곳을 찾는 것도 잘 읽는 방법이라고 말해 주세요.','한 명이 질문 등불을 고르면 다른 한 명이 글에서 실마리 문장을 찾아요. 보고만 있는 아이에게는 생각을 말하게 해 주세요.','선생님 화면의 [아이들이 막힌 문장]에서 아직 흐린 문장을 함께 풀어 주세요.','[모두 멈추기]를 누르면 모든 태블릿이 멈춰요. 표의 붉은 숫자는 여러 번 틀린 곳이에요.'],
    c:[PW,'한 길에 20분쯤으로 짐작했어요. 글을 천천히 읽는 짝은 더 걸려요.','시와 이야기, 설명하는 글, 의견을 제시하는 글은 모두 새로 지은 글이에요. 교과서에 실린 글이 아니에요.','짝이 없거나 나가면 혼자서 모두 할 수 있고, 숲속 친구 람이가 마음 꽃을 보여 줘요.','마음 꽃과 답글은 점수를 매기지 않아요.','아이는 이름 대신 짝 번호로 보여요. 다음 시간에도 같은 번호와 자리를 골라야 이어서 할 수 있어요.','[모든 기록 지우기]는 모든 짝의 기록과 글, 별과 정원을 지우고 되돌릴 수 없어요.'],
    d:['짝 번호와 자리를 고르고 숲길에 들어가요.','글을 읽다가 막힌 문장을 눌러 안개를 붙여요.','질문 등불을 켜고, 글에서 실마리 문장을 찾아 안개를 걷어요.','마음에 남은 문장에 꽃을 심고 까닭을 써요. 짝의 꽃에는 답글을 달아요.','부엉이를 타고 빈 땅에 꽃씨를 뿌려요. 풀밭에 떨어지면 별 1개를 잃어요.','모은 별로 빛 상자 정원을 꾸며요.']},
-  'heart-train':{n:'칙칙폭폭 마음 우체국',u:'국어 2학기 5단원 오가는 마음',p:'혼자 하기',k:['내 번호로 시작하기'],h:NUM,
+  'heart-train':{n:'칙칙폭폭 마음 우체국',u:'국어 2학기 5단원 오가는 마음',p:'혼자 하기',k:[],h:SOLO,
+   a:['첫 화면에서 우체국을 열거나 [이어서 하기]를 눌러요. [새로 시작]으로 이전 진행을 초기화할 수 있어요.','말풍선 마을은 2차시, 와글와글 대화방 역은 3~6차시, 편지 봉투 마을은 7~8차시, 마음 역은 9~10차시에 맞아요.','주민 의뢰를 해결하고, 준비한 우편을 싣고 철도망을 연결해 배달해요.'],
+   b:['온라인 대화에서는 상대의 마음과 상황을 생각하며 표현을 다듬도록 지도하세요.','편지의 구성과 읽는 사람에 맞는 표현을 살펴보고 직접 편지를 써요. 글은 자동 채점하지 않고 학생이 스스로 점검해요.','직접 쓴 편지는 종이에 옮겨 실제로 전하는 활동으로 이어 갈 수 있어요.','먼저 끝낸 학생은 자재를 아끼는 더 짧은 배달 노선에 도전해요.'],
+   c:['진행 기록은 이 기기의 브라우저에 저장돼요. 여러 기기 간 기록 연동이나 교사용 통합 기록 모음은 이 버전에서 지원하지 않아요.','기존 번호별 기록이 필요한 경우 이전판을 별도 주소에서 이용하세요. 새 버전은 기존 기록을 삭제하지 않아요.','교과서 지문 대신 새로 지은 대화와 편지를 사용해요. 실제 이름 등 개인정보는 쓰지 않아도 돼요.'],
+   d:['마을을 고르고 빨간 느낌표가 있는 의뢰부터 해결해요. 고친 대화나 완성한 편지는 봉투에 담아 발송실로 보내요.','글을 쓸 때 직접 입력하거나 추천 문장 버튼을 눌러요. 키보드가 뜨면 입력 칸과 추천 문장, 이전·다음 칸 버튼을 함께 이용해요.','발송실에서 준비된 우편을 모두 싣고 기차를 출발시킬 노선을 설계해요.','역과 분기점을 눌러 선로를 연결해요. 다리와 터널도 설치하고, 한 번 놓은 선로를 다시 이용하면 자재가 들지 않아요.','목적지를 거쳐 중앙 우체국으로 돌아오는 길을 만들어요. 역에서 주민의 반응을 읽고 다음 역으로 출발해요.']},
+  'heart-train-legacy':{n:'칙칙폭폭 마음 우체국',u:'국어 2학기 5단원 오가는 마음',p:'혼자 하기',k:['내 번호로 시작하기'],h:NUM,
    a:['[선생님]을 눌러 숫자 4~8자리 비밀번호를 정해요. 처음 누른 사람이 정하게 되니 아이들보다 먼저 하세요.','[오늘 갈 역]을 골라요. 말풍선 마을은 2차시, 와글와글 대화방 역은 3~6차시, 편지 봉투 마을은 7~8차시, 마음 역은 9~10차시에 맞아요.','아이들은 [내 번호로 시작하기]를 누르고 자기 번호를 골라요.'],
    b:['말풍선 마을에서는 같은 글을 보고 서로 다르게 느낀 까닭을 이야기 나누어 보세요.','대화방에서는 고칠 말을 찾기 전에 대화를 처음부터 끝까지 읽게 해 주세요.','마음 역에서 쓴 편지는 종이에 옮겨 써서 진짜로 전하게 해 주세요. 편지지를 미리 준비하면 좋아요.','선생님 화면에서 아이들이 쓴 글을 역마다 모아 볼 수 있어요. [모두 멈추기]를 누르면 모든 태블릿이 멈춰요.'],
    c:[PW,'한 역에 20분쯤으로 짐작했어요. 글을 쓰는 데 걸리는 시간에 따라 달라져요.','대화와 편지는 모두 새로 지은 글이에요. 교과서에 실린 글이 아니에요.','아이가 쓴 글은 선생님만 봐요. 친구끼리 글을 주고받는 기능은 없어요.','쓴 글은 점수를 매기지 않아요. 편지에는 진짜 이름을 쓰지 않도록 안내해요.','다음 시간에도 같은 번호를 골라야 이어서 할 수 있어요. [번호 없이 해 보기]는 그 태블릿에만 저장돼요.','[모든 기록 지우기]는 모든 아이의 기록과 글, 별과 기차를 지우고 되돌릴 수 없어요.'],

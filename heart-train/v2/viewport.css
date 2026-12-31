@@ -1,0 +1,437 @@
+/* Shared non-rail activity frame. Buttons never sit below the page fold. */
+body:has(#app[data-view]:not([data-view="rail"])){height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+body:has(.game-screen)>.topbar{flex:none}
+#app[data-view]:not([data-view="rail"]){flex:1;min-height:0;max-width:1600px;width:100%;padding:8px clamp(8px,1.6vw,24px) max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.game-screen{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;width:100%;min-width:0}
+.screen-head{flex:none;display:grid;gap:6px;min-width:0}
+.screen-head[hidden],.screen-actions[hidden]{display:none}
+.screen-head .sectionhead{gap:6px}
+.screen-head .sectionhead h2{font-size:clamp(23px,3.2vw,34px);line-height:1.18}
+.screen-head .sectionhead .subdued{font-size:14px;margin:3px 0 0}
+.screen-head .sectionhead .left{gap:8px;min-width:0}
+.screen-head .flowline{padding:3px;gap:3px}
+.screen-head .flowline span{min-height:27px}
+.screen-content{flex:1 1 auto;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scroll-padding:8px;}
+.screen-content>.shell{gap:9px;min-width:0;align-content:start}
+.screen-content .layout2{gap:10px;min-width:0}
+.screen-content .panel{padding:clamp(10px,1.2vw,16px)}
+.screen-content .stack{gap:9px}
+.screen-content .panel-header{margin-bottom:7px}
+.screen-content .callout{padding:8px 10px;gap:8px;line-height:1.4}
+.screen-content .callout .man{width:42px;height:46px}
+.screen-content h3{line-height:1.3}
+.screen-content .chapter-panel{margin:0}
+.screen-content .chapter-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.screen-content .chapter-card{min-height:64px;padding:6px;gap:6px;flex-direction:row;align-items:center}
+.screen-content .chapter-card img.chapter-station{width:54px;height:52px}
+.screen-content .chapter-card b{font-size:15px;line-height:1.25}
+.screen-content .chapter-card small,.screen-content .chapter-card em{font-size:12px;line-height:1.25}
+.screen-content .chapter-card span{gap:2px}
+.screen-actions{flex:none;min-width:0;display:flex;align-items:stretch;justify-content:center;gap:8px;background:#fffdf4;border:2px solid #c9cbb1;border-radius:13px;padding:7px;box-shadow:0 -2px 10px #3f514414;z-index:5}
+.screen-actions>.btn,.screen-actions>.actions,.screen-actions>.batch-actions{flex:1;min-width:0}
+.screen-actions>.actions,.screen-actions>.batch-actions{display:flex;gap:7px;align-items:stretch;flex-wrap:nowrap;margin:0;padding:0}
+.screen-actions>.actions>.btn,.screen-actions>.batch-actions>.btn{flex:1;min-width:0;width:auto;white-space:normal}
+.screen-actions .btn{min-height:46px;line-height:1.25;padding:8px 12px;font-size:16px;white-space:normal;overflow-wrap:anywhere}
+.screen-actions .next{flex:1.5!important}
+body:has(.game-screen) #toast{bottom:auto;top:calc(70px + env(safe-area-inset-top));z-index:100;pointer-events:none}
+/* Complete screen: celebration, outcomes, and four actions visible together. */
+.game-screen[data-screen="complete"] .screen-content{display:flex;align-items:center;justify-content:center}
+.game-screen .finish{max-width:1200px;width:100%;margin:auto;padding:14px;gap:10px;text-align:center;display:flex;flex-direction:column;min-height:0}
+.finish-heading{display:flex;align-items:center;justify-content:center;gap:18px}
+.finish-heading .finish-stars{flex:none;gap:5px}
+.finish-heading .finish-stars img{width:clamp(27px,3vw,43px);height:auto;object-fit:contain}
+.finish-titles{display:grid;gap:4px;justify-items:center}
+.finish-titles h1{font-size:clamp(29px,4vw,48px);line-height:1.16;margin:0}
+.finish-titles .tag{font-size:14px}
+.finish-overview{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:12px;align-items:center}
+.finish-overview .celebration-art{width:100%;height:clamp(180px,34dvh,360px);max-height:none;aspect-ratio:auto;background-size:cover}
+.finish-info{display:grid;gap:9px;min-width:0;text-align:left;align-content:center}
+.finish-info p{margin:0}
+.finish-info .finish-houses{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.finish-info .finish-houses>div{padding:5px 2px;gap:3px}
+.finish-info .finish-houses .man{width:48px;height:56px}
+.finish-info .finish-houses small{font-size:11px;white-space:nowrap}
+.finish-info .finish-houses b{font-size:15px}
+.finish-info .callout{font-size:16px}
+.finish .chapter-panel{box-shadow:none;text-align:left;padding:8px}
+.finish .chapter-panel h3{margin-bottom:5px}
+.game-screen[data-screen="complete"] .screen-actions{max-width:1200px;width:100%;align-self:center}
+.game-screen[data-screen="complete"] .screen-actions .next{background:#b54d39;color:white}
+/* Hub: use available width for all resident cards and chapter shortcuts. */
+.game-screen[data-screen="hub"] .scene.worldscene{min-height:0;height:auto}
+.game-screen[data-screen="hub"] .scene.worldscene .plaza-scenery{height:clamp(90px,22dvh,240px);min-height:0;aspect-ratio:auto}
+.game-screen[data-screen="hub"] .scene.worldscene .station-grid{padding:6px;gap:6px}
+.game-screen[data-screen="hub"] .resident{min-height:86px;padding:6px;gap:3px}
+.game-screen[data-screen="hub"] .resident .portrait-art{width:49px;height:51px}
+.game-screen[data-screen="hub"] .work{min-height:54px;padding:7px;gap:7px;grid-template-columns:38px minmax(0,1fr) auto}
+.game-screen[data-screen="hub"] .work .ico{width:38px;height:38px}
+.game-screen[data-screen="hub"] .work-list{gap:6px}
+.game-screen[data-screen="hub"] .district-world{height:clamp(76px,16dvh,170px);min-height:0;aspect-ratio:auto;margin:0}
+.game-screen[data-screen="hub"] .district-world-caption{padding:7px 10px}
+.game-screen[data-screen="hub"] .district-jobs{gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.game-screen[data-screen="hub"] .district-jobs .resident{display:grid;grid-template-columns:52px minmax(0,1fr);grid-template-rows:auto auto;text-align:left;justify-items:start;align-items:center;align-content:center}
+.game-screen[data-screen="hub"] .district-jobs .resident .man{grid-row:1/3}
+.game-screen[data-screen="hub"] .district-jobs .resident em{grid-column:2}
+/* Title, case and writing. */
+.game-screen[data-screen="title"] .hero{min-height:0;min-width:0;height:100%;grid-template-columns:minmax(0,1fr) minmax(0,.85fr)}
+.game-screen[data-screen="title"] .hero-art{min-height:0;height:auto}
+.game-screen[data-screen="title"] .hero-copy{padding:clamp(12px,3vw,40px);gap:12px}
+.game-screen[data-screen="title"] .hero-copy h1{font-size:clamp(32px,5vw,62px)}
+.game-screen[data-screen="title"] .screen-actions{width:min(100%,700px);align-self:center}
+.game-screen .illustrated-scene{height:clamp(125px,38dvh,380px);min-height:0}
+.game-screen .illustrated-scene .character .man.body-art{height:clamp(80px,26dvh,240px);max-width:100%}
+.game-screen .illustrated-scene .char-group{bottom:9px}
+.game-screen .illustrated-scene .character{max-width:170px}
+.game-screen .chat{gap:7px;padding:8px}
+.game-screen .chatline .bubble{padding:6px 10px;line-height:1.43}
+.game-screen .choice{min-height:44px;font-size:16px;padding:7px 10px;line-height:1.4;color:var(--ink);white-space:normal}
+.game-screen .choice .man.portrait-art.mood-art{width:43px;height:43px;flex:none}
+.case-choice-group{display:grid;gap:5px;width:100%;min-width:0}
+.case-choice-group h3{font-size:17px;line-height:1.25}
+.case-choice-group .choice-list{grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:6px}
+.case-choice-group p{font-size:13px;margin:0}
+.game-screen .packing-panel{max-width:850px;width:100%;margin:0 auto}
+.game-screen .packing-desk{gap:7px;padding:8px}
+.game-screen .packing-object{width:min(100%,590px);grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.game-screen .packing-letter{min-height:125px;padding:15px}
+.game-screen .packing-envelope{max-width:clamp(120px,30dvh,245px)}
+.game-screen .packing-address{padding:5px 10px}
+.game-screen .postal-board{min-height:0}
+.game-screen .paper{min-height:110px;padding:9px;line-height:1.65}
+.game-screen .paper-read{padding:12px;min-height:54px}
+.game-screen .check{min-height:44px;padding:7px 10px}
+.game-screen .chips{gap:5px}
+.game-screen .chips button{min-height:39px}
+/* Sort controls and completed features stay in their own bins. */
+.game-screen .sort-card{min-height:55px;padding:10px}
+.game-screen .sortbin{min-height:0;padding:8px;gap:6px}
+.game-screen .sortbin .bin-target{min-height:44px}
+.bin-history{display:grid;gap:5px;overflow:auto;max-height:29dvh;scrollbar-width:thin}
+.bin-history .sorted-card{padding:6px 8px}
+.game-screen .sortboard{gap:8px}
+/* District tasks: dialogue/reference and decision pane side by side. */
+.screen-head .district-banner{height:47px;min-height:0;padding:4px 8px;margin:0;align-items:center}
+.screen-head .district-banner .placard{font-size:14px;padding:4px 8px}
+.game-screen[data-screen="districtTask"] .screen-content:has(.task-split){display:flex}
+.game-screen[data-screen="districtTask"] .screen-content:has(.task-split)>.shell{flex:1;min-height:0;display:flex}
+.game-screen[data-screen="districtTask"] .task-split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);flex:1;min-height:0;gap:10px;align-items:stretch}
+.task-reading,.task-response{min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;gap:8px;padding:2px 4px 5px}
+.task-reading>*,.task-response>*{flex-shrink:0}
+.task-response{background:#f4f6e9;border-radius:10px;padding:8px}
+.task-split.no-response{grid-template-columns:minmax(0,1fr) minmax(110px,22%)}
+.task-split.no-response .task-response{align-self:start}
+.task-response .task-sub{margin:0;padding:7px;background:#fffdf5;box-shadow:none}
+.task-response .choice-list{gap:6px}
+.task-feedback{padding:7px 9px;font-size:15px;line-height:1.45}
+.game-screen .letter-sheet{padding:10px;gap:6px;font-size:16px;line-height:1.5}
+.game-screen .reader-profile{padding:7px;gap:8px;flex-wrap:nowrap}
+.game-screen .reader-profile .character{min-width:56px;width:62px;flex:none}
+.game-screen .reader-profile .man{max-height:73px}
+.game-screen .reader-profile ul{margin:4px 0;padding-left:20px}
+.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+.game-screen .write-field{padding:5px 0;gap:4px;min-width:0}
+.game-screen .write-field label{font-size:16px}
+.game-screen .paper.task-input{min-height:68px;font-size:16px;padding:7px;line-height:1.55}
+.game-screen .district-chat .message-pick{padding:2px 4px}
+.game-screen .task-response .progressstrip{font-size:14px}
+/* Depot and record screens. */
+.game-screen .layout2:has(.batch-train) .depot-hero{height:clamp(65px,16dvh,160px)}
+.game-screen .batch-train{height:clamp(63px,15dvh,140px);min-height:0}
+.game-screen .batch-train .loading-car>img:first-child,.game-screen .batch-train>.loco{max-height:100%;object-fit:contain}
+.game-screen .batch-train .loading-car{height:100%;display:flex;align-items:flex-end;max-height:100%}
+.game-screen .batch-cargo{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0}
+.game-screen .batch-cargo .cargo-slot{min-height:64px;padding:5px;gap:2px}
+.game-screen .batch-cargo .cargo-slot .envelope-icon{height:27px;width:42px}
+.game-screen .parcel{min-height:54px;padding:6px;gap:7px}
+.game-screen .parcel .envelope-icon.parcel-art{height:30px;width:39px}
+.game-screen .parcel .btn{min-height:40px}
+.game-screen .queue{gap:7px}
+@media(min-width:761px){
+ .game-screen .screen-content .layout2{grid-template-columns:minmax(0,1.15fr) minmax(0,.9fr)}
+ .game-screen[data-screen="hub"] .screen-content .layout2{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
+ .game-screen[data-screen="case"] .screen-content .layout2,.game-screen[data-screen="write"] .screen-content .layout2{align-items:start}
+ .game-screen[data-screen="hub"] .station-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:761px) and (max-height:710px){
+ .game-screen{gap:5px}.screen-head .sectionhead h2{font-size:24px}.screen-head .sectionhead .subdued{font-size:12px}
+ .game-screen .screen-content .panel{padding:9px}.game-screen .screen-content .stack{gap:6px}
+ .game-screen .finish-overview .celebration-art{height:clamp(120px,30dvh,220px)}
+ .game-screen .finish-heading{gap:10px}.finish-titles h1{font-size:32px}
+ .game-screen .finish .chapter-card{min-height:55px}.game-screen .finish .chapter-card img{width:43px!important;height:43px!important}
+ .game-screen[data-screen="hub"] .scene.worldscene .plaza-scenery{height:clamp(65px,16dvh,115px)}
+ .game-screen[data-screen="hub"] .resident{min-height:68px}
+ .game-screen[data-screen="hub"] .work{min-height:44px;padding:4px}.game-screen[data-screen="hub"] .work .ico{height:32px;width:32px}
+ .game-screen .chapter-card img.chapter-station{width:42px;height:42px}
+ .game-screen .chapter-card{min-height:51px}
+ .screen-head .district-banner{height:36px}
+ .game-screen .case-choice-group .choice{font-size:14px}
+ .game-screen .screen-actions .btn{min-height:43px;font-size:14px}
+}
+@media(max-width:760px){
+ .game-screen{gap:5px}
+ .screen-head .sectionhead{gap:4px}
+ .screen-head .sectionhead h2{font-size:23px}
+ .screen-head .sectionhead .subdued{font-size:12px;margin:0}
+ .screen-head .status{gap:5px}
+ .screen-head .counter{font-size:13px;padding:3px 6px;gap:4px;min-height:0}
+ .screen-head .counter img{width:20px;height:20px}
+ .screen-head .left .btn{min-height:39px;padding:5px 9px}
+ .screen-head .flowline span{min-height:25px;font-size:10px}
+ .screen-content>.shell,.screen-content .layout2{gap:7px}
+ .screen-content .panel{padding:8px}
+ .screen-content .stack{gap:6px}
+ .screen-content .layout2{grid-template-columns:minmax(0,1fr)}
+ .screen-content .callout{font-size:14px;padding:6px 7px}
+ .screen-content .callout .man{width:34px;height:38px}
+ .screen-actions{padding:5px;gap:5px}
+ .screen-actions>.actions,.screen-actions>.batch-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .screen-actions>.batch-actions .btn:last-child{grid-column:1/-1}
+ .screen-actions .btn{font-size:14px;min-height:44px;padding:6px 7px}
+ .screen-actions>.actions:has(>.btn:only-child){grid-template-columns:1fr}
+ .game-screen[data-screen="complete"] .screen-content{align-items:flex-start}
+ .game-screen .finish{padding:9px;gap:8px}
+ .finish-heading{gap:9px}.finish-heading .finish-stars{gap:1px}
+ .finish-heading .finish-stars img{width:25px}
+ .finish-titles h1{font-size:26px}
+ .finish-titles .tag{font-size:12px}
+ .finish-overview{grid-template-columns:1fr;gap:7px}
+ .finish-overview .celebration-art{height:clamp(90px,19dvh,190px)}
+ .finish-info{gap:7px;font-size:14px}
+ .finish-info .finish-houses .man{width:35px;height:42px}
+ .finish-info .finish-houses b{font-size:13px}
+ .finish-info .callout{font-size:14px}
+ .finish-info .finish-houses small{font-size:10px}
+ .finish .chapter-panel h3{font-size:16px}
+ .screen-content .chapter-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .screen-content .chapter-card{min-height:54px;padding:5px;gap:5px}
+ .screen-content .chapter-card img.chapter-station{width:36px;height:40px}
+ .screen-content .chapter-card b{font-size:13px}
+ .screen-content .chapter-card small,.screen-content .chapter-card em{font-size:11px}
+ .game-screen[data-screen="hub"] .scene.worldscene .scene-top{padding:3px 5px;min-height:0}
+ .game-screen[data-screen="hub"] .scene.worldscene .plaza-scenery{height:clamp(55px,12dvh,105px)}
+ .game-screen[data-screen="hub"] .station-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .game-screen[data-screen="hub"] .scene.worldscene .resident{min-height:67px;padding:4px;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;text-align:left}
+ .game-screen[data-screen="hub"] .resident .portrait-art{width:34px;height:40px}
+ .game-screen[data-screen="hub"] .resident b{font-size:14px}
+ .game-screen[data-screen="hub"] .resident span{font-size:12px}
+ .game-screen[data-screen="hub"] .resident em{font-size:11px;grid-column:2}
+ .game-screen[data-screen="hub"] .work-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .game-screen[data-screen="hub"] .work{min-height:52px;padding:5px;grid-template-columns:27px minmax(0,1fr);position:relative;gap:4px}
+ .game-screen[data-screen="hub"] .work .ico{width:27px;height:27px;font-size:17px}
+ .game-screen[data-screen="hub"] .work .ico img{width:25px;height:25px}
+ .game-screen[data-screen="hub"] .work strong{font-size:13px;padding-right:2px}
+ .game-screen[data-screen="hub"] .work small{font-size:11px;line-height:1.25}
+ .game-screen[data-screen="hub"] .work .arr{display:none}
+ .game-screen[data-screen="hub"] .work .mission-bang{position:absolute;right:2px;top:2px;width:16px;height:16px;font-size:11px}
+ .game-screen[data-screen="hub"] .work.todo strong{padding-right:10px}
+ .game-screen[data-screen="hub"] .district-jobs .resident{grid-template-columns:34px minmax(0,1fr);min-height:70px}
+ .game-screen[data-screen="hub"] .district-world{height:clamp(62px,12dvh,100px)}
+ .game-screen[data-screen="hub"] .district-world-caption p{font-size:13px}
+ .game-screen[data-screen="hub"] .district-jobs{gap:5px}
+ .game-screen[data-screen="title"] .hero{height:auto;grid-template-columns:1fr}
+ .game-screen[data-screen="title"] .hero-art{height:clamp(100px,31dvh,260px)}
+ .game-screen[data-screen="title"] .hero-copy{padding:12px;gap:8px}
+ .game-screen[data-screen="title"] .hero-copy h1{font-size:34px}
+ .game-screen[data-screen="title"] .hero-copy p{font-size:16px}
+ .game-screen .illustrated-scene{height:clamp(100px,19dvh,170px);min-height:0}
+ .game-screen .illustrated-scene .character .man.body-art{height:clamp(62px,13dvh,105px)}
+ .game-screen .illustrated-scene .character{max-width:95px}
+ .game-screen .illustrated-scene .nameplate{font-size:12px;padding:2px 5px}
+ .game-screen .illustrated-scene .scene-top .placard{font-size:13px;padding:4px 6px}
+ .case-choice-group .choice-list{grid-template-columns:1fr}
+ .case-choice-group .choice-list:has(.mood-art){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .case-choice-group .choice{font-size:14px;min-height:42px;padding:5px;gap:4px}
+ .case-choice-group h3{font-size:15px}
+ .case-choice-group p{font-size:11px}
+ .case-choice-group{max-height:44dvh;overflow:auto;scrollbar-width:thin}
+ .game-screen .packing-object{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px}
+ .game-screen .packing-letter{min-height:105px;padding:9px}
+ .game-screen .packing-letter p{font-size:15px}
+ .game-screen .packing-letter h3{font-size:12px}
+ .game-screen .packing-envelope{width:100%;max-width:150px}
+ .game-screen .packing-address{font-size:13px}
+ .game-screen .paper{min-height:85px}
+ .game-screen .sort-card{font-size:17px}
+ .game-screen .sortbin h3{font-size:15px}
+ .screen-head .district-banner{height:32px;border-radius:8px}
+ .screen-head .district-banner .placard{font-size:11px;padding:3px 6px}
+ .game-screen[data-screen="districtTask"] .task-split{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,auto);gap:5px}
+ .game-screen[data-screen="districtTask"] .task-split.no-response{grid-template-rows:minmax(0,1fr) auto}
+ .task-reading,.task-response{gap:5px;padding:4px}
+ .task-reading h3,.task-response h3{font-size:16px}
+ .task-reading p,.task-response p{font-size:14px}
+ .task-response{max-height:38dvh}
+ .task-response .task-feedback{font-size:13px;padding:5px}
+ .task-response .choice{font-size:14px;padding:5px 7px;min-height:43px;line-height:1.35}
+ .game-screen .district-chat .chatline .bubble{font-size:15px}
+ .game-screen .letter-sheet{font-size:15px}
+ .field-grid{grid-template-columns:1fr;gap:4px}
+ .game-screen .batch-cargo .cargo-slot{min-height:59px;font-size:13px}
+ .game-screen .batch-cargo .cargo-slot small{font-size:11px}
+ .game-screen .batch-cargo .cargo-slot .envelope-icon{width:30px;height:23px}
+ .game-screen .layout2:has(.batch-train) .depot-hero{height:clamp(55px,9dvh,90px)}
+ .game-screen .batch-train{height:clamp(50px,10dvh,85px)}
+ .game-screen .parcel{min-height:49px;padding:4px}
+}
+@media(max-height:449px){
+ .game-screen .screen-head .district-banner{display:none}
+ .game-screen .case-choice-group{max-height:38dvh;overflow:auto}
+ .game-screen .screen-actions{padding:3px}
+ .game-screen .screen-actions .btn{min-height:38px}
+}
+/* Keep resized character art proportional to its actual scene, not the page width. */
+.game-screen .illustrated-scene{container-type:size}
+.game-screen .illustrated-scene .char-group{top:38px;bottom:5px}
+.game-screen .illustrated-scene .character .portrait-art{height:clamp(44px,calc(100cqh - 68px),245px);width:100%;max-height:none}
+.game-screen .illustrated-scene .character .portrait-placeholder{max-height:calc(100cqh - 68px)}
+.game-screen .review-split .postal-board{min-height:0}
+.game-screen .review-split .postal-board img{max-height:120px;object-fit:contain}
+@media(min-width:1180px){
+ .game-screen .field-grid:has(.write-field:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .game-screen .illustrated-scene .char-group{top:29px;bottom:4px}
+ .game-screen .illustrated-scene .character .portrait-art{height:clamp(37px,calc(100cqh - 52px),120px)}
+ .game-screen .review-split .task-response{max-height:45dvh}
+ .game-screen .review-split .postal-board img{max-height:68px}
+}
+@media(max-width:760px) and (max-height:700px){
+ .game-screen[data-screen="complete"] .finish-overview .celebration-art{height:clamp(55px,12dvh,90px)}
+ .game-screen[data-screen="complete"] .finish{gap:5px;padding:7px}
+ .game-screen[data-screen="complete"] .finish-heading{gap:5px}
+ .game-screen[data-screen="complete"] .finish-info{gap:5px}
+ .game-screen[data-screen="complete"] .finish-info .finish-houses>div{padding:3px 2px;gap:2px}
+ .game-screen[data-screen="complete"] .finish-info .finish-houses .man{height:34px;width:32px}
+ .game-screen[data-screen="complete"] .finish .chapter-panel{padding:5px}
+ .game-screen[data-screen="complete"] .finish .chapter-card{min-height:42px;padding:4px}
+ .game-screen[data-screen="complete"] .finish .chapter-card img.chapter-station{width:28px;height:30px}
+ .game-screen[data-screen="complete"] .finish .chapter-card small,.game-screen[data-screen="complete"] .finish .chapter-card em{display:none}
+ .game-screen[data-screen="complete"] .finish .chapter-card b{font-size:13px}
+ .game-screen[data-screen="hub"] .district-world{height:55px}
+ .game-screen[data-screen="hub"] .chapter-card small{display:none}
+ .game-screen[data-screen="hub"] .chapter-card{min-height:44px}
+ .game-screen[data-screen="hub"] .chapter-card img.chapter-station{height:32px;width:30px}
+ .game-screen[data-screen="hub"] .scene.worldscene .resident{min-height:57px}
+ .game-screen[data-screen="hub"] .district-jobs .resident{min-height:59px}
+ .game-screen[data-screen="hub"] .screen-content .callout{font-size:13px;line-height:1.35}
+ .game-screen[data-screen="hub"] .screen-content .callout .man{height:30px;width:29px}
+ .game-screen[data-screen="case"] .screen-content .illustrated-scene,.game-screen[data-screen="write"] .screen-content .illustrated-scene{height:clamp(86px,15dvh,120px)}
+ .game-screen .sort-card{min-height:45px}
+ .game-screen .bin-history{max-height:21dvh}
+}
+@media(min-width:761px) and (max-height:710px){
+ .game-screen[data-screen="hub"] .scene.worldscene .plaza-scenery{height:clamp(45px,11dvh,95px)}
+ .game-screen[data-screen="hub"] .district-world{height:clamp(48px,10dvh,82px)}
+ .game-screen[data-screen="hub"] .screen-content .chapter-card{min-height:47px}
+ .game-screen[data-screen="hub"] .screen-content .chapter-card small{font-size:11px}
+ .game-screen[data-screen="depot"] .layout2:has(.batch-train) .depot-hero{height:clamp(48px,10dvh,95px)}
+ .game-screen[data-screen="depot"] .batch-train{height:clamp(57px,12dvh,90px)}
+}
+
+/* Letter workshop: portrait and reading notes each occupy a dedicated column. */
+.game-screen .reader-profile{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;gap:14px;padding:12px 14px}
+.game-screen .reader-identity{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;text-align:center}
+.game-screen .reader-identity .man{flex:none;width:72px;height:72px;max-height:none;border-radius:12px;border:1px solid #cfbf9f;box-shadow:none}
+.game-screen .reader-identity strong{font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.game-screen .reader-notes{min-width:0;line-height:1.55;overflow-wrap:anywhere}
+.game-screen .reader-notes ul{margin:4px 0 0;padding-left:20px}
+.game-screen .reader-notes li{margin:1px 0}
+ /* Retain the illustrated paper's texture without squashing its portrait-shaped edges. */
+.game-screen .letter-sheet,.game-screen .paper-read{
+ background:#fff8e9 url('art/mail-paper.webp') center 48% / 130% auto no-repeat;
+ border:1px solid #cbb28c;border-radius:10px;box-shadow:inset 0 0 14px #b9966030,0 2px 3px #825c2620;
+ padding:clamp(17px,2vw,28px);overflow-wrap:anywhere;
+}
+.game-screen .letter-sheet{gap:9px;line-height:1.55}
+.game-screen .letter-sheet>b:first-child{padding-bottom:7px;border-bottom:1px solid #d3ba912e}
+.game-screen .letter-sheet>b:last-child:not(:first-child){text-align:right;padding-top:5px}
+.game-screen .letter-sheet .letter-part{min-width:0;padding:5px 9px;border:1px solid transparent;border-radius:7px}
+.game-screen .letter-sheet .letter-part small{display:block;line-height:1.4;font-size:14px;color:#536e59}
+.game-screen .letter-sheet .letter-part p{margin:3px 0 0;line-height:1.55}
+.game-screen .letter-sheet .letter-part.empty p{color:#766750}
+.game-screen .letter-sheet .letter-part.current-part{background:#fff5d6d9;border-color:#d7b66b}
+@media(min-width:761px){
+ .game-screen[data-screen="districtTask"] .letter-task .task-response{align-self:start;max-height:100%;padding:12px}
+}
+@media(max-width:760px){
+ .game-screen .reader-profile{grid-template-columns:58px minmax(0,1fr);gap:9px;padding:8px}
+ .game-screen .reader-identity .man{width:52px;height:52px}
+ .game-screen .reader-identity strong{font-size:13px}
+ .game-screen .reader-notes{font-size:14px;line-height:1.45}
+ .game-screen .reader-notes ul{padding-left:17px;margin-top:3px}
+ .game-screen .letter-sheet,.game-screen .paper-read{padding:14px;gap:5px}
+ .game-screen .letter-sheet .letter-part{padding:4px 7px}
+ .game-screen .letter-sheet .letter-part small{font-size:13px}
+}
+/* Short landscape displays: keep the letter and its active answer area in view. */
+@media(min-width:761px) and (max-height:710px){
+ .game-screen .letter-task .task-reading{gap:5px}
+ .game-screen .letter-task .task-reading h3{font-size:17px;line-height:1.35}
+ .game-screen .letter-task .reader-profile{grid-template-columns:66px minmax(0,1fr);gap:9px;padding:7px 10px}
+ .game-screen .letter-task .reader-identity .man{width:52px;height:52px}
+ .game-screen .letter-task .reader-identity strong{font-size:13px}
+ .game-screen .letter-task .reader-notes{font-size:15px;line-height:1.35}
+ .game-screen .letter-task .reader-notes li{margin:0}
+ .game-screen .letter-task .letter-sheet{padding:12px 15px;gap:3px;font-size:15px;line-height:1.4}
+ .game-screen .letter-task .letter-sheet>b:first-child{padding-bottom:4px}
+ .game-screen .letter-task .letter-sheet>b:last-child{padding-top:3px}
+ .game-screen .letter-task .letter-sheet .letter-part{padding:3px 7px}
+ .game-screen .letter-task .letter-sheet .letter-part small{font-size:13px;line-height:1.25}
+ .game-screen .letter-task .letter-sheet .letter-part p{margin-top:1px;line-height:1.4}
+}
+
+/* Keyboard-safe writing: temporarily show the focused input, its suggestions and navigation.
+   Keeping the actual textarea in the DOM preserves selection, IME composition and autosave. */
+body.keyboard-editing:has(.game-screen){
+ position:fixed;inset-inline:0;top:var(--keyboard-offset-top,0px);
+ height:var(--keyboard-visible-height,100dvh);max-height:var(--keyboard-visible-height,100dvh);
+ overflow:hidden;
+}
+body.keyboard-editing:has(.game-screen)>.topbar{min-height:36px;padding:3px 9px;gap:6px}
+body.keyboard-editing .topbar .brand{font-size:16px}
+body.keyboard-editing .topbar .brand-mark{width:27px;height:27px}
+body.keyboard-editing .topbar .toolbar button{height:34px;min-height:34px;padding:2px 6px;gap:3px;flex-direction:row}
+body.keyboard-editing .topbar .toolbar .tool-label{font-size:11px}
+body.keyboard-editing .topbar .toolbar .tool-symbol{font-size:15px}
+body.keyboard-editing #app{padding:5px 8px 5px;min-height:0;flex:1}
+body.keyboard-editing .game-screen{gap:5px}
+body.keyboard-editing .screen-head,body.keyboard-editing .screen-actions{display:none!important}
+.keyboard-toolbar{display:flex;align-items:center;gap:5px;flex:none;padding:4px 6px;border:1px solid #bcceb4;background:#edf3e4;border-radius:9px;color:#304f40}
+.keyboard-label{flex:1;min-width:0;font-size:15px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.keyboard-btn{flex:none;min-height:38px;padding:5px 9px;border:1px solid #b6c6b3;border-radius:7px;background:#fffdf5;color:#274e5f;line-height:1.2;font-family:inherit;font-size:13px;font-weight:800;white-space:nowrap}
+.keyboard-btn:disabled{opacity:.42}
+.keyboard-btn[hidden]{display:none}
+.keyboard-done{background:#2e6555;color:#fff;border-color:#2e6555}
+body.keyboard-editing .screen-content .keyboard-path:not(textarea){display:block!important;min-height:0;min-width:0;width:100%;max-width:none;height:auto;max-height:none;overflow:visible;margin:0;padding:0;border:0;background:none;box-shadow:none}
+body.keyboard-editing .screen-content.keyboard-path > :not(.keyboard-path):not(.keyboard-suggestions),
+body.keyboard-editing .screen-content .keyboard-path:not(textarea)>:not(.keyboard-path):not(.keyboard-suggestions){display:none!important}
+body.keyboard-editing .screen-content .keyboard-path:where(textarea){display:block;width:100%;max-width:100%;margin:1px 0 0;resize:none}
+body.keyboard-editing .game-screen textarea.keyboard-path{
+ height:clamp(76px,calc(var(--keyboard-input-height,var(--keyboard-visible-height,100dvh)) - 114px),225px);
+ min-height:64px;padding:9px 12px;font-size:18px;line-height:1.55;overflow:auto;
+ background:#fffaf0;border:2px solid #c9ab75;outline-offset:0;outline-color:#d1a345;
+}
+@media(max-width:420px){
+ .keyboard-toolbar{gap:4px;padding:4px}
+ .keyboard-label{font-size:13px}
+ .keyboard-btn{padding:5px 6px;font-size:12px;min-height:40px}
+ body.keyboard-editing .topbar .brand{font-size:13px}
+ body.keyboard-editing .topbar .brand-mark{display:none}
+ body.keyboard-editing .topbar .toolbar button{gap:1px;padding:2px;flex-direction:column}
+ body.keyboard-editing .topbar .toolbar .tool-label{font-size:10px}
+}
+
+/* Keep the current field's original quick-entry buttons above the soft keyboard. */
+body.keyboard-editing .game-screen .keyboard-suggestions{
+ display:flex!important;align-items:center;flex-wrap:wrap;gap:5px;
+ margin:6px 0 0;padding:0;min-width:0;max-width:100%;overflow-x:auto;
+}
+body.keyboard-editing .game-screen .keyboard-suggestions button{
+ flex:0 0 auto;max-width:100%;min-height:40px;padding:6px 10px;
+ font-size:15px;line-height:1.35;white-space:normal;overflow-wrap:anywhere;
+}
+body.keyboard-editing.keyboard-has-suggestions .game-screen textarea.keyboard-path{
+ height:clamp(52px,calc(var(--keyboard-input-height,var(--keyboard-visible-height,100dvh)) - 114px - var(--keyboard-suggestions-height,46px)),225px);
+ min-height:52px;
+}
+body.keyboard-editing.keyboard-short .game-screen .keyboard-suggestions{flex-wrap:nowrap;overscroll-behavior-x:contain}

@@ -12,7 +12,7 @@
   var BASE=new URL('./',me?me.src:'https://ainoia.github.io/games/').href,HUB=W.__baeumHub||BASE,K=W.__baeumGameKey||location.pathname.replace(/\/(index\.html)?$/,'').split('/').pop();
 
   /* 게임 설명 버튼 (guide.js) */
-  (function(){var g=D.createElement('script');g.src=BASE+'guide.js'+(K==='lucky-arbor-day-defense'?'?v=lucky-arbor-day-defense-20261231':K==='fourcut-booth'?'?v=fourcut-booth-20261231-r2':K==='lucky-eco-defense'?'?v=lucky-eco-defense-20261230':K==='popbeat'?'?v=popbeat-20261230':K==='pre-grade1'?'?v=pre-grade1-20261230':K==='photo-magazine'?'?v=photo-magazine-20261230':K==='sentence-detective'?'?v=sentence-final-r1':K==='gas-balloon'?'?v=gas-balloon-20261229-r10':K==='endangered-popup'?'?v=endangered-popup-20261229':['starlight-library','art-street'].includes(K)?'?v=20261229-library-art':K==='art4-2-7-dancheong'?'?v=dancheong-v3-20261229':K==='meokbit-studio'?'?v=meokbit-20261230-final':['angle-kingdom','sentence-detective','starlight-library'].includes(K)?'?v=three-games-20261228-r2':'');(D.head||R).appendChild(g)})();
+  (function(){var g=D.createElement('script');g.src=BASE+'guide.js'+(['heart-train','heart-train-legacy'].includes(K)?'?v=heart-train-20261231':K==='lucky-arbor-day-defense'?'?v=lucky-arbor-day-defense-20261231':K==='fourcut-booth'?'?v=fourcut-booth-20261231-r2':K==='lucky-eco-defense'?'?v=lucky-eco-defense-20261230':K==='popbeat'?'?v=popbeat-20261230':K==='pre-grade1'?'?v=pre-grade1-20261230':K==='photo-magazine'?'?v=photo-magazine-20261230':K==='sentence-detective'?'?v=sentence-final-r1':K==='gas-balloon'?'?v=gas-balloon-20261229-r10':K==='endangered-popup'?'?v=endangered-popup-20261229':['starlight-library','art-street'].includes(K)?'?v=20261229-library-art':K==='art4-2-7-dancheong'?'?v=dancheong-v3-20261229':K==='meokbit-studio'?'?v=meokbit-20261230-final':['angle-kingdom','sentence-detective','starlight-library'].includes(K)?'?v=three-games-20261228-r2':'');(D.head||R).appendChild(g)})();
 
   /* ---------- 시간 멈추기 ---------- */
   var nST=W.setTimeout.bind(W),nCT=W.clearTimeout.bind(W),nSI=W.setInterval.bind(W),nRA=W.requestAnimationFrame.bind(W),nCR=W.cancelAnimationFrame.bind(W),nPN=performance.now.bind(performance),nDN=Date.now.bind(Date);
@@ -108,6 +108,7 @@
   TH.nanum.near='.top>button';TH.nanum.after=true;TH.nanum.css='body.menu .top{padding-right:114px!important}';
   TH.linerunner.near='#soundBtn';TH.linerunner.css='@media(max-width:560px){header:has(#hud:not([hidden])){flex-wrap:wrap}header:has(#hud:not([hidden])) #title{flex:1 1 0;min-width:0;padding-right:104px}#hud:not([hidden]){order:9;flex:1 0 100%;justify-content:flex-end}}';TH['pair-cards'].near='.snd .ic';TH['pair-cards'].css='.snd{gap:6px!important}';
   TH['frost-city'].near='.tbtn';TH['frost-city'].after=true;
+  TH['heart-train-legacy']=TH['heart-train'];
   var T=TH[K]||{bg:'#fffaf0',bd:'4px solid #8a6a4a',ink:'#3b2a20',tt:'#c9452f',p:'background:#c9452f;color:#fff;border:0',b:'background:#fff;border:2px solid #d8b98a',ic:'#c9452f',r:18};
 
   function build(){
