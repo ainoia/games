@@ -137,6 +137,264 @@
       color: #fff5c4;
     }
 
+    /* 가로/PC 상단 HUD 선명 HTML 오버레이 (battle_map.webp 상단 목재 슬롯 정확 좌표) */
+    #desktop-top-hud {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1280px;
+      height: 58px;
+      pointer-events: none;
+      z-index: 22;
+    }
+
+    .dhud-val {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 400;
+      line-height: 1;
+      white-space: nowrap;
+      letter-spacing: 0.01em;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92), 0 0 6px rgba(0, 0, 0, 0.65);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #dhud-wave {
+      left: 378px;
+      top: 8px;
+      width: 108px;
+      height: 30px;
+      font-size: 16.5px;
+      color: #eef8ff;
+    }
+
+    #dhud-gold {
+      left: 512px;
+      top: 8px;
+      width: 80px;
+      height: 30px;
+      font-size: 18px;
+      color: #ffe36e;
+    }
+
+    #dhud-timer {
+      left: 614px;
+      top: 9px;
+      width: 52px;
+      height: 28px;
+      font-size: 17.5px;
+      color: #fff9e6;
+    }
+
+    #dhud-timer.urgent {
+      color: #ff9c9c;
+    }
+
+    #dhud-gem {
+      left: 706px;
+      top: 8px;
+      width: 76px;
+      height: 30px;
+      font-size: 19px;
+      color: #78f3ff;
+    }
+
+    #dhud-danger-wrap {
+      position: absolute;
+      left: 818px;
+      top: 13px;
+      width: 104px;
+      height: 20px;
+      border-radius: 7px;
+      background: rgba(20, 12, 10, 0.78);
+      overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.65);
+    }
+
+    #dhud-danger-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 6px;
+      background: #52b788;
+      transition: width 0.16s ease-out;
+    }
+
+    #dhud-danger-txt {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 13.5px;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+      line-height: 1;
+    }
+
+    /* 가로/PC 하단 목재 컨트롤 바 선명 HTML 버튼 오버레이 */
+    #desktop-bottom-bar {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 22;
+    }
+
+    .dbtn {
+      position: absolute;
+      pointer-events: auto;
+      background: transparent;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      padding: 0;
+      margin: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 400;
+      color: #fff8de;
+      text-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.96), 0 0 6px rgba(0, 0, 0, 0.72);
+      transition: background 0.12s, border-color 0.12s, transform 0.08s;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .dbtn:hover {
+      background: rgba(255, 232, 140, 0.16);
+      border-color: #ffe57a;
+    }
+
+    .dbtn:active {
+      transform: translateY(1px);
+    }
+
+    #d-btn-summon {
+      left: 321px;
+      top: 668px;
+      width: 152px;
+      height: 44px;
+      font-size: 19px;
+      color: #fff8d6;
+      gap: 4px;
+    }
+
+    #d-btn-summon.disabled {
+      color: #cfc8b8;
+    }
+
+    #d-btn-lucky {
+      left: 497px;
+      top: 668px;
+      width: 112px;
+      height: 44px;
+      padding-left: 34px;
+      font-size: 16px;
+      color: #8af6ff;
+    }
+
+    #d-btn-lucky.disabled {
+      color: #cde2e6;
+    }
+
+    #d-btn-combine {
+      left: 617px;
+      top: 668px;
+      width: 112px;
+      height: 44px;
+      padding-left: 34px;
+      font-size: 15.5px;
+      color: #f3e8d2;
+    }
+
+    #d-btn-combine.ready {
+      color: #ffe466;
+      border-color: #ffe259;
+      background: rgba(255, 196, 36, 0.22);
+      box-shadow: 0 0 12px rgba(255, 212, 59, 0.55);
+    }
+
+    .dbtn-icon {
+      width: 48px;
+      height: 44px;
+      top: 668px;
+    }
+
+    #d-btn-upgrade { left: 753px; }
+    #d-btn-mission { left: 805px; }
+    #d-btn-dex     { left: 857px; }
+    #d-btn-quiz    { left: 909px; }
+
+    .dbtn-tag {
+      position: absolute;
+      left: 50%;
+      top: -16px;
+      transform: translateX(-50%);
+      min-width: 46px;
+      height: 19px;
+      padding: 0 6px;
+      border-radius: 7px;
+      background: rgba(24, 18, 12, 0.94);
+      border: 1.5px solid #c9a059;
+      color: #fff6dc;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 12.5px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+      pointer-events: none;
+    }
+
+    .dbtn-icon:hover .dbtn-tag {
+      background: #5e431f;
+      border-color: #ffe57a;
+    }
+
+    .dbtn-tag.quiz-ready {
+      border-color: #7ce843;
+      color: #d2ffad;
+    }
+
+    .dbtn-dot {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      display: none;
+      pointer-events: none;
+      animation: dotPulse 1.1s ease-in-out infinite;
+    }
+
+    .dbtn-dot.red {
+      top: -4px;
+      right: -4px;
+      background: #ff4466;
+    }
+
+    .dbtn-dot.green {
+      top: -20px;
+      right: -4px;
+      background: #7ce843;
+    }
+
+    .dbtn-dot.show {
+      display: block;
+    }
+
+    @keyframes dotPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.22); }
+    }
+
     /* 보스 / 이벤트 알림 배너 */
     #alert-banner {
       position: absolute;
@@ -1170,6 +1428,8 @@
     }
 
     body.is-portrait #top-left-bar,
+    body.is-portrait #desktop-top-hud,
+    body.is-portrait #desktop-bottom-bar,
     body.is-portrait #unit-inspector {
       display: none !important;
     }
@@ -1532,6 +1792,41 @@
       <button id="btn-sfx" class="hud-pill" type="button" title="효과음 켜기·끄기">🔊 효과음</button>
     </div>
 
+    <!-- PC/가로 상단 목재 프레임 선명 HTML HUD -->
+    <div id="desktop-top-hud" aria-label="전투 현황">
+      <div id="dhud-wave" class="dhud-val">WAVE 1/35</div>
+      <div id="dhud-gold" class="dhud-val">130G</div>
+      <div id="dhud-timer" class="dhud-val">36초</div>
+      <div id="dhud-gem" class="dhud-val">0</div>
+      <div id="dhud-danger-wrap">
+        <div id="dhud-danger-fill"></div>
+        <div id="dhud-danger-txt">0 / 80</div>
+      </div>
+    </div>
+
+    <!-- PC/가로 하단 목재 프레임 선명 HTML 버튼 바 -->
+    <div id="desktop-bottom-bar" aria-label="전투 조작 버튼">
+      <button id="d-btn-summon" class="dbtn" type="button" title="생물 소환">🎲 소환 60G</button>
+      <button id="d-btn-lucky" class="dbtn" type="button" title="행운 뽑기 (수정 1 소모)">행운 💎1</button>
+      <button id="d-btn-combine" class="dbtn" type="button" title="신화 수호신 조합">
+        <span>신화 조합</span>
+        <span id="d-dot-mythic" class="dbtn-dot red"></span>
+      </button>
+      <button id="d-btn-upgrade" class="dbtn dbtn-icon" type="button" title="등급별 공격력 강화">
+        <span class="dbtn-tag">강화</span>
+      </button>
+      <button id="d-btn-mission" class="dbtn dbtn-icon" type="button" title="생태계 보존 미션">
+        <span class="dbtn-tag">미션</span>
+      </button>
+      <button id="d-btn-dex" class="dbtn dbtn-icon" type="button" title="생태 도감">
+        <span class="dbtn-tag">도감</span>
+      </button>
+      <button id="d-btn-quiz" class="dbtn dbtn-icon" type="button" title="생태계 보급 퀴즈">
+        <span id="d-tag-quiz" class="dbtn-tag">퀴즈</span>
+        <span id="d-dot-quiz" class="dbtn-dot green"></span>
+      </button>
+    </div>
+
     <!-- PC/가로 유닛 선택 상세 패널 -->
     <div id="unit-inspector">
       <button class="insp-close" type="button" onclick="selectUnit(null)" aria-label="닫기">✕</button>
@@ -1741,25 +2036,31 @@ function resizeStage() {
   document.body.classList.toggle('is-portrait', isPortraitMode);
   activeView = isPortraitMode ? PORTRAIT_VIEW : LANDSCAPE_VIEW;
 
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
   if (isPortraitMode) {
-    // 고선명 크롭 캔버스 해상도 (약 1.2x 레티나 선명도)
-    const targetW = 1020;
-    const targetH = 643;
+    stage.style.transform = 'none';
+    const rectW = stage.clientWidth || Math.min(window.innerWidth - 16, 480);
+    const targetW = Math.min(1700, Math.max(1020, Math.round(rectW * dpr)));
+    const targetH = Math.round(targetW * (PORTRAIT_VIEW.h / PORTRAIT_VIEW.w));
     if (cv.width !== targetW || cv.height !== targetH) {
       cv.width = targetW;
       cv.height = targetH;
     }
-    stage.style.transform = 'none';
   } else {
-    if (cv.width !== STAGE_W || cv.height !== STAGE_H) {
-      cv.width = STAGE_W;
-      cv.height = STAGE_H;
-    }
     const cs = getComputedStyle(wrap);
     const availW = Math.max(280, wrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
     const availH = Math.max(200, wrap.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
     currentScale = Math.min(availW / STAGE_W, availH / STAGE_H, 1.35);
     stage.style.transform = `scale(${currentScale})`;
+
+    // HiDPI/레티나 선명도 확보 (확대 시에도 캔버스 글자·유닛 흐림 방지)
+    const pixelScale = Math.min(2.25, Math.max(1.5, currentScale * dpr));
+    const targetW = Math.round(STAGE_W * pixelScale);
+    const targetH = Math.round(STAGE_H * pixelScale);
+    if (cv.width !== targetW || cv.height !== targetH) {
+      cv.width = targetW;
+      cv.height = targetH;
+    }
   }
 }
 window.addEventListener('resize', resizeStage);
@@ -2257,18 +2558,19 @@ class Unit {
     }
 
     // 하단 티어 이름표
-    const badgeW = 62;
-    const badgeH = 15;
+    const badgeW = 66;
+    const badgeH = 16;
     ctx.fillStyle = TIERS[this.tier].color;
-    roundRect(ctx, this.x - badgeW / 2, this.y + 21, badgeW, badgeH, 6);
+    roundRect(ctx, this.x - badgeW / 2, this.y + 20.5, badgeW, badgeH, 6);
     ctx.fill();
     ctx.lineWidth = 1.2;
-    ctx.strokeStyle = 'rgba(0,0,0,0.65)';
+    ctx.strokeStyle = 'rgba(0,0,0,0.72)';
     ctx.stroke();
 
     ctx.fillStyle = TIERS[this.tier].textCol;
-    ctx.font = 'bold 10px "Noto Sans KR", sans-serif';
+    ctx.font = '700 10.5px "Noto Sans KR", sans-serif';
     ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
     const SHORT_NAMES = {
       honeybee: '꿀벌', dandelion: '민들레', earthworm: '지렁이', sprout: '새싹', aphid: '진딧물',
       squirrel: '다람쥐', ladybug: '무당벌레', snail: '달팽이', grasshopper: '메뚜기', hedgehog: '고슴도치',
@@ -2276,7 +2578,7 @@ class Unit {
       owl: '부엉이', bear: '불곰', wolf: '늑대', falcon: '매', eagle: '독수리',
       tiger: '호랑이', stag: '사슴'
     };
-    ctx.fillText(TIERS[this.tier].short + '·' + (SHORT_NAMES[this.id] || this.name.slice(0, 3)), this.x, this.y + 32);
+    ctx.fillText(TIERS[this.tier].short + '·' + (SHORT_NAMES[this.id] || this.name.slice(0, 3)), this.x, this.y + 28.8);
     ctx.restore();
   }
 }
@@ -2663,7 +2965,7 @@ class FloatingText {
   draw(ctx) {
     ctx.save();
     ctx.globalAlpha = Math.min(1, (this.life / this.maxLife) * 1.4);
-    ctx.font = `bold ${this.size}px "Jua", "Noto Sans KR", sans-serif`;
+    ctx.font = `400 ${this.size}px "Jua", "Noto Sans KR", sans-serif`;
     ctx.textAlign = 'center';
     ctx.lineWidth = 3;
     ctx.strokeStyle = 'rgba(0,0,0,0.82)';
@@ -3237,10 +3539,42 @@ let hudSyncAccum = 0;
 
 function updateHUDDom() {
   const maxUnits = game.rows * game.cols;
+  const remainSec = Math.max(0, Math.ceil((game.waveDuration - game.waveTimer) / 60));
+  const ratio = Math.min(1, game.monsters.length / game.maxMonsters);
+  const dangerColor = ratio > 0.75 ? '#e63946' : ratio > 0.45 ? '#f4a261' : '#52b788';
+  const mythicReady = hasAnyMythicReady();
+  const canSummon = game.gold >= game.summonCost && game.units.length < maxUnits;
+  const canLucky = game.gems >= 1 && game.units.length < maxUnits;
+
   document.getElementById('pill-units').textContent = `🐾 ${game.units.length} / ${maxUnits}`;
   const spdBtn = document.getElementById('btn-speed');
   spdBtn.textContent = `⚡ ${game.gameSpeed}배속`;
   spdBtn.classList.toggle('active-speed', game.gameSpeed === 2);
+
+  // PC/가로 선명 HTML 상단 HUD & 하단 버튼 동기화
+  const dWave = document.getElementById('dhud-wave');
+  if (dWave) {
+    dWave.textContent = `WAVE ${game.wave}/${game.maxWaves}`;
+    document.getElementById('dhud-gold').textContent = `${game.gold.toLocaleString()}G`;
+    const dTimer = document.getElementById('dhud-timer');
+    dTimer.textContent = `${remainSec}초`;
+    dTimer.classList.toggle('urgent', remainSec <= 5);
+    document.getElementById('dhud-gem').textContent = `${game.gems}`;
+
+    const dFill = document.getElementById('dhud-danger-fill');
+    dFill.style.width = `${Math.round(ratio * 100)}%`;
+    dFill.style.background = dangerColor;
+    document.getElementById('dhud-danger-txt').textContent = `${game.monsters.length} / ${game.maxMonsters}`;
+
+    const dSummon = document.getElementById('d-btn-summon');
+    dSummon.textContent = `🎲 소환 ${game.summonCost}G`;
+    dSummon.classList.toggle('disabled', !canSummon);
+    document.getElementById('d-btn-lucky').classList.toggle('disabled', !canLucky);
+    document.getElementById('d-btn-combine').classList.toggle('ready', mythicReady);
+    document.getElementById('d-dot-mythic').classList.toggle('show', mythicReady);
+    document.getElementById('d-tag-quiz').classList.toggle('quiz-ready', !!game.quizReady);
+    document.getElementById('d-dot-quiz').classList.toggle('show', !!game.quizReady);
+  }
 
   // 모바일 세로 상단 HUD & 하단 컨트롤 동기화
   const mSpd = document.getElementById('m-btn-speed');
@@ -3251,25 +3585,22 @@ function updateHUDDom() {
   const mWave = document.getElementById('mhud-wave');
   if (mWave) {
     mWave.textContent = `🌊 WAVE ${game.wave}/${game.maxWaves}`;
-    const remainSec = Math.max(0, Math.ceil((game.waveDuration - game.waveTimer) / 60));
     const mTimer = document.getElementById('mhud-timer');
     mTimer.textContent = `⏱ ${remainSec}초`;
     mTimer.classList.toggle('urgent', remainSec <= 5);
 
-    const ratio = Math.min(1, game.monsters.length / game.maxMonsters);
     const fill = document.getElementById('mhud-danger-fill');
     fill.style.width = `${Math.round(ratio * 100)}%`;
-    fill.style.background = ratio > 0.75 ? '#e63946' : ratio > 0.45 ? '#f4a261' : '#52b788';
+    fill.style.background = dangerColor;
     document.getElementById('mhud-danger-txt').textContent = `🛡️ ${game.monsters.length} / ${game.maxMonsters}`;
 
     document.getElementById('mhud-gold').textContent = `🪙 ${game.gold.toLocaleString()}G`;
     document.getElementById('mhud-gem').textContent = `💎 ${game.gems}`;
     document.getElementById('mhud-units').textContent = `🐾 ${game.units.length} / ${maxUnits}`;
 
-    const mythicReady = hasAnyMythicReady();
     document.getElementById('m-summon-cost').textContent = `${game.summonCost}G`;
-    document.getElementById('m-btn-summon').classList.toggle('disabled', game.gold < game.summonCost || game.units.length >= maxUnits);
-    document.getElementById('m-btn-lucky').classList.toggle('disabled', game.gems < 1 || game.units.length >= maxUnits);
+    document.getElementById('m-btn-summon').classList.toggle('disabled', !canSummon);
+    document.getElementById('m-btn-lucky').classList.toggle('disabled', !canLucky);
     document.getElementById('m-btn-combine').classList.toggle('ready', mythicReady);
     document.getElementById('m-dot-mythic').classList.toggle('show', mythicReady);
     document.getElementById('m-dot-quiz').classList.toggle('show', !!game.quizReady);
@@ -3279,10 +3610,12 @@ function updateHUDDom() {
       const sameCnt = game.units.filter(u => u.id === game.selectedUnit.id).length;
       const canNow = canMergeUnit(game.selectedUnit);
       const mMerge = document.getElementById('minsp-merge-btn');
-      if (mMerge && mMerge.classList.contains('ready') !== canNow) {
+      const dMerge = document.getElementById('insp-merge-btn');
+      if ((mMerge && mMerge.classList.contains('ready') !== canNow) || (dMerge && dMerge.classList.contains('ready') !== canNow)) {
         selectUnit(game.selectedUnit);
-      } else if (mMerge && !canNow && game.selectedUnit.tier !== 'MYTHIC' && game.selectedUnit.tier !== 'LEGENDARY') {
-        mMerge.textContent = `진화 대기 (${sameCnt}/3)`;
+      } else if (!canNow && game.selectedUnit.tier !== 'MYTHIC' && game.selectedUnit.tier !== 'LEGENDARY') {
+        if (mMerge) mMerge.textContent = `진화 대기 (${sameCnt}/3)`;
+        if (dMerge) dMerge.textContent = `진화 대기 (${sameCnt}/3)`;
       }
     } else {
       // 유닛 미선택 시: 진화 가능한 생물이 있으면 원클릭 진화 버튼 자동 표시
@@ -3338,23 +3671,6 @@ function handlePointerDown(e) {
   game.mouseX = pos.x;
   game.mouseY = pos.y;
 
-  // 가로 모드에서만 캔버스 하단 목재 바 버튼 클릭 검사 (세로 모드는 하단 HTML 버튼 사용)
-  if (!isPortraitMode) {
-    for (const btn of game.buttons) {
-      if (pos.x >= btn.x && pos.x <= btn.x + btn.w && pos.y >= btn.y - 16 && pos.y <= btn.y + btn.h) {
-        AudioSynth.play('click');
-        if (btn.id === 'summon') summonUnit();
-        else if (btn.id === 'lucky') luckyDraw();
-        else if (btn.id === 'combine') openModal('mythic-backdrop');
-        else if (btn.id === 'upgrade') toggleUpgradeDrawer();
-        else if (btn.id === 'mission') openModal('mission-backdrop');
-        else if (btn.id === 'dex') openModal('dex-backdrop');
-        else if (btn.id === 'quiz') openModal('quiz-backdrop');
-        return;
-      }
-    }
-  }
-
   // 업그레이드 드로어가 열려있으면 바깥 클릭 시 닫기
   const drawer = document.getElementById('upgrade-drawer');
   if (drawer.classList.contains('show')) drawer.classList.remove('show');
@@ -3383,17 +3699,7 @@ function handlePointerMove(e) {
   game.mouseX = pos.x;
   game.mouseY = pos.y;
 
-  // 가로 모드 버튼 호버 체크
-  game.hoverBtn = null;
-  if (!isPortraitMode) {
-    for (const btn of game.buttons) {
-      if (pos.x >= btn.x && pos.x <= btn.x + btn.w && pos.y >= btn.y - 16 && pos.y <= btn.y + btn.h) {
-        game.hoverBtn = btn.id;
-        break;
-      }
-    }
-  }
-  game.canvas.style.cursor = game.draggedUnit ? 'grabbing' : game.hoverBtn ? 'pointer' : 'default';
+  game.canvas.style.cursor = game.draggedUnit ? 'grabbing' : 'default';
 
   if (game.draggedUnit && dist(pos.x, pos.y, game.dragStartX, game.dragStartY) > 8) {
     game.dragMoved = true;
@@ -3574,9 +3880,11 @@ function render() {
   const ch = game.canvas.height;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, cw, ch);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
 
   ctx.save();
-  // 카메라 변환 (가로: 1:1 1280x720, 모바일 세로: 핵심 전장 850x536 줌인)
+  // 카메라 변환 (가로: HiDPI 1280x720, 모바일 세로: 핵심 전장 850x536 줌인)
   ctx.scale(cw / activeView.w, ch / activeView.h);
   ctx.translate(-activeView.x, -activeView.y);
 
@@ -3669,145 +3977,23 @@ function render() {
     ctx.restore();
   }
 
-  // 8. 가로 모드에서만 캔버스 상단 HUD 및 하단 액션바 오버레이 그리기
+  // 8. 가로 모드 중앙 웨이브 타이머 원형 게이지 링 (글자는 선명한 HTML HUD 오버레이로 표시)
   if (!isPortraitMode) {
-    drawTopHUD(ctx);
-    drawBottomBar(ctx);
+    drawTopTimerRing(ctx);
   }
 
   ctx.restore();
 }
 
-function drawTopHUD(ctx) {
+function drawTopTimerRing(ctx) {
   ctx.save();
-  ctx.textBaseline = 'middle';
-
-  // 슬롯 1: WAVE (x=384..480, y=10..34)
-  ctx.font = 'bold 16px "Jua", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#e8f6ff';
-  ctx.fillText(`WAVE ${game.wave}/${game.maxWaves}`, 432, 23);
-
-  // 슬롯 2: GOLD (x=516..588, y=10..34)
-  ctx.fillStyle = '#ffe066';
-  ctx.font = 'bold 17px "Jua", sans-serif';
-  ctx.fillText(`${game.gold.toLocaleString()}G`, 552, 23);
-
-  // 중앙 원형 엠블럼: 남은 웨이브 시간 (640, 23)
   const remainSec = Math.max(0, Math.ceil((game.waveDuration - game.waveTimer) / 60));
   const prog = Math.min(1, game.waveTimer / game.waveDuration);
   ctx.beginPath();
   ctx.arc(640, 23, 25, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - prog));
   ctx.strokeStyle = remainSec <= 5 ? '#ff6b6b' : '#7ce843';
   ctx.lineWidth = 3.5;
-  ctx.stroke();
-
-  ctx.fillStyle = '#fff9e6';
-  ctx.font = 'bold 17px "Jua", sans-serif';
-  ctx.fillText(`${remainSec}초`, 640, 24);
-
-  // 슬롯 3: GEMS (x=708..780, y=10..34)
-  ctx.fillStyle = '#6cf0ff';
-  ctx.font = 'bold 18px "Jua", sans-serif';
-  ctx.fillText(`${game.gems}`, 744, 23);
-
-  // 슬롯 4: 오염 몬스터 게이지 (x=816..926, y=12..33)
-  const gx = 818, gy = 13, gw = 104, gh = 20;
-  const ratio = Math.min(1, game.monsters.length / game.maxMonsters);
-  ctx.fillStyle = 'rgba(20, 12, 10, 0.72)';
-  roundRect(ctx, gx, gy, gw, gh, 7);
-  ctx.fill();
-
-  if (ratio > 0) {
-    ctx.fillStyle = ratio > 0.75 ? '#e63946' : ratio > 0.45 ? '#f4a261' : '#52b788';
-    roundRect(ctx, gx + 1, gy + 1, Math.max(6, (gw - 2) * ratio), gh - 2, 6);
-    ctx.fill();
-  }
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 13px "Jua", sans-serif';
-  ctx.fillText(`${game.monsters.length} / ${game.maxMonsters}`, gx + gw / 2, gy + gh / 2 + 1);
-
-  ctx.restore();
-}
-
-function drawBottomBar(ctx) {
-  ctx.save();
-  ctx.textBaseline = 'middle';
-
-  const mythicReady = hasAnyMythicReady();
-  const canSummon = game.gold >= game.summonCost && game.units.length < game.rows * game.cols;
-  const canLucky = game.gems >= 1 && game.units.length < game.rows * game.cols;
-
-  game.buttons.forEach(btn => {
-    const hover = game.hoverBtn === btn.id;
-
-    // 버튼 호버/가능 하이라이트
-    if (hover) {
-      ctx.save();
-      ctx.fillStyle = 'rgba(255, 232, 140, 0.18)';
-      ctx.strokeStyle = '#ffe57a';
-      ctx.lineWidth = 2.5;
-      roundRect(ctx, btn.x, btn.y, btn.w, btn.h, 8);
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    if (btn.id === 'summon') {
-      ctx.fillStyle = canSummon ? '#fff8d6' : '#a8a296';
-      ctx.font = 'bold 18px "Jua", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(`🎲 소환  ${game.summonCost}G`, btn.x + btn.w / 2, btn.y + btn.h / 2 + 1);
-    } else if (btn.id === 'lucky') {
-      ctx.fillStyle = canLucky ? '#88f4ff' : '#9aa6a8';
-      ctx.font = 'bold 15px "Jua", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('행운 💎1', btn.x + 74, btn.y + btn.h / 2 + 1);
-    } else if (btn.id === 'combine') {
-      ctx.fillStyle = mythicReady ? '#ffd859' : '#e6dac4';
-      ctx.font = 'bold 15px "Jua", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('신화 조합', btn.x + 74, btn.y + btn.h / 2 + 1);
-      if (mythicReady) {
-        drawNotifyDot(ctx, btn.x + btn.w - 4, btn.y + 4, '#ff4466');
-      }
-    } else {
-      // 우측 4개 아이콘 버튼 상단 이름표 (강화 / 미션 / 도감 / 퀴즈)
-      ctx.save();
-      const tagW = 46, tagH = 18;
-      const tx = btn.x + btn.w / 2 - tagW / 2;
-      const ty = btn.y - 14;
-      ctx.fillStyle = hover ? '#5e431f' : 'rgba(28, 22, 14, 0.92)';
-      ctx.strokeStyle = (btn.id === 'quiz' && game.quizReady) ? '#7ce843' : '#c9a059';
-      ctx.lineWidth = 1.5;
-      roundRect(ctx, tx, ty, tagW, tagH, 7);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = (btn.id === 'quiz' && game.quizReady) ? '#c7ff9c' : '#fff4d6';
-      ctx.font = 'bold 11.5px "Jua", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(btn.label, btn.x + btn.w / 2, ty + tagH / 2 + 0.5);
-      ctx.restore();
-
-      if (btn.id === 'quiz' && game.quizReady) {
-        drawNotifyDot(ctx, btn.x + btn.w - 2, btn.y - 12, '#7ce843');
-      }
-    }
-  });
-
-  ctx.restore();
-}
-
-function drawNotifyDot(ctx, x, y, color) {
-  const pulse = 5 + Math.sin(performance.now() / 180) * 1.4;
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(x, y, pulse, 0, Math.PI * 2);
-  ctx.fillStyle = color;
-  ctx.fill();
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = '#ffffff';
+  ctx.lineCap = 'round';
   ctx.stroke();
   ctx.restore();
 }
@@ -3920,22 +4106,30 @@ function initApp() {
   sfxBtn.addEventListener('click', toggleSfx);
   mSfxBtn.addEventListener('click', toggleSfx);
 
-  // 모바일 세로 하단 7개 대형 버튼 연결
-  const bindMob = (id, fn) => {
+  // PC/가로 + 모바일 세로 하단 7개 버튼 공통 연결
+  const bindAction = (id, fn) => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('click', () => {
-      if (!game.started || game.gameOver || game.gameWon) return;
+      if (!game.started || game.gameOver || game.gameWon || game.modalPaused || game.menuPaused) return;
       AudioSynth.play('click');
       fn();
     });
   };
-  bindMob('m-btn-summon', summonUnit);
-  bindMob('m-btn-lucky', luckyDraw);
-  bindMob('m-btn-combine', () => openModal('mythic-backdrop'));
-  bindMob('m-btn-upgrade', toggleUpgradeDrawer);
-  bindMob('m-btn-mission', () => openModal('mission-backdrop'));
-  bindMob('m-btn-dex', () => openModal('dex-backdrop'));
-  bindMob('m-btn-quiz', () => openModal('quiz-backdrop'));
+  bindAction('d-btn-summon', summonUnit);
+  bindAction('d-btn-lucky', luckyDraw);
+  bindAction('d-btn-combine', () => openModal('mythic-backdrop'));
+  bindAction('d-btn-upgrade', toggleUpgradeDrawer);
+  bindAction('d-btn-mission', () => openModal('mission-backdrop'));
+  bindAction('d-btn-dex', () => openModal('dex-backdrop'));
+  bindAction('d-btn-quiz', () => openModal('quiz-backdrop'));
+
+  bindAction('m-btn-summon', summonUnit);
+  bindAction('m-btn-lucky', luckyDraw);
+  bindAction('m-btn-combine', () => openModal('mythic-backdrop'));
+  bindAction('m-btn-upgrade', toggleUpgradeDrawer);
+  bindAction('m-btn-mission', () => openModal('mission-backdrop'));
+  bindAction('m-btn-dex', () => openModal('dex-backdrop'));
+  bindAction('m-btn-quiz', () => openModal('quiz-backdrop'));
 
   // 배움 놀이터 공통 일시정지 메뉴 연동
   window.addEventListener('baeum-menu-open', () => { game.menuPaused = true; });
@@ -3950,6 +4144,10 @@ function initApp() {
   cv.addEventListener('pointermove', handlePointerMove);
   cv.addEventListener('pointerup', handlePointerUp);
   cv.addEventListener('pointercancel', handlePointerUp);
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => { resizeStage(); });
+  }
 
   updateHUDDom();
   requestAnimationFrame(gameLoop);
