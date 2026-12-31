@@ -96,6 +96,31 @@ body.memo #cv{z-index:3;pointer-events:none}
 @media(orientation:landscape){#draw{left:auto;right:14px;transform:none}#draw:active{transform:translateY(6px)}}
 #hand{position:fixed;left:0;top:0;width:84px;height:84px;pointer-events:none;z-index:9;filter:drop-shadow(0 3px 0 rgba(58,42,34,.35))}
 @media(prefers-reduced-motion:reduce){#go,#egg .ray{animation:none}}
+/* 공룡 마을 놀이 도구 */
+#dino-tools{position:fixed;z-index:5;bottom:10px;left:8px;right:106px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:800px;margin:auto}
+#dino-tools button{min-height:56px;border:3px solid var(--ink);border-radius:15px;background:#fffdf7;box-shadow:0 4px 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:clamp(12px,2.4vw,16px);line-height:1.1}
+#dino-tools button .toy-icon{font-size:24px}
+#dino-tools button[aria-pressed=true]{background:#ffe06c;box-shadow:0 4px 0 #986422;border-color:#986422}
+#dino-tools button:active{transform:translateY(3px);box-shadow:none}
+body.dino-town #draw{left:auto;right:8px;bottom:10px;width:94px;min-height:56px;padding:5px;transform:none;font-size:15px;line-height:1;gap:2px;flex-direction:column;border-width:3px;border-radius:15px;box-shadow:0 4px 0 var(--ink)}
+body.dino-town #draw:active{transform:translateY(3px)}
+body.dino-town #draw span,body.dino-town #draw svg{height:26px!important}
+#dino-instruction{position:fixed;z-index:4;left:50%;top:max(112px,25vh);transform:translateX(-50%);max-width:calc(100% - 22px);width:max-content;padding:6px 14px;border:2px solid #9b6939;border-radius:20px;background:#fffbdbed;color:#463022;font-size:clamp(14px,2.5vw,19px);text-align:center;pointer-events:none}
+#dino-roster{position:fixed;z-index:91;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;background:#2b211dcc}
+#dino-roster-panel{width:min(680px,100%);max-height:min(86dvh,740px);background:#fff9e8;border:4px solid var(--ink);border-radius:24px;box-shadow:0 8px 0 var(--ink);display:flex;flex-direction:column;padding:12px;gap:10px;overflow:hidden}
+#dino-roster-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#dino-roster-head h2{font-size:25px;margin:0}
+#dino-roster-summary{margin:0;font-size:16px;color:#765334}
+#dino-roster-list{overflow-y:auto;min-height:0;touch-action:pan-y;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:3px}
+#dino-roster-list article{display:flex;flex-direction:column;align-items:center;gap:5px;background:#fff;border:2px solid #a88766;border-radius:14px;padding:7px;min-width:0}
+#dino-roster-list img{width:100%;height:92px;object-fit:contain;pointer-events:none}
+#dino-roster-list input{font:inherit;color:var(--ink);border:2px solid #c8ad8a;border-radius:9px;min-width:0;width:100%;padding:8px;user-select:text;-webkit-user-select:text;touch-action:manipulation}
+#dino-roster-list button,#dino-roster-close{min-height:44px;padding:5px 12px;background:#e4f2cf;border:2px solid var(--ink);border-radius:11px;font-size:16px}
+#dino-roster-list button[aria-pressed=true]{background:#ffdf80}
+#dino-roster-list button{width:100%}
+@media(max-width:640px){#dino-tools{right:86px;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}#dino-tools button{min-height:44px;border-width:2px;font-size:13px}#dino-tools button .toy-icon{font-size:19px}body.dino-town #draw{width:76px;min-height:50px;font-size:13px}#dino-roster-list img{height:75px}}
+@media(max-height:460px) and (min-width:641px){#dino-tools button{min-height:48px;font-size:13px}#dino-tools button .toy-icon{font-size:20px}body.dino-town #draw{min-height:48px}#dino-instruction{top:max(112px,25vh)}}
+
 </style>
 </head>
 <body>
@@ -111,6 +136,23 @@ body.memo #cv{z-index:3;pointer-events:none}
 <div id="color" hidden><div id="stage"></div><div id="pal"></div><button class="big sq" id="back" aria-label="다른 그림 고르기"></button><button id="egg" aria-label="다 칠했어요"></button></div>
 <button class="big sq" id="town" aria-label="마을로" style="left:84px" hidden></button>
 <button class="big" id="draw" hidden></button>
+<div id="dino-instruction" role="status" hidden></div>
+<div id="dino-tools" aria-label="공룡 마을 놀이" hidden>
+  <button data-play="feed" aria-pressed="true"><span class="toy-icon">🍎</span>먹이</button>
+  <button data-play="ball" aria-pressed="false"><span class="toy-icon">⚽</span>공놀이</button>
+  <button data-play="water" aria-pressed="false"><span class="toy-icon">💧</span>물놀이</button>
+  <button data-play="dig" aria-pressed="false"><span class="toy-icon">⛏️</span>발굴</button>
+  <button data-play="hide" aria-pressed="false"><span class="toy-icon">🌿</span>숨바꼭질</button>
+  <button data-play="dance" aria-pressed="false"><span class="toy-icon">🎵</span>춤추기</button>
+  <button data-play="roster"><span class="toy-icon">📖</span>도감</button>
+</div>
+<div id="dino-roster" hidden role="dialog" aria-modal="true" aria-labelledby="dino-roster-title">
+  <section id="dino-roster-panel">
+    <div id="dino-roster-head"><h2 id="dino-roster-title">나의 공룡 도감</h2><button id="dino-roster-close">닫기</button></div>
+    <p id="dino-roster-summary"></p><div id="dino-roster-list"></div>
+  </section>
+</div>
+
 <div id="hand" hidden></div>
 <script>/* dinos.js */
 /* 알록달록 친구들: 마을과 동물 정보
@@ -325,10 +367,10 @@ let town=[];/* 다섯 마을의 동물이 모두 들어 있다 */const works={},
 function saveWork(D){const a=works[D.id];if(!painted(a))return;const m={};for(const k in a.m)m[k]=a.m[k].slice();const v=kept[D.id]={u:url(a.c),m};save('w:'+D.id,v)}
 async function loadAll(){await dbReady;const ks=await tx('readonly',s=>s.getAllKeys())||[],vs=await tx('readonly',s=>s.getAll())||[];
   for(let i=0;i<ks.length;i++){const k=String(ks[i]),v=vs[i];try{
-    if(k.startsWith('t:')){const D=byId(v.id),c=D&&await pic(v.u);if(c)town.push(newcomer(D,{c,ec:v.ec},k))}
+    if(k.startsWith('t:')){const D=byId(v.id),c=D&&await pic(v.u);if(c&&!town.some(a=>a.key===k))town.push(newcomer(D,{c,ec:v.ec},k))}
     else if(k.startsWith('w:')&&!kept[k.slice(2)])kept[k.slice(2)]=v;
   }catch(e){}}
-  town.sort((a,b)=>a.key<b.key?-1:1);if(mode==='pick'||mode==='hub')go(mode);took=true;if(mode!=='title')thawWorks()}
+  town.sort((a,b)=>a.key<b.key?-1:1);took=true;if(mode==='pick'||mode==='hub')go(mode);else if(mode==='town'&&vil.id==='dino')enterTown();if(mode!=='title')thawWorks()}
 let took=false;
 async function thawWorks(){const v=vil;for(const D of KIN[v.id]){const w=kept[D.id];if(!w||painted(works[D.id]))continue;const im=await pic(w.u);if(vil!==v)return;if(!im||painted(works[D.id])||kept[D.id]!==w)continue;const a=newArt();for(const k in w.m)a.m[k]=w.m[k].slice();const x=paper(a);x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(im,0,0);x.restore();works[D.id]=a;if(cur===D&&mode==='color'&&!live){art=a;recoverBlank(D,art);progress();dirty=true}}if(vil===v&&mode==='pick')cards()}
 /* 마을에 들어가기: 다른 마을의 큰 그림은 내려놓는다 */
@@ -381,7 +423,7 @@ $('#pal').innerHTML=NAMES.map((n,i)=>`<button data-i="${i}" aria-label="${n}">${
 
 /* ---------- 화면 바꾸기 ---------- */
 let idle=0,cur=null,art=null,ci=0,lastCi=0,dirty=true,fit={s:1,x:0,y:0,r:[0,0,1,1]},live=null,ready=false;
-function go(m){mode=m;idle=0;bits=[];for(const[q,v]of[['#title',m==='title'],['#vill',m==='vill'],['#hub',m==='hub'],['#pick',m==='pick'],['#ppick',m==='ppick'],['#home',/^(hub|pick|ppick|town|puzzle|memo)$/.test(m)],['#memo',m==='memo'],['#mafter',false],['#cut',false],['#after',false],['#color',m==='color'],['#town',(m==='pick'||m==='hub'||m==='ppick')&&folk().length>0],['#draw',m==='town']])$(q).hidden=!v;document.body.classList.toggle('memo',m==='memo');document.body.style.background=m==='vill'?'#ffd76a':vil.bg;$('#hand').hidden=true;dirty=true;scratch(0);ptr.clear();layout()}
+function go(m){mode=m;idle=0;bits=[];for(const[q,v]of[['#title',m==='title'],['#vill',m==='vill'],['#hub',m==='hub'],['#pick',m==='pick'],['#ppick',m==='ppick'],['#home',/^(hub|pick|ppick|town|puzzle|memo)$/.test(m)],['#memo',m==='memo'],['#mafter',false],['#cut',false],['#after',false],['#color',m==='color'],['#town',(m==='pick'||m==='hub'||m==='ppick')&&folk().length>0],['#draw',m==='town']])$(q).hidden=!v;document.body.classList.toggle('memo',m==='memo');document.body.style.background=m==='vill'?'#ffd76a':vil.bg;$('#hand').hidden=true;dirty=true;scratch(0);ptr.clear();dinoSyncUI();layout()}
 const ptr=new Map();
 function layout(){W=innerWidth;H=innerHeight;DP=Math.min(2,devicePixelRatio||1);const w=Math.round(W*DP),h=Math.round(H*DP);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
   const land=W>H;document.documentElement.style.setProperty('--p',(land?clamp((H-12-5*4)/6,40,86):clamp((W-12-5*4)/6,40,92))+'px');
@@ -424,7 +466,7 @@ function rubTo(q,x,y){const[dx,dy]=toD(x,y);if(!q.p){q.p=hitNear(cur,dx,dy,26/fi
 $('#egg').onclick=()=>{if(live)return;audio();idle=0;if(ready)alive();else{/* 아직 안 칠한 칸을 반짝여 알려 준다 */S.pop();for(const p of cur.reg)if(cover(art,p)<.6)for(let i=0;i<5;i++){const j=Math.floor(Math.random()*p.pts.length/2)*2,[x,y]=toS(p.pts[j],p.pts[j+1]);burst(x,y,2,{v:60,g:0,k:'star',c:i%2?'#ff6b4a':'#ffd21f',r:1.2,d:1.5})}}};
 $('#back').onclick=()=>{audio();S.pop();saveWork(cur);showPick()};
 function alive(){const D=cur,big=bake(D,art,RES),key='t:'+String(Date.now()).padStart(15,'0');live={t:0,im:big,n:0};$('#color').classList.add('live');$('#hand').hidden=true;scratch(0);
-  const im={c:mk(MW*Q,MH*Q),ec:big.ec};im.c.getContext('2d').drawImage(big.c,0,0,im.c.width,im.c.height);const nw=newcomer(D,im,key);live.nw=nw;town.push(nw);save(key,{id:D.id,u:url(im.c),ec:im.ec});for(let f=folk();f.length>MAX;f=folk()){town.splice(town.indexOf(f[0]),1);save(f[0].key,null)}works[D.id]=newArt();delete kept[D.id];save('w:'+D.id,null);dirty=true}
+  const im={c:mk(MW*Q,MH*Q),ec:big.ec};im.c.getContext('2d').drawImage(big.c,0,0,im.c.width,im.c.height);const nw=newcomer(D,im,key);live.nw=nw;town.push(nw);save(key,{id:D.id,u:url(im.c),ec:im.ec});if(D.v!=='dino')for(let f=folk();f.length>MAX;f=folk()){town.splice(town.indexOf(f[0]),1);save(f[0].key,null)}works[D.id]=newArt();delete kept[D.id];save('w:'+D.id,null);dirty=true}
 
 /* 색칠 화면 그리기 */
 let page=null;
@@ -443,10 +485,10 @@ function drawColor(dt){const[x,y,w,h]=fit.r;backdrop();
 /* ---------- 마을 ---------- */
 let night=false,nk=0,bg=null,foods=[],actors=[],clouds=[0,1,2].map(i=>({x:i*.4+.05,y:.08+i*.07,s:.8+i*.25})),told=0;
 function newcomer(D,im,key){return{D,im,key,x:rnd(.15,.85),y:rnd(.15,.95),dir:Math.random()<.5?1:-1,st:'idle',t:rnd(0,2),w:0,seed:rnd(0,9),jy:0,bl:rnd(1,4)}}
-const gTop=()=>H*.6,gBot=()=>H*(W>H?.84:.86),unit=()=>Math.min(W*.5/1000,H*.34/760)*(actors.length>7?.78:actors.length>5?.88:1),sc=a=>unit()*(.72+.36*a.y),px=a=>a.x*W;
+const gTop=()=>dinoOn()?Math.min(H*.60,gBot()-65):H*.6,gBot=()=>dinoOn()?Math.max(H*.59,Math.min(H*.84,H-(W<=640?124:83))):H*(W>H?.84:.86),unit=()=>Math.min(W*.5/1000,H*.34/760)*(actors.length>7?.78:actors.length>5?.88:1),sc=a=>unit()*(.72+.36*a.y),px=a=>a.x*W;
 /* 헤엄치고 나는 동물은 하늘이나 바다 전체를 쓴다 */
 const FL={swim:1,fly:1,drift:1},fl=a=>a.D&&FL[a.D.mv],span=a=>fl(a)?[H*.4,H*(mode==='title'?.62:.86)]:[gTop(),gBot()],py=a=>{const[t,b]=span(a);return t+(b-t)*a.y},yOf=(a,y)=>{const[t,b]=span(a);return clamp((y-t)/(b-t),0,1)};
-function enterTown(nw){actors=folk();foods=[];go('town');actors.forEach(a=>{a.st='idle';a.jy=a.vy=0;a.held=false;a.x=9});actors.forEach(a=>{[a.x,a.y]=roomy(a);a.t=rnd(.5,4)});if(nw){nw.x=-.15;nw.y=.7;nw.dir=1;nw.st='go';nw.tx=.42;nw.ty=.72;nw.nw=true}}
+function enterTown(nw){actors=vil.id==='dino'?dinoChoose(nw):folk();foods=[];go('town');actors.forEach(a=>{a.st='idle';a.jy=a.vy=0;a.held=false;a.hiddenPlay=false;a.playTarget=null;a.playWait=0;a.x=9});actors.forEach(a=>{[a.x,a.y]=roomy(a);a.t=rnd(.5,4)});if(nw){nw.x=-.15;nw.y=.7;nw.dir=1;nw.st='go';nw.tx=.42;nw.ty=.72;nw.nw=true}}
 $('#town').onclick=()=>{audio();S.pop();enterTown()};$('#draw').onclick=()=>{audio();S.pop();showPick()};$('#go').onclick=()=>{audio();S.yay();go('vill')};$('#vill').innerHTML=VILL.map(v=>`<button data-v="${v.id}" style="--c:${v.c}"><img src="pic/${v.rep}.webp" style="object-position:${byId(v.rep).card}% 22%" alt="" draggable="false"><b>${v.name}</b></button>`).join('');$('#vill').onclick=e=>{const b=e.target.closest('button');if(!b)return;audio();S.yay();enterVill(VILL.find(v=>v.id===b.dataset.v))};$('#hcol').onclick=()=>{audio();S.pop();showPick()};$('#hpuz').onclick=()=>{audio();S.pop();go('ppick')};
 $('#home').onclick=()=>{audio();S.pop();go(mode==='hub'?'vill':mode==='puzzle'?'ppick':'hub');pz=mm=null};
 const hs=(i,k)=>{const v=Math.sin(i*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)};
@@ -515,8 +557,8 @@ function drawTown(dt){nk+=((night?1:0)-nk)*Math.min(1,dt*3);g.drawImage(bg[0],0,
   if(mode==='town'){g.save();g.translate(sx,sy);if(nk<.5){g.strokeStyle='#ffd21f';g.lineWidth=sr*.17;g.lineCap='round';for(let i=0;i<10;i++){const a=i*PI/5+now*.25;g.beginPath();g.moveTo(Math.cos(a)*sr*1.3,Math.sin(a)*sr*1.3);g.lineTo(Math.cos(a)*sr*1.6,Math.sin(a)*sr*1.6);g.stroke()}}
     g.fillStyle=nk<.5?'#ffd94a':'#fff3c4';g.beginPath();g.arc(0,0,sr,0,7);g.fill();g.strokeStyle=INK;g.lineWidth=3.5;g.beginPath();if(nk<.5){g.arc(-sr*.32,-sr*.1,sr*.05,0,7);g.moveTo(sr*.37,-sr*.1);g.arc(sr*.32,-sr*.1,sr*.05,0,7)}else{g.arc(-sr*.32,-sr*.15,sr*.14,.2,2.9);g.moveTo(sr*.46,-sr*.12);g.arc(sr*.32,-sr*.15,sr*.14,.2,2.9)}g.stroke();g.beginPath();g.arc(0,sr*.05,sr*.38,.4,2.74);g.stroke();g.restore()}
   for(const f of foods){f.t+=dt;f.h=Math.max(0,f.h-(f.v+=900*dt)*dt)}
-  actors.forEach(a=>think(a,dt));
-  const L=[...actors.map(a=>[a.held?9:fl(a)?a.y-1:a.y,()=>drawActor(a)]),...foods.map(f=>[f.y-.001,()=>food(f)])].sort((a,b)=>a[0]-b[0]);L.forEach(q=>q[1]());drawBits(g,dt)}
+  dinoTick(dt);if(!dinoOn()||$('#dino-roster').hidden)actors.forEach(a=>think(a,dt));
+  dinoDrawProps(g);const L=[...actors.filter(a=>!a.hiddenPlay).map(a=>[a.held?9:fl(a)?a.y-1:a.y,()=>{drawActor(a);dinoName(a)}]),...foods.map(f=>[f.y-.001,()=>food(f)])].sort((a,b)=>a[0]-b[0]);L.forEach(q=>q[1]());dinoDrawProps(g,true);drawBits(g,dt)}
 function food(f){const s=unit()*(.72+.36*f.y)*95,x=f.x*W,y=gTop()+(gBot()-gTop())*f.y;g.fillStyle='rgba(40,60,20,.2)';g.beginPath();g.ellipse(x,y,s*.6,s*.16,0,0,7);g.fill();g.save();g.translate(x,y-f.h-s*.5);g.scale(s/40*f.k,s/40*f.k);g.lineWidth=4;g.lineJoin=g.lineCap='round';g.strokeStyle=INK;
   if(f.type==='leaf'){g.fillStyle='#4eb04a';for(const a of[-.7,0,.7]){g.save();g.rotate(a);g.beginPath();g.moveTo(0,20);g.quadraticCurveTo(-15,-5,0,-26);g.quadraticCurveTo(15,-5,0,20);g.fill();g.stroke();g.restore()}}
   else if(f.type==='berry'){g.fillStyle='#e8395a';for(const[X,Y]of[[-11,8],[11,8],[0,-7]]){g.beginPath();g.arc(X,Y,12,0,7);g.fill();g.stroke()}g.fillStyle='#4eb04a';g.beginPath();g.ellipse(4,-24,11,6,-.4,0,7);g.fill();g.stroke()}
@@ -528,14 +570,15 @@ function food(f){const s=unit()*(.72+.36*f.y)*95,x=f.x*W,y=gTop()+(gBot()-gTop()
 /* 다른 공룡과 겹치지 않는 넓은 자리를 고른다 */
 const yAt=(a,y)=>{const[t,b]=span(a);return t+(b-t)*y};
 function roomy(a){let b=null,m=-1;for(let i=0;i<24;i++){const x=rnd(.1,.9),y=rnd(.02,1);let d=1e9;for(const o of actors)if(o!==a){const tx=o.st==='go'&&o.tx!=null?o.tx:o.x,ty=o.st==='go'&&o.ty!=null?o.ty:o.y;d=Math.min(d,Math.hypot((x-tx)*W,(yAt(a,y)-yAt(o,ty))*.7))}if(d>m){m=d;b=[x,y]}}return b}
-function think(a,dt){a.t-=dt;a.bl-=dt;if(a.bl<-.13)a.bl=rnd(2,5);if(a.held)return;
+function think(a,dt){if(a.hiddenPlay)return;a.t-=dt;a.bl-=dt;if(a.bl<-.13)a.bl=rnd(2,5);if(a.held)return;
   if(a.jy>0||a.vy){a.vy=(a.vy||0)+1500*dt;a.jy-=a.vy*dt;if(a.jy<=0){a.jy=0;if(a.vy>500){a.vy=-a.vy*.3;a.jy=1}else a.vy=0}}
   const F=foods.find(f=>f.by===a);
   if(F&&!a.nw){a.st='go';const d=sc(a)*430/W;a.dir=F.x>=a.x?1:-1;a.tx=clamp(F.x-a.dir*d,.02,.98);a.ty=fl(a)?yOf(a,gTop()+(gBot()-gTop())*F.y+sc(a)*60):F.y}
   else if(night&&!a.nw){if(a.st!=='sleep'){a.st='sleep';a.t=rnd(0,1.5)}else if(a.t<0){a.t=2.2;const s=sc(a);bits.push({x:px(a)+a.dir*220*s,y:py(a)-520*s,vx:14,vy:-32,g:0,r:7,c:'#fff',k:'z',t:0,d:1.9,a:0})}return}
   else if(a.st==='sleep')a.st='idle';
+  dinoTarget(a,F,dt);
   if(a.st==='idle'&&a.t<0&&mode==='title'){a.t=rnd(2,7);jump(a,380)}else if(a.st==='idle'&&a.t<0){a.st='go';[a.tx,a.ty]=roomy(a)}
-  if(a.st==='go'){const dx=(a.tx-a.x)*W,sp=span(a)[1]-span(a)[0],dy=(a.ty-a.y)*sp,d=Math.hypot(dx,dy),v=sc(a)*(F||a.nw?560:230)*dt;if(!F&&Math.abs(dx)>4)a.dir=dx>0?1:-1;
+  if(a.st==='go'){const dx=(a.tx-a.x)*W,sp=span(a)[1]-span(a)[0],dy=(a.ty-a.y)*sp,d=Math.hypot(dx,dy),v=sc(a)*(F||a.nw?560:a.playTarget?440:230)*dt;if(!F&&Math.abs(dx)>4)a.dir=dx>0?1:-1;
     if(d<=v+2){a.x=a.tx;a.y=a.ty;
       if(F){if(F.h<=0){a.st='eat';a.t=1.1;F.by=null;F.eat=a;S.nom()}}
       else{a.st='idle';a.t=rnd(1.5,5);if(a.nw){a.nw=false;S.roar(a.D);jump(a,520);love(a,7);actors.forEach((b,i)=>{if(b!==a)setTimeout(()=>{jump(b,430);love(b,2)},250+i*110)})}}}
@@ -546,25 +589,27 @@ function love(a,n){const s=sc(a);burst(px(a)+a.dir*150*s,py(a)-a.jy-640*s,n,{v:7
 function drawActor(a){const s=sc(a)*(a.held?1.12:1),x=px(a),y=py(a);if(!fl(a)){g.fillStyle='rgba(40,60,20,.22)';g.beginPath();g.ellipse(x,y,s*330*(a.held?.7:1),s*46,0,0,7);g.fill()}
   const go=a.st==='go',z=a.st==='sleep',e=a.st==='eat',sq=a.jy>0?1+clamp(-a.vy/9000,-.05,.07):1+Math.sin(now*(z?1.6:2.4)+a.seed)*(z?.022:.012);
   actor(g,a.D,a.im,{x,y:y+(fl(a)&&!a.held?Math.sin(now*1.6+a.seed)*s*34:0)-a.jy-(a.held?a.lift:0),s,dir:a.dir,t:now*(z?.4:1),seed:a.seed,walk:a.held?now*15:a.w,swing:a.held?.9:go?1:0,rot:a.held?Math.sin(now*6)*.07:0,sy:sq,sx:2-sq,head:e?.18+Math.sin(now*18)*.07:z?.1:0,wag:a.held||a.jy>0?3.5:1,arm:a.jy>0||a.held?-.5:0,shut:z||a.bl<0})}
-function actorAt(x,y){return[...actors].sort((a,b)=>b.y-(fl(b)?1:0)-a.y+(fl(a)?1:0)).find(a=>{const s=sc(a),dx=(x-px(a))/s,dy=(y-py(a)+a.jy)/s;return Math.abs(dx)<430&&dy<30&&dy>-600&&((dx/440)**2+((dy+290)/330)**2<1)})}
+function actorAt(x,y){return[...actors].sort((a,b)=>b.y-(fl(b)?1:0)-a.y+(fl(a)?1:0)).find(a=>{if(a.hiddenPlay)return false;const s=sc(a),dx=(x-px(a))/s,dy=(y-py(a)+a.jy)/s;return Math.abs(dx)<430&&dy<30&&dy>-600&&((dx/440)**2+((dy+290)/330)**2<1)})}
 
 /* ---------- 손가락 ---------- */
 cv.addEventListener('pointerdown',e=>{e.preventDefault();audio();idle=0;const x=e.clientX,y=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}
   if(mode==='puzzle')pzDown(e);
   else if(mode==='color'&&!live){const q={p:null,x:0,y:0};ptr.set(e.pointerId,q);rubTo(q,x,y)}
-  else if(mode==='town'||mode==='title'){const[sx,sy,sr]=sun(),a=actorAt(x,y);
+  else if(mode==='town'||mode==='title'){if(dinoOn()&&dinoTouchDown(e,x,y))return;const[sx,sy,sr]=sun(),a=actorAt(x,y);
     if(a){ptr.set(e.pointerId,{a,x,y,mv:false})}
     else if(mode==='title')return;
     else if(Math.hypot(x-sx,y-sy)<sr*1.8){night=!night;night?S.night():S.day()}
-    else if(y>H*.56&&!night&&foods.length<4){const fy=clamp((y-gTop())/(gBot()-gTop()),0,1),fx=clamp(x/W,.06,.94),free=actors.filter(b=>!foods.some(f=>f.by===b||f.eat===b)&&!b.held&&!b.nw).sort((p,q)=>Math.abs(p.x-fx)-Math.abs(q.x-fx))[0];if(free){foods.push({x:fx,y:fy,h:H*.45,v:60,t:0,k:1,by:free,type:free.D.eat});S.fall()}}
+    else if(y>H*.56&&!night&&foods.length<4){const fy=clamp((y-gTop())/(gBot()-gTop()),0,1),fx=clamp(x/W,.06,.94),free=actors.filter(b=>!foods.some(f=>f.by===b||f.eat===b)&&!b.held&&!b.nw&&!b.hiddenPlay).sort((p,q)=>Math.abs(p.x-fx)-Math.abs(q.x-fx))[0];if(free){foods.push({x:fx,y:fy,h:H*.45,v:60,t:0,k:1,by:free,type:free.D.eat});S.fall()}}
     else burst(x,y,6,{v:120,k:'star'})}});
 cv.addEventListener('pointermove',e=>{if(mode==='puzzle'){if(pz&&pz.drag)idle=0;pzMove(e);return}const q=ptr.get(e.pointerId);if(!q)return;idle=0;
+  if(q.toy){dinoTouchMove(e,q);return}
   if(mode==='color'){if(live)return;const L=e.getCoalescedEvents?e.getCoalescedEvents():[];
     /* 묶음 좌표가 실제 자리와 어긋나는 브라우저에서는 묶음을 쓰지 않는다 */
     const z=L[L.length-1];(z&&Math.hypot(z.clientX-e.clientX,z.clientY-e.clientY)<3?L:[e]).forEach(v=>rubTo(q,v.clientX,v.clientY))}
   else if(q.a&&mode==='town'){const a=q.a;if(!q.mv&&Math.hypot(e.clientX-q.x,e.clientY-q.y)>12){q.mv=true;if(night)night=false;foods=foods.filter(f=>f.by!==a&&f.eat!==a);a.held=true;a.nw=false;a.st='idle';a.lift=0;a.jy=0;a.vy=0;S.pop()}
     if(q.mv){if(Math.abs(e.movementX)>1)a.dir=e.movementX>0?1:-1;const foot=e.clientY+300*sc(a);a.x=clamp(e.clientX/W,.03,.97);a.y=yOf(a,foot);a.lift=Math.max(0,py(a)-foot)}}});
 const up=e=>{if(mode==='puzzle'){pzUp(e);return}const q=ptr.get(e.pointerId);if(!q)return;ptr.delete(e.pointerId);
+  if(q.toy){dinoTouchUp(e,q);return}
   if(mode==='color'){if(!ptr.size)scratch(0)}
   else if(q.a){const a=q.a;if(q.mv){a.held=false;a.jy=Math.max(1,a.lift);a.vy=0;a.t=rnd(1,2)}else if(e.type==='pointerup'){if(a.st==='sleep'){love(a,2);tone(300,420,0,.3,.08)}else{S.roar(a.D);jump(a,560);love(a,4)}}}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
@@ -581,7 +626,7 @@ addEventListener('baeum-menu-open',()=>{if(mode==='color'&&!live)saveWork(cur)})
 
 /* ---------- 손 그림 안내: 가만히 있으면 할 일을 보여 준다 ---------- */
 function hint(){const h=$('#hand');let x=null,y=0,tap=true;
-  if(live||mode==='title'||ptr.size||!$('#cut').hidden&&idle<4)return h.hidden=true;
+  if(live||mode==='title'||ptr.size||!$('#dino-roster').hidden||!$('#cut').hidden&&idle<4)return h.hidden=true;
   const at=(el,dx=.5,dy=.6)=>{const r=el.getBoundingClientRect();x=r.left+r.width*dx;y=r.top+r.height*dy};
   if(!$('#cut').hidden)at($('#cutrow').children[0]);
   else if(mode==='vill'&&idle>4)at($('#vill').children[Math.floor(idle/3)%5]);
@@ -595,7 +640,8 @@ function hint(){const h=$('#hand');let x=null,y=0,tap=true;
       if(done>=2&&used.size<2&&Math.floor(idle/6)%2)at($('#pal').children[(ci+3)%10]);
       else if(L.length){const p=L.reduce((a,b)=>b.pts.length>a.pts.length?b:a);if(p.cx==null){let a=0,b=0;for(let i=0;i<p.pts.length;i+=2){a+=p.pts[i];b+=p.pts[i+1]}a/=p.pts.length/2;b/=p.pts.length/2;let m=1e9;for(let i=0;i<p.pts.length;i+=2){const d=Math.hypot(p.pts[i]-a,p.pts[i+1]-b);if(d<m){m=d;p.cx=p.pts[i];p.cy=p.pts[i+1]}}}
         [x,y]=toS(p.cx,p.cy);x+=Math.sin(now*6)*26;y+=Math.sin(now*3)*9;tap=false}}}
-  else if(mode==='town'&&idle>7){const a=actors.find(a=>!a.held&&a.st!=='go');if(!night&&Math.floor(idle/8)%2&&a){x=px(a);y=py(a)-260*sc(a)}else at($('#draw'))}
+  else if(dinoOn()&&idle>7&&DinoPlay.tool!=='feed')return h.hidden=true;
+  else if(mode==='town'&&idle>7){const a=actors.find(a=>!a.held&&!a.hiddenPlay&&a.st!=='go');if(!night&&Math.floor(idle/8)%2&&a){x=px(a);y=py(a)-260*sc(a)}else at($('#draw'))}
   h.hidden=x==null;if(x!=null){const k=tap?1-Math.max(0,Math.sin(now*5))*.14:1;h.style.transform=`translate(${x-34}px,${y-10}px) scale(${k})`}}
 
 /* ---------- 돌아가기 ---------- */
@@ -611,7 +657,164 @@ let last=0;function frame(ts){requestAnimationFrame(frame);const dt=Math.min(.05
 const REPS={};let demo=[];
 if(REP.trex)Promise.all(Object.entries(REP).map(async([k,v])=>{const c=await pic(v.u);if(c)REPS[k]={c,ec:v.ec}})).then(()=>{demo=['lion','trex','butterfly'].map((k,i)=>{const a=newcomer(byId(k),REPS[k],'');a.dir=i?-1:1;return a});if(mode==='title')seat();if(mode==='hub')hubArt()});
 function seat(){const l=W>H;actors=demo.filter(Boolean);demo.forEach((a,i)=>{a.x=(l?[.15,.83,.6]:[.28,.68,.74])[i];a.y=(l?[.8,.95,H<430?-.2:1]:[.3,.85,.35])[i];if(l&&H<430&&i===2)a.x=.7})}
-addEventListener('baeum-menu-ready',()=>{let arm=false,b0=null;const L='마을 모두 비우기';BaeumMenu.add(L,b=>{b0=b;if(!arm){arm=true;b.setLabel('한 번 더 누르면 비워요');return}arm=false;b.setLabel(town.length?'마을을 비웠어요':L);town.forEach(t=>save(t.key,null));DINOS.forEach(D=>{if(D!==cur||mode!=='color'){delete works[D.id];delete kept[D.id];save('w:'+D.id,null)}});town.length=0;foods=[];won={};keepWon();mwon={};keepMwon();if(!/^(title|vill|color|puzzle|memo)$/.test(mode))go(mode==='town'?'hub':mode)},'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13');addEventListener('baeum-menu-close',()=>{arm=false;if(b0)b0.setLabel(L)})});
+addEventListener('baeum-menu-ready',()=>{let arm=false,b0=null;const L='마을 모두 비우기';BaeumMenu.add(L,b=>{b0=b;if(!arm){arm=true;b.setLabel('한 번 더 누르면 비워요');return}arm=false;b.setLabel(town.length?'마을을 비웠어요':L);town.forEach(t=>save(t.key,null));DINOS.forEach(D=>{if(D!==cur||mode!=='color'){delete works[D.id];delete kept[D.id];save('w:'+D.id,null)}});town.length=0;dinoClear();foods=[];won={};keepWon();mwon={};keepMwon();if(!/^(title|vill|color|puzzle|memo)$/.test(mode))go(mode==='town'?'hub':mode)},'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13');addEventListener('baeum-menu-close',()=>{arm=false;if(b0)b0.setLabel(L)})});
+/* 공룡 마을: 수집은 모두 보존하고, 화면에서는 최대 여덟 친구와 놀기 */
+const DINO_ON=8, dinoOn=()=>mode==='town'&&vil.id==='dino';
+const dinoRead=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}};
+const dinoWrite=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch(e){}};
+let dinoActive=dinoRead('dino-active-v1',null),dinoNames=dinoRead('dino-names-v1',{}),dinoFossils=Number(dinoRead('dino-fossils-v1',0))||0;
+if(!Array.isArray(dinoActive))dinoActive=null;
+if(!dinoNames||typeof dinoNames!=='object'||Array.isArray(dinoNames))dinoNames={};
+function dinoChoose(nw){
+  const all=folk(),keys=new Set(all.map(a=>a.key));
+  let selected=dinoActive===null?all.slice(-DINO_ON).map(a=>a.key):[...new Set(dinoActive)].filter(k=>keys.has(k)).slice(-DINO_ON);
+  if(nw)selected=[...selected.filter(k=>k!==nw.key),nw.key].slice(-DINO_ON);
+  /* 읽는 중에는 기존 선택을 덮어쓰지 않는다 */
+  if(took||nw){dinoActive=selected;dinoWrite('dino-active-v1',selected)}
+  return selected.map(k=>all.find(a=>a.key===k)).filter(Boolean)
+}
+function dinoClear(){dinoActive=null;dinoNames={};dinoFossils=0;dinoWrite('dino-active-v1',null);dinoWrite('dino-names-v1',{});dinoWrite('dino-fossils-v1',0)}
+const DinoPlay={tool:'feed',ball:null,pond:null,dig:null,hide:null,dance:0,beat:0};
+const dinoHelp={feed:'땅을 누르면 먹이를 줄 수 있어요.',ball:'땅에 공을 놓고 밀어 주세요!',water:'땅을 눌러 물웅덩이를 만들어요.',dig:'흙을 세 번 톡톡 눌러 화석을 찾아요.',hide:'공룡이 숨은 풀숲을 찾아보세요!',dance:'공룡들이 신나게 춤춰요!'};
+function dinoStatus(msg){$('#dino-instruction').textContent=msg||dinoHelp[DinoPlay.tool];}
+function dinoCancelPlay(){
+  if(DinoPlay.hide){DinoPlay.hide.a.hiddenPlay=false;DinoPlay.hide=null}
+  actors.forEach(a=>{if(a.playTarget){a.playTarget=null;if(a.st==='go'){a.st='idle';a.t=.5}}});
+  DinoPlay.ball=DinoPlay.pond=DinoPlay.dig=null;DinoPlay.dance=0;DinoPlay.beat=0;
+}
+function dinoSyncUI(){
+  const on=dinoOn();document.body.classList.toggle('dino-town',on);
+  $('#dino-tools').hidden=!on;$('#dino-instruction').hidden=!on;$('#dino-roster').hidden=true;
+  if(!on){dinoCancelPlay();return}
+  dinoSetTool('feed',true);
+}
+function dinoSetTool(tool,quiet=false){
+  if(tool==='roster'){openDinoRoster();return}
+  dinoCancelPlay();DinoPlay.tool=tool;
+  if(!quiet){audio();S.pop();idle=0}
+  if(tool!=='feed'&&night){night=false;S.day()}
+  for(const button of $('#dino-tools').querySelectorAll('[aria-pressed]'))button.setAttribute('aria-pressed',String(button.dataset.play===tool));
+  dinoStatus();
+  if(!actors.length&&tool!=='feed'){dinoStatus('도감에서 공룡을 데려오거나 색칠해 주세요!');return}
+  if(tool==='hide')dinoStartHide();
+  if(tool==='dance'){DinoPlay.dance=7;DinoPlay.beat=0}
+}
+$('#dino-tools').onclick=e=>{const b=e.target.closest('button[data-play]');if(b)dinoSetTool(b.dataset.play)};
+function openDinoRoster(){
+  dinoCancelPlay();dinoSetTool('feed',true);$('#dino-roster').hidden=false;$('#hand').hidden=true;refreshDinoRoster();$('#dino-roster-close').focus();
+}
+function refreshDinoRoster(){
+  const all=folk(),active=actors.map(a=>a.key),root=$('#dino-roster-list');
+  $('#dino-roster-summary').textContent='모은 공룡 '+all.length+'마리 · 마을 '+active.length+'/'+DINO_ON+'마리 · 발견한 화석 '+dinoFossils+'개';
+  root.replaceChildren();
+  if(!all.length){const p=document.createElement('p');p.textContent='공룡을 색칠해서 마을에 데려와 보세요!';root.append(p);return}
+  for(const a of all.slice().reverse()){
+    const card=document.createElement('article'),im=document.createElement('img'),label=document.createElement('strong'),input=document.createElement('input'),b=document.createElement('button');
+    im.src=artURL(a);im.alt=a.D.name;label.textContent=a.D.name;input.type='text';input.maxLength=12;input.placeholder='이름 붙이기';input.value=dinoNames[a.key]||'';input.setAttribute('aria-label',a.D.name+' 별명');
+    input.addEventListener('input',()=>{const value=input.value.trim();if(value)dinoNames[a.key]=value;else delete dinoNames[a.key];dinoWrite('dino-names-v1',dinoNames)});
+    b.type='button';b.setAttribute('aria-pressed',String(active.includes(a.key)));b.textContent=active.includes(a.key)?'도감으로 보내기':'마을에 데려오기';
+    b.onclick=()=>{idle=0;S.pop();let keys=actors.map(o=>o.key);if(keys.includes(a.key)){keys=keys.filter(k=>k!==a.key);actors=actors.filter(o=>o!==a);foods=foods.filter(f=>f.by!==a&&f.eat!==a)}
+      else{if(keys.length>=DINO_ON){$('#dino-roster-summary').textContent='마을이 가득 찼어요. 한 친구를 쉬게 해 주세요.';return}keys.push(a.key);a.st='idle';a.held=false;a.jy=a.vy=0;a.t=1;[a.x,a.y]=roomy(a);actors.push(a)}
+      dinoActive=keys;dinoWrite('dino-active-v1',keys);const top=root.scrollTop;refreshDinoRoster();root.scrollTop=top};
+    card.append(im,label,input,b);root.append(card);
+  }
+}
+function artURL(a){if(!a.rosterURL)a.rosterURL=url(a.im.c);return a.rosterURL}
+$('#dino-roster-close').onclick=()=>{$('#dino-roster').hidden=true;idle=0;$('#dino-tools [data-play=roster]').focus()};
+$('#dino-roster').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();$('#dino-roster-close').click()}});
+function dpY(y){return gTop()+(gBot()-gTop())*y}
+function dpPoint(x,y){return {x:clamp(x/W,.07,.93),y:clamp((y-gTop())/Math.max(1,gBot()-gTop()),0,1)}}
+function dpSize(){return clamp(Math.min(W,H)*.045,17,32)}
+function dpNear(p,x,y,r){return Math.hypot(p.x*W-x,dpY(p.y)-y)<r}
+function dinoGround(x,y){return y>=gTop()-dpSize()&&y<=gBot()+dpSize()*1.7}
+function dinoStartHide(){
+  let a=actors.filter(a=>!a.held&&!a.nw&&a.st!=='eat'&&!foods.some(f=>f.by===a||f.eat===a))[0];
+  if(!a){dinoStatus('친구들이 먹이를 다 먹으면 다시 눌러 주세요.');return}
+  a.hiddenPlay=true;a.st='idle';const spots=[{x:.18,y:.5},{x:.50,y:.55},{x:.82,y:.5}];
+  const answer=Math.floor(Math.random()*spots.length);DinoPlay.hide={a,spots,answer,wrong:new Set()};
+  dinoStatus(a.D.name+'가 풀숲에 숨었어요. 어디 있을까요?')
+}
+function dpWake(){if(night){night=false;S.day()}}
+function dinoTouchDown(e,x,y){
+  if(!dinoOn()||DinoPlay.tool==='feed')return false;
+  const P=DinoPlay,tool=P.tool,r=dpSize();
+  if(tool==='hide'&&P.hide){
+    const h=P.hide,index=h.spots.findIndex(p=>dpNear(p,x,y+r*.2,r*2.6));
+    if(index>=0){const p=h.spots[index];if(index===h.answer){h.a.hiddenPlay=false;h.a.x=p.x;h.a.y=p.y;h.a.t=1;P.hide=null;S.yay();love(h.a,6);jump(h.a,560);dinoStatus('찾았다! 숨바꼭질 버튼을 다시 눌러요.')}
+      else{h.wrong.add(index);burst(p.x*W,dpY(p.y)-r*.5,6,{v:110,c:'#9ad35a',k:'dot'});S.pop();dinoStatus('이 풀숲에는 없어요. 다른 곳도 찾아봐요.')}return true}
+    return dinoGround(x,y)
+  }
+  if(tool==='dance')return dinoGround(x,y);
+  if(!dinoGround(x,y))return false;
+  if(!actors.length)return true;
+  dpWake();const p=dpPoint(x,y);
+  if(tool==='ball'){
+    if(!P.ball||!dpNear(P.ball,x,y+r*.35,r*2.6)){P.ball={...p,vx:0,vy:0,roll:0,held:false};S.pop()}
+    P.ball.held=true;ptr.set(e.pointerId,{toy:'ball',x,y,lastX:x,lastY:y,lastTime:performance.now(),vx:0,vy:0});return true
+  }
+  if(tool==='water'){
+    if(!P.pond||!dpNear(P.pond,x,y,r*3)){P.pond={...p,flash:0};S.pop()}else{P.pond.flash=1;burst(P.pond.x*W,dpY(P.pond.y)-r*.3,9,{v:125,g:280,k:'dot',c:'#87ddff'});tone(530,300,0,.18,.08)}
+    return true
+  }
+  if(tool==='dig'){
+    if(!P.dig||P.dig.done){P.dig={...p,n:0,done:false}}
+    if(!dpNear(P.dig,x,y,r*2.5)){dinoStatus('흙더미를 눌러 발굴해요!');return true}
+    const d=P.dig;d.n++;burst(d.x*W,dpY(d.y)-r*.25,8,{v:130,g:420,k:'dot',c:'#a97443'});S.pop();
+    if(d.n>=3){d.done=true;dinoFossils++;dinoWrite('dino-fossils-v1',dinoFossils);S.done();burst(d.x*W,dpY(d.y)-r,12,{v:180,k:'star'});dinoStatus('화석 발견! 다른 땅을 눌러 또 찾아요.')}else dinoStatus('조금 더 파 봐요! '+d.n+'/3');
+    return true
+  }
+  return false
+}
+function dinoTouchMove(e,q){
+  if(q.toy!=='ball'||!DinoPlay.ball)return;
+  const ball=DinoPlay.ball,p=dpPoint(e.clientX,e.clientY),t=performance.now(),dt=Math.max(16,t-q.lastTime)/1000;
+  q.vx=clamp((e.clientX-q.lastX)/dt,-900,900);q.vy=clamp((e.clientY-q.lastY)/dt,-600,600);
+  q.lastX=e.clientX;q.lastY=e.clientY;q.lastTime=t;ball.roll+=(p.x-ball.x)*W/dpSize();ball.x=p.x;ball.y=p.y
+}
+function dinoTouchUp(e,q){
+  const b=DinoPlay.ball;if(q.toy!=='ball'||!b)return;b.held=false;
+  if(e.type==='pointerup'){const recent=performance.now()-q.lastTime<130;b.vx=recent?q.vx*.72:0;b.vy=recent?q.vy*.72:0;S.pop()}
+}
+function dinoTick(dt){
+  if(!dinoOn()||!$('#dino-roster').hidden)return;
+  const P=DinoPlay,r=dpSize();
+  if(night){if(P.tool!=='feed')dinoSetTool('feed',true);return}
+  if(P.ball&&!P.ball.held){const b=P.ball,sp=Math.max(1,gBot()-gTop());b.x+=b.vx*dt/W;b.y+=b.vy*dt/sp;b.roll+=b.vx*dt/r;
+    if(b.x<.07||b.x>.93){b.x=clamp(b.x,.07,.93);b.vx*=-.62}
+    if(b.y<0||b.y>1){b.y=clamp(b.y,0,1);b.vy*=-.62}
+    b.vx*=Math.pow(.18,dt);b.vy*=Math.pow(.12,dt)}
+  if(P.pond)P.pond.flash=Math.max(0,P.pond.flash-dt);
+  if(P.dance>0){P.dance-=dt;P.beat-=dt;if(P.beat<=0){P.beat=.72;S.pop();for(const a of actors)if(!a.held&&!a.nw&&!foods.some(f=>f.by===a||f.eat===a)){jump(a,400+(a.seed%3)*40);burst(px(a),py(a)-sc(a)*580,1,{v:55,k:'star',c:'#ffd21f'})}}if(P.dance<=0)dinoStatus('춤이 끝났어요. 다시 춤추기를 눌러요!')}
+}
+function dinoTarget(a,F,dt){
+  if(!dinoOn()||a.hiddenPlay||a.held||a.nw||night||F||a.st==='eat')return;
+  const P=DinoPlay,p=P.ball&&!P.ball.held?P.ball:P.pond;if(!p)return;
+  a.playWait=Math.max(0,(a.playWait||0)-dt);
+  const eligible=actors.filter(o=>!o.hiddenPlay&&!o.held&&!o.nw&&o.st!=='eat'&&!foods.some(f=>f.by===o||f.eat===o))
+    .sort((o,b)=>Math.hypot(px(o)-p.x*W,py(o)-dpY(p.y))-Math.hypot(px(b)-p.x*W,py(b)-dpY(p.y))).slice(0,P.ball?2:3);
+  if(!eligible.includes(a)||a.playWait>0){if(a.playTarget){a.playTarget=null;a.st='idle';a.t=1}return}
+  const delta=p.x-a.x,dir=Math.abs(delta)>.015?(delta>0?1:-1):a.dir,offset=sc(a)*210/W;
+  const x=clamp(p.x-dir*offset,.035,.965),y=p.y;
+  if(Math.hypot((a.x-x)*W,(a.y-y)*(gBot()-gTop()))<dpSize()*.8){
+    a.playTarget=null;a.st='idle';a.t=.8;a.playWait=P.ball?.9:1.8;
+    if(P.ball){p.vx=dir*(a.D.id==='ankylo'?300:210);p.vy=rnd(-50,50);jump(a,400);S.pop();burst(p.x*W,dpY(p.y)-dpSize(),3,{v:65,k:'star',c:'#fff'})}
+    else{jump(a,a.D.id==='spino'?510:340);p.flash=1;burst(p.x*W,dpY(p.y),10,{v:150,k:'dot',c:'#a8eaff'});love(a,2);tone(620,370,0,.18,.045)}
+  }else{a.playTarget=true;a.st='go';a.tx=x;a.ty=y;a.dir=dir}
+}
+function dinoOval(c,x,y,rx,ry,fill,stroke){c.beginPath();c.ellipse(x,y,rx,ry,0,0,PI*2);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke()}}
+function dinoDrawProps(c,front=false){
+  if(!dinoOn())return;const P=DinoPlay,r=dpSize();c.save();c.lineJoin='round';c.lineCap='round';
+  if(!front&&P.pond){const p=P.pond,x=p.x*W,y=dpY(p.y);
+    dinoOval(c,x,y,r*2.65,r*.96,'#73bb68','#397a45');dinoOval(c,x,y-2,r*2.35,r*.75,'#69c9eb','#2d96c4');dinoOval(c,x-r*.35,y-r*.12,r*.85,r*.20,'#bceeff');if(p.flash>0){c.globalAlpha=p.flash;dinoOval(c,x,y,r*(1.2+(1-p.flash)),r*(.35+(1-p.flash)*.3),'#9fe2f1','#e4faff');c.globalAlpha=1}}
+  if(!front&&P.dig){const d=P.dig,x=d.x*W,y=dpY(d.y);dinoOval(c,x,y,r*1.8,r*.68,'#a86d39','#774b2b');dinoOval(c,x,y-r*.10,r*1.37,r*.48,'#d3a064');for(let i=0;i<6;i++){const t=i*2.39;dinoOval(c,x+Math.cos(t)*r*(.5+i*.1),y+Math.sin(t)*r*.22,r*.1,r*.07,'#89542e')}
+    if(d.done){c.save();c.translate(x,y-r*.17);c.rotate(-.25);c.strokeStyle=INK;c.lineWidth=4;c.beginPath();c.roundRect(-r*.68,-r*.25,r*1.36,r*.5,r*.18);c.fillStyle='#fff1cd';c.fill();c.stroke();for(const X of[-r*.68,r*.68])for(const Y of[-r*.23,r*.23])dinoOval(c,X,Y,r*.23,r*.2,'#fff1cd',INK);c.restore()}}
+  if(front&&P.ball){const b=P.ball,x=b.x*W,y=dpY(b.y);dinoOval(c,x,y,r*.82,r*.19,'#536c3955');c.save();c.translate(x,y-r*.74);c.rotate(b.roll);dinoOval(c,0,0,r*.75,r*.75,'#fff8e7',INK);for(let i=0;i<5;i++){c.save();c.rotate(i*PI*2/5);dinoOval(c,0,-r*.49,r*.18,r*.14,i%2?'#ed7765':'#4f99e9');c.restore()}dinoOval(c,0,0,r*.18,r*.18,'#e8b94e');c.restore()}
+  if(front&&P.hide){const h=P.hide;h.spots.forEach((p,i)=>{const x=p.x*W,y=dpY(p.y);if(!h.wrong.has(i)&&i===h.answer){c.save();c.translate(x,y-r*.5);c.rotate(-.3);dinoOval(c,r*.65,-r*.45,r*.42,r*.18,'#ffcd85',INK);c.restore()}
+    dinoOval(c,x,y,r*1.7,r*.28,'#557f4355');for(const [dx,dy,rr] of [[-.8,-.6,.73],[.65,-.6,.75],[0,-1.05,.9]])dinoOval(c,x+dx*r,y+dy*r,rr*r,rr*r,h.wrong.has(i)?'#a3bb70':'#75b946','#437f32');for(const dx of[-.7,.35])dinoOval(c,x+r*dx,y-r*.8,r*.21,r*.09,'#b8df7a')})}
+  c.restore()
+}
+function dinoName(a){const n=dinoNames[a.key];if(!dinoOn()||!n||a.hiddenPlay||a.held)return;g.save();g.font='15px Jua,sans-serif';g.textAlign='center';g.textBaseline='middle';const x=px(a),y=Math.min(py(a)+8,H-(W<=640?120:80)-22),w=Math.min(130,g.measureText(n).width+16);g.fillStyle='#fff9e9ed';g.beginPath();g.roundRect(x-w/2,y,w,22,10);g.fill();g.fillStyle=INK;g.fillText(n,x,y+11,w-10);g.restore()}
+
 seat();setColor(0);go('title');loadAll();requestAnimationFrame(frame);
 </script>
 <script>/* puzzle.js */
