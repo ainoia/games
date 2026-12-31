@@ -37,7 +37,9 @@ const W=17,H=23,free=(x,y)=>MAP[y]&&MAP[y][x]&&MAP[y][x]!=='#';
 
 /* 그림 파일이 art 폴더에 있으면 쓰고, 없으면 코드로 그린다 */
 const ART={};
-['player','sunsa','friend','child','hide','house1','house1b','house2','house2b','house3','house3b'].forEach(n=>{const i=new Image();i.onload=()=>ART[n]=i;i.src='art/'+n+'.webp'});
+['player','sunsa','friend','child','hide','house1','house1b','house2','house2b','house3','house3b',
+ 'ground','roof','wall','window','windowlit','flag','jegibg','jegi','kick1','kick2','title','march',
+ ...['player','sunsa','child'].flatMap(k=>['front','back','side'].flatMap(d=>[k+'_'+d+'1',k+'_'+d+'2']))].forEach(n=>{const i=new Image();i.onload=()=>ART[n]=i;i.src='art/'+n+'.webp'});
 
 const PROMISES=['어린이를 존중해 주세요','어린이에게 일을 시키지 마세요','어린이에게 배우고 놀 곳을 주세요'];
 const HOUSES=[
@@ -113,6 +115,15 @@ function size(){const d=Math.min(2,devicePixelRatio||1);vw=innerWidth;vh=innerHe
 addEventListener('resize',size);size();
 function cam(){const top=76,fw=W*S,fh=H*S;ox=fw<=vw?(vw-fw)/2:Math.max(vw-fw,Math.min(0,vw/2-(P.x+.5)*S));oy=fh<=vh-top?top+(vh-top-fh)/2:Math.max(vh-fh-60,Math.min(top,vh/2-(P.y+.5)*S))}
 function el(c,x,y,rx,ry,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()}
+/* 걷는 모습: 움직인 방향을 보고 앞·뒤·옆 그림을 번갈아 쓴다. 그림이 없으면 서 있는 그림을 통통 튀긴다 */
+function walker(c,x,y,s,kind,o,t){
+ const dx=o.x-(o.px??o.x),dy=o.y-(o.py??o.y),moving=Math.hypot(dx,dy)>.001;o.px=o.x;o.py=o.y;
+ if(moving){o.face=Math.abs(dx)>Math.abs(dy)?'side':dy<0?'back':'front';if(Math.abs(dx)>.001)o.left=dx<0}
+ const beat=Math.floor(t/170)%2,img=moving&&ART[kind+'_'+(o.face||'front')+(beat+1)];
+ const hop=moving?Math.abs(Math.sin(t/170*Math.PI/1))*s*.07:0,tilt=moving&&!img?(beat?.07:-.07):0;
+ el(c,x,y,s*.24,s*.07,'rgba(0,0,0,.22)');
+ c.save();c.translate(x,y-hop);c.rotate(tilt);if(o.left&&(o.face==='side'||!img))c.scale(-1,1);
+ if(img){const w=s*img.width/img.height;c.drawImage(img,-w/2,-s,w,s)}else person(c,0,0,s,kind);c.restore()}
 /* 사람: (x,y)는 발밑 가운데, s는 키 */
 function person(c,x,y,s,kind){
  const img=ART[kind];if(img){const w=s*img.width/img.height;c.drawImage(img,x-w/2,y-s,w,s);return}
@@ -127,23 +138,26 @@ function person(c,x,y,s,kind){
  if(kind==='player'){c.fillStyle='#b98a4a';c.fillRect(x+s*.1,y-s*.45,s*.2,s*.2);c.fillStyle='#fff';c.fillRect(x+s*.13,y-s*.49,s*.14,s*.07)}
 }
 const X=x=>ox+(x+.5)*S,Y=y=>oy+(y+.5)*S;
+/* 큰 무늬 그림 한 장을 4x4칸에 나눠 깐다 */
+function tile(img,x,y,px,py){const w=img.width/4,h=img.height/4;g.drawImage(img,(x%4)*w,(y%4)*h,w,h,px,py,S+1,S+1)}
 function draw(t){
  cam();g.fillStyle='#b99a6a';g.fillRect(0,0,vw,vh);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const px=ox+x*S,py=oy+y*S;
-  g.fillStyle=(x+y)%2?'#e3cb9b':'#dfc592';g.fillRect(px,py,S+1,S+1);
+  g.fillStyle=(x+y)%2?'#e3cb9b':'#dfc592';g.fillRect(px,py,S+1,S+1);if(ART.ground)tile(ART.ground,x,y,px,py);
   if(MAP[y][x]==='#'){const roof=y>0&&y<H-1&&x>0&&x<W-1;g.fillStyle=roof?'#55606b':'#8d7b66';g.fillRect(px,py,S+1,S+1);
    g.strokeStyle=roof?'#3b434d':'#6c5c4a';g.lineWidth=2;for(let i=1;i<4;i++){g.beginPath();if(roof){g.moveTo(px+i*S/4,py);g.lineTo(px+i*S/4,py+S)}else{g.moveTo(px,py+i*S/4);g.lineTo(px+S,py+i*S/4)}g.stroke()}
-   if(free(x,y+1)){g.fillStyle='#a5825a';g.fillRect(px,py+S*.72,S+1,S*.28)}}}
+   if(ART.roof)tile(ART.roof,x,y,px,py);
+   if(free(x,y+1)){g.fillStyle='#a5825a';g.fillRect(px,py+S*.72,S+1,S*.28);if(ART.wall)g.drawImage(ART.wall,px,py+S*.5,S+1,S*.5)}}}
  /* 집 창문 */
  HOUSES.forEach((h,i)=>{const [dx,dy]=h.door,px=X(dx+(h.x-dx)),py=Y(h.y);
-  g.fillStyle=done[i]?'#ffe27a':'#f3e9cf';g.fillRect(px-S*.34,py-S*.34,S*.68,S*.68);g.strokeStyle='#5a3a22';g.lineWidth=3;g.strokeRect(px-S*.34,py-S*.34,S*.68,S*.68);
-  g.beginPath();g.moveTo(px,py-S*.34);g.lineTo(px,py+S*.34);g.moveTo(px-S*.34,py);g.lineTo(px+S*.34,py);g.stroke();
+  const wi=ART[done[i]?'windowlit':'window'];if(wi)g.drawImage(wi,px-S*.45,py-S*.45,S*.9,S*.9);else{g.fillStyle=done[i]?'#ffe27a':'#f3e9cf';g.fillRect(px-S*.34,py-S*.34,S*.68,S*.68);g.strokeStyle='#5a3a22';g.lineWidth=3;g.strokeRect(px-S*.34,py-S*.34,S*.68,S*.68);
+  g.beginPath();g.moveTo(px,py-S*.34);g.lineTo(px,py+S*.34);g.moveTo(px-S*.34,py);g.lineTo(px+S*.34,py);g.stroke()}
   if(!done[i]){const b=Math.sin(t/300)*3;el(g,X(dx),Y(dy)+b,S*.2,S*.2,'#fff6df');g.fillStyle='#9b3a22';g.font=`bold ${S*.3}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('…',X(dx),Y(dy)+b-S*.06)}
   else{el(g,X(dx),Y(dy),S*.18,S*.18,'#3f8f4a');g.strokeStyle='#fff';g.beginPath();g.moveTo(X(dx)-S*.09,Y(dy));g.lineTo(X(dx)-S*.02,Y(dy)+S*.07);g.lineTo(X(dx)+S*.1,Y(dy)-S*.07);g.stroke()}});
  /* 장독 */
  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(MAP[y][x]==='h'){if(ART.hide){const h=S*ART.hide.height/ART.hide.width;g.drawImage(ART.hide,ox+x*S,oy+(y+1)*S-h,S,h)}else[[-.2,.08,.22],[.2,.12,.18],[0,-.12,.2]].forEach(([a,b,r])=>{el(g,X(x)+a*S,Y(y)+b*S,r*S,r*S*1.1,'#6b3f26');el(g,X(x)+a*S,Y(y)+b*S-r*S*.8,r*S*.8,r*S*.3,'#8a5636')})}
  /* 깃발 */
- g.fillStyle='#5a3a22';g.fillRect(X(EXIT.x)-2,Y(EXIT.y)-S*.4,4,S*.8);g.fillStyle=done.every(Boolean)?'#e2432a':'#a99';g.beginPath();g.moveTo(X(EXIT.x),Y(EXIT.y)-S*.4);g.lineTo(X(EXIT.x)+S*.4,Y(EXIT.y)-S*.25);g.lineTo(X(EXIT.x),Y(EXIT.y)-S*.08);g.fill();
+ if(ART.flag)g.drawImage(ART.flag,X(EXIT.x)-S*.6,Y(EXIT.y)-S*.8,S*1.2,S*1.2);else{g.fillStyle='#5a3a22';g.fillRect(X(EXIT.x)-2,Y(EXIT.y)-S*.4,4,S*.8);g.fillStyle=done.every(Boolean)?'#e2432a':'#a99';g.beginPath();g.moveTo(X(EXIT.x),Y(EXIT.y)-S*.4);g.lineTo(X(EXIT.x)+S*.4,Y(EXIT.y)-S*.25);g.lineTo(X(EXIT.x),Y(EXIT.y)-S*.08);g.fill()}
  /* 망보기 친구: 순사가 갈 길 */
  if(pal){g.setLineDash([6,8]);g.strokeStyle='#8a1f14';g.lineWidth=3;for(const c of cops){g.beginPath();g.moveTo(X(c.x),Y(c.y));for(let k=0;k<2;k++){const r=c.route[(c.i+k)%c.route.length];g.lineTo(X(r[0]),Y(r[1]))}g.stroke()}g.setLineDash([])}
  /* 순사의 눈길: 담에 막히는 곳까지 */
@@ -151,9 +165,9 @@ function draw(t){
   for(let i=0;i<=24;i++){const a=c.dir-HALF+2*HALF*i/24;let r=0;while(r<RANGE&&free(Math.round(c.x+Math.cos(a)*(r+.1)),Math.round(c.y+Math.sin(a)*(r+.1))))r+=.1;g.lineTo(X(c.x+Math.cos(a)*r),Y(c.y+Math.sin(a)*r))}g.fill()}
  if(path.length){const p=path[path.length-1];el(g,X(p[0]),Y(p[1]),S*.14,S*.14,'rgba(90,58,34,.5)')}
  person(g,X(FRIEND.x),Y(FRIEND.y)+S*.45,S*1.2,'friend');
- followers.forEach(f=>person(g,X(f.x),Y(f.y)+S*.4,S*1.05,'child'));
- if(hidden())g.globalAlpha=.55;person(g,X(P.x),Y(P.y)+S*.4,S*1.25,'player');g.globalAlpha=1;
- for(const c of cops){person(g,X(c.x),Y(c.y)+S*.45,S*1.35,'sunsa');
+ followers.forEach(f=>walker(g,X(f.x),Y(f.y)+S*.4,S*1.05,'child',f,t));
+ if(hidden())g.globalAlpha=.55;walker(g,X(P.x),Y(P.y)+S*.4,S*1.25,'player',P,t);g.globalAlpha=1;
+ for(const c of cops){walker(g,X(c.x),Y(c.y)+S*.45,S*1.35,'sunsa',c,t);
   if(c.seen>0){g.fillStyle='#c01c10';g.font=`bold ${S*.8}px sans-serif`;g.textAlign='center';g.fillText('!',X(c.x),Y(c.y)-S*1.1)}}
  /* 안내 화살표: 목표가 화면 밖이면 가장자리에서 방향을 알려 준다 */
  if(state!=='play')return;
@@ -212,17 +226,23 @@ addEventListener('keydown',e=>{if(J&&e.code==='Space'&&!e.repeat){e.preventDefau
 function jegiStep(dt){if(!J||!$('jc'))return;if(document.hidden)return;J.v+=420*dt;J.y+=J.v*dt;J.lock-=dt;J.kick-=dt;
  if(J.y>285){J.y=30;J.v=0;J.n=0;label();bad()}
  $('kick').style.opacity=J.lock>0?.4:1;
- const c=$('jc').getContext('2d');c.fillStyle='#cfe6ee';c.fillRect(0,0,320,300);c.fillStyle='#d8bd8a';c.fillRect(0,275,320,25);
+ const c=$('jc').getContext('2d');
+ if(ART.jegibg)c.drawImage(ART.jegibg,0,0,320,300);else{c.fillStyle='#cfe6ee';c.fillRect(0,0,320,300);c.fillStyle='#d8bd8a';c.fillRect(0,275,320,25)}
  c.fillStyle='rgba(255,207,74,.75)';c.fillRect(0,200,320,62);
- person(c,110,285,150,'player');c.strokeStyle='#4a3b2c';c.lineWidth=14;c.beginPath();c.moveTo(120,250);c.lineTo(J.kick>0?175:135,J.kick>0?238:282);c.stroke();
- const x=180,y=J.y;['#e2432a','#f0b23a','#3f8f4a','#2f6fc4'].forEach((col,i)=>{c.strokeStyle=col;c.lineWidth=5;c.beginPath();c.moveTo(x,y);c.lineTo(x-21+i*14,y-28);c.stroke()});el(c,x,y+4,14,8,'#b9902f')}
+ const kimg=ART[J.kick>0?'kick2':'kick1'];
+ if(kimg){const h=170,w=h*kimg.width/kimg.height;c.drawImage(kimg,130-w/2,290-h,w,h)}
+ else{const k=J.kick>0;c.save();c.translate(110,285);c.rotate(k?-.12:0);person(c,0,0,150,'player');c.restore();c.strokeStyle='#4a3b2c';c.lineWidth=14;c.beginPath();c.moveTo(120,250);c.lineTo(k?175:135,k?238:282);c.stroke()}
+ const x=180,y=J.y;if(ART.jegi){const h=58,w=h*ART.jegi.width/ART.jegi.height;c.drawImage(ART.jegi,x-w/2,y+12-h,w,h)}
+ else{['#e2432a','#f0b23a','#3f8f4a','#2f6fc4'].forEach((col,i)=>{c.strokeStyle=col;c.lineWidth=5;c.beginPath();c.moveTo(x,y);c.lineTo(x-21+i*14,y-28);c.stroke()});el(c,x,y+4,14,8,'#b9902f')}}
 
 function finish(){good();open(`<h1>첫 골목 성공!</h1><canvas id="sc" width="480" height="180"></canvas><p>1923년 5월 1일, 소년들은 서울 거리에서 전단을 나눠 주었어요.<br>어린이를 사람답게 대해 달라는 약속이었지요.</p><div class="col"><button class="go" id="re">다시 해 보기</button></div>`);
- const c=$('sc').getContext('2d');c.fillStyle='#e3cb9b';c.fillRect(0,0,480,180);['player','child','child','child',...(pal?['friend']:[])].forEach((k,i)=>person(c,60+i*90,165,120,k));
+ const c=$('sc').getContext('2d');if(ART.march){c.drawImage(ART.march,0,0,480,180)}else{c.fillStyle='#e3cb9b';c.fillRect(0,0,480,180);['player','child','child','child',...(pal?['friend']:[])].forEach((k,i)=>person(c,60+i*90,165,120,k))}
  $('re').onclick=()=>{reset();close()}}
 
 reset();
 open(`<h1>1923 비밀 전단 배달부</h1><p>1923년 5월, 첫 어린이날.<br>골목 집집마다 어린이를 위한 약속을 전해요.</p><p><b>순사 여섯 명의 붉은 눈길</b>을 피해요.<br>장독 뒤에 숨을 수 있어요.<br>가고 싶은 길을 누르면 걸어가요.</p><div class="col"><button class="go" id="s">출발하기</button></div>`);
+if(ART.title)showTitle();else{const i=new Image();i.onload=showTitle;i.src='art/title.webp'}
+function showTitle(){const h=$('card').querySelector('h1');if(h&&$('s')){const i=new Image();i.src='art/title.webp';i.style.cssText='width:100%;border-radius:12px;max-height:28vh;object-fit:cover';h.after(i)}}
 $('s').onclick=()=>{beep(660,.1);close();say('먼저 제기 차는 친구에게 가 볼까요?',4000)};
 function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);jegiStep(dt);draw(t);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
