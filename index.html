@@ -468,8 +468,15 @@ mempiece:`<img src="./memory-pieces/thumb.webp" alt="" style="display:block;widt
 polyking:`<img src="./polygon-kingdom/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 poly:`<img src="./polyland/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`};
 const rot=[-1.6,1.2,-.6,1.8,-1.2];const pins=['#e5484d','#3d7bff','#2fb36b','#f2a516','#a35bd6'];
-const SECS={math:{t:'수학',i:'📐',c:'#3d7bff',d:'교과서 단원 차례대로 모았어요'},soc:{t:'사회',i:'🗺️',c:'#2f9e8f',d:'우리 지역과 사회를 배워요'},sci:{t:'과학',i:'🔬',c:'#2f9fe0',d:'실험하고 관찰하며 과학을 배워요'},
- music:{t:'음악',i:'🎵',c:'#7a5cd6',d:'노래와 소리로 표현해요'},kor:{t:'국어',i:'📖',c:'#e0703a',d:'문장과 이야기를 함께 만들어요'},art:{t:'미술',i:'🎨',c:'#c93a56',d:'보고 느낀 것을 나만의 작품으로 만들어요'},changche:{t:'창체',i:'🌱',c:'#2e8b57',d:'계기교육과 안전 등 창의적 체험활동을 배워요'},multi:{t:'여러 교과',i:'🧠',c:'#a35bd6',d:'학년·학기·교과를 골라서 문제를 풀어요'},play:{t:'놀이 게임',i:'🎲',c:'#e0920a',d:'친구들과 함께 신나게 놀아요'}};
+const SECS={kor:{t:'국어',i:'📖',c:'#e0703a',d:'문장과 이야기를 함께 만들어요'},
+ math:{t:'수학',i:'📐',c:'#3d7bff',d:'교과서 단원 차례대로 모았어요'},
+ soc:{t:'사회',i:'🗺️',c:'#2f9e8f',d:'우리 지역과 사회를 배워요'},
+ sci:{t:'과학',i:'🔬',c:'#2f9fe0',d:'실험하고 관찰하며 과학을 배워요'},
+ music:{t:'음악',i:'🎵',c:'#7a5cd6',d:'노래와 소리로 표현해요'},
+ art:{t:'미술',i:'🎨',c:'#c93a56',d:'보고 느낀 것을 나만의 작품으로 만들어요'},
+ multi:{t:'여러 교과',i:'🧠',c:'#a35bd6',d:'학년·학기·교과를 골라서 문제를 풀어요'},
+ changche:{t:'창체',i:'🌱',c:'#2e8b57',d:'계기교육과 안전 등 창의적 체험활동을 배워요'},
+ play:{t:'놀이 게임',i:'🎲',c:'#e0920a',d:'친구들과 함께 신나게 놀아요'}};
 let ci=0;
 function mkCard(g){const i=ci++,el=document.createElement('article');el.className='card';el.style.setProperty('--r',rot[i%rot.length]+'deg');el.style.setProperty('--pc',pins[i%pins.length]);
   const href='./'+String(g.folder).split('/').map(encodeURIComponent).join('/')+'/';
