@@ -32,24 +32,23 @@ function beats(m,start,count){const w=m[0].length,h=m.length,open_=(x,y)=>m[y]&&
 
 /* 끝까지 갈 수 있는 판인지, 친구들까지 안 들키는 길이 있는지 미리 걸어 본다 */
 function solvable(start,legs){ /* legs: {goals:갈 칸들, joins:닿으면 한 명이 따라붙는지} */
- const F=1/30,TF=9,SUB=3,frames=[];resetCops();for(let f=0;f<30*120;f++){if(f%SUB===0)frames.push(cops.map(c=>({x:c.x,y:c.y,dir:c.dir})));cops.forEach(c=>moveCop(c,F))}
+ const F=1/30,TF=9,SUB=3,frames=[];resetCops();for(let f=0;f<30*(window.__horizon||120);f++){if(f%SUB===0)frames.push(cops.map(c=>({x:c.x,y:c.y,dir:c.dir})));cops.forEach(c=>moveCop(c,F))}
  const cache=new Map();
  const watched=(x,y,i)=>{const k=i*1000+y*W+x;let v=cache.get(k);if(v===undefined){const o={x,y};v=frames[i].some(c=>seesAt(c,o));cache.set(k,v)}return v};
- const steps=TF/SUB;
- let from={t:start,trail:[start],run:0},s=0,n=0;
- for(const leg of legs){
-  let cur=new Map([[from.t+'',from]]),hit=null;
-  for(;!hit&&(s+1)*steps<frames.length;s++){const next=new Map();
-   for(const st of cur.values())for(const [dx,dy] of [[0,0],...D4]){const x=st.t[0]+dx,y=st.t[1]+dy;if(!free(x,y)||(x===FRIEND.x&&y===FRIEND.y))continue;
-    const moved=dx||dy,trail=moved?[[x,y],...st.trail].slice(0,8):st.trail;let run=st.run,ok=true;
-    for(let k=1;k<=steps;k++){const i=s*steps+k,late=k*2>steps,me=late?[x,y]:st.t;let seen=false;
-     if(MAP[me[1]][me[0]]!=='h'){seen=watched(me[0],me[1],i);
-      for(let j=1;!seen&&j<=n;j++){const p=(late||!moved?trail[j]:trail[j+1])||trail[trail.length-1];seen=watched(p[0],p[1],i)}}
-     if(seen){if(++run>2){ok=false;break}}else run=Math.max(0,run-1)}
-    if(!ok)continue;const key=x+','+y,o=next.get(key);if(!o||o.run>run)next.set(key,{t:[x,y],trail,run})}
-   cur=next;if(!cur.size)return false;hit=leg.goals.map(c=>cur.get(c+'')).find(Boolean)}
-  if(!hit)return false;from=hit;if(leg.joins)n++}
- return true}
+ const steps=TF/SUB,last=legs.length;
+ /* (몇 번째 목표까지 왔는지, 칸)마다 하나씩 남기며 시간을 앞으로 보낸다. 목표에 일찍 닿는 것에만 매이지 않는다 */
+ let cur=new Map([['0,'+start,{t:start,trail:[start],run:0,leg:0,n:0}]]);
+ for(let s=0;(s+1)*steps<frames.length&&cur.size;s++){const next=new Map();
+  for(const st of cur.values())for(const [dx,dy] of [[0,0],...D4]){const x=st.t[0]+dx,y=st.t[1]+dy;if(!free(x,y)||(x===FRIEND.x&&y===FRIEND.y))continue;
+   const moved=dx||dy,trail=moved?[[x,y],...st.trail].slice(0,8):st.trail,n=st.n;let run=st.run,ok=true;
+   for(let k=1;k<=steps;k++){const i=s*steps+k,late=k*2>steps,me=late?[x,y]:st.t;let seen=false;
+    if(MAP[me[1]][me[0]]!=='h'){seen=watched(me[0],me[1],i);
+     for(let j=1;!seen&&j<=n;j++){const p=(late||!moved?trail[j]:trail[j+1])||trail[trail.length-1];seen=watched(p[0],p[1],i)}}
+    if(seen){if(++run>2){ok=false;break}}else run=Math.max(0,run-1)}
+   if(!ok)continue;let leg=st.leg,m=n;const l=legs[leg];if(l.goals.some(c=>c[0]===x&&c[1]===y)){leg++;if(l.joins)m++;if(leg===last)return true}
+   const key=leg+','+x+','+y,o=next.get(key);if(!o||o.run>run)next.set(key,{t:[x,y],trail,run,leg,n:m})}
+  cur=next}
+ return false}
 
 function tour(start,friends,exit){const left=friends.slice(),legs=[];let at=start;
  while(left.length){left.sort((a,b)=>Math.abs(a[0]-at[0])+Math.abs(a[1]-at[1])-Math.abs(b[0]-at[0])-Math.abs(b[1]-at[1]));at=left.shift();legs.push({goals:[at],joins:true})}
