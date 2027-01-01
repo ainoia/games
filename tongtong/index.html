@@ -2,6 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>window.__baeumGameKey='tongtong';window.__baeumFixedToolbar=true;</script>
+<script src="../menu.js?v=tongtong-20270102"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>통통통 리듬 다리</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
@@ -128,6 +130,10 @@ body.star #acts .act{padding:6px 12px;min-height:48px;font-size:1.05rem}
   body.star #acts .act{min-height:34px;padding:2px 8px;font-size:.9rem}
   #ctrl{flex-direction:row;flex-wrap:wrap;justify-content:center}#play{gap:4px;padding:4px 8px}#score{flex-direction:row;max-width:none}#score .bar{flex:1;height:42px}#stagebox{min-height:84px}#pad{width:84px;min-width:84px}#stagebox>img{height:76px}#msg{padding:1px 10px;font-size:.95rem}#ptitle{min-height:30px}.row2 .act{min-height:36px;padding:2px 12px;font-size:1rem}
 }
+/* 오른쪽 위 공통 버튼 자리 */
+#top,#ptitle{padding-right:250px}
+@media (max-width:599px){#top,#ptitle{padding-right:0;margin-top:48px}}
+@media (max-height:500px) and (min-width:600px){header{padding-right:250px}#top,#mission{padding-top:0}#top{padding-right:0}body.star #sheet{margin-right:-240px}.beat i{top:5px;z-index:3;pointer-events:none}body.star #mission{font-size:.82rem;line-height:1.2;border-width:6px;border-image-width:6px}body.star .bar{height:28px}}
 </style>
 </head>
 <body>
@@ -204,7 +210,7 @@ var made=[null,null];
 try{var sv=JSON.parse(localStorage.getItem('tongtong')||'null');if(sv&&sv.made)made=sv.made}catch(e){}
 function save(){try{localStorage.setItem('tongtong',JSON.stringify({made:made}))}catch(e){}}
 function later(s,f){timers.push(setTimeout(f,s*1000))}
-function stop(){timers.forEach(clearTimeout);timers=[]}
+function stop(){timers.forEach(clearTimeout);timers=[];window.__quiet=!$('play').hidden}
 /* 마디 하나 = 조각 목록 [{k,at}] */
 function toBar(list){var at=0;return list.map(function(k){var o={k:k,at:at};at+=P[k].len;return o})}
 function used(b){return b.reduce(function(s,o){return s+P[o.k].len},0)}
@@ -288,9 +294,9 @@ $('bridge').onclick=function(e){
   bars[sel]=bars[sel].filter(function(o){return o.at!==+p.dataset.at});say('빈자리에 넣을 조각을 아래에서 골라요.');home();tone(300,0,.12,.2,'sine');draw();
 };
 function light(n){[].forEach.call(document.querySelectorAll('.beat'),function(b,j){b.classList.toggle('on',j===n)})}
-function fail(msg,t){say(msg);later(t,function(){home();busy=false;draw()})}
+function fail(msg,t){say(msg);window.__quiet=false;later(t,function(){home();busy=false;draw()})}
 function cross(){
-  if(busy)return;stop();busy=true;home();
+  if(busy)return;stop();busy=true;window.__quiet=true;home();
   var order=mode==='star'?[0,1]:[0],lead=4*2*UNIT;sel=0;say('하나, 둘, 셋, 넷!');draw();audio();
   var i;for(i=0;i<4;i++){click(i*2*UNIT);(function(i){later(i*2*UNIT,function(){light(i)})})(i)}
   var t=lead;
@@ -336,18 +342,19 @@ function judge(){
   later(.9,win);
 }
 function hear(){
-  if(busy)return;stop();busy=true;draw();say('잘 들어 봐요.');
+  if(busy)return;stop();busy=true;window.__quiet=true;draw();say('잘 들어 봐요.');
   var lead=4*2*UNIT,i;for(i=0;i<4;i++)click(i*2*UNIT);
   var bs=mode==='star'?bars:[bars[0]];
   notes(bs).forEach(function(n){if(!n.rest)wood(lead+n.at*UNIT,n.len)});
   for(i=0;i<bs.length*4;i++)click(lead+i*2*UNIT);
-  later(lead+bs.length*8*UNIT,function(){busy=false;say('');draw()});
+  later(lead+bs.length*8*UNIT,function(){busy=false;window.__quiet=false;say('');draw()});
 }
 function stars(){
   if(mode==='star')$('stars').textContent='★ '+(round+1)+'/2';
   else $('stars').textContent='★'.repeat(stage)+'☆'.repeat(STAGES.length-stage);
 }
 function win(){
+  window.__quiet=false;
   if(mode==='practice'){
     stage++;stars();
     var end=stage===STAGES.length;
@@ -429,12 +436,12 @@ $('pad').onpointerdown=function(e){
   if(best){best.done=true;var c=cell(best.at);c.classList.add('ok')}else if(t>-.22)run.extra++;
 };
 $('pad').onkeydown=function(e){if((e.key===' '||e.key==='Enter')&&!e.repeat)this.onpointerdown(e)};
-function openPlay(){stop();hush();$('done').hidden=true;$('play').hidden=false;song=made[0]?0:1;end();score();$('msg').textContent='악기를 고르고, 먼저 "듣기"를 눌러요.'}
+function openPlay(){stop();hush();$('done').hidden=true;$('play').hidden=false;window.__quiet=true;song=made[0]?0:1;end();score();$('msg').textContent='악기를 고르고, 먼저 "듣기"를 눌러요.'}
 ['음표 리듬','쉼표 리듬'].forEach(function(n,i){var b=document.createElement('button');b.className='act tab';b.textContent=n;b.onclick=function(){end();song=i;score();$('msg').textContent=made[i]?'내가 만든 '+n+'이에요.':'아직 안 만들어서 처음 리듬이 나와요.'};$('tabs').appendChild(b)});
 Object.keys(INST).forEach(function(k){var b=document.createElement('button');b.className='act tab';b.dataset.k=k;b.textContent=INST[k].name;b.onclick=function(){end();inst=k;score();hit(0)};$('inst').appendChild(b)});
 $('listen').onclick=function(){start(false)};
 $('perform').onclick=function(){start(true)};
-$('back').onclick=function(){end();$('play').hidden=true;mode='star';round=song;load()};
+$('back').onclick=function(){end();$('play').hidden=true;window.__quiet=false;mode='star';round=song;load()};
 
 $('go').onclick=cross;
 $('hear').onclick=hear;

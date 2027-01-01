@@ -315,6 +315,10 @@
     try{if(!ME)throw 0;var w=new Worker(ME);w.onmessage=function(m){end(m.data);w.terminate()};w.onerror=function(){w.terminate();here()};w.postMessage(k)}catch(x){here()}})}
   function load(c,o){var b=c.createBuffer(1,o.length,RATE);b.getChannelData(0).set(o);return b}
 
+  SONG['tongtong']={n:'통통통 리듬 다리',bpm:104,m:8,tr:0,l:'mar',l2:'fl',ac:'arp',dr:'soft',
+    ch:'C G Am F C G F C F C Dm G Am F G C',
+    a:"g2 e g c'2 g2|b3 g d4|a2 e a c'2 a2|f3 e f4|g2 e g c'2 e'2|d'3 b g4|a g f a c'2 a2|c'6 z2",
+    b:"a2 c' a f2 a2|g3 e c4|f2 a f d2 f2|g4 d4|c'2 a e c'2 a2|a2 f c a4|b2 d' b g2 d2|c'6 z2"};
   SONG['water-drop']={n:'물방울의 여행',bpm:84,m:8,tr:0,l:'box',l2:'fl',ac:'arp',dr:'',pad:1,
     ch:'C Am F G C Em F G Am Em F C Dm G C C',
     a:"e2 g2 c'2 g2|a3 g e4|f2 a2 c'2 a2|g6 z2|e2 g2 c'2 d'2|e'3 d' b4|c'2 a2 f2 a2|g6 z2",
@@ -325,6 +329,7 @@
   /* ---------- 게임에 원래 있던 소리 버튼: true면 꺼진 것 ---------- */
   var ls=function(k){try{return localStorage.getItem(k)}catch(e){return null}},js=function(k){try{return JSON.parse(ls(k))||{}}catch(e){return{}}},txt=function(q,re){return function(){var e=D.querySelector(q);return!!e&&re.test(e.textContent+(e.getAttribute('aria-label')||''))}},zero=function(k){return function(){return/^(0|false)$/.test(ls(k)||'')}};
   var MUTE={
+   'tongtong':function(){return!!W.__quiet},
    'water-drop':function(){return!!W.__quiet},
    'timeslip-may15':txt('#btn-sound',/🔇/),
    'parents-day-overcooked':txt('#btn-mute-title',/🔇/),

@@ -340,6 +340,8 @@ const SITE={
      tags:['4학년 음악','이야기와 소리 만들기','녹음·공연'],how:'한 문장을 쓰고 어울리는 소리를 붙여요.<br>까닭을 쓰고 짝에게 들려줘요',color:'#1f7a8c',art:'waterdrop'},
     {folder:'toy-symphony',cat:'music',unit:2,qr:'./toy-symphony/qr.png',qrTarget:'https://ainoia.github.io/games/toy-symphony/',title:'한밤의 장난감 악단',desc:'장난감 교향곡 1악장의 악기를 소리로 찾아 깨워요. 음악 속 악기를 흔들고, 가락 길을 그리고, 나만의 그림 악보를 만들어요!',
      tags:['4학년 음악','장난감 교향곡 감상','그림 악보'],how:'[가게 문 열기]를 누르고<br>잠꼬대를 잘 들어 장난감을 깨워요',color:'#5a3fa0',art:'toysymphony'},
+    {folder:'tongtong',cat:'music',unit:2,qr:'./tongtong/qr.png',qrTarget:'https://ainoia.github.io/games/tongtong/',title:'통통통 리듬 다리',desc:'음표와 쉼표로 4박 다리를 놓아 친구를 만나러 가요. 별표 부분의 리듬을 바꾸고 탬버린과 마라카스로 연주해요!',
+     tags:['4학년 음악','리듬꼴 바꾸기','악기 연주'],how:'리듬 조각을 눌러 4박 다리를 놓아요.<br>바꾼 리듬을 악기로 쳐요',color:'#8a603a',art:'tongtong'},
     {folder:'pair-cards',cat:'multi',title:'마법사의 짝꿍 카드',desc:'카드를 두 장씩 뒤집어 문제와 답의 짝을 찾아요. 마법 주문 카드가 나오면 판이 뒤집혀요!',
      tags:['수학·영어·국어·사회·과학·한자','혼자·2~4명','반 전체 달리기'],how:'번호와 별명을 적고 시작!<br>달리기는 선생님이 열면 들어가요',color:'#54357a',art:'pair'},
     {folder:'snowball',cat:'multi',title:'눈싸움 대작전',desc:'귀여운 동물 친구가 되어 눈덩이를 던져요. 아웃되면 문제를 맞혀야 다시 나가요!',
@@ -389,6 +391,7 @@ if(SITE.teacher){$('sign').textContent=`담임 ${SITE.teacher} 선생님`;$('mad
 const d=new Date(),W='일월화수목금토';$('date').textContent=(SITE.cls?SITE.cls+' · ':'')+`${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일`;
 const ART={
 toysymphony:`<img src="./toy-symphony/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
+tongtong:`<img src="./tongtong/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 waterdrop:`<img src="./water-drop/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 flyer1923:`<img src="./flyer-1923/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 timeslipmay15:`<img src="./timeslip-may15/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
