@@ -74,8 +74,8 @@ body.memo #cv{z-index:3;pointer-events:none}
 @media(orientation:portrait){#pick,#ppick{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}}
 @media(max-height:430px){#pick,#ppick{padding-top:78px;gap:9px}.sq{width:58px;height:58px}.card b{padding-bottom:4px}}
 @media(min-height:431px){#ppick{grid-template-rows:auto;grid-auto-rows:auto;align-content:center;gap:clamp(12px,3vmin,28px)}}
-/* 공룡 16종은 두 장으로 나눠 기존 카드 크기를 유지한다. */
-#dino-pages{position:fixed;z-index:5;bottom:9px;left:50%;transform:translateX(-50%);display:flex;gap:9px;width:min(92%,460px)}
+/* 공룡 도안은 한 장에 8종씩 나눠 기존 카드 크기를 유지한다. */
+#dino-pages{position:fixed;z-index:5;bottom:9px;left:50%;transform:translateX(-50%);display:flex;gap:9px;width:min(94%,600px)}
 #dino-pages button{flex:1;min-height:46px;border:3px solid var(--ink);border-radius:15px;background:#fffdf7;box-shadow:0 3px 0 var(--ink);font-size:clamp(14px,3.3vw,19px);padding:4px}
 #dino-pages button[aria-pressed=true]{background:#ffdb68;border-color:#8c5a2a;box-shadow:0 3px 0 #8c5a2a}
 body.dino-picker #pick,body.dino-picker #ppick{padding-bottom:68px;grid-template-rows:repeat(2,minmax(0,1fr));align-content:stretch}
@@ -266,7 +266,7 @@ function crayonTile(i){if(tilesOfColor.has(i))return tilesOfColor.get(i);
 const MW=1000,MH=760,STEP=12,RES=1.2;
 /* 그림만 먼저 읽고(load), 칸은 색칠할 때 나눈다(prep) */
 const sheet={},need=v=>sheet[v]||(sheet[v]=new Promise(ok=>{const e=document.createElement('script');e.src=`draw/${v}.js?v=3`;e.onload=()=>ok(true);e.onerror=()=>{sheet[v]=null;e.remove();ok(false)};document.head.append(e)}));
-const load=D=>D.base?Promise.resolve(D.base):D.loading||(D.loading=need(D.extra?'dino-extra':D.v).then(ok=>ok&&DRAW[D.id]?pic(DRAW[D.id].b):null).then(b=>{D.base=b;D.loading=null;return b}));
+const load=D=>D.base?Promise.resolve(D.base):D.loading||(D.loading=need(D.sheet||(D.extra?'dino-extra':D.v)).then(ok=>ok&&DRAW[D.id]?pic(DRAW[D.id].b):null).then(b=>{D.base=b;D.loading=null;return b}));
 /* 칸 지도는 글자에서 바로 푼다. 캔버스 색을 읽어 알아내면 색을 조금 바꿔 돌려주는 브라우저에서 칸을 못 찾아 색칠이 안 된다 */
 const DEC={};[...'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_'].forEach((c,i)=>DEC[c]=i);
 function prep(D){if(D.map)return;const M=D.map=new Uint8Array(MW*MH),t=DRAW[D.id].m;let n=0;
@@ -465,7 +465,7 @@ addEventListener('resize',()=>setTimeout(layout,60));
 /* ---------- 도안 고르기 ---------- */
 let dinoPage=0;
 const visibleDinos=()=>vil.id==='dino'?kin().slice(dinoPage*8,dinoPage*8+8):kin();
-function dinoPageUI(){const show=vil.id==='dino'&&(mode==='pick'||mode==='ppick');document.body.classList.toggle('dino-picker',show);$('#dino-pages').hidden=!show;for(const b of $('#dino-pages').children)b.setAttribute('aria-pressed',String(+b.dataset.page===dinoPage))}
+function dinoPageUI(){const show=vil.id==='dino'&&(mode==='pick'||mode==='ppick'),nav=$('#dino-pages');document.body.classList.toggle('dino-picker',show);nav.hidden=!show;if(!show)return;const pages=Math.max(1,Math.ceil(kin().length/8));dinoPage=Math.max(0,Math.min(dinoPage,pages-1));if(nav.children.length!==pages){const labels=['기존 친구 8종','새 친구 8종','익룡·수룡 8종'];nav.replaceChildren(...Array.from({length:pages},(_,i)=>{const b=document.createElement('button');b.dataset.page=String(i);b.textContent=labels[i]||`${i+1}번째 친구들`;return b}))}for(const b of nav.children)b.setAttribute('aria-pressed',String(+b.dataset.page===dinoPage))}
 $('#dino-pages').onclick=e=>{const b=e.target.closest('button[data-page]');if(!b)return;audio();S.pop();dinoPage=+b.dataset.page;idle=0;dinoPageUI();if(mode==='pick')cards();else if(mode==='ppick')pcards()};
 function showPick(){go('pick')}
 function cards(){const P=$('#pick');const key=vil.id+':'+(vil.id==='dino'?dinoPage:0);if(P.dataset.v!==key){P.dataset.v=key;P.innerHTML=visibleDinos().map(D=>`<button class="card" data-id="${D.id}" aria-label="${D.name}"><canvas></canvas><b>${D.name}</b></button>`).join('')}
