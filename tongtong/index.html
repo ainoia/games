@@ -29,8 +29,7 @@ header{padding:8px 12px 4px;display:flex;flex-direction:column;gap:6px}
 .plank.new{animation:drop .3s ease-out}
 .plank.rest{background:#fffc;border-style:dashed;border-color:#5a6b9c}
 .plank svg{position:absolute;bottom:40px;left:0;width:100%;height:64px;overflow:visible}
-.plank.lit{background:#ffe14d}
-.plank.over{background:#ff8d7a;animation:shake .5s}
+.plank.over{animation:shake .5s}
 @keyframes drop{from{transform:translateY(-30px);opacity:0}}
 @keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
 .friend{position:absolute;width:13%;max-width:110px;min-width:44px;height:40%;max-height:170px;display:flex;align-items:flex-end;justify-content:center;bottom:46%;z-index:3}
@@ -82,8 +81,8 @@ footer{background:#e9f4f0;border-top:3px solid #a9875a}
 #right img{right:auto;left:0;transform:translateX(-15.4%) scaleX(-1)}
 .plank{border:0;background:url(art/plank.webp) center/100% 100%;border-radius:0;filter:drop-shadow(0 4px 2px #3a260f55)}
 .plank.rest{border:0;background:url(art/cloud.webp) center/100% 100%}
-.plank.lit{background-color:transparent;filter:brightness(1.12) drop-shadow(0 0 8px #ffcf2e)}
-.plank.over{background-color:transparent;filter:sepia(1) saturate(5) hue-rotate(-40deg)}
+.plank.lit{filter:brightness(1.12) drop-shadow(0 0 8px #ffcf2e)}
+.plank.over{filter:sepia(1) saturate(5) hue-rotate(-40deg)}
 .beat{border:2px dashed #7a5233aa;background:#fffaf055}
 .beat i{color:#fff;text-shadow:0 0 4px #4a3222,0 1px 3px #4a3222}
 .piece:active{transform:translateY(3px)}
