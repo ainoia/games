@@ -86,7 +86,7 @@ let ac;function beep(f,d=.12,type='triangle',when=0,v=.12){try{ac=ac||new AudioC
 const good=()=>[523,659,784].forEach((f,i)=>beep(f,.18,'triangle',i*.09)),bad=()=>beep(150,.25,'sawtooth',0,.07);
 
 function say(t,ms=2600){$('msg').textContent=t;clearTimeout(say.t);if(ms)say.t=setTimeout(()=>$('msg').textContent='',ms)}
-function open(html){$('card').innerHTML=html;$('veil').hidden=false;$('top').hidden=true;state='card';path=[];keys={};if(typeof drop==='function'&&$('stick'))$('stick').firstChild.style.transform='';$('act').hidden=true;$('stone').hidden=true;say('')}
+function open(html){$('card').innerHTML=html;$('veil').hidden=false;$('top').hidden=true;state='card';path=[];keys={};$('act').hidden=true;$('stone').hidden=true;say('')}
 function close(){$('veil').hidden=true;$('top').hidden=false;state='play';idle=0;goal()}
 function goal(){
  const n=done.filter(Boolean).length;
@@ -141,7 +141,6 @@ function update(dt){
 let nudge=0;
 
 /* 그리기 */
-const touch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
 const cv=$('map'),g=cv.getContext('2d');let S,baseS,ox,oy,vw,vh;
 function size(){const d=Math.min(2,devicePixelRatio||1);vw=innerWidth;vh=innerHeight;cv.width=vw*d;cv.height=vh*d;cv.style.width=vw+'px';cv.style.height=vh+'px';g.setTransform(d,0,0,d,0,0);
  baseS=S=Math.round(Math.max(38,Math.min(60,Math.min(vw,vh)/10.5)))}
@@ -150,7 +149,7 @@ function cam(){ /* 지도가 화면을 가득 채우고, 단추들은 그 위에
  S=today?Math.ceil(Math.min(vh<=480?46:64,Math.max(vw/W,vh/H))):Math.max(baseS,Math.ceil(vw/W),Math.ceil(vh/H));
  const fw=W*S,fh=H*S;
  /* 가장자리에 서도 안내 상자·조이스틱·단추에 가리지 않게, 지도 밖까지 밀어서 보여 준다 */
- const wide=touch&&vw>vh,gb=$('goal').getBoundingClientRect(),T=(gb.height?gb.bottom:80)+8,B=wide?16:touch?180:64,L=wide?180:0,R=L;
+ const low=vh<=480,gb=$('goal').getBoundingClientRect(),T=(gb.height?gb.bottom:80)+8,B=low?70:150,L=0,R=low?180:0;
  const fit=(v,full,a,b,len)=>{const lo=v-b-full,hi=a;return lo>hi?(lo+hi)/2:Math.max(lo,Math.min(hi,len))};
  ox=fit(vw,fw,L,R,vw/2-(P.x+.5)*S);oy=fit(vh,fh,T,B,vh/2-(P.y+.5)*S)}
 function el(c,x,y,rx,ry,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()}
@@ -241,16 +240,6 @@ cv.addEventListener('pointerdown',e=>{if(state!=='play')return;idle=0;const t={x
 addEventListener('keydown',e=>{keys[e.key]=true;if((e.key===' '||e.key==='Enter')&&state==='play'&&near){e.preventDefault();near.f()}});
 addEventListener('keyup',e=>keys[e.key]=false);addEventListener('blur',()=>keys={});
 $('act').onclick=()=>{if(near)near.f()};
-/* 손가락 조이스틱: 민 쪽으로, 누르는 동안 걸어간다 */
-if(touch)document.body.classList.add('touch');
-const stick=$('stick'),knob=stick.firstChild,DIRS=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];let held=null;
-function push(e){const r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,d=Math.hypot(dx,dy),k=Math.min(1,44/(d||1));
- knob.style.transform=`translate(${dx*k}px,${dy*k}px)`;const dir=d<16?null:Math.abs(dx)>Math.abs(dy)?(dx<0?'ArrowLeft':'ArrowRight'):(dy<0?'ArrowUp':'ArrowDown');
- DIRS.forEach(n=>keys[n]=n===dir)}
-function drop(){held=null;DIRS.forEach(n=>keys[n]=false);knob.style.transform=''}
-stick.onpointerdown=e=>{e.preventDefault();if(state!=='play')return;held=e.pointerId;try{stick.setPointerCapture(held)}catch(_){}aim=false;idle=0;path=path.slice(0,1);push(e)};
-stick.onpointermove=e=>{if(e.pointerId===held&&state==='play'){idle=0;push(e)}};
-stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(e.pointerId===held)drop()};stick.oncontextmenu=e=>e.preventDefault();
 $('stone').onclick=()=>{if(cool<=0&&state==='play'){aim=!aim;path=path.length?[path[0]]:[]}};
 
 /* 집 창문 장면 */
