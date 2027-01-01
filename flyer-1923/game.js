@@ -142,11 +142,12 @@ function update(dt){
 let nudge=0;
 
 /* 그리기 */
+const touch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
 const cv=$('map'),g=cv.getContext('2d');let S,baseS,ox,oy,vw,vh;
 function size(){const d=Math.min(2,devicePixelRatio||1);vw=innerWidth;vh=innerHeight;cv.width=vw*d;cv.height=vh*d;cv.style.width=vw+'px';cv.style.height=vh+'px';g.setTransform(d,0,0,d,0,0);
  baseS=S=Math.round(Math.max(38,Math.min(60,Math.min(vw,vh)/10.5)))}
 addEventListener('resize',size);size();
-function cam(){if(today)S=Math.floor(Math.max(26,Math.min(60,vw/9,(vh-112)/16)));else S=baseS;const top=today?108:76,fw=W*S,fh=H*S;ox=fw<=vw?(vw-fw)/2:Math.max(vw-fw,Math.min(0,vw/2-(P.x+.5)*S));oy=fh<=vh-top?top+(vh-top-fh)/2:Math.max(vh-fh-60,Math.min(top,vh/2-(P.y+.5)*S))}
+function cam(){if(today)S=Math.floor(Math.max(26,Math.min(60,vw/9,(vh-112)/16)));else S=baseS;const top=today?108:76,fw=W*S,fh=H*S;ox=fw<=vw?(vw-fw)/2:Math.max(vw-fw,Math.min(0,vw/2-(P.x+.5)*S));const low=touch?(vh<=480?60:180):60,room=vh-top-(touch?low:0);oy=fh<=room?top+(room-fh)/2:Math.max(vh-fh-low,Math.min(top,(touch?(top+vh-low)/2:vh/2)-(P.y+.5)*S))}
 function el(c,x,y,rx,ry,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()}
 /* 걷는 모습: 움직인 방향을 보고 앞·뒤·옆 그림을 번갈아 쓴다. 그림이 없으면 서 있는 그림을 통통 튀긴다 */
 function walker(c,x,y,s,kind,o,t){
@@ -235,6 +236,11 @@ cv.addEventListener('pointerdown',e=>{if(state!=='play')return;idle=0;const t={x
 addEventListener('keydown',e=>{keys[e.key]=true;if((e.key===' '||e.key==='Enter')&&state==='play'&&near){e.preventDefault();near.f()}});
 addEventListener('keyup',e=>keys[e.key]=false);addEventListener('blur',()=>keys={});
 $('act').onclick=()=>{if(near)near.f()};
+/* 손가락 방향키: 누르는 동안 걸어간다 */
+if(touch)document.body.classList.add('touch');
+document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k,off=()=>{keys[k]=false;b.classList.remove('on')};
+ b.onpointerdown=e=>{e.preventDefault();if(state!=='play')return;try{b.setPointerCapture(e.pointerId)}catch(_){}keys[k]=true;b.classList.add('on');aim=false;idle=0;path=path.slice(0,1)};
+ b.onpointerup=b.onpointercancel=b.onlostpointercapture=off;b.oncontextmenu=e=>e.preventDefault()});
 $('stone').onclick=()=>{if(cool<=0&&state==='play'){aim=!aim;path=path.length?[path[0]]:[]}};
 
 /* 집 창문 장면 */
