@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>window.__baeumGameKey='water-drop';window.__baeumFixedToolbar=true;</script>
+<script src="../menu.js?v=water-drop-20270101"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>물방울의 여행</title>
@@ -17,11 +19,10 @@ button[aria-pressed=true]{background:#fff1b8;border-color:#c99312;font-weight:70
 .go{background:#1f7a8c;border-color:#1f7a8c;color:#fff;font-weight:700;box-shadow:0 3px 0 #14525f}
 .glow{animation:glow 1.4s ease-in-out infinite}
 @keyframes glow{50%{outline:6px solid rgba(255,183,40,.85);outline-offset:2px}}
-header{display:flex;justify-content:flex-end;gap:6px;padding:6px 8px;flex:none}
-header button{height:40px;min-height:0;font-size:14px;padding:0 10px;white-space:nowrap;border-radius:12px}
+header{height:62px;flex:none}
 main{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 8px 8px}
 #stage{position:relative;flex:1 1 34%;min-height:150px;border-radius:20px;overflow:hidden;background:#cfe8ee url(art/sea.webp) center 60%/cover}
-#drop{position:absolute;left:50%;bottom:6%;height:54%;transform:translateX(-50%);animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(20,70,90,.25))}
+#drop{position:absolute;left:50%;bottom:6%;height:54%;max-width:55%;object-fit:contain;object-position:bottom;transform:translateX(-50%);animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(20,70,90,.25))}
 @keyframes bob{50%{margin-bottom:10px}}
 #drop.drift{animation:drift 4.5s ease-in-out}
 @keyframes drift{25%{margin-left:-18%}75%{margin-left:18%}}
@@ -55,13 +56,13 @@ input[type=text]{width:100%;border:2px solid #8dbac5;border-radius:14px;padding:
 .card p{margin:.4rem 0}.card button{margin:.3rem;min-width:9rem}
 @media (orientation:landscape){
  main{flex-direction:row}#stage{flex:1 1 46%;min-height:0}#panel{flex:1 1 54%}
- header{padding:4px 8px}header button{height:34px}
+ body{position:relative}header{position:absolute;height:0}main{padding-top:8px}#panel{margin-top:54px}
 }
 @media (max-height:500px){#dots{display:none}h2{font-size:1rem}#foot{padding:5px 10px}button{min-height:2.6rem}}
 </style>
 </head>
 <body>
-<header><button id="bHelp">게임 설명</button><button id="bFull">전체화면</button><button id="bPause">일시정지</button></header>
+<header></header>
 <main>
  <section id="stage"><div id="say"></div><img id="drop" src="art/drop.webp" alt="물방울"></section>
  <section id="panel"><div id="dots"></div><div id="body"></div><div id="foot"><button id="prev">이전</button><button id="next" class="go">다음</button></div></section>
@@ -120,7 +121,8 @@ function playPick(k){hush();k=typeof k==='string'?k:cur();const d=D(k);if(d.pick
 let mr=null,recTimer=0,recMsg='',asking=false;
 async function record(){
  if(mr){mr.stop();return}
- if(asking)return;asking=true;hush();const k=cur();
+ if(asking)return;asking=true;window.__quiet=true;hush();const k=cur();
+ await new Promise(r=>setTimeout(r,600));
  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){recMsg='지금은 마이크를 쓸 수 없어요. 아래 "녹음 파일 넣기"를 누르거나 준비된 소리를 골라요.';render();asking=false;return}
  asking=false;if(cur()!==k||S.sub!==1){st.getTracks().forEach(t=>t.stop());return}
  const parts=[];mr=new MediaRecorder(st);
@@ -203,12 +205,13 @@ let idle=0;
 function calm(){clearTimeout(idle);$('hint').style.display='none';idle=setTimeout(()=>{if($('cover').style.display==='flex'||showing>=0)return;const h=$('hint');h.textContent=S.at===4?(done?'짝에게 들려주세요':'공연 시작을 눌러요'):ready()?'노랗게 빛나는 버튼을 눌러요':['한 문장을 써 보세요','녹음하거나 소리를 하나 골라요','느낌 낱말을 누르고 까닭을 써요','갈 곳을 하나 골라요'][S.sub];h.style.display='block'},15000)}
 ['pointerdown','keydown'].forEach(t=>addEventListener(t,calm));
 
-/* 위쪽 세 버튼 (올릴 때는 공통 메뉴로 바꾼다) */
 function cover(title,text,ok){const c=$('card');c.textContent='';el('h2',c,title);text.forEach(t=>el('p',c,t));el('button',c,ok,'go').onclick=()=>$('cover').style.display='none';$('cover').style.display='flex'}
 function ask(title,text,yes,no,fn){cover(title,[text],no);const y=el('button',$('card'),yes);y.onclick=()=>{$('cover').style.display='none';fn()}}
-$('bHelp').onclick=()=>cover('게임 설명',['네 장면마다 이야기를 한 문장으로 짓고, 어울리는 소리를 붙여요.','녹음하거나 준비된 소리를 고른 뒤, 까닭을 쓰고 공연해요.','녹음은 이 기기 밖으로 나가지 않아요.'],'알겠어요');
-$('bPause').onclick=()=>{if(showing>=0){stop();render()}hush();if(mr)mr.stop();cover('잠깐 멈춤',[],'이어서 하기')};
-$('bFull').onclick=()=>{const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen()).catch(()=>{})};
+/* 공통 일시정지 메뉴가 열리면 공연, 녹음, 소리를 멈춘다 */
+addEventListener('baeum-menu-open',()=>{if(showing>=0){stop();render()}hush();if(mr)mr.stop();$('hint').style.display='none';clearTimeout(idle)});
+addEventListener('baeum-menu-close',calm);
+/* 녹음, 소리 고르기, 공연 때는 배경음악을 끈다 (music.js가 읽는다) */
+setInterval(()=>{window.__quiet=showing>=0||!!mr||asking||(S.at<4&&(S.sub===1||S.sub===2))},200);
 try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.data)S=v}catch(e){}
 const had=!!(S.at||S.sub||(S.data.sea&&S.data.sea.story));
 render();calm();

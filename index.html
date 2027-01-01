@@ -220,6 +220,7 @@ const SITE={
     math:{1:['큰 수','각도','곱셈과 나눗셈','삼각형','막대그래프','관계와 규칙'],2:['분수의 덧셈과 뺄셈','사각형','소수의 덧셈과 뺄셈','다각형','꺾은선그래프','평면도형의 이동']},
     soc:{1:['지도로 만나는 우리 지역','우리 지역의 국가유산','경제활동과 지역 간 교류'],2:['민주주의와 자치','지역문제를 해결하고 지역을 알리는 노력','다양한 환경과 삶의 모습']},
     sci:{1:['자석의 이용','물의 상태 변화','땅의 변화','다양한 생물과 우리 생활'],2:['밤하늘 관찰','생물과 환경','여러 가지 기체','기후변화와 우리 생활']},
+    music:{1:['마주 보고 웃어요']},
     art:{1:['나의 특별한 순간','캐릭터로 펼치는 세상','호기심 톡톡 미술','자세히 보면 다른 너','먹으로 전하고 싶은 말']},
     kor:{1:['깊이 있게 읽어요','서로 다른 의견','자세하게 살펴요','뜻을 파악하며 읽어요','말과 글로 전하는 생각','경험을 표현해요'],2:['비교하며 읽어요','우리말 우리글','의견을 모아서','책 속의 길을 따라','오가는 마음','상상의 날개']}
   },
@@ -335,6 +336,8 @@ const SITE={
      tags:['어버이날 계기교육','집안일 액션·스텔스','디지털 감사 카드'],how:'받는 분과 내 이름을 쓰고 시작!<br>발소리 경보가 울리면 소파로 달려가요',color:'#ff5a5f',art:'parentsover'},
     {folder:'timeslip-may15',cat:'changche',label:'스승의날 계기교육',qr:'./timeslip-may15/qr.png',qrTarget:'https://ainoia.github.io/games/timeslip-may15/',title:'타임슬립! 사라진 5월 15일을 찾아라',desc:'1958년 강경여고와 1443년 조선 집현전으로 시간 여행을 떠나 11개의 추리 퍼즐을 풀어요! 스승의날을 되찾고 나만의 감사 카드도 만들어요.',
      tags:['스승의날 계기교육','시공간 추리 어드벤처','감사 카드 만들기'],how:'[모험 시작하기]를 누르고 곳곳을 터치!<br>힌트를 적게 쓸수록 높은 탐정 등급을 받아요',color:'#c9475e',art:'timeslipmay15'},
+    {folder:'water-drop',cat:'music',sem:1,unit:1,qr:'./water-drop/qr.png',qrTarget:'https://ainoia.github.io/games/water-drop/',title:'물방울의 여행',desc:'물방울의 여행 이야기를 직접 짓고, 목소리와 물건 소리를 녹음하거나 골라 붙여요. 네 장면을 이어서 나만의 소리 공연을 해요!',
+     tags:['4학년 음악','이야기와 소리 만들기','녹음·공연'],how:'한 문장을 쓰고 어울리는 소리를 붙여요.<br>까닭을 쓰고 짝에게 들려줘요',color:'#1f7a8c',art:'waterdrop'},
     {folder:'pair-cards',cat:'multi',title:'마법사의 짝꿍 카드',desc:'카드를 두 장씩 뒤집어 문제와 답의 짝을 찾아요. 마법 주문 카드가 나오면 판이 뒤집혀요!',
      tags:['수학·영어·국어·사회·과학·한자','혼자·2~4명','반 전체 달리기'],how:'번호와 별명을 적고 시작!<br>달리기는 선생님이 열면 들어가요',color:'#54357a',art:'pair'},
     {folder:'snowball',cat:'multi',title:'눈싸움 대작전',desc:'귀여운 동물 친구가 되어 눈덩이를 던져요. 아웃되면 문제를 맞혀야 다시 나가요!',
@@ -383,6 +386,7 @@ if(SITE.counter&&/^https?:$/.test(location.protocol)&&/github\.io$/.test(locatio
 if(SITE.teacher){$('sign').textContent=`담임 ${SITE.teacher} 선생님`;$('made').textContent=`🎮 ${SITE.name}의 모든 게임은 ${SITE.teacher} 선생님이 우리 반을 위해 만들었어요.`}
 const d=new Date(),W='일월화수목금토';$('date').textContent=(SITE.cls?SITE.cls+' · ':'')+`${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일`;
 const ART={
+waterdrop:`<img src="./water-drop/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 flyer1923:`<img src="./flyer-1923/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 timeslipmay15:`<img src="./timeslip-may15/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 parentsover:`<img src="./parents-day-overcooked/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
@@ -459,7 +463,7 @@ polyking:`<img src="./polygon-kingdom/thumb.webp" alt="" style="display:block;wi
 poly:`<img src="./polyland/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`};
 const rot=[-1.6,1.2,-.6,1.8,-1.2];const pins=['#e5484d','#3d7bff','#2fb36b','#f2a516','#a35bd6'];
 const SECS={math:{t:'수학',i:'📐',c:'#3d7bff',d:'교과서 단원 차례대로 모았어요'},soc:{t:'사회',i:'🗺️',c:'#2f9e8f',d:'우리 지역과 사회를 배워요'},sci:{t:'과학',i:'🔬',c:'#2f9fe0',d:'실험하고 관찰하며 과학을 배워요'},
- kor:{t:'국어',i:'📖',c:'#e0703a',d:'문장과 이야기를 함께 만들어요'},art:{t:'미술',i:'🎨',c:'#c93a56',d:'보고 느낀 것을 나만의 작품으로 만들어요'},changche:{t:'창체',i:'🌱',c:'#2e8b57',d:'계기교육과 안전 등 창의적 체험활동을 배워요'},multi:{t:'여러 교과',i:'🧠',c:'#a35bd6',d:'학년·학기·교과를 골라서 문제를 풀어요'},play:{t:'놀이 게임',i:'🎲',c:'#e0920a',d:'친구들과 함께 신나게 놀아요'}};
+ music:{t:'음악',i:'🎵',c:'#7a5cd6',d:'노래와 소리로 표현해요'},kor:{t:'국어',i:'📖',c:'#e0703a',d:'문장과 이야기를 함께 만들어요'},art:{t:'미술',i:'🎨',c:'#c93a56',d:'보고 느낀 것을 나만의 작품으로 만들어요'},changche:{t:'창체',i:'🌱',c:'#2e8b57',d:'계기교육과 안전 등 창의적 체험활동을 배워요'},multi:{t:'여러 교과',i:'🧠',c:'#a35bd6',d:'학년·학기·교과를 골라서 문제를 풀어요'},play:{t:'놀이 게임',i:'🎲',c:'#e0920a',d:'친구들과 함께 신나게 놀아요'}};
 let ci=0;
 function mkCard(g){const i=ci++,el=document.createElement('article');el.className='card';el.style.setProperty('--r',rot[i%rot.length]+'deg');el.style.setProperty('--pc',pins[i%pins.length]);
   const href='./'+String(g.folder).split('/').map(encodeURIComponent).join('/')+'/';

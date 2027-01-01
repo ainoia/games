@@ -315,12 +315,17 @@
     try{if(!ME)throw 0;var w=new Worker(ME);w.onmessage=function(m){end(m.data);w.terminate()};w.onerror=function(){w.terminate();here()};w.postMessage(k)}catch(x){here()}})}
   function load(c,o){var b=c.createBuffer(1,o.length,RATE);b.getChannelData(0).set(o);return b}
 
+  SONG['water-drop']={n:'물방울의 여행',bpm:84,m:8,tr:0,l:'box',l2:'fl',ac:'arp',dr:'',pad:1,
+    ch:'C Am F G C Em F G Am Em F C Dm G C C',
+    a:"e2 g2 c'2 g2|a3 g e4|f2 a2 c'2 a2|g6 z2|e2 g2 c'2 d'2|e'3 d' b4|c'2 a2 f2 a2|g6 z2",
+    b:"a2 c'2 e'2 c'2|b3 a g4|f2 a2 c'2 f2|e4 g4|d2 f2 a2 d'2|b2 g2 d2 g2|c'3 g e4|c'6 z2"};
   W.BaeumMusic={songs:SONG,own:OWN,render:render,load:load,rate:RATE,bars:bars,chord:chord};
   if(W.__baeumMusicOff||W.__baeumOwnMusic||OWN.indexOf(K)>=0||!K||K==='games')return;
 
   /* ---------- 게임에 원래 있던 소리 버튼: true면 꺼진 것 ---------- */
   var ls=function(k){try{return localStorage.getItem(k)}catch(e){return null}},js=function(k){try{return JSON.parse(ls(k))||{}}catch(e){return{}}},txt=function(q,re){return function(){var e=D.querySelector(q);return!!e&&re.test(e.textContent+(e.getAttribute('aria-label')||''))}},zero=function(k){return function(){return/^(0|false)$/.test(ls(k)||'')}};
   var MUTE={
+   'water-drop':function(){return!!W.__quiet},
    'timeslip-may15':txt('#btn-sound',/🔇/),
    'parents-day-overcooked':txt('#btn-mute-title',/🔇/),
    'popbeat':function(){return !!W.__popbeatPlaying||!!W.__popbeatMuted},
