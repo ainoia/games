@@ -89,7 +89,6 @@ function say(t,ms=2600){$('msg').textContent=t;clearTimeout(say.t);if(ms)say.t=s
 function open(html){$('card').innerHTML=html;$('veil').hidden=false;$('top').hidden=true;state='card';path=[];keys={};$('act').hidden=true;$('stone').hidden=true;say('')}
 function close(){$('veil').hidden=true;$('top').hidden=false;state='play';idle=0;goal()}
 function goal(){
- $('bar').style.bottom=today?'10px':'';
  const n=done.filter(Boolean).length;
  if(today){$('gtxt').textContent='? 표시를 찾아 오늘의 동네를 살펴요';$('count').textContent=`살핀 곳 ${done.filter(Boolean).length}/${done.length}`;return}
  $('gtxt').textContent=n===3?'골목 끝 깃발로 가요':'집 창문을 살피고 전단을 전해요';
@@ -147,7 +146,9 @@ const cv=$('map'),g=cv.getContext('2d');let S,baseS,ox,oy,vw,vh;
 function size(){const d=Math.min(2,devicePixelRatio||1);vw=innerWidth;vh=innerHeight;cv.width=vw*d;cv.height=vh*d;cv.style.width=vw+'px';cv.style.height=vh+'px';g.setTransform(d,0,0,d,0,0);
  baseS=S=Math.round(Math.max(38,Math.min(60,Math.min(vw,vh)/10.5)))}
 addEventListener('resize',size);size();
-function cam(){if(today)S=Math.floor(Math.max(26,Math.min(60,vw/9,(vh-112)/16)));else S=baseS;const top=today?108:76,fw=W*S,fh=H*S;ox=fw<=vw?(vw-fw)/2:Math.max(vw-fw,Math.min(0,vw/2-(P.x+.5)*S));const low=touch?(vh<=480?60:180):60,room=vh-top-(touch?low:0);oy=fh<=room?top+(room-fh)/2:Math.max(vh-fh-low,Math.min(top,(touch?(top+vh-low)/2:vh/2)-(P.y+.5)*S))}
+function cam(){ /* 지도가 화면을 가득 채우고, 단추들은 그 위에 비쳐 보이게 놓인다 */
+ S=today?Math.ceil(Math.min(vh<=480?46:64,Math.max(vw/W,vh/H))):Math.max(baseS,Math.ceil(vw/W),Math.ceil(vh/H));
+ const fw=W*S,fh=H*S;ox=fw<=vw?(vw-fw)/2:Math.max(vw-fw,Math.min(0,vw/2-(P.x+.5)*S));oy=fh<=vh?(vh-fh)/2:Math.max(vh-fh,Math.min(0,vh/2-(P.y+.5)*S))}
 function el(c,x,y,rx,ry,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()}
 /* 걷는 모습: 움직인 방향을 보고 앞·뒤·옆 그림을 번갈아 쓴다. 그림이 없으면 서 있는 그림을 통통 튀긴다 */
 function walker(c,x,y,s,kind,o,t){
@@ -362,12 +363,12 @@ function goToday(){today=true;L=0;W=9;H=16;doors=false;
  open(`<h1>오늘의 동네</h1><p>백 년이 지났어요.<br>무엇이 달라지고, 무엇이 아직 남았을까요?</p><p>이제 순사는 없어요. <b>?</b> 표시를 찾아가요.</p><div class="col"><button class="go" id="s">살펴보러 가기</button></div>`);$('s').onclick=close}
 function label_(text,x,y){g.font=`bold ${Math.max(13,S*.32)}px sans-serif`;const w=g.measureText(text).width+12,h=Math.max(13,S*.32)+8;g.fillStyle='#fff6df';g.strokeStyle='#5a3a22';g.lineWidth=2;g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,h/2);g.fill();g.stroke();g.fillStyle='#3a2618';g.textAlign='center';g.textBaseline='middle';g.fillText(text,x,y+1)}
 function town(){
- if(ART.town)g.drawImage(ART.town,ox,oy,W*S,H*S);
+ if(ART.town){const i=ART.town;if(ox>0){const k=Math.max(vw/i.width,vh/i.height);g.drawImage(i,(vw-i.width*k)/2,(vh-i.height*k)/2,i.width*k,i.height*k);g.fillStyle='rgba(30,45,20,.4)';g.fillRect(0,0,vw,vh)}g.drawImage(i,ox,oy,W*S,H*S)}
  for(const b of PLACES){const img=ART[b.art];if(!img)continue;const k=Math.min(S*3.2/img.width,S*2.6/img.height),w=img.width*k,h=img.height*k;
   g.drawImage(img,ox+b.cx*S-w/2,oy+b.by*S-h,w,h)}}
 /* ? 표시와 이름은 사람보다 위에 그려 가려지지 않게 한다 */
 function townMarks(t){HOUSES.forEach((h,i)=>{const b=PLACES[i],[dx,dy]=h.door,on=Math.hypot(P.x-dx,P.y-dy)<.9,mx=X(dx),my=Y(dy)-(on?S*1.15:0)+Math.sin(t/300)*3;
- label_(b.name,ox+b.cx*S,oy+(b.by-2.75)*S);
+ label_(b.name,ox+b.cx*S,oy+(b.by+.2)*S);
  el(g,mx,my,S*.34,S*.34,done[i]?'#3f8f4a':'#ffcf4a');g.strokeStyle='#5a3a22';g.lineWidth=2;g.stroke();g.fillStyle=done[i]?'#fff':'#3a2618';g.font=`bold ${S*.44}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(done[i]?'✓':'?',mx,my+1)})}
 function view(i,ok){const c=$('sc').getContext('2d'),n='t'+(i+1)+(ok?'b':'');if(ART[n]){c.canvas.width=720;c.canvas.height=ART[n].height;c.drawImage(ART[n],0,0,720,ART[n].height);return}
  c.fillStyle=ok?'#dff0d8':'#dfe3e8';c.fillRect(0,0,480,240);person(c,150,225,150,ok?'child':'player');if(ok){person(c,260,225,150,'player');person(c,360,225,130,'friend')}c.fillStyle='#3a2618';c.font='24px sans-serif';c.textAlign='center';c.fillText(HOUSES[i].title+(ok?' (바뀐 모습)':''),240,40)}
