@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<script src="../menu.js"></script>
+<script>window.__baeumGameKey='flyer-1923';window.__baeumFixedToolbar=true;</script>
+<script src="../menu.js?v=flyer-1923-20270101"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>1923 비밀 전단 배달부</title>
@@ -11,7 +12,8 @@
 html,body{height:100%;overflow:hidden;background:#d9bf8f;color:#3a2618;font-family:Jua,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;line-height:1.45}
 canvas{display:block;touch-action:none}
 #map{position:fixed;inset:0}
-#top{position:fixed;left:8px;top:8px;right:116px;pointer-events:none}
+#top{position:fixed;left:8px;top:8px;right:180px;pointer-events:none}
+@media(max-width:560px){#top{top:64px;right:8px}}
 #goal{display:inline-block;background:rgba(255,246,223,.86);border:3px solid #5a3a22;border-radius:14px;padding:6px 12px;font-size:18px}
 #count{display:block;font-size:15px;color:#8a4a20}
 #msg{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:max-content;max-width:94%;background:rgba(58,38,24,.82);color:#fff6df;border-radius:14px;padding:9px 16px;font-size:18px;text-align:center;pointer-events:none}
@@ -27,6 +29,8 @@ button:active{transform:translateY(3px);box-shadow:0 2px 0 #5a3a22}
 h1{font-size:27px;color:#9b3a22;margin-bottom:8px}
 .card canvas{width:100%;height:auto;border:3px solid #5a3a22;border-radius:12px;margin:8px 0}
 .card #jc{width:auto;max-width:100%;max-height:44vh;margin-inline:auto;display:block}
+.card .tt{width:100%;border-radius:12px;display:block}
+@media(max-height:480px){.card:has(.tt){display:grid;grid-template-columns:1fr 1fr;column-gap:14px;align-items:center}.card:has(.tt) h1{grid-column:1/-1}.card .tt{grid-column:1;grid-row:2/5}.card:has(.tt) p,.card:has(.tt) .col{grid-column:2}}
 .card #sc{width:auto;max-width:100%;max-height:40vh;margin-inline:auto;display:block}
 #bar button{opacity:.9}
 @media(max-height:480px){#bar{left:auto;bottom:14px;flex-direction:column;align-items:flex-end}#msg{left:8px;transform:none;max-width:60%}}

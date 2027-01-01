@@ -307,6 +307,10 @@
     for(i=0;i<N;i++)sq+=o[i]*o[i];var g=.1/Math.sqrt(sq/N);for(i=0;i<N;i++){var a=Math.abs(o[i]*g);if(a>pk)pk=a}if(pk>.85)g*=.85/pk;for(i=0;i<N;i++)o[i]*=g;return o}
 
   if(!PAGE){W.onmessage=function(m){var o=synth(m.data);W.postMessage(o,[o.buffer])};return}
+  SONG['flyer-1923']={n:'1923 비밀 전단 배달부',bpm:96,m:8,tr:0,l:'plk',l2:'fl',ac:'arp',dr:'soft',
+    ch:'Am Am F G C G Am E F C G Am Dm Am E Am',
+    a:"e2 a2 a2 b2|c'4 a4|a2 c'2 f2 a2|g4 d4|e2 g2 c'2 g2|b3 a g4|a2 e2 c2 e2|e6 z2",
+    b:"f2 a2 c'2 a2|g2 e2 c4|d2 g2 b2 d'2|c'3 b a4|d2 f2 a2 f2|e2 a2 c'4|b2 ^g2 e2 b2|a6 z2"};
   function render(k){return new Promise(function(ok){var done=false,end=function(o){if(!done){done=true;ok(o)}},here=function(){if(!done)end(synth(k))};
     try{if(!ME)throw 0;var w=new Worker(ME);w.onmessage=function(m){end(m.data);w.terminate()};w.onerror=function(){w.terminate();here()};w.postMessage(k)}catch(x){here()}})}
   function load(c,o){var b=c.createBuffer(1,o.length,RATE);b.getChannelData(0).set(o);return b}

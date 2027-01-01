@@ -386,7 +386,7 @@ loadLevel(0);reset();
 const saved=load();
 open(`<h1>1923 비밀 전단 배달부</h1><p>1923년 5월, 첫 어린이날.<br>골목 집집마다 어린이를 위한 약속을 전해요.</p><p><b>순사의 붉은 눈길</b>을 피해요.<br>장독 뒤에 숨을 수 있어요.<br>가고 싶은 길을 누르면 걸어가요.</p><div class="col">${saved&&(saved.L>0||saved.today)?'<button class="go" id="cont">이어서 하기</button><button id="s">처음부터 하기</button>':'<button class="go" id="s">출발하기</button>'}</div>`);
 if(ART.title)showTitle();else{const i=new Image();i.onload=showTitle;i.src='art/title.webp'}
-function showTitle(){const h=$('card').querySelector('h1');if(h&&$('s')&&!$('card').querySelector('img')){const i=new Image();i.src='art/title.webp';i.style.cssText='width:100%;border-radius:12px;max-height:28vh;object-fit:cover';h.after(i)}}
+function showTitle(){const h=$('card').querySelector('h1');if(h&&$('s')&&!$('card').querySelector('img')){const i=new Image();i.src='art/title.webp';i.className='tt';h.after(i)}}
 $('s').onclick=()=>{beep(660,.1);abil={look:false,stone:false,door:false};startLevel(0)};
 if($('cont'))$('cont').onclick=()=>{abil=saved.abil;if(saved.today)goToday();else startLevel(saved.L)};
 function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);jegiStep(dt);gameStep(dt);draw(t);requestAnimationFrame(loop)}
