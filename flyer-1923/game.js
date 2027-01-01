@@ -224,8 +224,8 @@ $('act').onclick=()=>{if(near)near.f()};
 $('stone').onclick=()=>{if(cool<=0&&state==='play'){aim=!aim;path=path.length?[path[0]]:[]}};
 
 /* 집 창문 장면 */
-function scene(c,i,ok){const n='house'+(L*3+i+1)+(ok?'b':''),W_=480,H_=270;
- if(ART[n]){c.drawImage(ART[n],0,0,c.canvas.width,c.canvas.height);return}
+function scene(c,i,ok){const n='house'+(L===1?[5,6,4][i]:L*3+i+1)+(ok?'b':''),W_=480,H_=270;
+ if(ART[n]){c.canvas.height=Math.round(c.canvas.width*ART[n].height/ART[n].width);c.drawImage(ART[n],0,0,c.canvas.width,c.canvas.height);return}
  c.setTransform(2,0,0,2,0,0);
  c.fillStyle=ok?'#fbe9b8':'#c9b693';c.fillRect(0,0,W_,H_);c.fillStyle='#8a6a48';c.fillRect(0,205,W_,65);
  c.strokeStyle='#5a3a22';c.lineWidth=10;c.strokeRect(5,5,W_-10,H_-10);
@@ -328,7 +328,7 @@ function goToday(){today=true;L=0;MAP=hflip(MAP1);doors=false;
  HOUSES=SPOTS.map(s=>{const p=place(s.at);return {...s,x:p.x,y:p.y,door:p.door}});FRIEND={x:-9,y:-9};EXIT={x:-9,y:-9};START=[7,20];
  reset();done=SPOTS.map(()=>false);save();close();
  open(`<h1>오늘의 동네</h1><p>백 년이 지났어요.<br>무엇이 달라지고, 무엇이 아직 남았을까요?</p><div class="col"><button class="go" id="s">살펴보러 가기</button></div>`);$('s').onclick=close}
-function view(i,ok){const c=$('sc').getContext('2d'),n='t'+(i+1)+(ok?'b':'');if(ART[n]){c.drawImage(ART[n],0,0,480,240);return}
+function view(i,ok){const c=$('sc').getContext('2d'),n='t'+(i+1)+(ok?'b':'');if(ART[n]){c.canvas.width=720;c.canvas.height=ART[n].height;c.drawImage(ART[n],0,0,720,ART[n].height);return}
  c.fillStyle=ok?'#dff0d8':'#dfe3e8';c.fillRect(0,0,480,240);person(c,150,225,150,ok?'child':'player');if(ok){person(c,260,225,150,'player');person(c,360,225,130,'friend')}c.fillStyle='#3a2618';c.font='24px sans-serif';c.textAlign='center';c.fillText(HOUSES[i].title+(ok?' (바뀐 모습)':''),240,40)}
 function spot(i){const s=HOUSES[i],list=[s.ans,...s.no].sort(()=>Math.random()-.5);
  open(`<div class="split"><div><canvas id="sc" width="480" height="240"></canvas><p>${s.then}</p></div><div class="col"><p><b>${s.q}</b></p>${list.map(t=>`<button data-ok="${t===s.ans?1:0}">${t}</button>`).join('')}<button id="back">조금 더 살펴볼게요</button></div></div>`);
