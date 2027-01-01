@@ -1,0 +1,2541 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>운빨 식목일 디펜스 — 숲의 수호자</title>
+<script>
+  window.__baeumGameKey = 'lucky-arbor-day-defense';
+  window.__baeumFixedToolbar = true;
+</script>
+<script src="../menu.js?v=lucky-arbor-day-defense-20261231"></script>
+<style>
+  :root {
+    --wood-bg: linear-gradient(180deg, #5e3f27 0%, #3d2717 100%);
+    --wood-panel: linear-gradient(180deg, #4f3420 0%, #2f1d10 100%);
+    --wood-btn: linear-gradient(180deg, #7c5434 0%, #53351e 100%);
+    --wood-btn-hover: linear-gradient(180deg, #8e623e 0%, #644125 100%);
+    --gold-trim: #d5aa58;
+    --gold-bright: #ffe066;
+    --dark-ink: #1a110a;
+    --card-bg: rgba(18, 25, 21, 0.94);
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: #101c11;
+    color: #fff;
+    font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
+  }
+
+  #app {
+    position: relative;
+    width: 100vw;
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at center, #264223 0%, #0d170e 100%);
+  }
+
+  /* 16:9 게임 프레임 */
+  #stage-frame {
+    position: relative;
+    width: min(100vw, calc(100dvh * 16 / 9));
+    height: min(100dvh, calc(100vw * 9 / 16));
+    border: 2px solid #7d6237;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.75);
+    background: #3d6b2e;
+  }
+
+  #gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: pointer;
+  }
+
+  /* ===== 1. 좌상단 3개 캡슐 버튼 (2배속 · 보유수 · 효과음) ===== */
+  .top-left-bar {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    z-index: 25;
+  }
+
+  .tl-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 11px;
+    background: rgba(25, 19, 14, 0.86);
+    border: 2px solid #b58d4b;
+    color: #f9efe0;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.16);
+    transition: transform 0.08s, filter 0.12s;
+    white-space: nowrap;
+  }
+  .tl-pill:hover { filter: brightness(1.12); }
+  .tl-pill:active { transform: scale(0.96); }
+  .tl-pill.speed-on {
+    background: linear-gradient(180deg, #b85d19 0%, #7a3408 100%);
+    border-color: #ffd57a;
+    color: #fff5d6;
+  }
+  .tl-pill.static-pill { cursor: default; }
+
+  /* 우상단은 배움 놀이터 공통 3버튼(게임 설명·전체화면·일시정지) 전용 공간 */
+  @media (max-width: 899px) {
+    #app {
+      padding: 58px 4px 6px;
+    }
+    #stage-frame {
+      width: min(calc(100vw - 8px), calc((100dvh - 64px) * 16 / 9));
+      height: min(calc(100dvh - 64px), calc((100vw - 8px) * 9 / 16));
+    }
+    .modal-backdrop {
+      padding: 60px 8px 10px;
+    }
+  }
+
+  /* ===== 2. 상단 중앙 나무·황금 아치형 리본 HUD ===== */
+  .top-center-hud {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    background: var(--wood-bg);
+    border: 2.5px solid var(--gold-trim);
+    border-top: none;
+    border-radius: 0 0 22px 22px;
+    padding: 5px 18px 7px;
+    gap: 10px;
+    z-index: 26;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.55), inset 0 -2px 0 rgba(0,0,0,0.35);
+  }
+
+  .hud-inset {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 11px;
+    background: rgba(18, 22, 26, 0.85);
+    border: 1.5px solid #8a6c3c;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+  .hud-wave-txt { color: #e8f4ff; letter-spacing: 0.3px; }
+  .hud-sun-txt  { color: var(--gold-bright); min-width: 66px; justify-content: center; }
+  .hud-dew-txt  { color: #4ce8ff; min-width: 56px; justify-content: center; }
+
+  /* 중앙 원형 타이머 메달리온 */
+  .timer-medallion {
+    position: relative;
+    width: 56px;
+    height: 46px;
+    margin: -4px 2px -12px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #6b492c, #2d1b0e);
+    border: 3px solid var(--gold-trim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 900;
+    color: #fff6d6;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.6), inset 0 2px 4px rgba(255,255,255,0.22);
+    flex-shrink: 0;
+  }
+  .timer-medallion::after {
+    content: "";
+    position: absolute;
+    bottom: -6px;
+    width: 10px;
+    height: 10px;
+    background: #3ee6a8;
+    border: 2px solid var(--gold-trim);
+    transform: rotate(45deg);
+  }
+
+  /* 상단 우측 위협 게이지 바 */
+  .threat-bar-wrap {
+    position: relative;
+    width: 112px;
+    height: 28px;
+    background: rgba(18, 22, 26, 0.88);
+    border: 1.5px solid #8a6c3c;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .threat-fill-bg {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 0%;
+    background: linear-gradient(90deg, #3da34d, #e5a023);
+    transition: width 0.2s, background 0.2s;
+  }
+  .threat-fill-bg.warn { background: linear-gradient(90deg, #d9432f, #ff2d46); }
+  .threat-bar-txt {
+    position: relative;
+    z-index: 2;
+    font-size: 13px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+  }
+  .threat-bar-wrap.danger {
+    border-color: #ff5252;
+    animation: pulseDanger 0.8s infinite;
+  }
+  @keyframes pulseDanger {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  /* ===== 3. 좌하단 유닛 상세 정보 카드 (레퍼런스 좌하단 완벽 구현!) ===== */
+  #unit-card {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    width: 312px;
+    background: var(--card-bg);
+    border: 2px solid var(--gold-trim);
+    border-radius: 16px;
+    padding: 13px;
+    color: #eef7ee;
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 35;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.7);
+  }
+  #unit-card.show { display: flex; }
+
+  .uc-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+  }
+  .uc-avatar {
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.08);
+    border: 2px solid #7cd657;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .uc-avatar img { width: 48px; height: 48px; object-fit: contain; }
+  .uc-title-wrap { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .uc-name { font-size: 16px; font-weight: 900; color: #fff; }
+  .uc-tier-pill {
+    display: inline-block;
+    width: fit-content;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 900;
+    color: #111;
+    background: #7cd657;
+  }
+  .uc-close {
+    position: absolute;
+    top: -2px; right: -2px;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+    border: none;
+    color: #ddd;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  .uc-stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #d6e4d8;
+    padding: 2px 2px;
+  }
+  .uc-stat-grid b { color: #fff; font-weight: 900; }
+
+  .uc-ability {
+    font-size: 12px;
+    line-height: 1.4;
+    color: #ffd57a;
+    font-weight: 700;
+  }
+  .uc-eco {
+    font-size: 11.5px;
+    line-height: 1.42;
+    color: #9be0a8;
+  }
+
+  .uc-btn-row {
+    display: grid;
+    grid-template-columns: 0.92fr 1.18fr;
+    gap: 7px;
+    margin-top: 2px;
+  }
+  .uc-act-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: 36px;
+    padding: 0 8px;
+    border-radius: 9px;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    font-size: 11.5px;
+    font-weight: 900;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform 0.08s, filter 0.12s;
+  }
+  .uc-act-btn:active:not(:disabled) { transform: scale(0.96); }
+  .uc-merge-btn {
+    background: linear-gradient(180deg, #ffca28, #e68a00);
+    border-color: #fff3b0;
+    color: #1c1000;
+  }
+  .uc-merge-btn:disabled {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.12);
+    color: #7c8c80;
+    cursor: not-allowed;
+  }
+  .uc-transplant-btn {
+    background: linear-gradient(180deg, #355e3b, #234028);
+    border-color: #79b882;
+    color: #e6ffe8;
+  }
+  .uc-transplant-btn.confirm {
+    background: linear-gradient(180deg, #e53935, #9e1b1b);
+    border-color: #ffcdd2;
+  }
+
+  /* ===== 4. 하단 중앙 나무·황금 액션 바 (레퍼런스 하단 완벽 구현!) ===== */
+  .bottom-wood-dock {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    background: var(--wood-panel);
+    border: 2.5px solid var(--gold-trim);
+    border-bottom: none;
+    border-radius: 18px 18px 0 0;
+    padding: 8px 14px 8px;
+    z-index: 26;
+    box-shadow: 0 -6px 20px rgba(0,0,0,0.55), inset 0 2px 0 rgba(255,255,255,0.14);
+  }
+
+  .dock-wide-btn {
+    position: relative;
+    height: 46px;
+    padding: 0 14px;
+    border-radius: 10px;
+    background: var(--wood-btn);
+    border: 2px solid var(--gold-trim);
+    color: #fff6e6;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 3px 0 #26160b, inset 0 1px 0 rgba(255,255,255,0.22);
+    transition: transform 0.08s, filter 0.12s;
+    white-space: nowrap;
+  }
+  .dock-wide-btn:hover { background: var(--wood-btn-hover); }
+  .dock-wide-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #26160b; }
+  .dock-wide-btn.primary-summon {
+    min-width: 140px;
+    background: linear-gradient(180deg, #9c6a38 0%, #6b431f 100%);
+    border-color: #ffe082;
+  }
+
+  .dock-mini-group {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    margin-left: 4px;
+  }
+
+  .dock-sq-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .dock-sq-label {
+    position: absolute;
+    top: -15px;
+    background: rgba(15, 11, 8, 0.92);
+    border: 1.5px solid #8a6c3c;
+    border-radius: 6px;
+    padding: 1px 7px;
+    font-size: 10.5px;
+    font-weight: 900;
+    color: #ffecc4;
+    white-space: nowrap;
+    z-index: 2;
+  }
+  .dock-sq-btn {
+    position: relative;
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    background: var(--wood-btn);
+    border: 2px solid var(--gold-trim);
+    color: #ffe7b3;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 0 #26160b, inset 0 1px 0 rgba(255,255,255,0.2);
+    transition: transform 0.08s, filter 0.12s;
+  }
+  .dock-sq-btn:hover { background: var(--wood-btn-hover); }
+  .dock-sq-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #26160b; }
+  .dock-sq-btn.glow-quiz {
+    border-color: #ffe066;
+    box-shadow: 0 0 12px rgba(255,224,102,0.75), 0 3px 0 #26160b;
+    animation: pulseQuiz 1.2s infinite;
+  }
+  @keyframes pulseQuiz {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+  }
+
+  .dot-badge {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #38e4a8;
+    border: 2px solid #1a110a;
+    color: #082419;
+    font-size: 11px;
+    font-weight: 900;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+  }
+
+  /* 강화 팝업 트레이 (하단 도크 바로 위) */
+  #upgrade-drawer {
+    position: absolute;
+    bottom: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(34, 22, 13, 0.96);
+    border: 2px solid var(--gold-trim);
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: none;
+    gap: 8px;
+    z-index: 34;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.7);
+  }
+  #upgrade-drawer.open { display: flex; }
+
+  .up-tile {
+    width: 92px;
+    background: var(--wood-btn);
+    border: 2px solid #96723e;
+    border-radius: 10px;
+    padding: 7px 6px;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 12px;
+    font-weight: 900;
+    box-shadow: 0 3px 0 #1f1208;
+  }
+  .up-tile:active { transform: translateY(2px); }
+  .up-tile.affordable { border-color: #ffe066; }
+  .up-tile small { color: #ffe066; font-size: 11px; }
+
+  /* 신화 컷인 */
+  #mythic-cutin {
+    position: absolute;
+    top: 24%;
+    left: 0; right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 12px 24px;
+    background: linear-gradient(90deg, transparent 0%, rgba(168, 22, 46, 0.93) 22%, rgba(217, 119, 6, 0.94) 78%, transparent 100%);
+    border-top: 2.5px solid #ffe066;
+    border-bottom: 2.5px solid #ffe066;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(-40px);
+    transition: opacity 0.25s, transform 0.3s ease-out;
+    z-index: 45;
+  }
+  #mythic-cutin.show { opacity: 1; transform: translateX(0); }
+  #mythic-cutin img { width: 68px; height: 68px; border-radius: 50%; border: 3px solid #ffe066; object-fit: cover; }
+  .cutin-text strong { display: block; font-size: 22px; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,0.8); }
+  .cutin-text span { font-size: 13px; font-weight: 900; color: #fff3b0; }
+
+  /* ===== 모달 공통 (나무·황금 테마 통일) ===== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 14, 9, 0.8);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 12px;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal-card {
+    background: linear-gradient(180deg, #2b1d12 0%, #1a120b 100%);
+    border: 3px solid var(--gold-trim);
+    border-radius: 18px;
+    width: 100%;
+    max-width: 650px;
+    max-height: 90dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    background: rgba(255,255,255,0.05);
+    border-bottom: 2px solid rgba(213, 170, 88, 0.35);
+  }
+  .modal-head h2 { margin: 0; font-size: 18px; font-weight: 900; color: #ffe066; }
+  .modal-close {
+    background: #b71c1c;
+    border: 2px solid #ffcdd2;
+    color: #fff;
+    border-radius: 8px;
+    padding: 5px 12px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .modal-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 11px; }
+
+  .start-card { max-width: 720px; text-align: center; }
+  .start-title { font-size: clamp(24px, 4.2vw, 36px); font-weight: 900; color: #ffe066; margin: 2px 0 4px; text-shadow: 0 3px 0 #1a110a; }
+  .start-sub { font-size: 14px; color: #e2d4be; margin: 0 0 10px; font-weight: 700; }
+  .mythic-showcase { display: flex; justify-content: center; gap: 16px; margin-bottom: 8px; flex-wrap: wrap; }
+  .mythic-mini { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 100px; }
+  .mythic-mini img { width: 74px; height: 74px; border-radius: 50%; border: 3px solid var(--gold-trim); object-fit: cover; box-shadow: 0 4px 12px rgba(0,0,0,0.6); }
+  .mythic-mini span { font-size: 12px; font-weight: 900; color: #ffecc4; }
+
+  .howto-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; text-align: left; }
+  .howto-box { background: rgba(255,255,255,0.06); border: 1.5px solid rgba(213,170,88,0.28); border-radius: 12px; padding: 9px 11px; font-size: 12px; line-height: 1.45; color: #efe5d5; }
+  .howto-box strong { color: #ffe066; display: block; margin-bottom: 2px; }
+
+  .diff-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .diff-btn {
+    border: 2.5px solid var(--gold-trim); border-radius: 14px; padding: 13px 10px; color: #fff; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    box-shadow: 0 4px 0 #140d07; transition: transform 0.1s;
+  }
+  .diff-btn:active { transform: translateY(2px); }
+  .diff-easy { background: linear-gradient(180deg, #3c8c40, #1f5422); }
+  .diff-norm { background: linear-gradient(180deg, #2474b5, #12406e); }
+  .diff-hard { background: linear-gradient(180deg, #c94624, #7d210b); }
+  .diff-title { font-size: 17px; font-weight: 900; }
+  .diff-wave { font-size: 15px; font-weight: 900; color: #ffe066; }
+  .diff-desc { font-size: 11px; opacity: 0.94; }
+
+  .recipe-card {
+    display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.06);
+    border: 1.5px solid #8a6c3c; border-radius: 12px; padding: 10px 12px;
+  }
+  .recipe-card img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; border: 2px solid var(--gold-trim); flex-shrink: 0; }
+  .recipe-meta { flex: 1; min-width: 0; }
+  .recipe-title { font-weight: 900; font-size: 15.5px; color: #ff8a80; }
+  .recipe-mats { font-size: 12px; margin: 5px 0; display: flex; flex-wrap: wrap; gap: 4px; }
+  .mat-tag { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(255,255,255,0.12); color: #ccc; }
+  .mat-tag.have { background: #2e7d32; color: #fff; }
+  .recipe-skill { font-size: 11.5px; color: #d8cbb8; }
+  .combine-go {
+    background: linear-gradient(180deg, #ffca28, #e68a00); color: #1a110a; border: 2px solid #fff3b0;
+    border-radius: 10px; padding: 8px 13px; font-weight: 900; font-size: 13px; cursor: pointer;
+  }
+  .combine-go:disabled { background: #3b3026; color: #8c7c6b; border-color: #5c4c3d; cursor: not-allowed; }
+
+  .quiz-q { font-size: 16.5px; font-weight: 800; line-height: 1.5; background: rgba(255,255,255,0.07); padding: 14px; border-radius: 12px; border-left: 4px solid #ffe066; }
+  .quiz-choices { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-choice-btn {
+    text-align: left; background: rgba(255,255,255,0.08); border: 2px solid #8a6c3c; color: #fff;
+    padding: 11px 14px; border-radius: 10px; font-size: 14px; font-weight: 800; cursor: pointer;
+  }
+  .quiz-choice-btn.correct { background: #2e7d32; border-color: #a5f3a0; }
+  .quiz-choice-btn.wrong { background: #b71c1c; border-color: #ef9a9a; }
+  .quiz-feedback { display: none; padding: 12px; border-radius: 10px; background: rgba(255,224,102,0.14); border: 1.5px solid #ffe066; font-size: 13.5px; line-height: 1.5; }
+
+  .mission-row, .guide-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: rgba(255,255,255,0.06); border: 1.5px solid rgba(213,170,88,0.25); border-radius: 12px; padding: 9px 12px; font-size: 13px; }
+  .end-stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 8px 0; }
+  .stat-box { background: rgba(255,255,255,0.06); border-radius: 12px; padding: 10px; text-align: center; }
+  .stat-box span { display: block; font-size: 12px; color: #d8cbb8; }
+  .stat-box strong { font-size: 20px; color: #ffe066; }
+  .pledge-box { background: rgba(102,187,106,0.15); border: 1.5px solid #66bb6a; border-radius: 12px; padding: 11px 13px; font-size: 13px; line-height: 1.5; }
+
+  @media (max-width: 820px) {
+    .top-center-hud { padding: 4px 10px 6px; gap: 6px; }
+    .hud-inset { font-size: 11.5px; padding: 0 7px; height: 26px; }
+    .timer-medallion { width: 46px; height: 38px; font-size: 12px; }
+    .threat-bar-wrap { width: 84px; height: 24px; }
+    .tl-pill { height: 30px; padding: 0 8px; font-size: 11.5px; }
+    .bottom-wood-dock { padding: 6px 8px; gap: 5px; }
+    .dock-wide-btn { height: 38px; padding: 0 9px; font-size: 12px; }
+    .dock-wide-btn.primary-summon { min-width: 106px; }
+    .dock-sq-btn { width: 38px; height: 38px; font-size: 16px; }
+    .howto-strip, .diff-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 640px) {
+    .top-center-hud { padding: 2px 6px 4px; gap: 3px; border-radius: 0 0 14px 14px; border-width: 1.5px; }
+    .hud-inset { font-size: 9.5px; padding: 0 5px; height: 20px; gap: 3px; min-width: 0; border-radius: 6px; }
+    .hud-sun-txt, .hud-dew-txt { min-width: 0; }
+    .timer-medallion { width: 34px; height: 28px; font-size: 10px; border-width: 2px; margin: -2px 1px -6px; }
+    .timer-medallion::after { width: 6px; height: 6px; bottom: -4px; }
+    .threat-bar-wrap { width: 58px; height: 20px; border-radius: 6px; }
+    .threat-bar-txt { font-size: 9.5px; }
+    .top-left-bar { top: 27px; left: 5px; gap: 3px; }
+    .tl-pill { height: 21px; padding: 0 6px; font-size: 9.5px; border-width: 1.5px; border-radius: 7px; gap: 3px; }
+    .bottom-wood-dock { bottom: 4px; padding: 3px 5px; gap: 3px; border-width: 1.5px; border-radius: 12px; max-width: calc(100% - 8px); }
+    .dock-wide-btn { height: 29px; padding: 0 6px; font-size: 10px; gap: 3px; border-radius: 8px; border-width: 1.5px; }
+    .dock-wide-btn.primary-summon { min-width: 66px; }
+    .dock-mini-group { gap: 3px; padding-left: 4px; margin-left: 1px; }
+    .dock-sq-btn { width: 28px; height: 28px; font-size: 13px; border-radius: 8px; border-width: 1.5px; }
+    .dock-sq-label { font-size: 8.5px; top: -11px; }
+    #unit-card { width: 230px; left: 6px; bottom: 42px; padding: 8px; gap: 6px; }
+  }
+
+/* ===== 사전 교육자료 모달 ===== */
+.edu-card { max-width: 760px; width: 94%; }
+.edu-top-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; margin-bottom: 10px;
+}
+.edu-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 12px; border-radius: 999px;
+  background: rgba(105,240,174,0.16); border: 1px solid rgba(105,240,174,0.5);
+  color: #86efac; font-size: 12px; font-weight: 800;
+}
+.edu-skip-btn {
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
+  color: #e5d8c5; border-radius: 999px; padding: 5px 12px;
+  font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.edu-skip-btn:hover { background: rgba(255,255,255,0.16); color: #fff; }
+.edu-tabs {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  margin-bottom: 12px;
+}
+.edu-tab {
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(212,175,106,0.28);
+  color: #d7c7ae; border-radius: 10px; padding: 8px 6px;
+  font-size: 12px; font-weight: 800; cursor: pointer; transition: all .15s;
+}
+.edu-tab.active {
+  background: linear-gradient(180deg, #5d3e1e, #3f2812);
+  border-color: #f4d27a; color: #ffe89c;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+}
+.edu-list { display: flex; flex-direction: column; gap: 9px; text-align: left; }
+.edu-item {
+  background: rgba(18, 12, 8, 0.56); border: 1px solid rgba(212,175,106,0.26);
+  border-radius: 12px; padding: 11px 14px;
+}
+.edu-item-title {
+  font-size: 14px; font-weight: 900; color: #ffe082; margin-bottom: 4px;
+  display: flex; align-items: center; gap: 6px;
+}
+.edu-item-body { font-size: 13px; line-height: 1.55; color: #f3ece0; }
+.edu-item-body mark {
+  background: rgba(105,240,174,0.2); color: #a7f3d0;
+  padding: 1px 5px; border-radius: 5px; font-weight: 800;
+}
+.edu-tip {
+  margin-top: 10px; padding: 8px 12px; border-radius: 10px;
+  background: rgba(255, 224, 102, 0.12); border: 1px dashed rgba(255,224,102,0.45);
+  color: #fde68a; font-size: 12px; font-weight: 700; text-align: center;
+}
+.edu-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; margin-top: 14px;
+}
+.edu-nav-btn {
+  padding: 9px 18px; border-radius: 10px; font-size: 13px; font-weight: 900;
+  cursor: pointer; border: 1px solid rgba(244,210,122,0.55);
+  background: linear-gradient(180deg, #5a3c20, #3b2613); color: #fff4d2;
+}
+.edu-nav-btn:disabled { opacity: 0.35; cursor: default; }
+.edu-nav-btn.primary {
+  background: linear-gradient(180deg, #2e9e5b, #1d703f);
+  border-color: #86efac; color: #ffffff;
+  box-shadow: 0 3px 10px rgba(46,158,91,0.4);
+}
+.edu-page-ind { font-size: 13px; font-weight: 800; color: #e5d2b0; }
+.reopen-edu-wrap { text-align: center; margin-bottom: 10px; }
+.reopen-edu-btn {
+  background: rgba(255,224,102,0.12); border: 1px solid rgba(244,210,122,0.55);
+  color: #ffe89c; border-radius: 999px; padding: 6px 16px;
+  font-size: 12.5px; font-weight: 800; cursor: pointer;
+}
+.reopen-edu-btn:hover { background: rgba(255,224,102,0.22); }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage-frame">
+    <canvas id="gameCanvas" width="1280" height="720"></canvas>
+
+    <!-- 1. 좌상단 캡슐 버튼 (2배속 · 보유 나무 수 · 효과음) -->
+    <div class="top-left-bar">
+      <button class="tl-pill" id="btn-speed">⚡ 1배속</button>
+      <div class="tl-pill static-pill">🌳 <span id="hud-units">0 / 20</span></div>
+      <button class="tl-pill" id="btn-mute">🔊 효과음</button>
+    </div>
+
+    <!-- 2. 상단 중앙 나무·황금 아치형 HUD -->
+    <div class="top-center-hud">
+      <div class="hud-inset hud-wave-txt">🌊 <span id="hud-wave">WAVE 1/35</span></div>
+      <div class="hud-inset hud-sun-txt">☀️ <span id="hud-sun">150</span></div>
+      <div class="timer-medallion" id="hud-time">28초</div>
+      <div class="hud-inset hud-dew-txt">💎 <span id="hud-dew">0</span></div>
+      <div class="threat-bar-wrap" id="hud-threat-box">
+        <div class="threat-fill-bg" id="hud-threat-bar"></div>
+        <span class="threat-bar-txt" id="hud-threat-text">0 / 60</span>
+      </div>
+    </div>
+
+    <!-- 3. 좌하단 유닛 상세 정보 카드 -->
+    <div id="unit-card">
+      <div class="uc-head">
+        <div class="uc-avatar" id="uc-avatar-box">
+          <img id="uc-img" src="images/pine_s.png" alt="선택 나무">
+        </div>
+        <div class="uc-title-wrap">
+          <div class="uc-name" id="uc-name">소나무 새싹</div>
+          <span class="uc-tier-pill" id="uc-tier">새싹 · 일반</span>
+        </div>
+        <button class="uc-close" id="uc-close">✕</button>
+      </div>
+
+      <div class="uc-stat-grid">
+        <div>✨ 정화력 <b id="uc-atk">20</b></div>
+        <div>⚡ 속도 <b id="uc-aspd">0.80/초</b></div>
+        <div>🎯 사거리 <b id="uc-range">195</b></div>
+        <div>🌳 보유 <b id="uc-count">1그루</b></div>
+      </div>
+
+      <div class="uc-ability" id="uc-ability">✨ 능력: 산소 방울 정화 · 20% 확률 ☀️+5</div>
+      <div class="uc-eco" id="uc-eco">🌿 생태 역할: 사계절 푸른 잎으로 미세먼지를 붙잡아 맑은 산소를 만들어요.</div>
+
+      <div class="uc-btn-row">
+        <button class="uc-act-btn uc-merge-btn" id="uc-merge-btn" disabled>진화 대기 (1/3)</button>
+        <button class="uc-act-btn uc-transplant-btn" id="uc-transplant-btn">🌿 옮겨 심기 (+35☀️)</button>
+      </div>
+    </div>
+
+    <!-- 신화 소환 컷인 -->
+    <div id="mythic-cutin">
+      <img id="cutin-img" src="images/mythic_eco.png" alt="신화 수호수">
+      <div class="cutin-text">
+        <span>✨ 신화 수호수 강림!</span>
+        <strong id="cutin-name">천년 생태숲</strong>
+      </div>
+    </div>
+
+    <!-- 강화 팝업 트레이 -->
+    <div id="upgrade-drawer">
+      <button class="up-tile" id="up-COMMON">
+        <span style="color:#88e040;">새싹 강화</span>
+        <span id="lv-COMMON">Lv.1</span>
+        <small id="cost-COMMON">☀️ 100</small>
+      </button>
+      <button class="up-tile" id="up-RARE">
+        <span style="color:#4fc3f7;">어린나무</span>
+        <span id="lv-RARE">Lv.1</span>
+        <small id="cost-RARE">☀️ 120</small>
+      </button>
+      <button class="up-tile" id="up-EPIC">
+        <span style="color:#ce93d8;">큰나무</span>
+        <span id="lv-EPIC">Lv.1</span>
+        <small id="cost-EPIC">☀️ 150</small>
+      </button>
+      <button class="up-tile" id="up-LEGENDARY">
+        <span style="color:#ffb74d;">거목 강화</span>
+        <span id="lv-LEGENDARY">Lv.1</span>
+        <small id="cost-LEGENDARY">☀️ 200</small>
+      </button>
+    </div>
+
+    <!-- 4. 하단 중앙 나무·황금 액션 바 (소환 · 행운 · 신화 조합 | 강화 · 미션 · 도감 · 퀴즈) -->
+    <div class="bottom-wood-dock">
+      <button class="dock-wide-btn primary-summon" id="btn-summon">
+        <span>🌱 소환</span>
+        <span style="color:#ffe066;" id="lbl-summon-cost">60☀️</span>
+      </button>
+
+      <button class="dock-wide-btn" id="btn-lucky">
+        <span>🎴 행운</span>
+        <span style="color:#4ce8ff;">💎1</span>
+      </button>
+
+      <button class="dock-wide-btn" id="btn-mythic">
+        <span class="dot-badge" id="mythic-badge">1</span>
+        <span>👑 신화 조합</span>
+      </button>
+
+      <div class="dock-mini-group">
+        <div class="dock-sq-wrap">
+          <span class="dock-sq-label">강화</span>
+          <button class="dock-sq-btn" id="btn-upgrade-toggle" title="나무 정화력 강화">🌿</button>
+        </div>
+        <div class="dock-sq-wrap">
+          <span class="dock-sq-label">미션</span>
+          <button class="dock-sq-btn" id="btn-mission" title="숲 지키기 미션">🏆</button>
+        </div>
+        <div class="dock-sq-wrap">
+          <span class="dock-sq-label">도감</span>
+          <button class="dock-sq-btn" id="btn-encyclopedia" title="나무 생태 도감">⭐</button>
+        </div>
+        <div class="dock-sq-wrap">
+          <span class="dock-sq-label">퀴즈</span>
+          <button class="dock-sq-btn glow-quiz" id="btn-quiz" title="식목일 계기교육 퀴즈">
+            <span class="dot-badge" id="quiz-badge" style="display:flex;background:#ffe066;color:#1a110a;">!</span>
+            🍀
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 사전 식목일 계기교육 학습 모달 -->
+<div class="modal-backdrop open" id="edu-modal">
+  <div class="modal-card edu-card">
+    <div class="modal-body">
+      <div class="edu-top-row">
+        <span class="edu-badge">📖 게임 전 식목일 핵심 공부</span>
+        <button class="edu-skip-btn" id="btn-edu-skip">바로 게임하기 ✕</button>
+      </div>
+      <div class="start-title" style="font-size:24px;margin-bottom:4px;">🌱 숲을 지키기 전에 꼭 알아두자!</div>
+      <p class="start-sub" style="margin-bottom:10px;">아래 내용을 잘 읽어두면 게임 속 <b>식목일 퀴즈</b>를 맞히고 <b>이슬(💎)</b> 보상을 쉽게 받을 수 있어요.</p>
+      <div class="edu-tabs" id="edu-tabs">
+        <button class="edu-tab active" data-edu="0">1. 식목일·성장</button>
+        <button class="edu-tab" data-edu="1">2. 숲의 선물</button>
+        <button class="edu-tab" data-edu="2">3. 녹색 댐·생태</button>
+        <button class="edu-tab" data-edu="3">4. 산불·실천</button>
+      </div>
+      <div class="edu-list" id="edu-content"></div>
+      <div class="edu-tip" id="edu-tip">💡 4쪽을 모두 읽고 나면 게임 난이도 선택 화면으로 이동합니다!</div>
+      <div class="edu-nav">
+        <button class="edu-nav-btn" id="btn-edu-prev">← 이전</button>
+        <span class="edu-page-ind" id="edu-page-ind">1 / 4</span>
+        <button class="edu-nav-btn primary" id="btn-edu-next">다음 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 시작 / 난이도 선택 모달 -->
+<div class="modal-backdrop" id="start-modal">
+  <div class="modal-card start-card">
+    <div class="modal-body">
+      <div class="start-title">🌳 운빨 식목일 디펜스</div>
+      <p class="start-sub">멋진 나무 정령들을 소환·진화시켜 미세먼지와 산불로부터 우리 숲을 지켜라!</p>
+
+      <div class="mythic-showcase">
+        <div class="mythic-mini">
+          <img src="images/mythic_eco.png" alt="천년 생태숲">
+          <span>천년 생태숲</span>
+        </div>
+        <div class="mythic-mini">
+          <img src="images/mythic_pine.png" alt="백두산 금강송">
+          <span>백두산 금강송</span>
+        </div>
+        <div class="mythic-mini">
+          <img src="images/mythic_cherry.png" alt="봄의 벚꽃 수호수">
+          <span>봄의 벚꽃 수호수</span>
+        </div>
+      </div>
+
+      <div class="howto-strip">
+        <div class="howto-box">
+          <strong>1. 소환 &amp; 옮겨 심기</strong>
+          하단 [소환]으로 나무를 심고, 자리가 꽉 차면 나무를 눌러 다른 숲에 옮겨 심으세요!
+        </div>
+        <div class="howto-box">
+          <strong>2. 3그루 합쳐 진화</strong>
+          같은 나무 3그루가 모이면 드래그해 겹치거나 좌하단 카드의 [진화] 버튼으로 진화해요!
+        </div>
+        <div class="howto-box">
+          <strong>3. 퀴즈 풀고 신화 조합</strong>
+          우하단 [퀴즈]로 이슬(💎)을 모아 [행운] 소환과 [신화 조합]에 도전하세요!
+        </div>
+      </div>
+
+      <div class="reopen-edu-wrap">
+        <button class="reopen-edu-btn" id="btn-reopen-edu">📖 식목일 퀴즈 대비 교육자료 다시 보기</button>
+      </div>
+
+      <div class="diff-grid">
+        <button class="diff-btn diff-easy" data-diff="easy">
+          <span class="diff-title">🌱 초급</span>
+          <span class="diff-wave">20 웨이브</span>
+          <span class="diff-desc">입문 체험 · 햇살 180 시작</span>
+        </button>
+        <button class="diff-btn diff-norm" data-diff="normal">
+          <span class="diff-title">🌳 중급 (추천)</span>
+          <span class="diff-wave">35 웨이브</span>
+          <span class="diff-desc">40분 수업 맞춤 · 햇살 140</span>
+        </button>
+        <button class="diff-btn diff-hard" data-diff="hard">
+          <span class="diff-title">🌲 고급</span>
+          <span class="diff-wave">50 웨이브</span>
+          <span class="diff-desc">도전 모드 · 강력한 보스</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 신화 조합 모달 -->
+<div class="modal-backdrop" id="mythic-modal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>👑 신화 수호수 조합 (💎 이슬 1 소모)</h2>
+      <button class="modal-close" data-close="mythic-modal">닫기</button>
+    </div>
+    <div class="modal-body" id="mythic-list"></div>
+  </div>
+</div>
+
+<!-- 미션 모달 -->
+<div class="modal-backdrop" id="mission-modal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>🏆 숲 지키기 미션</h2>
+      <button class="modal-close" data-close="mission-modal">닫기</button>
+    </div>
+    <div class="modal-body" id="mission-list"></div>
+  </div>
+</div>
+
+<!-- 도감 모달 -->
+<div class="modal-backdrop" id="encyclopedia-modal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>⭐ 나무 생태 도감</h2>
+      <button class="modal-close" data-close="encyclopedia-modal">닫기</button>
+    </div>
+    <div class="modal-body" id="encyclopedia-list"></div>
+  </div>
+</div>
+
+<!-- 식목일 퀴즈 모달 -->
+<div class="modal-backdrop" id="quiz-modal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>🍀 식목일 계기교육 퀴즈</h2>
+      <button class="modal-close" data-close="quiz-modal">닫기</button>
+    </div>
+    <div class="modal-body">
+      <div class="quiz-q" id="quiz-question"></div>
+      <div class="quiz-choices" id="quiz-choices"></div>
+      <div class="quiz-feedback" id="quiz-feedback"></div>
+      <button class="dock-wide-btn primary-summon" id="quiz-continue-btn" style="display:none; width:100%;">숲 지키러 돌아가기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 결과 모달 -->
+<div class="modal-backdrop" id="end-modal">
+  <div class="modal-card start-card">
+    <div class="modal-body">
+      <div class="start-title" id="end-title">🎉 우리 숲을 지켜냈어요!</div>
+      <p class="start-sub" id="end-subtitle"></p>
+      <div class="end-stats-grid">
+        <div class="stat-box"><span>도달 웨이브</span><strong id="stat-wave">0 / 35</strong></div>
+        <div class="stat-box"><span>정화한 오염 위협</span><strong id="stat-purified">0개</strong></div>
+        <div class="stat-box"><span>맞힌 식목일 퀴즈</span><strong id="stat-quiz">0문제</strong></div>
+        <div class="stat-box"><span>심은 나무 수</span><strong id="stat-planted">0그루</strong></div>
+      </div>
+      <div class="pledge-box">
+        🌱 <strong>오늘의 식목일 배움:</strong> 나무는 미세먼지와 이산화탄소를 흡수하고 산소를 만들어 주는 소중한 친구예요. 생활 속에서도 종이를 아껴 쓰고 산불을 조심하며 숲을 함께 지켜요!
+      </div>
+      <div style="display:flex; gap:10px; justify-content:center; margin-top:8px;">
+        <button class="diff-btn diff-easy" id="btn-retry-same" style="flex:1; max-width:210px; padding:10px; font-size:15px; font-weight:900;">같은 난이도 다시하기</button>
+        <button class="diff-btn diff-norm" id="btn-choose-diff" style="flex:1; max-width:210px; padding:10px; font-size:15px; font-weight:900;">난이도 다시 고르기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================= 1. 오디오 효과음 합성기 =================
+const Sound = {
+  ctx: null,
+  muted: false,
+  init() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  },
+  play(kind) {
+    if (this.muted || document.hidden) return;
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    if (kind === 'summon') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.exponentialRampToValueAtTime(780, now + 0.14);
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.005, now + 0.15);
+      osc.start(now); osc.stop(now + 0.15);
+    } else if (kind === 'transplant') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(620, now);
+      osc.frequency.exponentialRampToValueAtTime(420, now + 0.14);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.005, now + 0.16);
+      osc.start(now); osc.stop(now + 0.16);
+    } else if (kind === 'merge') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(1180, now + 0.24);
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.005, now + 0.25);
+      osc.start(now); osc.stop(now + 0.25);
+    } else if (kind === 'mythic') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(261, now);
+      osc.frequency.setValueAtTime(329, now + 0.1);
+      osc.frequency.setValueAtTime(392, now + 0.2);
+      osc.frequency.setValueAtTime(523, now + 0.3);
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.005, now + 0.58);
+      osc.start(now); osc.stop(now + 0.58);
+    } else if (kind === 'purify') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(540, now);
+      osc.frequency.exponentialRampToValueAtTime(280, now + 0.05);
+      gain.gain.setValueAtTime(0.035, now);
+      gain.gain.exponentialRampToValueAtTime(0.002, now + 0.06);
+      osc.start(now); osc.stop(now + 0.06);
+    } else if (kind === 'quiz_ok') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(523, now);
+      osc.frequency.setValueAtTime(659, now + 0.09);
+      osc.frequency.setValueAtTime(784, now + 0.18);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.005, now + 0.34);
+      osc.start(now); osc.stop(now + 0.34);
+    } else if (kind === 'boss') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(115, now);
+      osc.frequency.linearRampToValueAtTime(80, now + 0.48);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.005, now + 0.5);
+      osc.start(now); osc.stop(now + 0.5);
+    }
+  }
+};
+
+// ================= 2. 생성 이미지 에셋 =================
+const ASSET_PATHS = {
+  map: 'images/forest_map.jpg',
+  mythic_eco: 'images/mythic_eco.png',
+  mythic_pine: 'images/mythic_pine.png',
+  mythic_cherry: 'images/mythic_cherry.png',
+  pine_s: 'images/pine_s.png',
+  oak_s: 'images/oak_s.png',
+  willow_s: 'images/willow_s.png',
+  cherry_s: 'images/cherry_s.png',
+  pine_y: 'images/pine_y.png',
+  oak_y: 'images/oak_y.png',
+  ginkgo_y: 'images/ginkgo_y.png',
+  bamboo_y: 'images/bamboo_y.png',
+  cypress_b: 'images/cypress_b.png',
+  maple_b: 'images/maple_b.png',
+  zelkova_b: 'images/zelkova_b.png',
+  acacia_b: 'images/acacia_b.png',
+  fir_l: 'images/fir_l.png',
+  king_c_l: 'images/king_c_l.png',
+  giant_o_l: 'images/giant_o_l.png',
+  threat_boss: 'images/threat_boss.png',
+  boss_sand: 'images/boss_sand.png',
+  boss_fire: 'images/boss_fire.png',
+  boss_acid: 'images/boss_acid.png',
+  boss_climate: 'images/boss_climate.png',
+  threat_dust: 'images/threat_dust.png',
+  threat_sand: 'images/threat_sand.png',
+  threat_fire: 'images/threat_fire.png',
+  threat_bug: 'images/threat_bug.png'
+};
+const ASSETS = {};
+Object.entries(ASSET_PATHS).forEach(([k, p]) => {
+  const img = new Image();
+  img.src = p;
+  ASSETS[k] = img;
+});
+
+// ================= 3. 게임 데이터 =================
+const DIFFICULTIES = {
+  easy:   { key: 'easy',   label: '초급', maxWaves: 20, startSun: 180, hpScale: 0.94, spawnGap: 68, waveSec: 26 },
+  normal: { key: 'normal', label: '중급', maxWaves: 35, startSun: 140, hpScale: 1.22, spawnGap: 58, waveSec: 28 },
+  hard:   { key: 'hard',   label: '고급', maxWaves: 50, startSun: 110, hpScale: 1.52, spawnGap: 50, waveSec: 30 }
+};
+
+const TIERS = {
+  COMMON:    { name: '새싹 · 일반',   short: '새싹', color: '#7cd657', text: '#112c09', order: 0, refundSun: 35,  refundDew: 0 },
+  RARE:      { name: '어린나무 · 희귀', short: '희귀', color: '#42a5f5', text: '#072240', order: 1, refundSun: 75,  refundDew: 0 },
+  EPIC:      { name: '큰나무 · 영웅',  short: '영웅', color: '#ce7be0', text: '#300b38', order: 2, refundSun: 150, refundDew: 0 },
+  LEGENDARY: { name: '거목 · 전설',   short: '전설', color: '#ffa726', text: '#4a2500', order: 3, refundSun: 300, refundDew: 1 },
+  MYTHIC:    { name: '수호수 · 신화',  short: '신화', color: '#ff4d6d', text: '#ffffff', order: 4, refundSun: 500, refundDew: 1 }
+};
+
+const TREES = {
+  pine_s:    { id: 'pine_s',    name: '소나무 새싹', tier: 'COMMON', atk: 20, aspd: 0.80, range: 195, fx: 'bubble', fxCol: '#80f5ff', role: '산소 방울 정화 (20% 확률 ☀️+5)', eco: '사계절 푸른 솔잎으로 미세먼지를 붙잡아 맑은 산소를 만들어요.' },
+  oak_s:     { id: 'oak_s',     name: '참나무 새싹', tier: 'COMMON', atk: 26, aspd: 0.95, range: 185, fx: 'mist',   fxCol: '#64b5f6', role: '수분 안개로 열기와 불씨 진화', eco: '수분을 많이 머금은 활엽수로 산불이 번지는 것을 막아 줘요.' },
+  willow_s:  { id: 'willow_s',  name: '버드나무 새싹', tier: 'COMMON', atk: 16, aspd: 1.05, range: 190, fx: 'root',   fxCol: '#aed581', role: '뿌리 그물 (이동속도 -20% 둔화)', eco: '물가에서 뿌리를 넓게 내려 흙이 쓸려가지 않게 지켜 줘요.' },
+  cherry_s:  { id: 'cherry_s',  name: '벚나무 새싹', tier: 'COMMON', atk: 19, aspd: 0.72, range: 200, fx: 'bee',    fxCol: '#ffd54f', role: '꿀벌 친구 출동 정화', eco: '봄에 향기로운 꽃을 피워 꿀벌과 나비에게 먹이를 주는 밀원수예요.' },
+
+  pine_y:    { id: 'pine_y',    name: '소나무 기사', tier: 'RARE', atk: 54, aspd: 0.85, range: 210, fx: 'bubble', fxCol: '#4dd0e1', splash: 68, role: '피톤치드 검기 (광역 미세먼지 정화)', eco: '피톤치드를 내뿜어 해충을 막고 숲속 공기를 상쾌하게 해요.' },
+  oak_y:     { id: 'oak_y',     name: '참나무 수호자', tier: 'RARE', atk: 62, aspd: 0.90, range: 195, fx: 'acorn',  fxCol: '#d7a86e', armorBreak: 8, role: '도토리 방패 강타 (방어력 약화)', eco: '다람쥐와 새들의 소중한 먹이인 도토리를 맺어 생태계를 키워요.' },
+  ginkgo_y:  { id: 'ginkgo_y',  name: '은행나무 술사', tier: 'RARE', atk: 58, aspd: 0.95, range: 205, fx: 'petal',  fxCol: '#fff176', slow: 0.25, role: '황금 은행잎 부채 (정화 + 25% 둔화)', eco: '공해와 병해충에 매우 강해 도시 가로수로 공기를 정화해 줘요.' },
+  bamboo_y:  { id: 'bamboo_y',  name: '대나무 닌자', tier: 'RARE', atk: 34, aspd: 0.42, range: 200, fx: 'bubble', fxCol: '#b9f6ca', role: '초고속 산소 바람 연속 정화', eco: '매우 빠르게 자라며 이산화탄소를 일반 나무보다 더 많이 흡수해요.' },
+
+  cypress_b: { id: 'cypress_b', name: '편백나무 현자', tier: 'EPIC', atk: 125, aspd: 0.90, range: 215, fx: 'bubble', fxCol: '#80cbc4', auraAspd: 0.25, role: '치유 바람 (주변 나무 속도 +25%)', eco: '풍부한 피톤치드로 숲의 건강을 지키고 치유의 숲을 만들어요.' },
+  maple_b:   { id: 'maple_b',   name: '단풍나무 검사', tier: 'EPIC', atk: 145, aspd: 0.92, range: 210, fx: 'mist',   fxCol: '#ff8a65', splash: 78, slow: 0.35, role: '수분 장막 (광역 정화 + 35% 둔화)', eco: '넓은 잎으로 여름철 그늘을 만들고 도시 열섬 현상을 줄여 줘요.' },
+  zelkova_b: { id: 'zelkova_b', name: '느티나무 거인', tier: 'EPIC', atk: 155, aspd: 1.00, range: 205, fx: 'root',   fxCol: '#9ccc65', stun: 0.28, role: '대지의 룬 뿌리 (확률 1.4초 묶기)', eco: '깊고 튼튼한 뿌리로 비탈길 산사태를 막아 주는 마을 수호수예요.' },
+  acacia_b:  { id: 'acacia_b',  name: '아까시 여왕',  tier: 'EPIC', atk: 105, aspd: 0.62, range: 220, fx: 'bee',    fxCol: '#ffca28', multi: 2, role: '황금 꿀벌 군단 (2마리 동시 출동)', eco: '척박한 땅도 기름지게 바꾸고 우리나라 벌꿀의 큰 부분을 책임져요.' },
+
+  fir_l:     { id: 'fir_l',     name: '구상나무 대현자', tier: 'LEGENDARY', atk: 420, aspd: 0.85, range: 235, fx: 'bubble', fxCol: '#40c4ff', splash: 98, stun: 0.22, role: '한라산 청정 바람 (광역 정화 + 묶기)', eco: '우리나라 한라산·지리산에만 자라는 소중한 고유종이자 보호해야 할 나무예요.' },
+  king_c_l:  { id: 'king_c_l',  name: '왕벚나무 여제',  tier: 'LEGENDARY', atk: 340, aspd: 0.55, range: 240, fx: 'petal',  fxCol: '#f8bbd0', multi: 3, role: '봄바람 꽃잎 회오리 (3방향 동시 정화)', eco: '제주도가 원산지인 아름다운 나무로 봄철 생태계에 활력을 불어넣어요.' },
+  giant_o_l: { id: 'giant_o_l', name: '거대 참나무 성채', tier: 'LEGENDARY', atk: 510, aspd: 1.00, range: 225, fx: 'mist',   fxCol: '#4fc3f7', bossMult: 2.5, role: '숲의 방화벽 (보스 재해 정화력 2.5배)', eco: '엄청난 양의 빗물을 머금어 홍수와 가뭄을 막는 거대한 녹색 댐이에요.' },
+
+  mythic_eco:    { id: 'mythic_eco',    name: '천년 생태숲',    tier: 'MYTHIC', imgKey: 'mythic_eco',    atk: 1150, aspd: 0.85, range: 265, fx: 'wave',   fxCol: '#69f0ae', splash: 135, sunGen: 40, role: '광역 초록 정화 파동 + 5초마다 ☀️+40', eco: '침엽수와 활엽수가 어우러진 건강한 혼효림으로 수많은 생명을 품어요.' },
+  mythic_pine:   { id: 'mythic_pine',   name: '백두산 금강송',  tier: 'MYTHIC', imgKey: 'mythic_pine',   atk: 1450, aspd: 0.72, range: 270, fx: 'bubble', fxCol: '#18ffff', splash: 115, globalAspd: 0.35, role: '최강 산소 회오리 + 전체 나무 속도 +35%', eco: '곧고 단단하게 자라는 우리나라 대표 명품 소나무로 숲의 기둥이에요.' },
+  mythic_cherry: { id: 'mythic_cherry', name: '봄의 벚꽃 수호수', tier: 'MYTHIC', imgKey: 'mythic_cherry', atk: 980,  aspd: 0.55, range: 275, fx: 'bee',    fxCol: '#ff80ab', multi: 3, slow: 0.45, role: '황금 꿀벌 군단 & 벚꽃 폭풍 + 광역 둔화', eco: '꽃과 곤충, 새들이 함께 살아가는 풍요로운 봄 숲 생태계의 상징이에요.' }
+};
+
+const MYTHIC_RECIPES = [
+  { result: 'mythic_eco',    materials: ['giant_o_l', 'zelkova_b', 'pine_s'] },
+  { result: 'mythic_pine',   materials: ['fir_l', 'cypress_b', 'bamboo_y'] },
+  { result: 'mythic_cherry', materials: ['king_c_l', 'acacia_b', 'cherry_s'] }
+];
+
+const QUIZZES = [
+  { q: '우리나라 식목일은 매년 몇 월 며칠일까요?', choices: ['3월 5일', '4월 5일', '5월 5일'], ans: 1, exp: '매년 4월 5일은 나무를 심고 가꾸는 날인 식목일입니다.' },
+  { q: '나무가 햇빛을 받아 광합성을 할 때 흡수하고, 대신 우리에게 만들어 주는 기체는 무엇일까요?', choices: ['이산화탄소 흡수 → 산소 방출', '산소 흡수 → 이산화탄소 방출', '질소 흡수 → 미세먼지 방출'], ans: 0, exp: '나무는 온실가스인 이산화탄소를 흡수하고 숨 쉴 수 있는 산소를 만들어 줍니다.' },
+  { q: '나무를 4월 초(청명 무렵)에 많이 심는 가장 큰 이유는 무엇일까요?', choices: ['눈이 많이 내려서', '땅이 녹고 따뜻해져 뿌리가 잘 내리기 때문에', '나뭇잎이 모두 떨어지는 시기라서'], ans: 1, exp: '4월 초는 얼었던 땅이 녹고 봄비가 내려 어린 묘목이 뿌리를 내리기 가장 좋은 때입니다.' },
+  { q: '숲이 큰 비가 왔을 때 빗물을 머금었다가 천천히 흘려보내는 역할을 무엇이라고 부를까요?', choices: ['녹색 댐', '회색 벽', '모래 시계'], ans: 0, exp: '숲의 흙과 나무 뿌리는 빗물을 저장해 홍수와 가뭄을 막아 주는 "녹색 댐" 역할을 합니다.' },
+  { q: '산불을 예방하기 위해 산에 갈 때 반드시 지켜야 할 행동은 무엇일까요?', choices: ['라이터나 성냥 등 화기를 가져가지 않는다', '추우면 낙엽을 모아 불을 피운다', '산 근처에서 쓰레기를 태운다'], ans: 0, exp: '작은 불씨 하나가 수십 년 가꾼 숲을 태울 수 있어 산에 화기를 절대 가져가지 않아야 합니다.' },
+  { q: '숲에서 산불을 발견했을 때 가장 먼저 해야 할 올바른 행동은 무엇일까요?', choices: ['혼자 나뭇가지로 불을 끄러 다가간다', '안전한 곳으로 대피하고 119나 산림청에 신고한다', '사진만 찍고 지나간다'], ans: 1, exp: '산불은 바람을 타고 빠르게 번지므로 즉시 안전한 곳으로 대피해 119에 신고해야 합니다.' },
+  { q: '비탈진 산에 나무가 많으면 폭우가 쏟아질 때 어떤 재해를 줄여 줄까요?', choices: ['지진', '산사태', '우박'], ans: 1, exp: '나무의 튼튼한 뿌리가 흙과 바위를 그물처럼 단단히 잡아주어 산사태를 예방합니다.' },
+  { q: '소나무(침엽수)와 참나무(활엽수)를 섞어 심은 숲(혼효림)의 장점은 무엇일까요?', choices: ['병해충과 산불에 더 강하고 다양한 동물이 살 수 있다', '나무가 빨리 시든다', '새들이 찾아오지 않는다'], ans: 0, exp: '여러 종류의 나무가 어우러진 혼효림은 산불 확산도 늦추고 생태계가 훨씬 건강합니다.' },
+  { q: '초등학생인 우리가 학교나 집에서 나무를 아끼기 위해 실천할 수 있는 일은?', choices: ['이면지를 활용하고 종이타월을 아껴 쓴다', '새 공책을 몇 장만 쓰고 버린다', '나무 껍질을 장난으로 벗긴다'], ans: 0, exp: '종이는 나무로 만들기 때문에 이면지를 쓰고 종이를 아끼는 것만으로도 많은 나무를 살릴 수 있어요.' },
+  { q: '나무 한 그루가 도심의 여름철 온도를 낮춰 주는 현상과 관련이 깊은 것은?', choices: ['그늘을 만들고 수분을 내뿜어 시원하게 해 준다', '아스팔트를 더 뜨겁게 만든다', '바람을 모두 막아 덥게 만든다'], ans: 0, exp: '나무는 잎에서 수분을 내뿜는 증산 작용과 그늘로 도시의 열섬 현상을 줄여 줍니다.' },
+  { q: '식목일에 나무를 심은 뒤에 가장 중요한 일은 무엇일까요?', choices: ['심고 나면 신경 쓰지 않아도 된다', '물 주기, 잡초 뽑기 등 꾸준히 가꾸고 돌본다', '매일 뿌리를 뽑아 확인한다'], ans: 1, exp: '나무를 심는 것만큼이나 잘 자라도록 꾸준히 돌보고 가꾸는 "육림"이 중요합니다.' },
+  { q: '나무의 나이를 알아볼 수 있는 줄기 단면의 동그란 무늬를 무엇이라고 할까요?', choices: ['나이테', '꽃잎', '뿌리털'], ans: 0, exp: '나무는 해마다 한 겹씩 자라기 때문에 나이테의 개수로 나무의 나이를 알 수 있습니다.' },
+  { q: '나무가 공기 중의 미세먼지를 줄여 주는 원리로 알맞은 것은?', choices: ['나뭇잎과 가지가 미세먼지를 붙잡아 흡착한다', '미세먼지를 다른 도시로 던진다', '미세먼지를 먹어 불을 낸다'], ans: 0, exp: '울창한 나뭇잎과 미세한 털들이 공기 중 미세먼지를 붙잡아 공기를 맑게 정화합니다.' },
+  { q: '꿀벌이 꿀을 모으기 좋은 벚나무, 아까시나무 같은 나무를 무엇이라고 부를까요?', choices: ['밀원수', '선인장', '해조류'], ans: 0, exp: '꿀벌에게 꽃가루와 꿀을 주는 밀원수는 생태계와 농작물 수분에 아주 중요합니다.' },
+  { q: '산림에서 나무들이 빽빽하게 자랄 때 일부를 솎아 주어 남은 나무가 튼튼히 자라게 하는 일은?', choices: ['솎아베기(간벌)', '산불 내기', '물감 칠하기'], ans: 0, exp: '햇빛과 양분을 골고루 받도록 적절히 솎아베기를 하면 더 건강하고 울창한 숲이 됩니다.' },
+  { q: '나무에서 나오는 천연 항균 물질로, 숲속을 걸을 때 상쾌한 기분을 주는 성분은?', choices: ['피톤치드', '플라스틱', '일산화탄소'], ans: 0, exp: '소나무·편백나무 등에서 나오는 피톤치드는 해충을 막고 사람에게도 상쾌함을 줍니다.' }
+];
+
+const INITIAL_MISSIONS = [
+  { id: 'm1', title: '🌱 첫 숲 조성', desc: '나무 6그루 이상 필드에 심기', check: g => g.units.length >= 6, reward: { sun: 150, dew: 0 } },
+  { id: 'm2', title: '🌿 어린나무 성장', desc: '희귀(어린나무) 이상 3그루 보유', check: g => g.units.filter(u => TIERS[u.tier].order >= 1).length >= 3, reward: { sun: 100, dew: 1 } },
+  { id: 'm3', title: '🍀 식목일 박사', desc: '식목일 퀴즈 3문제 이상 맞히기', check: g => g.quizSolved >= 3, reward: { sun: 200, dew: 1 } },
+  { id: 'm4', title: '🌳 거목의 위엄', desc: '전설(거목) 이상 1그루 보유', check: g => g.units.filter(u => TIERS[u.tier].order >= 3).length >= 1, reward: { sun: 250, dew: 1 } },
+  { id: 'm5', title: '👑 신화 수호수 강림', desc: '신화 수호수 1그루 조합하기', check: g => g.units.filter(u => u.tier === 'MYTHIC').length >= 1, reward: { sun: 400, dew: 2 } }
+];
+
+// ================= 4. 숲 배경 좌표 (5x4 격자 완벽 정렬) =================
+const PATH = [
+  { x: 185, y: 192 }, { x: 255, y: 146 }, { x: 355, y: 132 }, { x: 640, y: 118 },
+  { x: 925, y: 132 }, { x: 1062, y: 188 }, { x: 1038, y: 315 },
+  { x: 1038, y: 425 }, { x: 1080, y: 538 }, { x: 938, y: 602 },
+  { x: 640, y: 602 }, { x: 342, y: 602 }, { x: 198, y: 545 },
+  { x: 222, y: 425 }, { x: 222, y: 315 }
+];
+
+const GRID_X = 340, GRID_Y = 212, TILE_W = 120, TILE_H = 74;
+
+const state = {
+  running: false,
+  paused: false,
+  menuPaused: false,
+  rafId: null,
+  diff: DIFFICULTIES.normal,
+  sun: 150,
+  dew: 0,
+  summonCost: 60,
+  wave: 1,
+  waveFrame: 0,
+  waveFramesTotal: 28 * 60,
+  maxThreats: 60,
+  speed: 1,
+  tick: 0,
+  shake: 0,
+
+  upgrades: { COMMON: 1, RARE: 1, EPIC: 1, LEGENDARY: 1 },
+  grid: [],
+  units: [],
+  threats: [],
+  projectiles: [],
+  particles: [],
+  floats: [],
+  ambientPetals: [],
+
+  selectedUnit: null,
+  confirmTransplantId: null,
+  dragUnit: null,
+  dragMoved: false,
+  pointerX: 0,
+  pointerY: 0,
+  downX: 0,
+  downY: 0,
+
+  quizReady: true,
+  quizQueue: [],
+  quizSolved: 0,
+  purifiedCount: 0,
+  plantedCount: 0,
+  missions: []
+};
+
+for (let i = 0; i < 18; i++) {
+  state.ambientPetals.push({
+    x: Math.random() * 1280, y: Math.random() * 720,
+    vx: -0.45 - Math.random() * 0.55, vy: 0.3 + Math.random() * 0.5,
+    size: 3 + Math.random() * 3, rot: Math.random() * Math.PI * 2,
+    vrot: (Math.random() - 0.5) * 0.05, isMote: i % 3 === 0
+  });
+}
+
+// ================= 5. 엔티티 클래스 =================
+class TreeUnit {
+  constructor(tpl, idx) {
+    this.tpl = tpl;
+    this.id = tpl.id;
+    this.name = tpl.name;
+    this.tier = tpl.tier;
+    this.idx = idx;
+    this.cd = 0;
+    this.sunTimer = 0;
+    this.popAnim = 1;
+    this.attackRecoil = 0;
+    this.syncPos();
+  }
+  syncPos() {
+    const c = this.idx % 5;
+    const r = Math.floor(this.idx / 5);
+    this.x = GRID_X + c * TILE_W + TILE_W / 2;
+    this.y = GRID_Y + r * TILE_H + TILE_H / 2;
+  }
+  getPower() {
+    const lv = state.upgrades[this.tier] || 1;
+    return Math.round(this.tpl.atk * (1 + (lv - 1) * 0.28));
+  }
+  getCooldown() {
+    let sp = this.tpl.aspd;
+    const hasGlobal = state.units.some(u => u.tpl.globalAspd);
+    const hasAura = state.units.some(u => u !== this && u.tpl.auraAspd && dist(this.x, this.y, u.x, u.y) <= 220);
+    if (hasGlobal) sp *= (1 - 0.35);
+    if (hasAura) sp *= (1 - 0.25);
+    return Math.max(0.22, sp);
+  }
+  update() {
+    if (this.popAnim > 0) this.popAnim = Math.max(0, this.popAnim - 0.08);
+    if (this.attackRecoil > 0) this.attackRecoil = Math.max(0, this.attackRecoil - 0.12);
+    if (this.tpl.sunGen) {
+      this.sunTimer += (1 / 60) * state.speed;
+      if (this.sunTimer >= 5) {
+        this.sunTimer = 0;
+        state.sun += this.tpl.sunGen;
+        addFloat(`☀️+${this.tpl.sunGen}`, this.x, this.y - 34, '#ffe066');
+      }
+    }
+    this.cd += (1 / 60) * state.speed;
+    if (this.cd < this.getCooldown()) return;
+
+    const multi = this.tpl.multi || 1;
+    const targets = state.threats
+      .filter(t => dist(this.x, this.y, t.x, t.y) <= this.tpl.range)
+      .sort((a, b) => b.progress - a.progress)
+      .slice(0, multi);
+
+    if (targets.length > 0) {
+      this.cd = 0;
+      this.attackRecoil = 1;
+      targets.forEach(t => state.projectiles.push(new PurifyFx(this, t)));
+      if (this.id === 'pine_s' && Math.random() < 0.2) {
+        state.sun += 5;
+        addFloat('☀️+5', this.x, this.y - 26, '#ffe066');
+      }
+    }
+  }
+  draw(ctx, isDragging = false) {
+    ctx.save();
+    const sway = Math.sin(state.tick * 0.055 + this.idx) * 2.0;
+    const scale = 1 + this.popAnim * 0.28 + this.attackRecoil * 0.08;
+    ctx.translate(this.x, this.y);
+    ctx.scale(scale, scale);
+
+    // 선택 사거리 & 원형 포커스 링 (레퍼런스처럼!)
+    if (state.selectedUnit === this && !isDragging) {
+      ctx.beginPath();
+      ctx.arc(0, 0, this.tpl.range, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(130, 235, 110, 0.12)';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.setLineDash([7, 6]);
+      ctx.strokeStyle = 'rgba(255, 240, 140, 0.85)';
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.beginPath();
+      ctx.arc(0, -6, 36, 0, Math.PI * 2);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#ffe066';
+      ctx.stroke();
+    }
+
+    // 접지 그림자
+    ctx.beginPath();
+    ctx.ellipse(0, 21, 30, 10, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+    ctx.fill();
+
+    // 등급 오라
+    ctx.beginPath();
+    ctx.ellipse(0, 19, 27, 9, 0, 0, Math.PI * 2);
+    ctx.fillStyle = TIERS[this.tier].color + '66';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = TIERS[this.tier].color;
+    ctx.stroke();
+
+    if (this.tier === 'MYTHIC') {
+      ctx.save();
+      ctx.translate(0, -10);
+      ctx.rotate(state.tick * 0.025);
+      ctx.strokeStyle = 'rgba(255, 224, 102, 0.85)';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([7, 6]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 36, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    const treeImg = ASSETS[this.tpl.imgKey || this.id] || ASSETS[this.id];
+    if (treeImg && treeImg.complete && treeImg.naturalWidth > 0) {
+      const spSize = this.tier === 'MYTHIC' ? 124
+        : this.tier === 'LEGENDARY' ? 108
+        : this.tier === 'EPIC' ? 96
+        : this.tier === 'RARE' ? 84 : 74;
+      ctx.save();
+      ctx.translate(0, 21);
+      ctx.rotate(sway * (this.tier === 'MYTHIC' ? 0.008 : 0.014));
+      ctx.shadowColor = 'rgba(10, 22, 8, 0.78)';
+      ctx.shadowBlur = 6;
+      ctx.shadowOffsetY = 2;
+      ctx.drawImage(treeImg, -spSize / 2, -spSize + 4, spSize, spSize);
+      ctx.restore();
+    }
+
+    // 등급 · 이름 배지 (선명한 고해상도 폰트)
+    const labelTxt = `${TIERS[this.tier].short}·${this.name.replace(' 새싹', '').slice(0, 4)}`;
+    const badgeW = 84;
+    ctx.fillStyle = TIERS[this.tier].color;
+    ctx.beginPath();
+    ctx.roundRect(-badgeW / 2, 18, badgeW, 18, 9);
+    ctx.fill();
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = '#141a10';
+    ctx.stroke();
+    ctx.fillStyle = TIERS[this.tier].text;
+    ctx.font = '800 11.5px "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(labelTxt, 0, 27.5);
+    ctx.textBaseline = 'alphabetic';
+
+    // 3그루 합치기 배지
+    if (this.tier !== 'MYTHIC' && this.tier !== 'LEGENDARY') {
+      const cnt = state.units.filter(u => u.id === this.id).length;
+      if (cnt >= 3) {
+        const pulse = 1 + Math.sin(state.tick * 0.16) * 0.14;
+        ctx.save();
+        ctx.translate(28, -26);
+        ctx.scale(pulse, pulse);
+        ctx.fillStyle = '#ffe066';
+        ctx.beginPath();
+        ctx.arc(0, 0, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#181818';
+        ctx.stroke();
+        ctx.fillStyle = '#181818';
+        ctx.font = '900 11px sans-serif';
+        ctx.fillText('3', 0, 4);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+}
+
+class Threat {
+  constructor(wave, isBoss) {
+    this.isBoss = isBoss;
+    const baseHp = (86 + wave * 48) * Math.pow(1.088, Math.max(0, wave - 4));
+    this.maxHp = Math.round(baseHp * state.diff.hpScale * (isBoss ? 14 : 1));
+    this.hp = this.maxHp;
+    this.baseSpeed = (isBoss ? 0.78 : 1.16) + wave * 0.01;
+    this.wp = 0;
+    this.progress = 0;
+    this.x = PATH[0].x;
+    this.y = PATH[0].y;
+    this.slow = 0;
+    this.slowVal = 0;
+    this.stun = 0;
+    this.hitFlash = 0;
+    this.armor = Math.floor(wave * 0.65);
+    this.size = isBoss ? 34 : 20;
+
+    const kinds = ['dust', 'sand', 'fire', 'bug'];
+    const bossRoster = [
+      { key: 'threat_boss', name: '거대 스모그 마왕' },
+      { key: 'boss_sand', name: '사막화 모래 거인' },
+      { key: 'boss_fire', name: '화염 산불 군주' },
+      { key: 'boss_acid', name: '산성비 독구름 괴수' },
+      { key: 'boss_climate', name: '기후위기 온실 대마왕' }
+    ];
+    if (isBoss) {
+      const bIdx = (wave >= state.diff.maxWaves) ? 4 : (Math.floor((wave - 1) / 5) % bossRoster.length);
+      this.bossKey = bossRoster[bIdx].key;
+      this.bossName = bossRoster[bIdx].name;
+      this.kind = 'boss';
+    } else {
+      this.kind = kinds[(wave + Math.floor(Math.random() * 4)) % 4];
+    }
+  }
+  update() {
+    if (this.hitFlash > 0) this.hitFlash = Math.max(0, this.hitFlash - 0.16);
+    if (this.stun > 0) {
+      this.stun -= (1 / 60) * state.speed;
+      return;
+    }
+    let sp = this.baseSpeed;
+    if (this.slow > 0) {
+      this.slow -= (1 / 60) * state.speed;
+      sp *= (1 - this.slowVal);
+    }
+    const nextWp = PATH[(this.wp + 1) % PATH.length];
+    const dx = nextWp.x - this.x;
+    const dy = nextWp.y - this.y;
+    const d = Math.hypot(dx, dy);
+    const step = sp * state.speed;
+    if (d <= step) {
+      this.x = nextWp.x;
+      this.y = nextWp.y;
+      this.wp = (this.wp + 1) % PATH.length;
+    } else {
+      this.x += (dx / d) * step;
+      this.y += (dy / d) * step;
+    }
+    this.progress += step;
+  }
+  purify(amount, unit) {
+    let dmg = Math.max(2, Math.round(amount - this.armor));
+    if (this.isBoss && unit.tpl.bossMult) dmg = Math.round(dmg * unit.tpl.bossMult);
+    this.hp -= dmg;
+    this.hitFlash = 1;
+
+    if (unit.tpl.armorBreak) this.armor = Math.max(0, this.armor - unit.tpl.armorBreak);
+    if (unit.tpl.slow) { this.slow = 2.0; this.slowVal = Math.max(this.slowVal, unit.tpl.slow); }
+    if (unit.id === 'willow_s') { this.slow = 1.6; this.slowVal = Math.max(this.slowVal, 0.2); }
+    if (unit.tpl.stun && Math.random() < unit.tpl.stun) this.stun = 1.4;
+
+    if (this.hp <= 0) {
+      state.purifiedCount++;
+      if (this.isBoss) {
+        state.sun += 250;
+        state.dew += 2;
+        state.shake = 10;
+        addFloat('🎉 보스 정화! ☀️+250 💎+2', this.x, this.y - 40, '#ffe066');
+      } else {
+        state.sun += Math.round(9 + state.wave * 0.4);
+      }
+      return true;
+    }
+    return false;
+  }
+  draw(ctx) {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    const bob = Math.sin(state.tick * 0.12 + this.progress * 0.05) * 3;
+
+    ctx.beginPath();
+    ctx.ellipse(0, this.isBoss ? 30 : 18, this.isBoss ? 30 : 17, this.isBoss ? 10 : 5, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.36)';
+    ctx.fill();
+
+    ctx.translate(0, bob);
+    const spKey = this.isBoss ? (this.bossKey || 'threat_boss') : `threat_${this.kind}`;
+    const spImg = ASSETS[spKey];
+    if (spImg && spImg.complete && spImg.naturalWidth > 0) {
+      const drawSz = this.isBoss ? 98 : 54;
+      if (this.hitFlash > 0.3) ctx.filter = 'brightness(1.85)';
+      ctx.drawImage(spImg, -drawSz / 2, -drawSz / 2, drawSz, drawSz);
+      ctx.filter = 'none';
+    }
+
+    if (this.isBoss) {
+      const bLabel = `🚨 ${this.bossName || '재해 보스'}`;
+      ctx.fillStyle = '#ff6b6b';
+      ctx.font = '900 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.strokeStyle = '#181818';
+      ctx.lineWidth = 3.5;
+      ctx.strokeText(bLabel, 0, -this.size - 18);
+      ctx.fillText(bLabel, 0, -this.size - 18);
+    }
+
+    const bw = this.size * 2.0;
+    ctx.fillStyle = 'rgba(0,0,0,0.75)';
+    ctx.beginPath();
+    ctx.roundRect(-bw / 2 - 1, -this.size - 11, bw + 2, 7, 3);
+    ctx.fill();
+    ctx.fillStyle = this.isBoss ? '#ff5252' : '#69f0ae';
+    ctx.beginPath();
+    ctx.roundRect(-bw / 2, -this.size - 10, bw * Math.max(0, this.hp / this.maxHp), 5, 2);
+    ctx.fill();
+
+    if (this.stun > 0) {
+      ctx.fillStyle = '#ffe066';
+      ctx.font = '900 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🌿묶임', 0, this.size + 15);
+    } else if (this.slow > 0) {
+      ctx.fillStyle = '#80deea';
+      ctx.font = '900 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('💧느림', 0, this.size + 15);
+    }
+    ctx.restore();
+  }
+}
+
+class PurifyFx {
+  constructor(unit, target) {
+    this.unit = unit; this.target = target;
+    this.x = unit.x; this.y = unit.y - 12;
+    this.px = this.x; this.py = this.y;
+    this.speed = unit.tpl.fx === 'bee' ? 9.0 : 11.5;
+    this.fx = unit.tpl.fx; this.color = unit.tpl.fxCol;
+  }
+  update() {
+    if (!state.threats.includes(this.target)) return true;
+    this.px = this.x; this.py = this.y;
+    const dx = this.target.x - this.x, dy = this.target.y - this.y;
+    const d = Math.hypot(dx, dy), step = this.speed * state.speed;
+    if (d <= step) {
+      Sound.play('purify');
+      const power = this.unit.getPower();
+      if (this.unit.tpl.splash) {
+        for (let i = state.threats.length - 1; i >= 0; i--) {
+          const t = state.threats[i];
+          if (dist(this.target.x, this.target.y, t.x, t.y) <= this.unit.tpl.splash) {
+            if (t.purify(power, this.unit)) state.threats.splice(i, 1);
+          }
+        }
+        state.particles.push(new RingEffect(this.target.x, this.target.y, this.unit.tpl.splash, this.color));
+      } else {
+        if (this.target.purify(power, this.unit)) {
+          const idx = state.threats.indexOf(this.target);
+          if (idx !== -1) state.threats.splice(idx, 1);
+        }
+      }
+      for (let i = 0; i < 6; i++) state.particles.push(new Spark(this.target.x, this.target.y, this.color));
+      return true;
+    }
+    this.x += (dx / d) * step;
+    this.y += (dy / d) * step;
+    return false;
+  }
+  draw(ctx) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(this.px, this.py); ctx.lineTo(this.x, this.y);
+    ctx.strokeStyle = this.color + '88'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.stroke();
+    ctx.translate(this.x, this.y);
+    ctx.shadowBlur = 10; ctx.shadowColor = this.color;
+    if (this.fx === 'bee') {
+      ctx.fillStyle = '#ffd54f'; ctx.beginPath(); ctx.ellipse(0, 0, 7, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#212121'; ctx.fillRect(-2, -4, 2, 8); ctx.fillRect(2, -4, 2, 8);
+      ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.ellipse(0, -6, 4.5, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+    } else if (this.fx === 'bubble' || this.fx === 'wave') {
+      ctx.beginPath(); ctx.arc(0, 0, this.fx === 'wave' ? 9.5 : 6.5, 0, Math.PI * 2);
+      ctx.fillStyle = this.color + '99'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+    } else if (this.fx === 'mist') {
+      ctx.fillStyle = this.color + 'cc'; ctx.beginPath(); ctx.arc(-3, 0, 5.5, 0, Math.PI * 2); ctx.arc(3, -2, 5.5, 0, Math.PI * 2); ctx.fill();
+    } else if (this.fx === 'acorn') {
+      ctx.fillStyle = '#8d6e63'; ctx.beginPath(); ctx.arc(0, 1, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#4e342e'; ctx.fillRect(-5.5, -5, 11, 4);
+    } else {
+      ctx.fillStyle = this.color; ctx.beginPath(); ctx.ellipse(0, 0, 7.5, 4.5, state.tick * 0.22, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+class Spark {
+  constructor(x, y, color) { this.x = x; this.y = y; this.color = color; this.vx = (Math.random() - 0.5) * 5; this.vy = (Math.random() - 0.5) * 5; this.life = 1; }
+  update() { this.x += this.vx * state.speed; this.y += this.vy * state.speed; this.life -= 0.055 * state.speed; return this.life <= 0; }
+  draw(ctx) { ctx.save(); ctx.globalAlpha = Math.max(0, this.life); ctx.fillStyle = this.color; ctx.beginPath(); ctx.arc(this.x, this.y, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+}
+
+class RingEffect {
+  constructor(x, y, maxR, color) { this.x = x; this.y = y; this.maxR = maxR; this.color = color; this.r = 14; this.life = 1; }
+  update() { this.r += (this.maxR - this.r) * 0.22 * state.speed; this.life -= 0.07 * state.speed; return this.life <= 0; }
+  draw(ctx) { ctx.save(); ctx.globalAlpha = Math.max(0, this.life * 0.72); ctx.beginPath(); ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2); ctx.strokeStyle = this.color; ctx.lineWidth = 3.5; ctx.stroke(); ctx.restore(); }
+}
+
+function addFloat(text, x, y, color) { state.floats.push({ text, x, y, color, life: 1 }); }
+function dist(x1, y1, x2, y2) { return Math.hypot(x2 - x1, y2 - y1); }
+
+let cutinTimer = null;
+function triggerMythicCutin(tpl) {
+  const el = document.getElementById('mythic-cutin');
+  document.getElementById('cutin-img').src = ASSETS[tpl.imgKey].src;
+  document.getElementById('cutin-name').textContent = tpl.name;
+  el.classList.add('show');
+  state.shake = 12;
+  if (cutinTimer) clearTimeout(cutinTimer);
+  cutinTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// ================= 6. 핵심 게임 로직 =================
+function startGame(diffKey) {
+  if (state.rafId) cancelAnimationFrame(state.rafId);
+  const d = DIFFICULTIES[diffKey] || DIFFICULTIES.normal;
+  state.diff = d;
+  state.running = true;
+  state.paused = false;
+  state.sun = d.startSun;
+  state.dew = 0;
+  state.summonCost = 60;
+  state.wave = 1;
+  state.waveFrame = 0;
+  state.waveFramesTotal = d.waveSec * 60;
+  state.speed = 1;
+  state.tick = 0;
+  state.shake = 0;
+  state.upgrades = { COMMON: 1, RARE: 1, EPIC: 1, LEGENDARY: 1 };
+  state.grid = Array.from({ length: 20 }, (_, i) => ({ idx: i, unit: null }));
+  state.units = [];
+  state.threats = [];
+  state.projectiles = [];
+  state.particles = [];
+  state.floats = [];
+  state.selectedUnit = null;
+  state.confirmTransplantId = null;
+  state.dragUnit = null;
+  state.quizReady = true;
+  state.quizQueue = shuffle([...QUIZZES]);
+  state.quizSolved = 0;
+  state.purifiedCount = 0;
+  state.plantedCount = 0;
+  state.missions = INITIAL_MISSIONS.map(m => ({ ...m, done: false }));
+
+  document.getElementById('start-modal').classList.remove('open');
+  document.getElementById('end-modal').classList.remove('open');
+  document.getElementById('upgrade-drawer').classList.remove('open');
+  const spBtn = document.getElementById('btn-speed');
+  spBtn.textContent = '⚡ 1배속';
+  spBtn.classList.remove('speed-on');
+  hideUnitCard();
+  updateHUD();
+  Sound.init();
+  state.rafId = requestAnimationFrame(loop);
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function summonTree(isLucky = false) {
+  if (!state.running || state.paused) return;
+  const empty = state.grid.filter(s => !s.unit);
+  if (empty.length === 0) {
+    addFloat('숲이 가득 찼어요! 나무를 눌러 [옮겨 심기]나 [진화]를 해보세요', 640, 200, '#ff8a80');
+    return;
+  }
+
+  if (isLucky) {
+    if (state.dew < 1) {
+      addFloat('생명의 이슬(💎)이 부족해요! 우하단 퀴즈를 풀어보세요', 640, 200, '#4ce8ff');
+      return;
+    }
+    state.dew -= 1;
+    Sound.play('mythic');
+  } else {
+    if (state.sun < state.summonCost) {
+      addFloat('햇살(☀️)이 부족해요!', 640, 200, '#ffe066');
+      return;
+    }
+    state.sun -= state.summonCost;
+    state.summonCost += 8;
+    Sound.play('summon');
+  }
+
+  const slot = empty[Math.floor(Math.random() * empty.length)];
+  const r = Math.random() * 100;
+  let tier = 'COMMON';
+  if (isLucky) {
+    if (r < 18) tier = 'LEGENDARY';
+    else if (r < 52) tier = 'EPIC';
+    else tier = 'RARE';
+  } else {
+    if (r < 1.5) tier = 'LEGENDARY';
+    else if (r < 6.5) tier = 'EPIC';
+    else if (r < 28) tier = 'RARE';
+  }
+
+  const pool = Object.values(TREES).filter(t => t.tier === tier);
+  const tpl = pool[Math.floor(Math.random() * pool.length)];
+  const unit = new TreeUnit(tpl, slot.idx);
+  slot.unit = unit;
+  state.units.push(unit);
+  state.plantedCount++;
+  addFloat(`${isLucky ? '✨ ' : '🌱 '}${tpl.name}!`, unit.x, unit.y - 32, TIERS[tier].color);
+  if (state.selectedUnit) showUnitCard(state.selectedUnit);
+  updateHUD();
+}
+
+function transplantSelectedUnit() {
+  const unit = state.selectedUnit;
+  if (!unit || !state.running || state.paused) return;
+
+  if (unit.tier === 'MYTHIC' && state.confirmTransplantId !== unit) {
+    state.confirmTransplantId = unit;
+    const btn = document.getElementById('uc-transplant-btn');
+    btn.textContent = '⚠️ 정말 옮겨 심기?';
+    btn.classList.add('confirm');
+    return;
+  }
+
+  const info = TIERS[unit.tier];
+  state.grid[unit.idx].unit = null;
+  const i = state.units.indexOf(unit);
+  if (i !== -1) state.units.splice(i, 1);
+
+  state.sun += info.refundSun;
+  state.dew += info.refundDew;
+  Sound.play('transplant');
+  const rw = info.refundDew > 0 ? `☀️+${info.refundSun} 💎+${info.refundDew}` : `☀️+${info.refundSun}`;
+  addFloat(`🌿 다른 숲에 이식 완료! (${rw})`, unit.x, unit.y - 26, '#a5f3a0');
+  for (let k = 0; k < 10; k++) state.particles.push(new Spark(unit.x, unit.y, '#a5f3a0'));
+  hideUnitCard();
+  updateHUD();
+}
+
+function tryMergeThree(unitA, targetIdx) {
+  const order = ['COMMON', 'RARE', 'EPIC', 'LEGENDARY'];
+  const cur = order.indexOf(unitA.tier);
+  if (cur === -1 || cur >= order.length - 1) {
+    addFloat('이미 최고 단계 나무예요!', unitA.x, unitA.y - 28, '#ffe066');
+    return false;
+  }
+  const same = state.units.filter(u => u.id === unitA.id);
+  if (same.length < 3) {
+    addFloat(`같은 나무 3그루 필요! (${same.length}/3)`, unitA.x, unitA.y - 28, '#ff8a80');
+    return false;
+  }
+
+  Sound.play('merge');
+  const toRemove = same.slice(0, 3);
+  toRemove.forEach(u => {
+    state.grid[u.idx].unit = null;
+    const i = state.units.indexOf(u);
+    if (i !== -1) state.units.splice(i, 1);
+  });
+
+  const nextTier = order[cur + 1];
+  const pool = Object.values(TREES).filter(t => t.tier === nextTier);
+  const tpl = pool[Math.floor(Math.random() * pool.length)];
+  const finalIdx = state.grid[targetIdx].unit === null ? targetIdx : toRemove[0].idx;
+  const evolved = new TreeUnit(tpl, finalIdx);
+  state.grid[finalIdx].unit = evolved;
+  state.units.push(evolved);
+  showUnitCard(evolved);
+  addFloat(`🌟 진화! ${tpl.name}`, evolved.x, evolved.y - 34, TIERS[nextTier].color);
+  updateHUD();
+  return true;
+}
+
+function upgradeTier(tier) {
+  if (!state.running || state.paused) return;
+  const base = { COMMON: 100, RARE: 120, EPIC: 150, LEGENDARY: 200 }[tier];
+  const cost = base + (state.upgrades[tier] - 1) * 80;
+  if (state.sun < cost) {
+    addFloat('햇살(☀️)이 부족해요!', 640, 200, '#ffe066');
+    return;
+  }
+  state.sun -= cost;
+  state.upgrades[tier]++;
+  Sound.play('quiz_ok');
+  addFloat(`⬆️ ${TIERS[tier].short} 정화력 Lv.${state.upgrades[tier]}!`, 640, 200, TIERS[tier].color);
+  if (state.selectedUnit) showUnitCard(state.selectedUnit);
+  updateHUD();
+}
+
+function canCombineRecipe(recipe) {
+  return state.dew >= 1 && recipe.materials.every(m => state.units.some(u => u.id === m));
+}
+
+function combineMythic(resultId) {
+  const recipe = MYTHIC_RECIPES.find(r => r.result === resultId);
+  if (!recipe || !canCombineRecipe(recipe)) return;
+
+  const used = [];
+  for (const matId of recipe.materials) {
+    const found = state.units.find(u => u.id === matId && !used.includes(u));
+    if (!found) return;
+    used.push(found);
+  }
+
+  Sound.play('mythic');
+  state.dew -= 1;
+  const spotIdx = used[0].idx;
+  used.forEach(u => {
+    state.grid[u.idx].unit = null;
+    const i = state.units.indexOf(u);
+    if (i !== -1) state.units.splice(i, 1);
+  });
+
+  const tpl = TREES[resultId];
+  const mythic = new TreeUnit(tpl, spotIdx);
+  state.grid[spotIdx].unit = mythic;
+  state.units.push(mythic);
+  closeModal('mythic-modal');
+  triggerMythicCutin(tpl);
+  addFloat(`👑 신화 강림: ${tpl.name}!`, mythic.x, mythic.y - 38, '#ffe066');
+  updateHUD();
+}
+
+// ================= 7. 식목일 퀴즈 =================
+function openQuiz() {
+  if (!state.running) return;
+  if (!state.quizReady) {
+    addFloat('다음 식목일 퀴즈는 4웨이브마다 열려요!', 640, 200, '#ffe066');
+    return;
+  }
+  state.paused = true;
+  if (state.quizQueue.length === 0) state.quizQueue = shuffle([...QUIZZES]);
+  const item = state.quizQueue.pop();
+
+  document.getElementById('quiz-question').textContent = `Q. ${item.q}`;
+  const choicesEl = document.getElementById('quiz-choices');
+  const fbEl = document.getElementById('quiz-feedback');
+  const contBtn = document.getElementById('quiz-continue-btn');
+  choicesEl.innerHTML = '';
+  fbEl.style.display = 'none';
+  contBtn.style.display = 'none';
+
+  item.choices.forEach((txt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-choice-btn';
+    btn.textContent = `${idx + 1}. ${txt}`;
+    btn.addEventListener('click', () => {
+      const all = choicesEl.querySelectorAll('button');
+      all.forEach(b => b.disabled = true);
+      state.quizReady = false;
+      if (idx === item.ans) {
+        btn.classList.add('correct');
+        state.quizSolved++;
+        state.sun += 150;
+        state.dew += 1;
+        Sound.play('quiz_ok');
+        fbEl.innerHTML = `✅ <strong>정답이에요!</strong> ☀️+150, 💎+1을 받았어요.<br>${item.exp}`;
+      } else {
+        btn.classList.add('wrong');
+        all[item.ans].classList.add('correct');
+        state.sun += 50;
+        fbEl.innerHTML = `💡 <strong>아쉬워요!</strong> 참여 보너스 ☀️+50을 받았어요.<br>${item.exp}`;
+      }
+      fbEl.style.display = 'block';
+      contBtn.style.display = 'inline-flex';
+      updateHUD();
+    });
+    choicesEl.appendChild(btn);
+  });
+
+  openModal('quiz-modal');
+}
+
+// ================= 8. 메인 루프 & 렌더 =================
+function loop() {
+  if (!state.running) return;
+  if (!state.paused && !state.menuPaused) {
+    state.tick++;
+    updateSimulation();
+  }
+  renderCanvas();
+  state.rafId = requestAnimationFrame(loop);
+}
+
+function updateSimulation() {
+  if (state.shake > 0) state.shake = Math.max(0, state.shake - 0.6);
+
+  state.waveFrame += state.speed;
+  if (state.waveFrame >= state.waveFramesTotal) {
+    state.waveFrame = 0;
+    state.wave++;
+    if (state.wave > state.diff.maxWaves) {
+      finishGame(true);
+      return;
+    }
+    if (state.wave % 4 === 0) {
+      state.quizReady = true;
+      addFloat('🍀 새로운 식목일 퀴즈가 도착했어요!', 640, 170, '#ffe066');
+    }
+    if (state.wave % 5 === 0) {
+      Sound.play('boss');
+      state.shake = 10;
+      const bossObj = new Threat(state.wave, true);
+      state.threats.push(bossObj);
+      addFloat(`🚨 WAVE ${state.wave} ${bossObj.bossName} 출현!`, 640, 240, '#ff6b6b');
+    }
+  }
+
+  const gap = Math.max(26, Math.floor(state.diff.spawnGap - state.wave * 0.6));
+  if (state.tick % Math.max(12, Math.floor(gap / state.speed)) === 0) {
+    state.threats.push(new Threat(state.wave, false));
+  }
+
+  if (state.threats.length >= state.maxThreats) {
+    finishGame(false);
+    return;
+  }
+
+  state.units.forEach(u => u.update());
+  state.threats.forEach(t => t.update());
+
+  for (let i = state.projectiles.length - 1; i >= 0; i--) {
+    if (state.projectiles[i].update()) state.projectiles.splice(i, 1);
+  }
+  for (let i = state.particles.length - 1; i >= 0; i--) {
+    if (state.particles[i].update()) state.particles.splice(i, 1);
+  }
+  for (let i = state.floats.length - 1; i >= 0; i--) {
+    const f = state.floats[i];
+    f.y -= 0.75 * state.speed;
+    f.life -= 0.018 * state.speed;
+    if (f.life <= 0) state.floats.splice(i, 1);
+  }
+
+  state.ambientPetals.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
+    if (p.x < -10) p.x = 1290;
+    if (p.y > 730) { p.y = -10; p.x = Math.random() * 1280; }
+  });
+
+  state.missions.forEach(m => {
+    if (!m.done && m.check(state)) {
+      m.done = true;
+      state.sun += m.reward.sun;
+      state.dew += m.reward.dew;
+      Sound.play('quiz_ok');
+      addFloat(`🏆 미션 완료: ${m.title}!`, 640, 170, '#a5f3a0');
+    }
+  });
+
+  if (state.tick % 8 === 0) updateHUD();
+}
+
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const LOGICAL_W = 1280, LOGICAL_H = 720;
+let canvasDpr = Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2);
+function syncCanvasResolution() {
+  canvasDpr = Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2);
+  canvas.width = Math.round(LOGICAL_W * canvasDpr);
+  canvas.height = Math.round(LOGICAL_H * canvasDpr);
+  ctx.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+}
+syncCanvasResolution();
+window.addEventListener('resize', syncCanvasResolution);
+
+function renderCanvas() {
+  ctx.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
+  ctx.save();
+  if (state.shake > 0) ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+  ctx.clearRect(0, 0, 1280, 720);
+
+  if (ASSETS.map.complete && ASSETS.map.naturalWidth > 0) {
+    ctx.drawImage(ASSETS.map, 0, 0, 1280, 720);
+  } else {
+    ctx.fillStyle = '#538a39';
+    ctx.fillRect(0, 0, 1280, 720);
+  }
+
+  // 중앙 5x4 격자 타일 (깔끔한 둥근 판석 느낌)
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 5; c++) {
+      const tx = GRID_X + c * TILE_W;
+      const ty = GRID_Y + r * TILE_H;
+      ctx.fillStyle = (r + c) % 2 === 0 ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.05)';
+      ctx.beginPath();
+      ctx.roundRect(tx + 3, ty + 3, TILE_W - 6, TILE_H - 6, 8);
+      ctx.fill();
+      ctx.strokeStyle = state.dragUnit ? 'rgba(255, 224, 102, 0.65)' : 'rgba(46, 100, 35, 0.32)';
+      ctx.lineWidth = state.dragUnit ? 2 : 1.2;
+      ctx.stroke();
+    }
+  }
+
+  [...state.threats].sort((a, b) => a.y - b.y).forEach(t => t.draw(ctx));
+  [...state.units].sort((a, b) => a.y - b.y).forEach(u => { if (u !== state.dragUnit) u.draw(ctx, false); });
+
+  state.projectiles.forEach(p => p.draw(ctx));
+  state.particles.forEach(p => p.draw(ctx));
+
+  if (state.dragUnit) {
+    ctx.save();
+    ctx.globalAlpha = 0.88;
+    state.dragUnit.x = state.pointerX;
+    state.dragUnit.y = state.pointerY;
+    state.dragUnit.draw(ctx, true);
+    ctx.restore();
+  }
+
+  state.ambientPetals.forEach(p => {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    if (p.isMote) {
+      ctx.fillStyle = 'rgba(255, 245, 165, 0.45)';
+      ctx.beginPath(); ctx.arc(0, 0, p.size * 0.65, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.fillStyle = 'rgba(255, 196, 218, 0.72)';
+      ctx.beginPath(); ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  });
+
+  state.floats.forEach(f => {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, f.life);
+    ctx.font = '900 17px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+    ctx.strokeText(f.text, f.x, f.y);
+    ctx.fillStyle = f.color;
+    ctx.fillText(f.text, f.x, f.y);
+    ctx.restore();
+  });
+
+  if (state.paused && state.running) {
+    ctx.fillStyle = 'rgba(0,0,0,0.38)';
+    ctx.fillRect(0, 0, 1280, 720);
+    ctx.fillStyle = '#ffe066';
+    ctx.font = '900 44px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.strokeStyle = '#181818';
+    ctx.lineWidth = 6;
+    ctx.strokeText('⏸ 일시정지', 640, 365);
+    ctx.fillText('⏸ 일시정지', 640, 365);
+  }
+  ctx.restore();
+}
+
+// ================= 9. HUD & 모달 업데이트 =================
+function updateHUD() {
+  document.getElementById('hud-wave').textContent = `WAVE ${Math.min(state.wave, state.diff.maxWaves)}/${state.diff.maxWaves}`;
+  const remainSec = Math.max(0, Math.ceil((state.waveFramesTotal - state.waveFrame) / 60));
+  document.getElementById('hud-time').textContent = `${remainSec}초`;
+
+  const threatPct = Math.min(100, (state.threats.length / state.maxThreats) * 100);
+  document.getElementById('hud-threat-text').textContent = `${state.threats.length} / ${state.maxThreats}`;
+  const tBar = document.getElementById('hud-threat-bar');
+  tBar.style.width = `${threatPct}%`;
+  tBar.classList.toggle('warn', threatPct >= 60);
+  document.getElementById('hud-threat-box').classList.toggle('danger', state.threats.length >= 42);
+
+  document.getElementById('hud-sun').textContent = state.sun;
+  document.getElementById('hud-dew').textContent = state.dew;
+  document.getElementById('hud-units').textContent = `${state.units.length} / 20`;
+  document.getElementById('lbl-summon-cost').textContent = `${state.summonCost}☀️`;
+
+  const bases = { COMMON: 100, RARE: 120, EPIC: 150, LEGENDARY: 200 };
+  ['COMMON', 'RARE', 'EPIC', 'LEGENDARY'].forEach(t => {
+    const lv = state.upgrades[t];
+    const cost = bases[t] + (lv - 1) * 80;
+    document.getElementById(`lv-${t}`).textContent = `Lv.${lv}`;
+    document.getElementById(`cost-${t}`).textContent = `☀️ ${cost}`;
+    document.getElementById(`up-${t}`).classList.toggle('affordable', state.sun >= cost);
+  });
+
+  const readyCount = MYTHIC_RECIPES.filter(canCombineRecipe).length;
+  const mb = document.getElementById('mythic-badge');
+  mb.style.display = readyCount > 0 ? 'flex' : 'none';
+  mb.textContent = readyCount;
+
+  const qb = document.getElementById('quiz-badge');
+  qb.style.display = state.quizReady ? 'flex' : 'none';
+  document.getElementById('btn-quiz').classList.toggle('glow-quiz', state.quizReady);
+}
+
+function showUnitCard(unit) {
+  state.selectedUnit = unit;
+  state.confirmTransplantId = null;
+  const card = document.getElementById('unit-card');
+  const imgKey = unit.tpl.imgKey || unit.id;
+  if (ASSETS[imgKey]) document.getElementById('uc-img').src = ASSETS[imgKey].src;
+  document.getElementById('uc-avatar-box').style.borderColor = TIERS[unit.tier].color;
+  document.getElementById('uc-name').textContent = unit.name;
+  const tierEl = document.getElementById('uc-tier');
+  tierEl.textContent = TIERS[unit.tier].name;
+  tierEl.style.background = TIERS[unit.tier].color;
+  tierEl.style.color = TIERS[unit.tier].text;
+
+  const cnt = state.units.filter(u => u.id === unit.id).length;
+  document.getElementById('uc-atk').textContent = unit.getPower();
+  document.getElementById('uc-aspd').textContent = `${(1 / unit.getCooldown()).toFixed(2)}/초`;
+  document.getElementById('uc-range').textContent = unit.tpl.range;
+  document.getElementById('uc-count').textContent = `${cnt}그루`;
+  document.getElementById('uc-ability').textContent = `✨ 능력: ${unit.tpl.role}`;
+  document.getElementById('uc-eco').textContent = `🌿 생태 역할: ${unit.tpl.eco}`;
+
+  const mergeBtn = document.getElementById('uc-merge-btn');
+  if (unit.tier === 'MYTHIC' || unit.tier === 'LEGENDARY') {
+    mergeBtn.disabled = true;
+    mergeBtn.textContent = '최고 단계';
+  } else if (cnt >= 3) {
+    mergeBtn.disabled = false;
+    mergeBtn.textContent = `✨ 진화하기 (${cnt}/3)`;
+  } else {
+    mergeBtn.disabled = true;
+    mergeBtn.textContent = `진화 대기 (${cnt}/3)`;
+  }
+
+  const info = TIERS[unit.tier];
+  const trBtn = document.getElementById('uc-transplant-btn');
+  const rw = info.refundDew > 0 ? `+${info.refundSun}☀️ +${info.refundDew}💎` : `+${info.refundSun}☀️`;
+  trBtn.textContent = `🌿 옮겨 심기 (${rw})`;
+  trBtn.classList.remove('confirm');
+  card.classList.add('show');
+}
+
+function hideUnitCard() {
+  state.selectedUnit = null;
+  state.confirmTransplantId = null;
+  document.getElementById('unit-card').classList.remove('show');
+}
+
+function renderMythicModal() {
+  const list = document.getElementById('mythic-list');
+  list.innerHTML = '';
+  MYTHIC_RECIPES.forEach(r => {
+    const tpl = TREES[r.result];
+    const ok = canCombineRecipe(r);
+    const card = document.createElement('div');
+    card.className = 'recipe-card';
+    const matsHtml = r.materials.map(m => {
+      const has = state.units.some(u => u.id === m);
+      return `<span class="mat-tag ${has ? 'have' : ''}">${has ? '✓ ' : ''}${TREES[m].name}</span>`;
+    }).join('');
+    card.innerHTML = `
+      <img src="${ASSETS[tpl.imgKey].src}" alt="${tpl.name}">
+      <div class="recipe-meta">
+        <div class="recipe-title">${tpl.name}</div>
+        <div class="recipe-mats">${matsHtml}</div>
+        <div class="recipe-skill">${tpl.role}</div>
+      </div>
+      <button class="combine-go" ${ok ? '' : 'disabled'}>${ok ? '소환!' : '재료부족'}</button>
+    `;
+    card.querySelector('.combine-go').addEventListener('click', () => combineMythic(r.result));
+    list.appendChild(card);
+  });
+}
+
+function renderMissionModal() {
+  const box = document.getElementById('mission-list');
+  box.innerHTML = '';
+  state.missions.forEach(m => {
+    const row = document.createElement('div');
+    row.className = 'mission-row';
+    const rw = [m.reward.sun ? `☀️+${m.reward.sun}` : '', m.reward.dew ? `💎+${m.reward.dew}` : ''].filter(Boolean).join(' ');
+    row.innerHTML = `
+      <div><strong>${m.title}</strong><div style="font-size:12px;color:#d8cbb8;">${m.desc}</div></div>
+      <div style="font-weight:900;color:${m.done ? '#81c784' : '#ffe066'};">${m.done ? '✅ 완료' : rw}</div>
+    `;
+    box.appendChild(row);
+  });
+}
+
+function renderEncyclopediaModal() {
+  const box = document.getElementById('encyclopedia-list');
+  box.innerHTML = '';
+  Object.values(TREES).forEach(t => {
+    const row = document.createElement('div');
+    row.className = 'guide-row';
+    const thumbSrc = (ASSETS[t.imgKey || t.id] && ASSETS[t.imgKey || t.id].src) || '';
+    let recipeHtml = '';
+    if (t.tier === 'COMMON') {
+      recipeHtml = '🌱 획득: 하단 <b>[소환]</b> 버튼으로 랜덤 심기';
+    } else if (t.tier === 'RARE') {
+      recipeHtml = '✨ 합성: 같은 <b>[새싹·일반]</b> 나무 3그루 진화 (또는 <b>[행운]</b> 소환)';
+    } else if (t.tier === 'EPIC') {
+      recipeHtml = '✨ 합성: 같은 <b>[어린나무·희귀]</b> 나무 3그루 진화 (또는 <b>[행운]</b> 소환)';
+    } else if (t.tier === 'LEGENDARY') {
+      recipeHtml = '✨ 합성: 같은 <b>[큰나무·영웅]</b> 나무 3그루 진화 (또는 <b>[행운]</b> 소환)';
+    } else if (t.tier === 'MYTHIC') {
+      const rec = MYTHIC_RECIPES.find(r => r.result === t.id);
+      if (rec) {
+        const matStr = rec.materials.map(mid => {
+          const mt = TREES[mid];
+          return mt ? `<span style="color:${TIERS[mt.tier].color};font-weight:800;">[${TIERS[mt.tier].short}] ${mt.name}</span>` : mid;
+        }).join(' + ');
+        recipeHtml = `👑 신화 조합: ${matStr} + <b>💎1</b>`;
+      }
+    }
+    row.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;">
+        <img src="${thumbSrc}" alt="${t.name}" style="width:52px;height:52px;object-fit:contain;border-radius:10px;background:rgba(255,255,255,0.08);padding:2px;flex-shrink:0;">
+        <div>
+          <strong style="color:${TIERS[t.tier].color};">[${TIERS[t.tier].name}] ${t.name}</strong>
+          <div style="font-size:11.5px;color:#ffe082;">${t.role}</div>
+          <div style="font-size:11.5px;color:#9be0a8;">${t.eco}</div>
+          <div style="font-size:11.5px;color:#93c5fd;margin-top:3px;background:rgba(147,197,253,0.1);padding:2px 7px;border-radius:6px;display:inline-block;">${recipeHtml}</div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:#ffe066;font-weight:900;white-space:nowrap;">정화력 ${t.atk}</div>
+    `;
+    box.appendChild(row);
+  });
+}
+
+function finishGame(won) {
+  state.running = false;
+  if (state.rafId) cancelAnimationFrame(state.rafId);
+  document.getElementById('end-title').textContent = won ? '🎉 우리 숲을 지켜냈어요!' : '🌫️ 숲이 오염에 뒤덮였어요';
+  document.getElementById('end-subtitle').textContent = won
+    ? `${state.diff.label} (${state.diff.maxWaves}웨이브)을 모두 막아낸 진정한 숲의 수호자예요!`
+    : '나무를 합치거나 옮겨 심어 자리를 만들고, 식목일 퀴즈로 이슬을 모아 다시 도전해 보세요!';
+  document.getElementById('stat-wave').textContent = `${Math.min(state.wave, state.diff.maxWaves)} / ${state.diff.maxWaves}`;
+  document.getElementById('stat-purified').textContent = `${state.purifiedCount}개`;
+  document.getElementById('stat-quiz').textContent = `${state.quizSolved}문제`;
+  document.getElementById('stat-planted').textContent = `${state.plantedCount}그루`;
+  openModal('end-modal');
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  if (id === 'quiz-modal' && state.running) {
+    state.paused = false;
+    updateHUD();
+  }
+}
+
+// ================= 10. 포인터/터치 좌표 보정 & 이벤트 =================
+function getCanvasPos(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (clientX - rect.left) * (LOGICAL_W / rect.width),
+    y: (clientY - rect.top) * (LOGICAL_H / rect.height)
+  };
+}
+
+function onPointerDown(clientX, clientY) {
+  if (!state.running || state.paused) return;
+  Sound.init();
+  document.getElementById('upgrade-drawer').classList.remove('open');
+  const pt = getCanvasPos(clientX, clientY);
+  state.pointerX = pt.x; state.pointerY = pt.y;
+  state.downX = pt.x; state.downY = pt.y;
+  state.dragMoved = false;
+
+  const hit = state.units.find(u => dist(pt.x, pt.y, u.x, u.y) <= 38);
+  if (hit) state.dragUnit = hit;
+  else hideUnitCard();
+}
+
+function onPointerMove(clientX, clientY) {
+  if (!state.dragUnit) return;
+  const pt = getCanvasPos(clientX, clientY);
+  state.pointerX = pt.x; state.pointerY = pt.y;
+  if (dist(pt.x, pt.y, state.downX, state.downY) > 10) state.dragMoved = true;
+}
+
+function onPointerUp() {
+  if (!state.dragUnit) return;
+  const u = state.dragUnit;
+  state.dragUnit = null;
+
+  if (!state.dragMoved) {
+    u.syncPos();
+    showUnitCard(u);
+    return;
+  }
+
+  const gx = Math.floor((state.pointerX - GRID_X) / TILE_W);
+  const gy = Math.floor((state.pointerY - GRID_Y) / TILE_H);
+  if (gx >= 0 && gx < 5 && gy >= 0 && gy < 4) {
+    const targetIdx = gy * 5 + gx;
+    const slot = state.grid[targetIdx];
+    if (!slot.unit) {
+      state.grid[u.idx].unit = null;
+      u.idx = targetIdx;
+      slot.unit = u;
+      u.syncPos();
+    } else if (slot.unit !== u) {
+      const other = slot.unit;
+      if (other.id === u.id) {
+        if (!tryMergeThree(u, targetIdx)) u.syncPos();
+      } else {
+        const oldIdx = u.idx;
+        state.grid[oldIdx].unit = other;
+        other.idx = oldIdx;
+        other.syncPos();
+        slot.unit = u;
+        u.idx = targetIdx;
+        u.syncPos();
+      }
+    } else {
+      u.syncPos();
+    }
+  } else {
+    u.syncPos();
+  }
+}
+
+canvas.addEventListener('pointerdown', e => {
+  canvas.setPointerCapture(e.pointerId);
+  onPointerDown(e.clientX, e.clientY);
+});
+canvas.addEventListener('pointermove', e => onPointerMove(e.clientX, e.clientY));
+canvas.addEventListener('pointerup', () => onPointerUp());
+canvas.addEventListener('pointercancel', () => onPointerUp());
+
+document.querySelectorAll('.diff-btn').forEach(btn => {
+  btn.addEventListener('click', () => startGame(btn.dataset.diff));
+});
+document.getElementById('btn-summon').addEventListener('click', () => summonTree(false));
+document.getElementById('btn-lucky').addEventListener('click', () => summonTree(true));
+document.getElementById('btn-mythic').addEventListener('click', () => { renderMythicModal(); openModal('mythic-modal'); });
+document.getElementById('btn-upgrade-toggle').addEventListener('click', () => {
+  document.getElementById('upgrade-drawer').classList.toggle('open');
+});
+document.getElementById('btn-mission').addEventListener('click', () => { renderMissionModal(); openModal('mission-modal'); });
+document.getElementById('btn-encyclopedia').addEventListener('click', () => { renderEncyclopediaModal(); openModal('encyclopedia-modal'); });
+document.getElementById('btn-quiz').addEventListener('click', openQuiz);
+document.getElementById('quiz-continue-btn').addEventListener('click', () => closeModal('quiz-modal'));
+
+['COMMON', 'RARE', 'EPIC', 'LEGENDARY'].forEach(t => {
+  document.getElementById(`up-${t}`).addEventListener('click', () => upgradeTier(t));
+});
+
+document.getElementById('btn-speed').addEventListener('click', e => {
+  state.speed = state.speed === 1 ? 2 : 1;
+  e.currentTarget.textContent = `⚡ ${state.speed}배속`;
+  e.currentTarget.classList.toggle('speed-on', state.speed === 2);
+});
+
+window.addEventListener('baeum-menu-open', () => { state.menuPaused = true; });
+window.addEventListener('baeum-menu-close', () => { state.menuPaused = false; });
+
+document.getElementById('btn-mute').addEventListener('click', e => {
+  Sound.muted = !Sound.muted;
+  e.currentTarget.textContent = Sound.muted ? '🔇 음소거' : '🔊 효과음';
+});
+
+document.getElementById('uc-merge-btn').addEventListener('click', () => {
+  if (state.selectedUnit) tryMergeThree(state.selectedUnit, state.selectedUnit.idx);
+});
+document.getElementById('uc-transplant-btn').addEventListener('click', transplantSelectedUnit);
+document.getElementById('uc-close').addEventListener('click', hideUnitCard);
+
+document.querySelectorAll('[data-close]').forEach(btn => {
+  btn.addEventListener('click', () => closeModal(btn.dataset.close));
+});
+
+document.getElementById('btn-retry-same').addEventListener('click', () => startGame(state.diff.key));
+document.getElementById('btn-choose-diff').addEventListener('click', () => {
+  closeModal('end-modal');
+  openModal('start-modal');
+});
+
+ASSETS.map.onload = () => { if (!state.running) renderCanvas(); };
+window.addEventListener('load', () => { renderCanvas(); });
+
+// ================= 사전 교육자료 (식목일 퀴즈 16문항 핵심 정리) =================
+const EDU_PAGES = [
+  {
+    tip: '💡 1쪽 핵심: 4월 5일 · 뿌리 내리기 좋은 봄 · 육림(가꾸기) · 솎아베기 · 나이테',
+    items: [
+      { title: '📅 식목일은 매년 4월 5일!', body: '4월 초(청명 무렵)는 <mark>얼었던 땅이 녹고 따뜻해져 뿌리가 잘 내리기 때문에</mark> 어린 묘목을 심기 가장 좋은 때예요.' },
+      { title: '💧 심은 뒤 가꾸기(육림)와 솎아베기(간벌)', body: '나무를 심은 뒤에는 <mark>물 주기, 잡초 뽑기 등 꾸준히 돌보는 일</mark>이 아주 중요해요. 나무가 너무 빽빽하면 일부를 솎아 주는 <mark>솎아베기(간벌)</mark>로 햇빛과 양분을 골고루 받게 해요.' },
+      { title: '🪵 나무의 나이를 알려 주는 나이테', body: '나무는 해마다 한 겹씩 자라기 때문에 줄기 단면의 동그란 무늬인 <mark>나이테</mark> 개수로 나무의 나이를 알 수 있어요.' }
+    ]
+  },
+  {
+    tip: '💡 2쪽 핵심: 광합성(이산화탄소↓ 산소↑) · 미세먼지 흡착 · 도심 냉각 · 피톤치드',
+    items: [
+      { title: '☀️ 햇빛을 받아 숨 쉬는 광합성', body: '나무는 햇빛을 받아 온실가스인 <mark>이산화탄소를 흡수하고, 우리가 숨 쉬는 산소를 방출</mark>해 지구를 지켜 줘요.' },
+      { title: '🌫️ 미세먼지 청소 & 여름철 천연 에어컨', body: '<mark>나뭇잎과 가지가 공기 중 미세먼지를 붙잡아 흡착</mark>해요. 또 <mark>그늘을 만들고 잎에서 수분을 내뿜어</mark> 여름철 도심 온도를 낮춰 줍니다.' },
+      { title: '🌲 숲속의 상쾌한 힘, 피톤치드', body: '소나무·편백나무 등에서 나오는 천연 항균 물질인 <mark>피톤치드</mark>는 해충을 막아 주고 숲을 걸을 때 상쾌한 기분을 줘요.' }
+    ]
+  },
+  {
+    tip: '💡 3쪽 핵심: 녹색 댐 · 산사태 예방 · 혼효림 · 밀원수',
+    items: [
+      { title: '💧 빗물을 저장하는 녹색 댐 & 산사태 예방', body: '숲은 큰비가 올 때 빗물을 머금었다가 천천히 흘려보내는 <mark>녹색 댐</mark> 역할을 해요. 또 튼튼한 나무 뿌리가 흙과 바위를 그물처럼 잡아 <mark>산사태</mark>를 막아 줍니다.' },
+      { title: '🌳 침엽수 + 활엽수가 어우러진 혼효림', body: '소나무(침엽수)와 참나무(활엽수)를 섞어 심은 <mark>혼효림</mark>은 <mark>병해충과 산불에 더 강하고 다양한 동물이 함께 살아갈 수 있어요</mark>.' },
+      { title: '🐝 꿀벌의 소중한 친구, 밀원수', body: '벚나무·아까시나무처럼 꿀벌에게 꽃가루와 꿀을 주는 나무를 <mark>밀원수</mark>라고 부르며, 생태계와 농작물 수분에 꼭 필요해요.' }
+    ]
+  },
+  {
+    tip: '💡 4쪽 핵심: 화기 소지 금지 · 안전한 곳 대피 & 119 신고 · 이면지·종이 아끼기',
+    items: [
+      { title: '🚫 산불 예방을 위한 약속', body: '작은 불씨 하나가 수십 년 가꾼 숲을 태울 수 있어요. 산에 갈 때는 <mark>라이터나 성냥 등 화기를 절대 가져가지 않아야</mark> 합니다.' },
+      { title: '🚨 산불을 발견했을 때 올바른 행동', body: '산불은 바람을 타고 빠르게 번지므로 혼자 끄려 하지 말고 즉시 <mark>안전한 곳으로 대피하고 119나 산림청에 신고</mark>해야 해요.' },
+      { title: '📄 초등학생이 생활 속에서 나무를 아끼는 법', body: '종이는 나무로 만들기 때문에 학교와 집에서 <mark>이면지를 활용하고 종이타월을 아껴 쓰는 것</mark>만으로도 많은 나무를 살릴 수 있어요!' }
+    ]
+  }
+];
+
+let eduPageIdx = 0;
+function renderEduPage(idx) {
+  eduPageIdx = Math.max(0, Math.min(EDU_PAGES.length - 1, idx));
+  const page = EDU_PAGES[eduPageIdx];
+  const contentEl = document.getElementById('edu-content');
+  if (contentEl) {
+    contentEl.innerHTML = page.items.map(it =>
+      `<div class="edu-item"><div class="edu-item-title">${it.title}</div><div class="edu-item-body">${it.body}</div></div>`
+    ).join('');
+  }
+  const tipEl = document.getElementById('edu-tip');
+  if (tipEl) tipEl.textContent = page.tip;
+  const indEl = document.getElementById('edu-page-ind');
+  if (indEl) indEl.textContent = `${eduPageIdx + 1} / ${EDU_PAGES.length}`;
+  const prevBtn = document.getElementById('btn-edu-prev');
+  if (prevBtn) prevBtn.disabled = eduPageIdx === 0;
+  const nextBtn = document.getElementById('btn-edu-next');
+  if (nextBtn) {
+    nextBtn.textContent = eduPageIdx === EDU_PAGES.length - 1 ? '🎮 다 배웠어요! 게임 시작하기' : '다음 →';
+  }
+  document.querySelectorAll('#edu-tabs .edu-tab').forEach(btn => {
+    btn.classList.toggle('active', Number(btn.dataset.edu) === eduPageIdx);
+  });
+}
+
+function closeEduToStart() {
+  document.getElementById('edu-modal').classList.remove('open');
+  document.getElementById('start-modal').classList.add('open');
+}
+
+document.querySelectorAll('#edu-tabs .edu-tab').forEach(btn => {
+  btn.addEventListener('click', () => renderEduPage(Number(btn.dataset.edu)));
+});
+document.getElementById('btn-edu-prev').addEventListener('click', () => renderEduPage(eduPageIdx - 1));
+document.getElementById('btn-edu-next').addEventListener('click', () => {
+  if (eduPageIdx < EDU_PAGES.length - 1) renderEduPage(eduPageIdx + 1);
+  else closeEduToStart();
+});
+document.getElementById('btn-edu-skip').addEventListener('click', closeEduToStart);
+document.getElementById('btn-reopen-edu').addEventListener('click', () => {
+  document.getElementById('start-modal').classList.remove('open');
+  renderEduPage(0);
+  document.getElementById('edu-modal').classList.add('open');
+});
+renderEduPage(0);
+</script>
+</body>
+</html>

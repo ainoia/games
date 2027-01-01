@@ -97,14 +97,6 @@
     ch:'C F G C Am F G G C F Em Am F G C C',
     a:"G2 c2 e2 c2|A2 c2 f4|B2 d2 g2 f2|e4 z4|A2 c2 e2 c2|f2 e2 d2 c2|B2 c2 d2 e2|d4 z4",
     b:"e2 g2 c'2 g2|f2 a2 c'4|b2 g2 e2 g2|a4 z4|f2 a2 c'2 a2|g2 b2 d'2 b2|c'2 g2 e2 d2|c4 z4"},
-  'book-path':{n:'책 속의 길을 따라',bpm:96,m:6,tr:0,l:'box',l2:'fl',ac:'waltz',dr:'',pad:1,
-    ch:'Am Em F C Dm Am E E F G Em Am Dm F E Am',
-    a:"e3 c2 B|e3 g2 e|f2 a c'2 a|g6|f2 e d2 f|e2 d c3|B2 ^G E2 B|e6",
-    b:"a2 b c'2 a|b2 a g2 d|g2 b e'2 b|c'6|a2 f d2 f|c'2 a f2 a|^g2 e B2 e|A6"},
-  'lantern-forest':{n:'질문 등불 숲',bpm:84,m:6,tr:2,l:'box',l2:'fl',ac:'arp',dr:'',pad:1,
-    ch:'C Am F G Em Am Dm G F G Em Am Dm G C C',
-    a:"g3 e2 g|c'3 a3|a2 g f2 a|g6|b3 g2 e|a2 g e3|f2 e d2 f|d6",
-    b:"a2 b c'2 a|b3 g2 d|g2 b g2 e|a6|f2 a c'2 a|b2 a g2 d|e2 g e2 c|c6"},
   'heart-train':{n:'마음 우체국 기차',bpm:112,m:8,tr:0,l:'acd',l2:'fl',ac:'oom',dr:'soft',
     ch:'C C F G C Am Dm G F C G C F Am D G',
     a:"c2 e g e2 c2|G2 c e c4|f2 a f c2 A2|B2 d g d4|c2 e g c'2 g2|a2 g e c4|d2 f a f2 d2|g4 z4",
@@ -192,6 +184,7 @@
     b:"d2 f2 a3 f|e2 c2 A4|c2 f2 a3 g|g2 e2 c4|f2 a2 d'3 a|c'2 a2 e4|f2 c2 A2 f2|e4 ^g4"}
   };
 
+  SONG['heart-train-legacy']=SONG['heart-train'];
   SONG['art4-2-7-dancheong']=SONG['meokbit-studio'];
   SONG['endangered-popup']={n:'숲과 강가의 팝업 도감',bpm:86,m:8,tr:0,l:'fl',l2:'box',ac:'arp',dr:'',pad:1,
     ch:'C G Am Em F C Dm G C Em Am F Dm G C C',
@@ -217,6 +210,18 @@
     ch:'C Am F G C Em F G F G Em Am Dm F G C',
     a:"e2 g c' g2 e2|a2 e c e4|f2 a c' a2 f2|g2 d B d4|e2 g c' e'2 c'2|b2 g e g4|a2 f c f2 a2|g4 z4",
     b:"a2 c' a f2 c2|b2 d' b g4|g2 b g e2 g2|a2 e c e4|f2 a d' a2 f2|a2 c' a f4|g2 d B d2 g2|c'6 z2"};
+  SONG['lucky-arbor-day-defense']={n:'운빨 식목일 디펜스',bpm:112,m:8,tr:2,l:'fl',l2:'mar',ac:'arp',dr:'hand',pad:1,
+    ch:'C G Am Em F C Dm G C Em F G Am F G C',
+    a:"g2 e2 c2 e2|d2 g2 b2 g2|a2 e2 c2 e2|b2 g2 e4|f2 a2 c'2 a2|g2 e2 c4|d2 f2 a2 f2|g4 z4",
+    b:"e2 g2 c'2 g2|b2 g2 e4|f2 a2 c'2 a2|d'2 b2 g4|c'2 a2 e2 a2|a2 f2 c2 f2|g2 b2 d'2 b2|c'6 z2"};
+  SONG['parents-day-overcooked']={n:'비밀 작전! 깜짝 어버이날 대소동',bpm:124,m:8,tr:2,l:'mar',l2:'glk',ac:'oom',dr:'pop',sw:1,
+    ch:'C G Am F C G F G F G Em Am Dm G C G',
+    a:"c'2 g e g|b2 g d g|a2 e c e|f2 a c' a|g2 c' e' c'|d'2 b g2|a2 f c' a|g4 z4",
+    b:"a2 c' f' c'|b2 d' g' d'|g2 b e' b|a2 c' e' c'|f2 a d' a|g2 b d' b|c'2 g e' c'|g4 z4"};
+  SONG['timeslip-may15']={n:'타임슬립! 사라진 5월 15일을 찾아라',bpm:104,m:8,tr:0,l:'glk',l2:'fl',ac:'arp',dr:'hand',pad:1,
+    ch:'Am F C G Dm Am E Am F G Em Am Dm E Am Am',
+    a:"e2 a2 c'2 b2|a3 g f4|e2 g2 c'2 g2|b2 g2 d4|f2 a2 d'2 c'2|b2 a2 e4|^g2 b2 e'2 b2|a4 z4",
+    b:"a2 c'2 f'2 c'2|g2 b2 d'2 b2|e2 g2 b2 g2|a2 c'2 e'4|d2 f2 a2 f2|e2 ^g2 b2 ^g2|a2 c'2 e'2 c'2|a6 z2"};
 
   /* ---------- 악보 읽기 ---------- */
   var ST={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
@@ -312,6 +317,8 @@
   /* ---------- 게임에 원래 있던 소리 버튼: true면 꺼진 것 ---------- */
   var ls=function(k){try{return localStorage.getItem(k)}catch(e){return null}},js=function(k){try{return JSON.parse(ls(k))||{}}catch(e){return{}}},txt=function(q,re){return function(){var e=D.querySelector(q);return!!e&&re.test(e.textContent+(e.getAttribute('aria-label')||''))}},zero=function(k){return function(){return/^(0|false)$/.test(ls(k)||'')}};
   var MUTE={
+   'timeslip-may15':txt('#btn-sound',/🔇/),
+   'parents-day-overcooked':txt('#btn-mute-title',/🔇/),
    'popbeat':function(){return !!W.__popbeatPlaying||!!W.__popbeatMuted},
    'pre-grade1':function(){return!!js('grade1_daily_worksheet_v3').muted},
    'meokbit-studio':function(){return !!W.__meokbitQuiet},
@@ -319,11 +326,11 @@
    'character-village':function(){return!!W.__cvQuiet},
    'angle-racing':txt('#snd',/켜기/),'bio-lab':function(){return ls('biolab-mute')==='1'},'nemo':function(){return!!js('nemo119').mute},'linerunner':txt('#soundBtn',/🔇/),
    'rewind-school':function(){return!!W.__bandOn||zero('rewsch.snd')()},
-   'book-studio':zero('bstudio.snd'),'shadow-theater':function(){return ls('shadow6.snd')==='0'||!!W.__quiet},'chalk-school':zero('chalk4.snd'),'lantern-forest':zero('lantern4.snd'),'heart-train':zero('htrain4.snd'),'letter-island':zero('isle4.snd'),'memory-tower':zero('tower6.snd'),'opinion-park':zero('opark.snd'),'robot-errand':zero('robot4.snd'),'story-detective':zero('storydet.snd'),
+   'book-studio':zero('bstudio.snd'),'shadow-theater':function(){return ls('shadow6.snd')==='0'||!!W.__quiet},'chalk-school':zero('chalk4.snd'),'heart-train-legacy':zero('htrain4.snd'),'letter-island':zero('isle4.snd'),'memory-tower':zero('tower6.snd'),'opinion-park':zero('opark.snd'),'robot-errand':zero('robot4.snd'),'story-detective':zero('storydet.snd'),
    'fog-island':zero('fogisland.snd'),'gold-city':zero('goldcity.snd'),'town-meeting':zero('townhall.snd'),'rune-forest':zero('rune-snd'),'frost-city':zero('fc-snd'),
    'magic-island':txt('#bSnd',/켜기/),'village-solver':function(){return!!js('village-solver-v1').mute},'winter-safety':function(){return js('winter-safety-v1').snd===false}}[K]||function(){return false};
   /* menu.js를 쓰지 않는 게임의 일시정지 창: 보이면 음악도 멈춘다 */
-  var HOLD={'magic-island':'#pause','village-solver':'#menu'}[K],PREF='baeum-music',LOUD=/^(fourcut-booth|lucky-eco-defense|popbeat|pre-grade1|photo-magazine|art4-2-7-dancheong|lumi-village|meokbit-studio|story-detective|opinion-park|fog-island|robot-errand|book-studio|memory-tower|chalk-school|letter-island|shadow-theater|heart-train|lantern-forest|book-path|rewind-school|story-relay|town-meeting)$/.test(K)?.19:.25;
+  var HOLD={'magic-island':'#pause','village-solver':'#menu'}[K],PREF='baeum-music',LOUD=/^(timeslip-may15|parents-day-overcooked|lucky-arbor-day-defense|fourcut-booth|lucky-eco-defense|popbeat|pre-grade1|photo-magazine|art4-2-7-dancheong|lumi-village|meokbit-studio|story-detective|opinion-park|fog-island|robot-errand|book-studio|memory-tower|chalk-school|letter-island|shadow-theater|heart-train|heart-train-legacy|rewind-school|story-relay|town-meeting)$/.test(K)?.19:.25;
   var ac=null,out=null,src=null,busy=false,touched=false,btn=null;
   var on=function(){return!!HOLD||ls(PREF)!=='0'};
   function want(){if(D.hidden||!on()||MUTE())return false;if(HOLD){var h=D.querySelector(HOLD);if(h&&h.getClientRects().length)return false}return true}
