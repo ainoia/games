@@ -65,6 +65,29 @@ button:disabled{opacity:.45;cursor:default}
   .plank svg{height:48px;bottom:36px}#say{font-size:.9rem;top:0;padding:3px 10px}#scene{min-height:0}
 }
 @media (max-width:420px){#title{font-size:1rem}#stars{font-size:.9rem}.piece b{font-size:.82rem}#pieces{gap:5px}}
+
+/* 수채화 그림에 맞춘 모양 */
+body{color:#4a3222;background:#dcefee}
+header{background:#dcefee}
+#mission,#say,.piece,.box{background:none;border:14px solid transparent;border-image:url(art/frame.webp) 52 fill / 14px stretch;border-radius:0;box-shadow:none;filter:drop-shadow(0 3px 2px #5a3a1a40)}
+#mission{padding:2px 8px}#say{padding:0 6px;border-width:10px;border-image-width:10px}
+.piece{border-width:10px;border-image-width:10px;padding:2px 0}
+.box{border-width:28px;border-image-width:28px;padding:6px}
+footer{background:#e9f4f0;border-top:3px solid #a9875a}
+.act{border:2px solid #8a603a;background:linear-gradient(#fffaf0,#f3e3c2);box-shadow:0 4px 0 #8a603a}
+#go,#begin,#next{background:linear-gradient(#ffe490,#f7c653)}
+#river{height:36%;background:url(art/water.webp) center/cover;-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
+.land{background:none;border:0;border-radius:0;height:53%}
+.land img{position:absolute;bottom:0;height:100%;max-width:none;right:0;transform:translateX(15.4%)}
+#right img{right:auto;left:0;transform:translateX(-15.4%) scaleX(-1)}
+.plank{border:0;background:url(art/plank.webp) center/100% 100%;border-radius:0;filter:drop-shadow(0 4px 2px #3a260f55)}
+.plank.rest{border:0;background:url(art/cloud.webp) center/100% 100%}
+.plank.lit{background-color:transparent;filter:brightness(1.12) drop-shadow(0 0 8px #ffcf2e)}
+.plank.over{background-color:transparent;filter:sepia(1) saturate(5) hue-rotate(-40deg)}
+.beat{border:2px dashed #7a5233aa;background:#fffaf055}
+.beat i{color:#fff;text-shadow:0 0 4px #4a3222,0 1px 3px #4a3222}
+.piece:active{transform:translateY(3px)}
+@media (max-height:500px){#mission{border-width:9px;border-image-width:9px;padding:0 6px}}
 </style>
 </head>
 <body>
@@ -76,7 +99,7 @@ button:disabled{opacity:.45;cursor:default}
 <main id="scene">
   <div id="say" aria-live="polite"></div>
   <div id="river"></div>
-  <div class="land" id="left"></div><div class="land" id="right"></div>
+  <div class="land" id="left"><img src="art/bank.webp" alt=""></div><div class="land" id="right"><img src="art/bank.webp" alt=""></div>
   <div id="bridge"></div>
   <div class="friend" id="me"></div><div class="friend" id="pal0"></div>
 </main>
@@ -97,7 +120,7 @@ button:disabled{opacity:.45;cursor:default}
 (function(){
 var $=function(i){return document.getElementById(i)};
 /* 길이 단위: 8분음표 = 1, 한 마디 = 8 */
-var N='#33304a';
+var N='#4a3222';
 function head(x,open){return '<ellipse cx="'+x+'" cy="50" rx="8.5" ry="6.5" transform="rotate(-20 '+x+' 50)" fill="'+(open?'#fff':N)+'" stroke="'+N+'" stroke-width="3"/><path d="M'+(x+7.5)+' 49V10" stroke="'+N+'" stroke-width="3"/>'}
 var ART={
   q:'<svg viewBox="0 0 40 60">'+head(16)+'</svg>',
