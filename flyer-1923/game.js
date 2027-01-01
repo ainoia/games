@@ -40,7 +40,7 @@ const free=(x,y)=>{const c=MAP[y]&&MAP[y][x];return !!c&&c!=='#'&&(c!=='d'||door
 /* 그림 파일이 art 폴더에 있으면 쓰고, 없으면 코드로 그린다 */
 const ART={};
 ['player','today','sunsa','friend','child','hide','house1','house1b','house2','house2b','house3','house3b',
- 'ground','roof','tground','troof','b_school','b_park','b_home','b_play','b_stairs','b_tree','friend2','friend3','bisa1','bisa2','bisastone','mystone','ddak1','ddak2','ddakji1','ddakji2',
+ 'ground','roof','tground','troof','b_school','b_park','b_home','b_play','b_stairs','b_tree','town','friend2','friend3','bisa1','bisa2','bisastone','mystone','ddak1','ddak2','ddakji1','ddakji2',
  ...[4,5,6,7,8,9].flatMap(n=>['house'+n,'house'+n+'b']),...[1,2,3,4,5].flatMap(n=>['t'+n,'t'+n+'b']),'wall','window','windowlit','flag','jegibg','jegi','kick1','kick2','title','march',
  ...['player','sunsa','child','today'].flatMap(k=>['front','back','side'].flatMap(d=>[k+'_'+d+'1',k+'_'+d+'2']))].forEach(n=>{const i=new Image();i.onload=()=>ART[n]=i;i.src='art/'+n+'.webp'});
 
@@ -89,6 +89,7 @@ function say(t,ms=2600){$('msg').textContent=t;clearTimeout(say.t);if(ms)say.t=s
 function open(html){$('card').innerHTML=html;$('veil').hidden=false;$('top').hidden=true;state='card';path=[];keys={};$('act').hidden=true;$('stone').hidden=true;say('')}
 function close(){$('veil').hidden=true;$('top').hidden=false;state='play';idle=0;goal()}
 function goal(){
+ $('bar').style.bottom=today?'10px':'';
  const n=done.filter(Boolean).length;
  if(today){$('gtxt').textContent='? 표시를 찾아 오늘의 동네를 살펴요';$('count').textContent=`살핀 곳 ${done.filter(Boolean).length}/${done.length}`;return}
  $('gtxt').textContent=n===3?'골목 끝 깃발로 가요':'집 창문을 살피고 전단을 전해요';
@@ -145,7 +146,7 @@ const cv=$('map'),g=cv.getContext('2d');let S,baseS,ox,oy,vw,vh;
 function size(){const d=Math.min(2,devicePixelRatio||1);vw=innerWidth;vh=innerHeight;cv.width=vw*d;cv.height=vh*d;cv.style.width=vw+'px';cv.style.height=vh+'px';g.setTransform(d,0,0,d,0,0);
  baseS=S=Math.round(Math.max(38,Math.min(60,Math.min(vw,vh)/10.5)))}
 addEventListener('resize',size);size();
-function cam(){if(today)S=Math.round(Math.max(32,Math.min(60,vw/11,(vh-100)/18)));else S=baseS;const top=today?104:76,fw=W*S,fh=H*S;ox=fw<=vw?(vw-fw)/2:Math.max(vw-fw,Math.min(0,vw/2-(P.x+.5)*S));oy=fh<=vh-top?top+(vh-top-fh)/2:Math.max(vh-fh-60,Math.min(top,vh/2-(P.y+.5)*S))}
+function cam(){if(today)S=Math.floor(Math.max(26,Math.min(60,vw/11,(vh-112)/18)));else S=baseS;const top=today?108:76,fw=W*S,fh=H*S;ox=fw<=vw?(vw-fw)/2:Math.max(vw-fw,Math.min(0,vw/2-(P.x+.5)*S));oy=fh<=vh-top?top+(vh-top-fh)/2:Math.max(vh-fh-60,Math.min(top,vh/2-(P.y+.5)*S))}
 function el(c,x,y,rx,ry,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()}
 /* 걷는 모습: 움직인 방향을 보고 앞·뒤·옆 그림을 번갈아 쓴다. 그림이 없으면 서 있는 그림을 통통 튀긴다 */
 function walker(c,x,y,s,kind,o,t){
@@ -173,9 +174,9 @@ const X=x=>ox+(x+.5)*S,Y=y=>oy+(y+.5)*S;
 /* 큰 무늬 그림 한 장을 4x4칸에 나눠 깐다 */
 function tile(img,x,y,px,py){const w=img.width/4,h=img.height/4;g.drawImage(img,(x%4)*w,(y%4)*h,w,h,px,py,S+1,S+1)}
 function draw(t){
- cam();g.fillStyle='#b99a6a';g.fillRect(0,0,vw,vh);
+ cam();g.fillStyle=today?'#a9cd7e':'#b99a6a';g.fillRect(0,0,vw,vh);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const px=ox+x*S,py=oy+y*S;
-  g.fillStyle=today?((x+y)%2?'#d9dcdf':'#d0d4d8'):(x+y)%2?'#e3cb9b':'#dfc592';g.fillRect(px,py,S+1,S+1);const gi=ART[today?'tground':'ground'];if(gi)tile(gi,x,y,px,py);
+  if(today)continue;g.fillStyle=(x+y)%2?'#e3cb9b':'#dfc592';g.fillRect(px,py,S+1,S+1);const gi=ART.ground;if(gi)tile(gi,x,y,px,py);
   if(MAP[y][x]==='d'){g.fillStyle=doors?'rgba(90,58,34,.35)':'#8a5a30';g.fillRect(px+S*.08,py+S*.08,S*.84,S*.84);g.strokeStyle='#ffcf4a';g.lineWidth=3;g.strokeRect(px+S*.08,py+S*.08,S*.84,S*.84);if(!doors){g.beginPath();g.moveTo(px+S*.5,py+S*.1);g.lineTo(px+S*.5,py+S*.9);g.stroke()}}
   if(!today&&MAP[y][x]==='#'){const roof=y>0&&y<H-1&&x>0&&x<W-1;g.fillStyle=today?'#6f9b7a':roof?'#55606b':'#8d7b66';g.fillRect(px,py,S+1,S+1);const ri=ART[today?'troof':'roof'];
    g.strokeStyle=ri||today?'transparent':roof?'#3b434d':'#6c5c4a';g.lineWidth=2;for(let i=1;i<4;i++){g.beginPath();if(roof){g.moveTo(px+i*S/4,py);g.lineTo(px+i*S/4,py+S)}else{g.moveTo(px,py+i*S/4);g.lineTo(px+S,py+i*S/4)}g.stroke()}
@@ -314,9 +315,9 @@ function gameStep(dt){if(!M||!$('jc')||document.hidden||state!=='card')return;co
   bar(c,M.p,a,b);$('jn').textContent=`맞힌 횟수 ${M.n} / 3 ${M.res}`}
  else{if(M.hold){M.p+=dt*M.dir*(1+M.n*.2);if(M.p>=1){M.p=1;M.dir=-1}if(M.p<=0){M.p=0;M.dir=1}}
   if(M.hit>0){M.hit-=dt;if(M.hit<=0&&M.n>=3){won('door','"대단해! 담에 있는 <b>쪽문 다섯 곳</b>을 모두 열었어. 담을 빙 돌지 말고 그리로 질러가."');return}}
-  if(!sprite(c,M.hit>0?'ddak2':'ddak1',80,285,170))person(c,80,285,160,'friend3');
+  if(!sprite(c,M.hit>0?'ddak2':'ddak1',225,285,170))person(c,225,285,160,'friend3');
   const flip=M.hit>0&&M.res==='넘어갔어요!';
-  if(!sprite(c,flip?'ddakji2':'ddakji1',220,285,60)){c.fillStyle=flip?'#2f6fc4':'#d8b25a';c.fillRect(190,250,60,30);c.strokeStyle='#5a3a22';c.strokeRect(190,250,60,30)}
+  if(!sprite(c,flip?'ddakji2':'ddakji1',80,285,60)){c.fillStyle=flip?'#2f6fc4':'#d8b25a';c.fillRect(50,250,60,30);c.strokeStyle='#5a3a22';c.strokeRect(50,250,60,30)}
   bar(c,M.p,.68,.9);$('jn').textContent=`넘긴 횟수 ${M.n} / 3 ${M.res}`}
 }
 addEventListener('keydown',e=>{if(M&&M.kind==='bisa'&&e.code==='Space'&&!e.repeat){e.preventDefault();$('kick').click()}});
@@ -339,25 +340,32 @@ const SPOTS=[
  {at:[4,18],title:'놀이터 입구',q:'이 아이를 위해 무엇을 할까요?',then:'휠체어를 탄 아이가 계단 앞에서 바라만 보고 있어요.',ans:'경사로를 만들어요',no:['구경 잘하라고 해요','집에서 놀라고 해요'],after:'이제 모두 함께 들어가 놀아요.'}];
 /* 건물 자리(왼쪽 위 칸, 가로, 세로). SPOTS와 같은 차례 */
 const PLACES=[
- {name:'학교',x:1,y:2,w:4,h:3,art:'b_school',col:'#d9a36a'},
- {name:'공원',x:6,y:2,w:4,h:3,art:'b_park',col:'#7fb069'},
+ {name:'학교',x:0,y:2,w:4,h:3,art:'b_school',col:'#d9a36a'},
+ {name:'공원',x:7,y:3,w:4,h:3,art:'b_park',col:'#7fb069'},
  {name:'우리 집',x:1,y:7,w:4,h:3,art:'b_home',col:'#9db4d6'},
- {name:'놀이터',x:6,y:7,w:4,h:3,art:'b_play',col:'#f0b85a'},
- {name:'놀이터 입구',x:3,y:12,w:4,h:3,art:'b_stairs',col:'#b7aea0'}];
-const TREES=[[5,3],[0,6],[10,6],[0,17],[1,14],[8,13],[10,15],[0,0],[5,0],[10,0]];
+ {name:'놀이터',x:6,y:9,w:4,h:3,art:'b_play',col:'#f0b85a'},
+ {name:'놀이터 입구',x:2,y:12,w:4,h:3,art:'b_stairs',col:'#b7aea0'}];
+const TREES=[[5,2],[10,1],[0,6],[6,6],[10,8],[0,11],[8,14],[10,16],[1,16]];
 function goToday(){today=true;L=0;W=11;H=18;doors=false;
  const m=Array.from({length:H},()=>Array(W).fill('.'));
- PLACES.forEach(b=>{for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)m[y][x]='#'});TREES.forEach(([x,y])=>m[y][x]='#');
+ PLACES.forEach(b=>{for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)m[y][x]='#'});if(!ART.town)TREES.forEach(([x,y])=>m[y][x]='#');
  MAP=m.map(r=>r.join(''));
- HOUSES=SPOTS.map((s,i)=>{const b=PLACES[i],x=b.x+1,y=b.y+b.h-1;return {...s,x,y,door:[x+1,y+1]}});FRIEND={x:-9,y:-9};EXIT={x:-9,y:-9};START=[5,16];
+ HOUSES=SPOTS.map((s,i)=>{const b=PLACES[i],x=b.x+1,y=b.y+b.h-1;return {...s,x,y,door:[b.x+2,b.y+b.h]}});FRIEND={x:-9,y:-9};EXIT={x:-9,y:-9};START=[6,16];
  reset();done=SPOTS.map(()=>false);save();close();
  open(`<h1>오늘의 동네</h1><p>백 년이 지났어요.<br>무엇이 달라지고, 무엇이 아직 남았을까요?</p><p>이제 순사는 없어요. <b>?</b> 표시를 찾아가요.</p><div class="col"><button class="go" id="s">살펴보러 가기</button></div>`);$('s').onclick=close}
 function label_(text,x,y){g.font=`bold ${Math.max(13,S*.32)}px sans-serif`;const w=g.measureText(text).width+12,h=Math.max(13,S*.32)+8;g.fillStyle='#fff6df';g.strokeStyle='#5a3a22';g.lineWidth=2;g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,h/2);g.fill();g.stroke();g.fillStyle='#3a2618';g.textAlign='center';g.textBaseline='middle';g.fillText(text,x,y+1)}
 function town(){
+ const W_=W*S,H_=H*S,bg=ART.town;
+ if(bg){const k=Math.max(W_/bg.width,H_/bg.height),sw=W_/k,sh=H_/k;g.drawImage(bg,(bg.width-sw)/2,(bg.height-sh)/2,sw,sh,ox,oy,W_,H_)}
+ else{/* 그림이 오기 전: 잔디밭에 굽은 길과 찻길 */
+  g.lineCap='round';g.lineJoin='round';
+  const road=(c,w,pts)=>{g.strokeStyle=c;g.lineWidth=S*w;g.beginPath();g.moveTo(X(pts[0]),Y(pts[1]));for(let i=2;i<pts.length;i+=4)g.quadraticCurveTo(X(pts[i]),Y(pts[i+1]),X(pts[i+2]),Y(pts[i+3]));g.stroke()};
+  for(const p of [[6,16,7,14,5,11.5,4,9.5,5,6],[5,6,3,6.5,2,5],[5,6,7,7,9,6],[4,10,3,11,3,10],[5,11.5,7,13,8,12],[6,16,4,16,4,15]]){road('#c9a96e',1.25,p);road('#ead9ae',1,p)}
+  g.fillStyle='#8d9096';g.fillRect(ox,Y(17)-S*.5,W_,S);g.fillStyle='#fff';for(let i=0;i<5;i++)g.fillRect(X(5)+i*S*.5,Y(17)-S*.45,S*.28,S*.9)}
  for(const b of PLACES){const px=ox+b.x*S,py=oy+b.y*S,w=b.w*S,h=b.h*S,img=ART[b.art];
-  if(img){const k=Math.min(w*1.15/img.width,h*1.25/img.height),iw=img.width*k,ih=img.height*k;g.drawImage(img,px+(w-iw)/2,py+h-ih,iw,ih)}
+  if(img){const k=Math.min(w*.9/img.width,h*1.05/img.height),iw=img.width*k,ih=img.height*k;g.drawImage(img,px+(w-iw)/2,py+h-ih,iw,ih)}
   else{g.fillStyle='#f6ecd6';g.fillRect(px+S*.2,py+h*.35,w-S*.4,h*.65);g.fillStyle=b.col;g.beginPath();g.moveTo(px,py+h*.4);g.lineTo(px+w/2,py);g.lineTo(px+w,py+h*.4);g.closePath();g.fill();g.fillStyle='#8a5a30';g.fillRect(px+w/2-S*.3,py+h-S*.9,S*.6,S*.9)}}
- for(const [x,y] of TREES){const img=ART.b_tree;if(img){const h=S*1.5,w=h*img.width/img.height;g.drawImage(img,X(x)-w/2,Y(y)+S*.5-h,w,h)}else{g.fillStyle='#8a5a30';g.fillRect(X(x)-S*.07,Y(y),S*.14,S*.45);el(g,X(x),Y(y)-S*.15,S*.42,S*.42,'#5f9b52')}}}
+ if(!bg)for(const [x,y] of TREES){const img=ART.b_tree;if(img){const h=S*1.5,w=h*img.width/img.height;g.drawImage(img,X(x)-w/2,Y(y)+S*.5-h,w,h)}else{g.fillStyle='#8a5a30';g.fillRect(X(x)-S*.07,Y(y),S*.14,S*.45);el(g,X(x),Y(y)-S*.15,S*.42,S*.42,'#5f9b52')}}}
 /* ? 표시와 이름은 사람보다 위에 그려 가려지지 않게 한다 */
 function townMarks(t){HOUSES.forEach((h,i)=>{const b=PLACES[i],[dx,dy]=h.door,on=Math.hypot(P.x-dx,P.y-dy)<.9,mx=X(dx),my=Y(dy)-(on?S*1.15:0)+Math.sin(t/300)*3;
  label_(b.name,ox+(b.x+b.w/2)*S,oy+b.y*S-S*.75);
