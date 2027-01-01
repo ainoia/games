@@ -135,7 +135,7 @@ function keep(k,blob){if(recs[k])URL.revokeObjectURL(recs[k]);recs[k]=URL.create
 const needPick=()=>S.sub===3&&(S.at===1?!S.weather:!S.land);
 function ready(){if(S.at===4)return true;if(S.sub===3)return !needPick();const d=D(cur());return [d.story.trim().length>=5,!!d.pick,d.feel.length>0&&d.why.trim().length>=2][S.sub]}
 function foot(){const n=$('next'),ok=ready();n.disabled=!ok;n.textContent=S.at===4?'처음부터':S.sub===2?(S.at===3?'공연하러 가기':S.at===0?'다음 장면':'갈 곳 고르기'):'다음';n.classList.toggle('glow',ok&&(S.at<4||done));$('prev').style.visibility=S.at||S.sub?'visible':'hidden'}
-function stage(k){const p=P[k],st=$('stage');st.style.background=`url(art/${p[1]}.webp) center 60%/cover, linear-gradient(${p[2]})`}
+function stage(k){const p=P[k],st=$('stage');st.style.background=`url(art/${p[1]}.webp) center 70%/cover, linear-gradient(${p[2]})`}
 function render(){
  const b=$('body'),top=b.scrollTop;b.textContent='';$('dots').textContent='';
  ['장면 1','장면 2','장면 3','장면 4','공연'].forEach((t,i)=>el('span',$('dots'),t,i===S.at?'on':''));
