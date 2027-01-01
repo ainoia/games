@@ -86,7 +86,7 @@ let ac;function beep(f,d=.12,type='triangle',when=0,v=.12){try{ac=ac||new AudioC
 const good=()=>[523,659,784].forEach((f,i)=>beep(f,.18,'triangle',i*.09)),bad=()=>beep(150,.25,'sawtooth',0,.07);
 
 function say(t,ms=2600){$('msg').textContent=t;clearTimeout(say.t);if(ms)say.t=setTimeout(()=>$('msg').textContent='',ms)}
-function open(html){$('card').innerHTML=html;$('veil').hidden=false;$('top').hidden=true;state='card';path=[];keys={};$('act').hidden=true;$('stone').hidden=true;say('')}
+function open(html){$('card').innerHTML=html;$('veil').hidden=false;$('top').hidden=true;state='card';path=[];keys={};if(typeof drop==='function'&&$('stick'))$('stick').firstChild.style.transform='';$('act').hidden=true;$('stone').hidden=true;say('')}
 function close(){$('veil').hidden=true;$('top').hidden=false;state='play';idle=0;goal()}
 function goal(){
  const n=done.filter(Boolean).length;
@@ -237,11 +237,16 @@ cv.addEventListener('pointerdown',e=>{if(state!=='play')return;idle=0;const t={x
 addEventListener('keydown',e=>{keys[e.key]=true;if((e.key===' '||e.key==='Enter')&&state==='play'&&near){e.preventDefault();near.f()}});
 addEventListener('keyup',e=>keys[e.key]=false);addEventListener('blur',()=>keys={});
 $('act').onclick=()=>{if(near)near.f()};
-/* 손가락 방향키: 누르는 동안 걸어간다 */
+/* 손가락 조이스틱: 민 쪽으로, 누르는 동안 걸어간다 */
 if(touch)document.body.classList.add('touch');
-document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k,off=()=>{keys[k]=false;b.classList.remove('on')};
- b.onpointerdown=e=>{e.preventDefault();if(state!=='play')return;try{b.setPointerCapture(e.pointerId)}catch(_){}keys[k]=true;b.classList.add('on');aim=false;idle=0;path=path.slice(0,1)};
- b.onpointerup=b.onpointercancel=b.onlostpointercapture=off;b.oncontextmenu=e=>e.preventDefault()});
+const stick=$('stick'),knob=stick.firstChild,DIRS=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];let held=null;
+function push(e){const r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,d=Math.hypot(dx,dy),k=Math.min(1,44/(d||1));
+ knob.style.transform=`translate(${dx*k}px,${dy*k}px)`;const dir=d<16?null:Math.abs(dx)>Math.abs(dy)?(dx<0?'ArrowLeft':'ArrowRight'):(dy<0?'ArrowUp':'ArrowDown');
+ DIRS.forEach(n=>keys[n]=n===dir)}
+function drop(){held=null;DIRS.forEach(n=>keys[n]=false);knob.style.transform=''}
+stick.onpointerdown=e=>{e.preventDefault();if(state!=='play')return;held=e.pointerId;try{stick.setPointerCapture(held)}catch(_){}aim=false;idle=0;path=path.slice(0,1);push(e)};
+stick.onpointermove=e=>{if(e.pointerId===held&&state==='play'){idle=0;push(e)}};
+stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(e.pointerId===held)drop()};stick.oncontextmenu=e=>e.preventDefault();
 $('stone').onclick=()=>{if(cool<=0&&state==='play'){aim=!aim;path=path.length?[path[0]]:[]}};
 
 /* 집 창문 장면 */

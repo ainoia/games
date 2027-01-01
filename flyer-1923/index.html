@@ -28,15 +28,13 @@ h1{font-size:27px;color:#9b3a22;margin-bottom:8px}
 .card canvas{width:100%;height:auto;border:3px solid #5a3a22;border-radius:12px;margin:8px 0}
 .card #jc{width:auto;max-width:100%;max-height:44vh;margin-inline:auto;display:block}
 .card #sc{width:auto;max-width:100%;max-height:40vh;margin-inline:auto;display:block}
-#pad{display:none;position:fixed;left:10px;bottom:10px;grid-template:repeat(3,54px)/repeat(3,54px);gap:3px;user-select:none;-webkit-user-select:none}
-#pad button{min-height:0;padding:0;font-size:22px;box-shadow:none;border-radius:14px;background:rgba(255,246,223,.5);border-color:rgba(90,58,34,.6);color:rgba(58,38,24,.75);touch-action:none;-webkit-touch-callout:none}
-#pad button.on{background:#ffcf4a;transform:none}
-#pad [data-k=ArrowUp]{grid-area:1/2}#pad [data-k=ArrowLeft]{grid-area:2/1}#pad [data-k=ArrowRight]{grid-area:2/3}#pad [data-k=ArrowDown]{grid-area:3/2}
-body.touch #pad{display:grid}
+#stick{display:none;position:fixed;left:18px;bottom:18px;width:144px;height:144px;border-radius:50%;background:rgba(255,246,223,.38);border:3px solid rgba(90,58,34,.55);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#stick i{position:absolute;left:41px;top:41px;width:56px;height:56px;border-radius:50%;background:rgba(255,207,74,.78);border:3px solid rgba(90,58,34,.75);pointer-events:none}
+body.touch #stick{display:block}
 body.touch #bar{left:188px;right:8px;bottom:14px!important;flex-direction:column;align-items:flex-end}
 body.touch #bar button{white-space:normal;padding:8px 12px;opacity:.88}
 body.touch #msg{bottom:190px}
-@media(max-height:480px){#pad{grid-template:repeat(3,46px)/repeat(3,46px)}body.touch #msg{bottom:14px;left:auto;right:8px;transform:none;max-width:45%}body.touch #bar{bottom:80px!important}}
+@media(max-height:480px){#stick{left:12px;bottom:12px}body.touch #msg{bottom:14px;left:auto;right:8px;transform:none;max-width:45%}body.touch #bar{bottom:80px!important}}
 .col{display:grid;gap:12px;margin-top:8px}
 [hidden]{display:none!important}
 @media(max-height:480px){.card #sc{max-height:56vh}.card #jc{max-height:62vh}.card{width:min(720px,100%)}.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}.col{gap:9px}button{min-height:44px;padding:4px 12px;font-size:18px}}
@@ -45,7 +43,7 @@ body.touch #msg{bottom:190px}
 <body>
 <canvas id="map" aria-label="골목 지도"></canvas>
 <div id="top"><div id="goal"><span id="gtxt"></span><span id="count"></span></div></div>
-<div id="pad" aria-label="방향키"><button data-k="ArrowUp" aria-label="위">▲</button><button data-k="ArrowLeft" aria-label="왼쪽">◀</button><button data-k="ArrowRight" aria-label="오른쪽">▶</button><button data-k="ArrowDown" aria-label="아래">▼</button></div>
+<div id="stick" aria-label="조이스틱"><i></i></div>
 <div id="bar"><button id="act" hidden></button><button id="stone" hidden></button></div>
 <div id="msg" role="status"></div>
 <div class="veil" id="veil"><div class="card" id="card"></div></div>
