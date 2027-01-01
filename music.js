@@ -10,7 +10,7 @@
 (function(){
   var PAGE=typeof document!=='undefined',W=PAGE?window:self,D=PAGE?document:null;if(W.BaeumMusic)return;
   var ME=PAGE&&D.currentScript&&D.currentScript.src||'',K=W.__baeumGameKey||location.pathname.replace(/\/(index\.html)?$/,'').split('/').pop();
-  var OWN='imaginary-creature-lab angle-kingdom sentence-detective starlight-library hogisim-art byeolharang climate-machine decimal-fishing dongne drop-kingdom eco-guardian gas-balloon graph-truck gyoryu kkoma-museum magnet-lab nanum pair-cards rule-temple sandeul-village sketch10 sky-architect star-explorer'.split(' ');
+  var OWN='toy-symphony imaginary-creature-lab angle-kingdom sentence-detective starlight-library hogisim-art byeolharang climate-machine decimal-fishing dongne drop-kingdom eco-guardian gas-balloon graph-truck gyoryu kkoma-museum magnet-lab nanum pair-cards rule-temple sandeul-village sketch10 sky-architect star-explorer'.split(' ');
 
   var SONG={
   'lumi-village':{n:'햇살 공방',bpm:82,m:8,tr:0,l:'box',l2:'fl',ac:'arp',dr:'',pad:1,ch:'C Em Am F Dm C F G Am F Em C Dm F G C',a:"e2 z g a2 e2|B2 d2 g4|c2 e2 a2 g2|f3 e c4|a2 f2 d2 f2|e3 g c'4|a2 g2 f2 c2|d2 B2 G4",b:"a2 e2 c2 e2|f2 z a c'4|b2 g2 e2 g2|c'3 b g4|f2 d2 a2 f2|a3 c' f4|g2 d2 B2 d2|c6 z2"},
