@@ -148,7 +148,11 @@ function size(){const d=Math.min(2,devicePixelRatio||1);vw=innerWidth;vh=innerHe
 addEventListener('resize',size);size();
 function cam(){ /* 지도가 화면을 가득 채우고, 단추들은 그 위에 비쳐 보이게 놓인다 */
  S=today?Math.ceil(Math.min(vh<=480?46:64,Math.max(vw/W,vh/H))):Math.max(baseS,Math.ceil(vw/W),Math.ceil(vh/H));
- const fw=W*S,fh=H*S;ox=fw<=vw?(vw-fw)/2:Math.max(vw-fw,Math.min(0,vw/2-(P.x+.5)*S));oy=fh<=vh?(vh-fh)/2:Math.max(vh-fh,Math.min(0,vh/2-(P.y+.5)*S))}
+ const fw=W*S,fh=H*S;
+ /* 가장자리에 서도 안내 상자·조이스틱·단추에 가리지 않게, 지도 밖까지 밀어서 보여 준다 */
+ const wide=touch&&vw>vh,gb=$('goal').getBoundingClientRect(),T=(gb.height?gb.bottom:80)+8,B=wide?16:touch?180:64,L=wide?180:0,R=L;
+ const fit=(v,full,a,b,len)=>{const lo=v-b-full,hi=a;return lo>hi?(lo+hi)/2:Math.max(lo,Math.min(hi,len))};
+ ox=fit(vw,fw,L,R,vw/2-(P.x+.5)*S);oy=fit(vh,fh,T,B,vh/2-(P.y+.5)*S)}
 function el(c,x,y,rx,ry,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()}
 /* 걷는 모습: 움직인 방향을 보고 앞·뒤·옆 그림을 번갈아 쓴다. 그림이 없으면 서 있는 그림을 통통 튀긴다 */
 function walker(c,x,y,s,kind,o,t){
@@ -174,13 +178,13 @@ function person(c,x,y,s,kind){
 }
 const X=x=>ox+(x+.5)*S,Y=y=>oy+(y+.5)*S;
 /* 큰 무늬 그림 한 장을 4x4칸에 나눠 깐다 */
-function tile(img,x,y,px,py){const w=img.width/4,h=img.height/4;g.drawImage(img,(x%4)*w,(y%4)*h,w,h,px,py,S+1,S+1)}
+function tile(img,x,y,px,py){const w=img.width/4,h=img.height/4;g.drawImage(img,((x%4+4)%4)*w,((y%4+4)%4)*h,w,h,px,py,S+1,S+1)}
 function draw(t){
  cam();g.fillStyle=today?'#a9cd7e':'#b99a6a';g.fillRect(0,0,vw,vh);
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const px=ox+x*S,py=oy+y*S;
+ for(let y=Math.floor(-oy/S);y<Math.ceil((vh-oy)/S);y++)for(let x=Math.floor(-ox/S);x<Math.ceil((vw-ox)/S);x++){const px=ox+x*S,py=oy+y*S,cell=(MAP[y]&&MAP[y][x])||'#';
   if(today)continue;g.fillStyle=(x+y)%2?'#e3cb9b':'#dfc592';g.fillRect(px,py,S+1,S+1);const gi=ART.ground;if(gi)tile(gi,x,y,px,py);
-  if(MAP[y][x]==='d'){g.fillStyle=doors?'rgba(90,58,34,.35)':'#8a5a30';g.fillRect(px+S*.08,py+S*.08,S*.84,S*.84);g.strokeStyle='#ffcf4a';g.lineWidth=3;g.strokeRect(px+S*.08,py+S*.08,S*.84,S*.84);if(!doors){g.beginPath();g.moveTo(px+S*.5,py+S*.1);g.lineTo(px+S*.5,py+S*.9);g.stroke()}}
-  if(!today&&MAP[y][x]==='#'){const roof=y>0&&y<H-1&&x>0&&x<W-1;g.fillStyle=today?'#6f9b7a':roof?'#55606b':'#8d7b66';g.fillRect(px,py,S+1,S+1);const ri=ART[today?'troof':'roof'];
+  if(cell==='d'){g.fillStyle=doors?'rgba(90,58,34,.35)':'#8a5a30';g.fillRect(px+S*.08,py+S*.08,S*.84,S*.84);g.strokeStyle='#ffcf4a';g.lineWidth=3;g.strokeRect(px+S*.08,py+S*.08,S*.84,S*.84);if(!doors){g.beginPath();g.moveTo(px+S*.5,py+S*.1);g.lineTo(px+S*.5,py+S*.9);g.stroke()}}
+  if(cell==='#'){const roof=y>0&&y<H-1&&x>0&&x<W-1;g.fillStyle=today?'#6f9b7a':roof?'#55606b':'#8d7b66';g.fillRect(px,py,S+1,S+1);const ri=ART[today?'troof':'roof'];
    g.strokeStyle=ri||today?'transparent':roof?'#3b434d':'#6c5c4a';g.lineWidth=2;for(let i=1;i<4;i++){g.beginPath();if(roof){g.moveTo(px+i*S/4,py);g.lineTo(px+i*S/4,py+S)}else{g.moveTo(px,py+i*S/4);g.lineTo(px+S,py+i*S/4)}g.stroke()}
    if(ri){tile(ri,x,y,px,py);if(!roof){g.fillStyle='rgba(40,25,10,.35)';g.fillRect(px,py,S+1,S+1)}}
    if(free(x,y+1)&&!today){if(ART.wall)g.drawImage(ART.wall,px,py+S*.5,S+1,S*.5);else{g.fillStyle='#a5825a';g.fillRect(px,py+S*.72,S+1,S*.28)}}}}
@@ -368,7 +372,7 @@ function goToday(){today=true;L=0;W=9;H=16;doors=false;
  open(`<h1>오늘의 동네</h1><p>백 년이 지났어요.<br>무엇이 달라지고, 무엇이 아직 남았을까요?</p><p>이제 순사는 없어요. <b>?</b> 표시를 찾아가요.</p><div class="col"><button class="go" id="s">살펴보러 가기</button></div>`);$('s').onclick=close}
 function label_(text,x,y){g.font=`bold ${Math.max(13,S*.32)}px sans-serif`;const w=g.measureText(text).width+12,h=Math.max(13,S*.32)+8;g.fillStyle='#fff6df';g.strokeStyle='#5a3a22';g.lineWidth=2;g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,h/2);g.fill();g.stroke();g.fillStyle='#3a2618';g.textAlign='center';g.textBaseline='middle';g.fillText(text,x,y+1)}
 function town(){
- if(ART.town){const i=ART.town;if(ox>0){const k=Math.max(vw/i.width,vh/i.height);g.drawImage(i,(vw-i.width*k)/2,(vh-i.height*k)/2,i.width*k,i.height*k);g.fillStyle='rgba(30,45,20,.4)';g.fillRect(0,0,vw,vh)}g.drawImage(i,ox,oy,W*S,H*S)}
+ if(ART.town){const i=ART.town;if(ox>0||oy>0||ox+W*S<vw||oy+H*S<vh){const k=Math.max(vw/i.width,vh/i.height);g.drawImage(i,(vw-i.width*k)/2,(vh-i.height*k)/2,i.width*k,i.height*k);g.fillStyle='rgba(30,45,20,.4)';g.fillRect(0,0,vw,vh)}g.drawImage(i,ox,oy,W*S,H*S)}
  for(const b of PLACES){const img=ART[b.art];if(!img)continue;const k=Math.min(S*3.2/img.width,S*2.6/img.height),w=img.width*k,h=img.height*k;
   g.drawImage(img,ox+b.cx*S-w/2,oy+b.by*S-h,w,h)}}
 /* ? 표시와 이름은 사람보다 위에 그려 가려지지 않게 한다 */
