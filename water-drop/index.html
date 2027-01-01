@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>물방울의 여행</title>
+<meta name="claude:search" content="물방울의 여행 이야기를 짓고 소리를 붙이는 음악 수업용 웹앱. 바다에서 하늘로 올라가는 장면에 문장을 쓰고, 소리를 녹음하거나 고른 뒤 공연한다. 수채 그림책 분위기.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#eaf5f7;color:#23404a;line-height:1.5;display:flex;flex-direction:column;height:100dvh;word-break:keep-all}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;border:2px solid #8dbac5;background:#fff;border-radius:16px;min-height:3rem;padding:.35rem .9rem;box-shadow:0 3px 0 #b7d3da}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #b7d3da}
+button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true]{background:#fff1b8;border-color:#c99312;font-weight:700}
+.go{background:#1f7a8c;border-color:#1f7a8c;color:#fff;font-weight:700;box-shadow:0 3px 0 #14525f}
+.glow{animation:glow 1.4s ease-in-out infinite}
+@keyframes glow{50%{outline:6px solid rgba(255,183,40,.85);outline-offset:2px}}
+header{display:flex;justify-content:flex-end;gap:6px;padding:6px 8px;flex:none}
+header button{height:40px;min-height:0;font-size:14px;padding:0 10px;white-space:nowrap;border-radius:12px}
+main{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 8px 8px}
+#stage{position:relative;flex:1 1 34%;min-height:150px;border-radius:20px;overflow:hidden;background:#cfe8ee url(art/sea.webp) center 60%/cover}
+#drop{position:absolute;left:50%;bottom:6%;height:54%;transform:translateX(-50%);animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(20,70,90,.25))}
+@keyframes bob{50%{margin-bottom:10px}}
+#drop.fly{animation:fly 4.5s ease-in-out forwards}
+@keyframes fly{0%{bottom:4%;height:54%}30%{bottom:12%;margin-left:-6%}65%{bottom:35%;margin-left:6%}100%{bottom:64%;height:30%;margin-left:0;opacity:.75}}
+#say{position:absolute;left:8px;right:8px;top:8px;background:rgba(255,255,255,.9);border-radius:14px;padding:.4rem .8rem;text-align:center;font-weight:700}
+#panel{flex:1 1 56%;min-height:0;display:flex;flex-direction:column;background:#fff;border-radius:20px;border:2px solid #cfe3e8}
+#dots{display:flex;gap:4px;justify-content:center;padding:6px;font-size:.85rem;flex:none;flex-wrap:wrap}
+#dots span{padding:0 .5rem;border-radius:99px;background:#eef4f5;color:#5b747c}
+#dots span.on{background:#1f7a8c;color:#fff;font-weight:700}
+#body{flex:1;min-height:0;overflow:auto;padding:4px 12px 10px}
+h2{font-size:1.1rem;margin-bottom:.4rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+input[type=text]{width:100%;border:2px solid #8dbac5;border-radius:14px;padding:.6rem .7rem;font-size:1.05rem;margin-bottom:8px}
+.note{font-size:.9rem;color:#4d6871;margin-bottom:6px}
+.sounds{display:grid;grid-template-columns:repeat(auto-fill,minmax(7rem,1fr));gap:8px;margin-bottom:8px}
+#rec.live{background:#d6453c;border-color:#d6453c;color:#fff}
+#foot{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-top:2px solid #e3eef0;flex:none}
+#foot button{min-width:6.5rem}
+#hint{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#23404a;color:#fff;padding:.5rem 1rem;border-radius:14px;width:max-content;max-width:90vw;display:none;z-index:4;text-align:center;pointer-events:none}
+.cover{position:fixed;inset:0;background:rgba(20,50,62,.6);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
+.card{background:#fff;border-radius:22px;padding:1.2rem;max-width:26rem;width:100%;max-height:100%;overflow:auto;text-align:center}
+.card p{margin:.4rem 0}.card button{margin:.3rem;min-width:9rem}
+@media (orientation:landscape){
+ main{flex-direction:row}#stage{flex:1 1 46%;min-height:0}#panel{flex:1 1 54%}
+ header{padding:4px 8px}header button{height:34px}
+}
+@media (max-height:500px){#dots{display:none}h2{font-size:1rem}#foot{padding:5px 10px}button{min-height:2.6rem}}
+</style>
+</head>
+<body>
+<header><button id="bHelp">게임 설명</button><button id="bFull">전체화면</button><button id="bPause">일시정지</button></header>
+<main>
+ <section id="stage"><div id="say"></div><img id="drop" src="art/drop.webp" alt="물방울"></section>
+ <section id="panel"><div id="dots"></div><div id="body"></div><div id="foot"><button id="prev">이전</button><button id="next" class="go">다음</button></div></section>
+</main>
+<div id="hint"></div>
+<div class="cover" id="cover"><div class="card" id="card"></div></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const S={step:0,story:'',pick:null,rec:null,feel:[],why:'',shown:false};
+const STEPS=['이야기','소리','까닭','공연'];
+const SOUNDS=[['slide','슈웅 피리'],['xylo','실로폰'],['bell','작은 종'],['bubble','뽀글뽀글'],['wind','바람'],['wave','파도'],['drum','작은북'],['tri','트라이앵글']];
+const FEEL=['가벼운','따뜻한','부드러운','신나는','조용한','점점 커지는','점점 높아지는','빠른','느린'];
+const el=(t,p,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;if(p)p.appendChild(e);return e};
+
+/* 소리 */
+let ac=null,playing=null,nodes=[];
+function ctx(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}
+function tone(f,t,d,type,v,f2){const a=ctx(),o=a.createOscillator(),g=a.createGain(),s=a.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.03);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(a.destination);o.start(s);o.stop(s+d+.05);nodes.push(o)}
+function noise(d,f1,f2,v,swell){const a=ctx(),n=a.sampleRate*d|0,b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=Math.random()*2-1;const s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime;s.buffer=b;fl.type='bandpass';fl.Q.value=1.2;fl.frequency.setValueAtTime(f1,t);fl.frequency.linearRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+d*swell);g.gain.linearRampToValueAtTime(.0001,t+d);s.connect(fl).connect(g).connect(a.destination);s.start();nodes.push(s)}
+const PLAY={
+ slide(){tone(300,0,1.8,'sine',.3,1400)},
+ xylo(){[523,587,659,784,880,1047,1175,1319].forEach((f,i)=>tone(f,i*.18,.35,'triangle',.3))},
+ bell(){[0,.5,1].forEach(t=>{tone(1319,t,.9,'sine',.22);tone(2637,t,.5,'sine',.07)})},
+ bubble(){for(let i=0;i<14;i++)tone(300+i*35+(i%3)*90,i*.13,.11,'sine',.28,700+i*60)},
+ wind(){noise(2.6,300,1500,.5,.6)},
+ wave(){noise(2.8,700,200,.6,.5)},
+ drum(){[0,.4,.8,1,1.2].forEach(t=>tone(180,t,.22,'sine',.5,60))},
+ tri(){[0,.6].forEach(t=>{tone(2093,t,1.2,'sine',.14);tone(3322,t,.8,'sine',.08)})}
+};
+function hush(){nodes.forEach(n=>{try{n.stop()}catch(e){}});nodes=[];if(playing){playing.pause();playing=null}}
+function playPick(){hush();if(S.pick==='rec'&&S.rec){playing=new Audio(S.rec);playing.play().catch(()=>{})}else if(PLAY[S.pick])PLAY[S.pick]()}
+
+/* 녹음 */
+let mr=null,recTimer=0,recMsg='';
+async function record(){
+ if(mr){mr.stop();return}
+ hush();
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){recMsg='지금은 마이크를 쓸 수 없어요. 아래 "녹음 파일 넣기"를 누르거나 준비된 소리를 골라요.';render();return}
+ const parts=[];mr=new MediaRecorder(st);
+ mr.ondataavailable=e=>parts.push(e.data);
+ mr.onstop=()=>{clearTimeout(recTimer);st.getTracks().forEach(t=>t.stop());keep(new Blob(parts,{type:mr.mimeType}));mr=null;render()};
+ mr.start();recTimer=setTimeout(()=>mr&&mr.stop(),5000);recMsg='녹음하고 있어요. 5초가 지나면 저절로 멈춰요.';render();
+}
+function keep(blob){if(S.rec)URL.revokeObjectURL(S.rec);S.rec=URL.createObjectURL(blob);S.pick='rec';recMsg='녹음했어요. 눌러서 들어 보세요.'}
+
+/* 화면 */
+const ready=()=>[S.story.trim().length>=5,!!S.pick,S.feel.length>0&&S.why.trim().length>=2,true][S.step];
+function foot(){const n=$('next');n.disabled=!ready();n.classList.toggle('glow',ready()&&S.step<3);n.textContent=S.step===3?'처음부터':S.step===2?'공연하러 가기':'다음';n.classList.toggle('glow',ready()&&(S.step<3||S.shown));$('prev').style.visibility=S.step?'visible':'hidden'}
+function render(){
+ const b=$('body'),top=b.scrollTop;b.textContent='';
+ $('dots').textContent='';STEPS.forEach((s,i)=>el('span',$('dots'),(i+1)+' '+s,i===S.step?'on':''));
+ $('say').textContent=S.step===0?'첫 장면: 바다에서 하늘로':S.story;
+ if(S.step===0){
+  el('h2',b,'물방울은 어떻게 하늘로 갈까요?');
+  el('div',b,'첫마디를 누르고 이어서 써도 돼요.','note');
+  const r=el('div',b,null,'row');
+  ['햇볕을 받은 물방울은','따뜻해진 물방울은','바람 부는 날 물방울은'].forEach(t=>el('button',r,t).onclick=()=>{S.story=t+' ';render();const i=$('story');i.focus();i.setSelectionRange(99,99)});
+  const i=el('input',b);i.type='text';i.id='story';i.maxLength=60;i.value=S.story;i.placeholder='여기에 한 문장을 써요';i.oninput=()=>{S.story=i.value;foot()};
+ }else if(S.step===1){
+  el('h2',b,'이 장면에 어울리는 소리는?');
+  el('div',b,'내 목소리나 물건 소리를 녹음해요.','note');
+  const r=el('div',b,null,'row'),rb=el('button',r,mr?'■ 녹음 멈추기':'● 녹음하기');rb.id='rec';if(mr)rb.className='live';rb.onclick=record;
+  if(S.rec&&!mr){const m=el('button',r,'▶ 내 녹음');m.setAttribute('aria-pressed',S.pick==='rec');m.onclick=()=>{S.pick='rec';playPick();render()}}
+  if(recMsg)el('div',b,recMsg,'note');
+  if(recMsg.startsWith('지금은')){const f=el('input',b);f.type='file';f.accept='audio/*';f.setAttribute('aria-label','녹음 파일 넣기');f.onchange=()=>{if(f.files[0]){keep(f.files[0]);render()}};el('div',b,'녹음 파일 넣기','note')}
+  el('div',b,'준비된 소리는 누르면 들려요.','note');
+  const g=el('div',b,null,'sounds');
+  SOUNDS.forEach(([k,n])=>{const x=el('button',g,n);x.setAttribute('aria-pressed',S.pick===k);x.disabled=!!mr;x.onclick=()=>{S.pick=k;playPick();render()}});
+ }else if(S.step===2){
+  el('h2',b,'왜 이 소리를 골랐나요?');
+  const p=el('button',b,'▶ 고른 소리 다시 듣기');p.onclick=playPick;p.style.marginBottom='8px';
+  el('div',b,'어떤 느낌인지 눌러요. 여러 개도 돼요.','note');
+  const r=el('div',b,null,'row');
+  FEEL.forEach(w=>{const x=el('button',r,w);x.setAttribute('aria-pressed',S.feel.includes(w));x.onclick=()=>{S.feel=S.feel.includes(w)?S.feel.filter(v=>v!==w):[...S.feel,w];render()}});
+  const i=el('input',b);i.type='text';i.maxLength=60;i.value=S.why;i.placeholder='왜냐하면…';i.oninput=()=>{S.why=i.value;foot()};
+ }else{
+  el('h2',b,'나의 첫 장면 공연');
+  const p=el('button',b,S.shown?'▶ 다시 공연하기':'▶ 공연 시작','go');p.id='show';if(!S.shown)p.classList.add('glow');p.style.marginBottom='8px';p.onclick=perform;
+  if(S.shown){el('p',b,'짝에게 들려주고, 이 소리를 고른 까닭을 말해 주세요.').style.fontWeight='700';el('p',b,'느낌: '+S.feel.join(', '));el('p',b,'까닭: '+S.why)}
+ }
+ b.scrollTop=top;foot();
+}
+function perform(){const d=$('drop');d.classList.remove('fly');void d.offsetWidth;d.classList.add('fly');playPick();S.shown=true;render()}
+function go(n){hush();if(mr)mr.stop();S.step=n;S.shown=false;recMsg='';$('drop').classList.remove('fly');$('body').scrollTop=0;render();$('body').scrollTop=0}
+$('next').onclick=()=>{if(S.step===3){Object.assign(S,{story:'',pick:null,rec:null,feel:[],why:''});go(0)}else go(S.step+1)};
+$('prev').onclick=()=>go(S.step-1);
+
+/* 안내: 한동안 그대로이면 다음에 할 일을 알려 준다 */
+let idle=0;
+function calm(){clearTimeout(idle);$('hint').style.display='none';idle=setTimeout(()=>{if($('cover').style.display==='flex')return;const h=$('hint');h.textContent=ready()&&S.step<3?'노랗게 빛나는 버튼을 눌러요':['한 문장을 써 보세요','녹음하거나 소리를 하나 골라요','느낌 낱말을 누르고 까닭을 써요','공연 시작을 눌러요'][S.step];h.style.display='block'},15000)}
+['pointerdown','keydown'].forEach(t=>addEventListener(t,calm));
+
+/* 위쪽 세 버튼 (올릴 때는 공통 메뉴로 바꾼다) */
+function cover(title,text,ok){const c=$('card');c.textContent='';el('h2',c,title);text.forEach(t=>el('p',c,t));el('button',c,ok,'go').onclick=()=>$('cover').style.display='none';$('cover').style.display='flex'}
+$('bHelp').onclick=()=>cover('게임 설명',['물방울의 여행 이야기를 한 문장으로 짓고, 어울리는 소리를 붙여요.','녹음하거나 준비된 소리를 고른 뒤, 까닭을 쓰고 공연해요.','녹음은 이 기기 밖으로 나가지 않아요.'],'알겠어요');
+$('bPause').onclick=()=>{hush();if(mr)mr.stop();cover('잠깐 멈춤',[],'이어서 하기')};
+$('bFull').onclick=()=>{const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen()).catch(()=>{})};
+render();calm();
+</script>
+</body>
+</html>
