@@ -73,9 +73,9 @@ var $=function(i){return document.getElementById(i)};
 /* 그림: art/<이름>.webp가 준비되면 ART에 이름을 더한다. 그 전에는 간단한 그림 */
 var ART=['triangle','nightingale','snare','trumpet','ratchet','cuckoo'];
 /* 눈 감은 그림: art/<이름>_sleep.webp(같은 크기의 정사각형)를 넣고 SLEEP에 이름을 더한다 */
-var SLEEP=[];
+var SLEEP=['triangle','nightingale','snare','trumpet','ratchet','cuckoo'];
 /* 코 방울 자리(그림 안에서의 비율 %) */
-var NOSE={triangle:[52,45],nightingale:[52,66],snare:[50,54],trumpet:[62,53],ratchet:[56,32],cuckoo:[52,45]};
+var NOSE={triangle:[52,45],nightingale:[52,67],snare:[50,57],trumpet:[62,53],ratchet:[56,35],cuckoo:[52,46]};
 function svg(s){return '<svg viewBox="0 0 100 100" aria-hidden="true">'+s+'</svg>'}
 var T=[
 {id:'triangle',n:'트라이앵글',how:'톡! 하고 세 번 쳐 주세요',fact:'맑고 높은 "챙" 소리가 오래 울려요.',kind:'tap',need:3,
