@@ -17,9 +17,20 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 8p
 #say{flex:none;background:#fff6df;color:#3a2a52;border-radius:18px;padding:.5rem .8rem;text-align:center;font-size:1.15rem;border:3px solid #d9a441}
 #shelf{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);gap:8px}
 .toy{position:relative;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(38,34,96,.62);border:3px solid rgba(255,255,255,.3);border-bottom:10px solid #8a5a34;border-radius:18px;color:#fff6df;font-size:1.05rem;padding:4px}
-.toy svg,.toy img{flex:1;min-height:0;width:100%;height:0;object-fit:contain}
-.toy:not(.awake) svg,.toy:not(.awake) img{filter:brightness(.78) saturate(.75)}
-.toy:not(.awake)::after{content:'쿨쿨';position:absolute;right:8px;top:4px;font-size:.85rem;color:#bcd0ff}
+.toy .slot{flex:1;min-height:0;width:100%}
+.slot{display:grid;place-items:center;container-type:size;pointer-events:none}
+.fig{position:relative;display:block;width:min(100cqw,100cqh);height:min(100cqw,100cqh)}
+.fig svg,.fig img{width:100%;height:100%;object-fit:contain;display:block}
+.toy:not(.awake) img,.toy:not(.awake) svg{filter:brightness(.75) saturate(.7)}
+/* 잠: 천천히 숨 쉬고, 코 방울이 부풀었다 줄고, 작은 방울이 떠오른다 */
+.fig:has(.bubble){animation:breathe 3.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes breathe{0%,100%{transform:rotate(-4deg) scale(1,.95)}50%{transform:rotate(-2deg) scale(1.02,1.03)}}
+.bubble{position:absolute;width:24%;aspect-ratio:1;border-radius:50%;border:2px solid #d9f2ff;background:radial-gradient(circle at 32% 30%,#fff 0 9%,rgba(190,230,255,.55) 20%,rgba(140,200,255,.35) 70%);transform-origin:0 0;animation:bubble 3.6s ease-in-out infinite}
+@keyframes bubble{0%,100%{transform:scale(.3)}55%{transform:scale(1)}}
+.puff{position:absolute;right:2%;top:12%;width:24%;height:40%}
+.puff u{position:absolute;left:0;bottom:0;width:32%;aspect-ratio:1;border-radius:50%;background:#cfe0ff;box-shadow:0 0 8px #8fb4ff;opacity:0;animation:puff 3.6s ease-out infinite}
+.puff u:nth-child(2){animation-delay:1.2s}.puff u:nth-child(3){animation-delay:2.4s}
+@keyframes puff{0%{opacity:0;transform:translate(0,0) scale(.4)}25%{opacity:.95}100%{opacity:0;transform:translate(200%,-380%) scale(1.25)}}
 .toy.awake{background:rgba(150,112,80,.8);border-color:#ffd45c;border-bottom-color:#8a5a34}
 .toy.pick{outline:5px solid #7fe3ff;outline-offset:-2px}
 .stir svg,.stir img{animation:stir .45s ease-in-out 3}
@@ -36,12 +47,12 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 8p
 .over p{font-size:1.2rem}
 .over .big{flex:none;min-width:14rem}
 #pad{position:relative;width:min(78vw,46vh,380px);aspect-ratio:1;flex:none;border-radius:50%;border:5px solid #ffd45c;background:radial-gradient(#4b3d8f,#2b2466);touch-action:none;display:flex;align-items:center;justify-content:center}
-#pad svg,#pad img{width:76%;height:76%;object-fit:contain;pointer-events:none}
+#pad .slot{width:84%;height:84%}
 #pad.hit svg,#pad.hit img{animation:stir .25s}
 #meter{width:min(80vw,340px);height:18px;flex:none;border-radius:20px;background:rgba(255,255,255,.2);overflow:hidden}
 #meter i{display:block;height:100%;width:0;background:#ffc93c}
 @media(orientation:landscape){#shelf{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr)}}
-@media(orientation:landscape) and (max-height:520px){#say{padding:.2rem .6rem;font-size:1rem}.big{min-height:2.8rem;font-size:1rem}.toy::after{display:none}.toy{font-size:.95rem;border-bottom-width:6px;flex-direction:row;gap:6px}.toy svg,.toy img{height:100%;width:42%;flex:none}.over h1{font-size:1.5rem}#end{gap:6px}#end br{display:none}#end .big{min-height:2.6rem;padding:0 .6rem}
+@media(orientation:landscape) and (max-height:520px){#say{padding:.2rem .6rem;font-size:1rem}.big{min-height:2.8rem;font-size:1rem}.toy{font-size:.95rem;border-bottom-width:6px;flex-direction:row;gap:6px}.toy .slot{height:100%;width:42%;flex:none}.over h1{font-size:1.5rem}#end{gap:6px}#end br{display:none}#end .big{min-height:2.6rem;padding:0 .6rem}
 #wake{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;align-content:center;column-gap:24px}#wake #pad{grid-row:1/4;width:min(40vw,calc(100dvh - 90px))}#wake #meter{width:100%}}
 @media(max-width:519px){header{font-size:0}}
 </style>
@@ -61,6 +72,10 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 8p
 var $=function(i){return document.getElementById(i)};
 /* 그림: art/<이름>.webp가 준비되면 ART에 이름을 더한다. 그 전에는 간단한 그림 */
 var ART=['triangle','nightingale','snare','trumpet','ratchet','cuckoo'];
+/* 눈 감은 그림: art/<이름>_sleep.webp(같은 크기의 정사각형)를 넣고 SLEEP에 이름을 더한다 */
+var SLEEP=[];
+/* 코 방울 자리(그림 안에서의 비율 %) */
+var NOSE={triangle:[52,45],nightingale:[52,66],snare:[50,54],trumpet:[62,53],ratchet:[56,32],cuckoo:[52,45]};
 function svg(s){return '<svg viewBox="0 0 100 100" aria-hidden="true">'+s+'</svg>'}
 var T=[
 {id:'triangle',n:'트라이앵글',how:'톡! 하고 세 번 쳐 주세요',fact:'맑고 높은 "챙" 소리가 오래 울려요.',kind:'tap',need:3,
@@ -75,7 +90,9 @@ var T=[
  pic:svg('<rect x="24" y="20" width="66" height="28" rx="5" fill="#d9a35f"/><path d="M34 28h50M34 40h50" stroke="#8a5a34" stroke-width="4"/><path d="M28 14v74" stroke="#b97f45" stroke-width="10" stroke-linecap="round"/><circle cx="28" cy="34" r="9" fill="#8a5a34"/>')},
 {id:'cuckoo',n:'쿠쿠 휘슬',how:'두 번 눌러 "뻐-꾹"을 세 번 불어 주세요',fact:'두 음으로 "뻐꾹" 하고 뻐꾸기처럼 울어요.',kind:'cuckoo',need:6,
  pic:svg('<g transform="rotate(18 50 50)"><rect x="39" y="8" width="22" height="80" rx="9" fill="#33323f" stroke="#cfd6e0" stroke-width="3"/><path d="M39 22h22" stroke="#cfd6e0" stroke-width="4"/><circle cx="50" cy="56" r="5" fill="#cfd6e0"/><circle cx="50" cy="94" r="5" fill="none" stroke="#cfd6e0" stroke-width="3"/></g>')}];
-function pic(t){return ART.indexOf(t.id)>=0?'<img src="art/'+t.id+'.webp" alt="" draggable="false">':t.pic}
+function pic(t,asleep){var closed=asleep&&SLEEP.indexOf(t.id)>=0,n=NOSE[t.id];
+ var img=ART.indexOf(t.id)>=0?'<img src="art/'+t.id+(closed?'_sleep':'')+'.webp" alt="" draggable="false">':t.pic;
+ return '<span class="slot"><span class="fig">'+img+(asleep?'<b class="bubble" style="left:'+n[0]+'%;top:'+n[1]+'%"></b><b class="puff"><u></u><u></u><u></u></b>':'')+'</span></span>'}
 
 /* ---------- 소리 ---------- */
 var ac,out;
@@ -113,7 +130,7 @@ function say(s){$('say').textContent=s}
 function later(f,ms){timers.push(setTimeout(f,ms))}
 function el(id){return $('shelf').querySelector('[data-id="'+id+'"]')}
 function stir(id){var e=el(id);if(!e)return;e.classList.remove('stir');void e.offsetWidth;e.classList.add('stir')}
-function shelf(){$('shelf').innerHTML='';T.forEach(function(t){var b=document.createElement('button');b.className='toy'+(awake.indexOf(t.id)>=0?' awake':'');b.dataset.id=t.id;b.innerHTML=pic(t)+'<span>'+t.n+'</span>';
+function shelf(){$('shelf').innerHTML='';T.forEach(function(t){var b=document.createElement('button');b.className='toy'+(awake.indexOf(t.id)>=0?' awake':'');b.dataset.id=t.id;b.innerHTML=pic(t,awake.indexOf(t.id)<0)+'<span>'+t.n+'</span>';
  b.onclick=function(){audio();poke();SOUND[t.id]();stir(t.id);if(awake.indexOf(t.id)>=0){say(t.n+': '+t.fact);return}
   picked=t;[].forEach.call($('shelf').children,function(c){c.classList.toggle('pick',c===b)});$('pick').disabled=!target.heard;say(target.heard?'아까 잠꼬대와 같은 소리인가요?':'먼저 잠꼬대를 들어 보세요.')};
  $('shelf').appendChild(b)})}
@@ -129,8 +146,8 @@ function poke(){clearTimeout(idle);$('hear').classList.remove('glow');$('say').c
 var W=null;
 function meter(v){$('meter').firstChild.style.width=Math.min(1,v)*100+'%'}
 function hit(){var p=$('pad');p.classList.remove('hit');void p.offsetWidth;p.classList.add('hit')}
-function wake(t){W={t:t,v:0,n:0,done:false,last:0};$('how').textContent=t.n+' 맞아요! '+t.how;$('pad').innerHTML=pic(t);$('pad').setAttribute('aria-label',t.n);meter(0);$('back').hidden=true;$('back').classList.remove('glow');$('wake').hidden=false}
-function gain(v){W.v+=v;meter(W.v);if(W.v>=.999&&!W.done){W.done=true;stop();awake.push(W.t.id);save();$('how').textContent=W.t.n+', 깨어났어요! '+W.t.fact;$('back').hidden=false;$('back').classList.add('glow');later(SOUND[W.t.id],500)}}
+function wake(t){W={t:t,v:0,n:0,done:false,last:0};$('how').textContent=t.n+' 맞아요! '+t.how;$('pad').innerHTML=pic(t,true);$('pad').setAttribute('aria-label',t.n);meter(0);$('back').hidden=true;$('back').classList.remove('glow');$('wake').hidden=false}
+function gain(v){W.v+=v;meter(W.v);if(W.v>=.999&&!W.done){W.done=true;stop();$('pad').innerHTML=pic(W.t,false);awake.push(W.t.id);save();$('how').textContent=W.t.n+', 깨어났어요! '+W.t.fact;$('back').hidden=false;$('back').classList.add('glow');later(SOUND[W.t.id],500)}}
 var holdT=null,drag=null;
 function stop(){clearInterval(holdT);holdT=null;drag=null}
 $('pad').addEventListener('pointerdown',function(e){e.preventDefault();if(!W||W.done)return;audio();var t=W.t,now=performance.now();
@@ -141,7 +158,7 @@ $('pad').addEventListener('pointerdown',function(e){e.preventDefault();if(!W||W.
  else{drag={a:ang(e),sum:0}}});
 function ang(e){var r=$('pad').getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)}
 $('pad').addEventListener('pointermove',function(e){if(!drag||!W||W.done)return;var a=ang(e),d=a-drag.a;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;drag.a=a;drag.sum+=Math.abs(d);
- $('pad').firstChild.style.transform='rotate('+(a*.25)+'rad)';while(drag&&drag.sum>.35){drag.sum-=.35;ONE.ratchet(0);gain(1/54)}});
+ ($('pad').querySelector('img,svg')||{style:{}}).style.transform='rotate('+(a*.25)+'rad)';while(drag&&drag.sum>.35){drag.sum-=.35;ONE.ratchet(0);gain(1/54)}});
 ['pointerup','pointercancel','lostpointercapture'].forEach(function(n){$('pad').addEventListener(n,stop)});
 $('pad').addEventListener('contextmenu',function(e){e.preventDefault()});
 window.addEventListener('blur',stop);
