@@ -149,7 +149,7 @@ function cam(){ /* 지도가 화면을 가득 채우고, 단추들은 그 위에
  S=today?Math.ceil(Math.min(vh<=480?46:64,Math.max(vw/W,vh/H))):Math.max(baseS,Math.ceil(vw/W),Math.ceil(vh/H));
  const fw=W*S,fh=H*S;
  /* 가장자리에 서도 안내 상자·조이스틱·단추에 가리지 않게, 지도 밖까지 밀어서 보여 준다 */
- const low=vh<=480,gb=$('goal').getBoundingClientRect(),T=(gb.height?gb.bottom:80)+8,B=low?70:150,L=0,R=low?180:0;
+ const low=vh<=480,gb=$('goal').getBoundingClientRect(),T=(gb.height?gb.bottom:80)+8,B=low?70:220,L=0,R=low?180:0;
  const fit=(v,full,a,b,len)=>{const lo=v-b-full,hi=a;return lo>hi?(lo+hi)/2:Math.max(lo,Math.min(hi,len))};
  ox=fit(vw,fw,L,R,vw/2-(P.x+.5)*S);oy=fit(vh,fh,T,B,vh/2-(P.y+.5)*S)}
 function el(c,x,y,rx,ry,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()}
