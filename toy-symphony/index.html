@@ -73,6 +73,22 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 8p
 .note.next{opacity:.85}
 @media(orientation:landscape){.six{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr)}}
 @media(orientation:landscape) and (max-height:520px){.scene{gap:6px;padding:6px 10px}.scene .tip{padding:.15rem .6rem;font-size:.95rem}#steps{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:38rem}}
+#score{flex:1;min-height:0;width:100%;max-width:900px;display:flex;flex-direction:column;background:#fffdf6;color:#3a2a52;border-radius:16px;padding:4px 6px 4px 2px;border:3px solid #d9a441}
+#score .line{flex:1;min-height:0;display:grid;grid-template-columns:4.4rem repeat(var(--n),minmax(0,1fr))}
+#score .nums{flex:none}
+#score .num{justify-self:center;width:1.5rem;height:1.5rem;border-radius:50%;background:#cfe9bd;font-size:.8rem;display:flex;align-items:center;justify-content:center}
+#score .num.now{background:#ffc93c;box-shadow:0 0 0 3px #e2502f}
+#score .head{display:flex;align-items:center;justify-content:center;text-align:center;min-height:0;font-size:.75rem;line-height:1.05;border-left:6px solid var(--c);padding-left:2px}
+#score .cell{position:relative;min-height:0;min-width:0;border:0;padding:0;background:linear-gradient(var(--c),var(--c)) center/100% 4px no-repeat}
+#score .cell::before{content:'';position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed #a9a2b8}
+#score .cell img{position:absolute;left:-30%;top:0;width:160%;pointer-events:none;z-index:1;height:100%;object-fit:contain}
+#score .cell.now{background-color:rgba(255,201,60,.35)}
+#score .cell.put.now img{animation:stir .4s}
+#score .band{flex:1.3}
+#score .band .mel{position:relative;background:linear-gradient(rgba(240,150,170,.18),rgba(240,120,150,.32))}
+#score .band .mel i{position:absolute;height:13%;left:0;right:1px;border-radius:3px}
+#score .band .mel.now{background:rgba(255,201,60,.45)}
+@media(orientation:landscape) and (max-height:520px){#score{padding-block:1px}#score .num{height:1.05rem;width:1.05rem;font-size:.65rem}#score .head{font-size:.65rem}#score .head br{display:none}#score .line{grid-template-columns:6rem repeat(var(--n),minmax(0,1fr))}#show .big{min-height:2.4rem}}
 </style>
 </head>
 <body>
@@ -89,7 +105,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 8p
 <button class="big" id="again">처음부터 다시</button></div>
 <div class="over scene" id="hunt" hidden><div class="tip" role="status"></div><div class="six"></div><div class="row"><button class="big" data-a="replay">🔊 다시 듣기</button><button class="big" data-a="menu">차례 보기</button></div></div>
 <div class="over scene" id="trace" hidden><div class="tip" role="status"></div><div id="road"></div><div class="row"><button class="big" data-a="listen" hidden>🔊 들으며 손 들기</button><button class="big go" data-a="more" hidden></button><button class="big" data-a="menu">차례 보기</button></div></div>
-<div class="over scene" id="show" hidden><div class="tip" role="status"></div><div class="six"></div><div class="row"><button class="big go" data-a="play">🎵 연주 시작</button><button class="big" data-a="again" hidden>내 연주 듣기</button><button class="big" data-a="menu">차례 보기</button></div></div>
+<div class="over scene" id="show" hidden><div class="tip" role="status"></div><div id="score"></div><div class="row"><button class="big go" data-a="play">🎵 들어 보기</button><button class="big" data-a="page"></button><button class="big" data-a="menu">차례 보기</button></div></div>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
@@ -257,21 +273,45 @@ road.addEventListener('pointermove',function(e){if(R&&R.down)touch(e)});
 btn('trace','listen').onclick=function(){audio();hush();var ns=road.children;melody(PAGE[R.p][0],PAGE[R.p][1],function(f,at,d,i){strings(f,at,d);ONE.trumpet(at,d*.8,f);var e=ns[i-PAGE[R.p][0]];later(function(){[].forEach.call(ns,function(x){x.classList.remove('on')});e.classList.add('on')},at*1000)})};
 btn('trace','more').onclick=function(){if(R.p===0)trace(1);else show()};
 
-/* ---------- 4. 한밤의 연주회 ---------- */
-var C={on:false,t0:0,notes:[]};
-var TAP={triangle:function(){ONE.triangle(0)},nightingale:function(){ONE.nightingale(0,.6)},snare:function(){ONE.snare(0);ONE.snare(.09)},trumpet:function(){ONE.trumpet(0,.3,523)},ratchet:function(){for(var i=0;i<8;i++)ONE.ratchet(i*.045)},cuckoo:function(){ONE.cuckoo(0);ONE.cuckoo(.3,true)}};
-function show(){open_('show');C={on:false,t0:0,notes:[],busy:false};toys('show',function(t,b){if(C.busy)return;TAP[t.id]();shake(b);if(C.on)C.notes.push([t.id,performance.now()-C.t0])});
- btn('show','play').disabled=false;btn('show','again').hidden=true;btn('show','menu').classList.remove('go','glow');
- tip('show','"연주 시작"을 누르고, 가락에 어울리는 장난감을 마음껏 연주해요!')}
-function band(){hush();return melody(0,18,strings)}
-btn('show','play').onclick=function(){audio();var d=band();C.on=true;C.busy=false;C.notes=[];C.t0=performance.now();this.disabled=true;btn('show','again').hidden=true;tip('show','🎵 연주 중! 장난감을 눌러 함께 연주해요.');
- var play=this;later(function(){C.on=false;play.disabled=false;finish(4);btn('show','again').hidden=!C.notes.length;btn('show','menu').classList.add('go');tip('show',C.notes.length?'멋진 연주였어요! "내 연주 듣기"로 짝에게 들려줘요.':'다시 한 번! 가락이 나올 때 장난감을 눌러 보세요.')},d*1000+600)};
-btn('show','again').onclick=function(){audio();var d=band(),play=btn('show','play'),me=this;C.busy=true;play.disabled=true;me.disabled=true;tip('show','내가 만든 연주를 다시 들어요.');
- C.notes.forEach(function(n){later(function(){TAP[n[0]]();var b=$('show').querySelector('[data-id="'+n[0]+'"]');shake(b)},n[1])});
- later(function(){C.busy=false;play.disabled=false;me.disabled=false;tip('show','또 연주하고 싶으면 "연주 시작"을 눌러요.')},d*1000+600)};
-[].forEach.call(document.querySelectorAll('[data-a="menu"]'),function(b){b.addEventListener('click',function(){H=null;btn('show','again').disabled=false})});
+/* ---------- 4. 한밤의 연주회: 내가 만드는 그림 악보 ---------- */
+/* 교과서 그림 악보처럼: 위에 박 번호, 악기마다 색 줄 하나, 맨 아래는 바이올린 가락. 번호마다 넣을 장난감을 아이가 정한다 */
+var COLS=24,SB=.42,C={page:0,playing:false},score=[];
+var LINE={trumpet:'#f7c948',cuckoo:'#f28c28',nightingale:'#3fbfe8',ratchet:'#6cc04a',triangle:'#ee6a92',snare:'#9b6fc4'};
+var ORDER=['trumpet','cuckoo','nightingale','ratchet','triangle','snare'];
+function per(){return window.innerWidth<600?8:12}
+try{score=JSON.parse(localStorage.getItem('toy-symphony-score')||'[]')}catch(e){}
+function blank(){score=[];for(var i=0;i<COLS;i++)score.push([])}
+if(!Array.isArray(score)||score.length!==COLS||!score.every(Array.isArray))blank();
+function keep(){try{localStorage.setItem('toy-symphony-score',JSON.stringify(score))}catch(e){}}
+/* 마지막 음은 세 박으로 늘려 24박을 채운다 */
+var SONGLINE=(function(){var at=0;return THEME.map(function(p,i){var len=i===THEME.length-1?3:p[1],o={n:p[0],at:at,len:len};at+=len;return o})})();
+function noteAt(c){return SONGLINE.filter(function(o){return o.at<=c&&o.at+o.len>c})[0]}
+var PUT={triangle:function(a){ONE.triangle(a)},nightingale:function(a){ONE.nightingale(a,SB*.9)},snare:function(a){ONE.snare(a);ONE.snare(a+SB/2)},trumpet:function(a,f){ONE.trumpet(a,SB*.8,f)},ratchet:function(a){for(var i=0;i<7;i++)ONE.ratchet(a+i*.045)},cuckoo:function(a){ONE.cuckoo(a);ONE.cuckoo(a+SB*.5,true)}};
+function draw(){var g=$('score'),n=per(),pages=COLS/n;C.page=Math.min(C.page,pages-1);var first=C.page*n;g.innerHTML='';g.style.setProperty('--n',n);
+ function line(cls){var d=document.createElement('div');d.className='line'+(cls?' '+cls:'');g.appendChild(d);return d}
+ function add(d,tag,cls,html){var e=document.createElement(tag);e.className=cls;e.innerHTML=html||'';d.appendChild(e);return e}
+ var nums=line('nums');add(nums,'span','');for(var c=first;c<first+n;c++)add(nums,'span','num',c+1).dataset.c=c;
+ ORDER.forEach(function(id){var t=T.filter(function(x){return x.id===id})[0],d=line();d.style.setProperty('--c',LINE[id]);add(d,'div','head','<span>'+t.n.replace(' 휘슬','<br>휘슬')+'</span>');
+  for(var c=first;c<first+n;c++)(function(c){var on=score[c].indexOf(id)>=0,b=add(d,'button','cell'+(on?' put':''),on?'<img src="art/'+id+'.webp" alt="">':'');b.dataset.c=c;b.dataset.id=id;b.setAttribute('aria-label',t.n+' '+(c+1)+'번');b.setAttribute('aria-pressed',on);
+   b.onclick=function(){if(C.playing)return;audio();var k=score[c].indexOf(id);if(k<0){score[c].push(id);hush();PUT[id](0,NOTE[noteAt(c).n])}else score[c].splice(k,1);keep();draw();ready()}})(c)});
+ var band=line('band');add(band,'div','head','바이올린');for(var c=first;c<first+n;c++){var o=noteAt(c),t=TONE[o.n],m=add(band,'div','mel');m.dataset.c=c;add(m,'i','').style.cssText='top:'+(76-t[0]*12)+'%;background:'+t[1]}
+ btn('show','page').textContent=(C.page+1)+'/'+pages+'쪽 ▶'}
+window.addEventListener('resize',function(){if(!$('show').hidden)draw()});
+function count(){return score.reduce(function(a,c){return a+c.length},0)}
+function ready(){btn('show','play').classList.toggle('glow',count()>=4&&!C.playing)}
+function show(){open_('show');C={page:0,playing:false};btn('show','play').textContent='🎵 들어 보기';btn('show','page').disabled=false;btn('show','menu').classList.remove('go','glow');draw();ready();
+ tip('show','몇 번에서 어떤 장난감이 연주할까요? 색 줄을 눌러 놓아 봐요!')}
+function stopPlay(){hush();C.playing=false;btn('show','play').textContent='🎵 들어 보기';btn('show','page').disabled=false;[].forEach.call($('score').querySelectorAll('.now'),function(e){e.classList.remove('now')});ready()}
+btn('show','page').onclick=function(){C.page=(C.page+1)%(COLS/per());draw()};
+btn('show','play').onclick=function(){audio();if(C.playing){stopPlay();tip('show','고치고 싶은 칸을 눌러 바꿔 봐요.');return}
+ hush();C.playing=true;this.textContent='■ 멈추기';this.classList.remove('glow');btn('show','page').disabled=true;C.page=0;draw();tip('show','🎵 내 악보를 연주해요. 잘 들어 봐요!');
+ SONGLINE.forEach(function(o){strings(NOTE[o.n],o.at*SB,o.len*SB)});
+ score.forEach(function(col,c){col.forEach(function(id){PUT[id](c*SB,NOTE[noteAt(c).n])});
+  later(function(){var p=c/per()|0;if(p!==C.page){C.page=p;draw()}[].forEach.call($('score').querySelectorAll('[data-c]'),function(e){e.classList.toggle('now',+e.dataset.c===c)})},c*SB*1000)});
+ later(function(){var n=count();stopPlay();if(n){finish(4);btn('show','menu').classList.add('go');tip('show','멋진 악보예요! 고쳐 보거나, 짝에게 들려주고 왜 그 장난감을 골랐는지 말해요.')}else tip('show','아직 빈 악보예요. 칸을 눌러 장난감을 넣어 봐요.')},COLS*SB*1000+900)};
+[].forEach.call(document.querySelectorAll('[data-a="menu"]'),function(b){b.addEventListener('click',function(){H=null;C.playing=false})});
 
-$('again').onclick=function(){awake=[];done=0;save();try{localStorage.removeItem('toy-symphony-step')}catch(e){}open_(null);shelf();next()};
+$('again').onclick=function(){blank();keep();awake=[];done=0;save();try{localStorage.removeItem('toy-symphony-step')}catch(e){}open_(null);shelf();next()};
 $('open').onclick=function(){audio();$('start').hidden=true;shelf();next();if(!target)menu()};
 shelf();
 })();
