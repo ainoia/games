@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <script>window.__baeumGameKey='toy-symphony';window.__baeumFixedToolbar=true;</script>
-<script src="../menu.js?v=toy-symphony-1"></script>
+<script src="../menu.js?v=toy-symphony-2"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>한밤의 장난감 악단</title>
@@ -136,7 +136,15 @@ function pic(t,asleep){var closed=asleep&&SLEEP.indexOf(t.id)>=0,n=NOSE[t.id];
 /* ---------- 소리 ---------- */
 var ac,out,comp;
 function bus(){out=ac.createGain();out.connect(comp)}
-function hush(){timers.forEach(clearTimeout);timers=[];if(ac){out.disconnect();bus()}}
+function chime(){[784,988,1175].forEach(function(f,i){tone(f,i*.09,.5,{v:.12,ring:1})})}
+function buzz(){tone(220,0,.18,{type:'triangle',v:.12,to:170,ring:1})}
+/* 배경음악: 첫 화면과 차례 화면에서만 조용한 오르골(주제 가락). 듣기 활동 중에는 멈춘다 */
+var musicOn=function(){try{return localStorage.getItem('baeum-music')!=='0'}catch(e){return true}},bgmT=null;
+function bgm(){clearTimeout(bgmT);if(!ac||!musicOn()||$('end').hidden&&$('start').hidden)return;var at=0;THEME.forEach(function(p){tone(NOTE[p[0]]*2,at,p[1]*.5+.3,{type:'sine',v:.045,ring:1});at+=p[1]*.5});bgmT=setTimeout(bgm,at*1000+1200)}
+var musicBtn=null;
+function addMusicBtn(){if(musicBtn||!window.BaeumMenu)return;var label=function(){musicBtn.textContent='배경음악 '+(musicOn()?'끄기':'켜기')};musicBtn=window.BaeumMenu.add('',function(){try{localStorage.setItem('baeum-music',musicOn()?'0':'1')}catch(e){}label();if(!$('end').hidden){hush();bgm()}});label()}
+window.addEventListener('baeum-menu-ready',addMusicBtn);addMusicBtn();
+function hush(){clearTimeout(bgmT);timers.forEach(clearTimeout);timers=[];if(ac){out.disconnect();bus()}}
 function audio(){if(!ac){var C=window.AudioContext||window.webkitAudioContext;ac=new C();comp=ac.createDynamicsCompressor();comp.connect(ac.destination);bus()}if(ac.state==='suspended')ac.resume()}
 function tone(f,at,dur,o){o=o||{};var s=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;s.type=o.type||'sine';s.frequency.setValueAtTime(f,t);if(o.to)s.frequency.exponentialRampToValueAtTime(o.to,t+dur);
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(o.v||.25,t+(o.a||.01));if(!o.ring)g.gain.setValueAtTime(o.v||.25,t+Math.max(o.a||.01,dur-.05));g.gain.exponentialRampToValueAtTime(.0001,t+dur);
@@ -180,7 +188,7 @@ function next(){var left=T.filter(function(t){return awake.indexOf(t.id)<0});pic
  $('hear').hidden=false;$('pick').textContent='이 장난감이야!';
  target={t:left[Math.random()*left.length|0],heard:false};$('bar').hidden=false;say('누가 잠꼬대를 해요. 잘 들어 보세요! ('+awake.length+'/6)');poke()}
 $('hear').onclick=function(){audio();poke();SOUND[target.t.id]();target.heard=true;$('pick').disabled=!picked;say(picked?'고른 장난감의 소리와 같은가요?':'장난감을 눌러 같은 소리를 찾아보세요.')};
-$('pick').onclick=function(){audio();poke();if(!target){menu();return}if(picked!==target.t){SOUND[picked.id]();stir(picked.id);say('음, 잠꼬대와 소리가 달라요. 다시 들어 볼까요?');return}wake(target.t)};
+$('pick').onclick=function(){audio();poke();if(!target){menu();return}if(picked!==target.t){SOUND[picked.id]();stir(picked.id);buzz();say('음, 잠꼬대와 소리가 달라요. 다시 들어 볼까요?');return}wake(target.t)};
 /* 한동안 가만히 있으면 지금 누를 것을 알려 준다(정답 장난감은 알려 주지 않는다) */
 function poke(){clearTimeout(idle);$('hear').classList.remove('glow');$('say').classList.remove('glow');idle=setTimeout(function(){if(!target||!$('wake').hidden||!$('start').hidden)return;$('hear').classList.add('glow');if(target.heard)say('장난감을 눌러 소리를 비교하고, "이 장난감이야!"를 눌러요.')},8000)}
 
@@ -189,7 +197,7 @@ var W=null;
 function meter(v){$('meter').firstChild.style.width=Math.min(1,v)*100+'%'}
 function hit(){var p=$('pad');p.classList.remove('hit');void p.offsetWidth;p.classList.add('hit')}
 function wake(t){W={t:t,v:0,n:0,done:false,last:0};$('how').textContent=t.n+' 맞아요! '+t.how;$('pad').innerHTML=pic(t,true);$('pad').setAttribute('aria-label',t.n);meter(0);$('back').hidden=true;$('back').classList.remove('glow');$('wake').hidden=false}
-function gain(v){W.v+=v;meter(W.v);if(W.v>=.999&&!W.done){W.done=true;stop();$('pad').innerHTML=pic(W.t,false);awake.push(W.t.id);save();$('how').textContent=W.t.n+', 깨어났어요! '+W.t.fact;$('back').hidden=false;$('back').classList.add('glow');later(SOUND[W.t.id],500)}}
+function gain(v){W.v+=v;meter(W.v);if(W.v>=.999&&!W.done){W.done=true;stop();chime();$('pad').innerHTML=pic(W.t,false);awake.push(W.t.id);save();$('how').textContent=W.t.n+', 깨어났어요! '+W.t.fact;$('back').hidden=false;$('back').classList.add('glow');later(SOUND[W.t.id],500)}}
 var holdT=null,drag=null;
 function stop(){clearInterval(holdT);holdT=null;drag=null}
 $('pad').addEventListener('pointerdown',function(e){e.preventDefault();if(!W||W.done)return;audio();var t=W.t,now=performance.now();
@@ -211,7 +219,7 @@ var done=0;try{done=+localStorage.getItem('toy-symphony-step')||0}catch(e){}
 function finish(n){if(n>done){done=n;try{localStorage.setItem('toy-symphony-step',n)}catch(e){}}}
 var SCENES=['end','hunt','trace','show'];
 function open_(id){hush();stop();clearTimeout(idle);SCENES.forEach(function(k){$(k).hidden=k!==id})}
-function menu(){if(awake.length===T.length)finish(1);open_('end');[].forEach.call($('steps').children,function(b){var n=+b.dataset.s;b.disabled=n>done;b.className='big'+(n===Math.min(done,3)&&done<4?' go glow':'');b.textContent=b.textContent.replace(/ ✓$/,'')+(n<done?' ✓':'')})}
+function menu(){if(awake.length===T.length)finish(1);open_('end');[].forEach.call($('steps').children,function(b){var n=+b.dataset.s;b.disabled=n>done;b.className='big'+(n===Math.min(done,3)&&done<4?' go glow':'');b.textContent=b.textContent.replace(/ ✓$/,'')+(n<done?' ✓':'')});bgm()}
 $('steps').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled)return;audio();var n=+b.dataset.s;if(n===0){open_(null);shelf();next()}else[null,hunt,trace,show][n]()});
 function tip(id,text){$(id).querySelector('.tip').textContent=text}
 function btn(id,a){return $(id).querySelector('[data-a="'+a+'"]')}
@@ -244,12 +252,12 @@ function phrase(){hush();var at=0;melody(0,9,strings);H.list[H.n].forEach(functi
 /* 넘어가는 동안에는 반복 연주를 멈춘다 */
 function SOUNDS(w){w.forEach(function(i,k){later(SOUND[i],k*1200)})}
 function pickHunt(t,b){if(!H||H.busy||$('hunt').hidden||H.n>=H.list.length)return;var want=H.list[H.n];if(H.found.length===want.length||performance.now()<H.lock)return;
- if(want.indexOf(t.id)<0){H.lock=performance.now()+1500;b.classList.add('no');setTimeout(function(){b.classList.remove('no')},1500);tip('hunt','그 소리는 지금 안 들려요. 귀를 기울여 다시 들어 봐요.');return}
+ if(want.indexOf(t.id)<0){H.lock=performance.now()+1500;b.classList.add('no');buzz();setTimeout(function(){b.classList.remove('no')},1500);tip('hunt','그 소리는 지금 안 들려요. 귀를 기울여 다시 들어 봐요.');return}
  shake(b);b.classList.add('found');if(H.found.indexOf(t.id)<0)H.found.push(t.id);
  if(H.found.length<want.length){tip('hunt','하나 찾았어요! 하나가 더 있어요.');return}
  H.busy=true;
  hush();SOUNDS(want);tip('hunt','찾았어요! '+want.map(function(i){return T.filter(function(t){return t.id===i})[0].n}).join(', '));
- later(function(){if(!H)return;H.n++;if(H.n<H.list.length)round();else{finish(2);tip('hunt','모두 찾았어요! "차례 보기"를 눌러 다음으로 가요.');btn('hunt','menu').classList.add('go','glow')}},2200)}
+ later(function(){if(!H)return;H.n++;if(H.n<H.list.length)round();else{finish(2);chime();tip('hunt','모두 찾았어요! "차례 보기"를 눌러 다음으로 가요.');btn('hunt','menu').classList.add('go','glow')}},2200)}
 btn('hunt','replay').onclick=function(){audio();if(H&&!H.busy&&H.n<H.list.length)phrase()};
 
 /* ---------- 3. 가락 길 ---------- */
@@ -266,7 +274,7 @@ function touch(e){if(!R||R.i>=road.children.length)return;var n=road.children[R.
  if(R.i<road.children.length)road.children[R.i].classList.add('next');else traced()}
 function traced(){var m=btn('trace','more');btn('trace','listen').hidden=false;m.hidden=false;
  if(R.p===0){m.textContent='다음 길';tip('trace','잘했어요! 길이 높아지면 소리도 높아졌나요?')}
- else{finish(3);m.textContent='연주회로';tip('trace','가락 길을 다 그렸어요! 들으며 높은 음은 손을 높이, 낮은 음은 낮게 움직여 봐요.')}}
+ else{finish(3);chime();m.textContent='연주회로';tip('trace','가락 길을 다 그렸어요! 들으며 높은 음은 손을 높이, 낮은 음은 낮게 움직여 봐요.')}}
 road.addEventListener('pointerdown',function(e){e.preventDefault();audio();R.down=true;try{road.setPointerCapture(e.pointerId)}catch(x){}touch(e)});
 road.addEventListener('pointermove',function(e){if(R&&R.down)touch(e)});
 ['pointerup','pointercancel'].forEach(function(n){road.addEventListener(n,function(){if(R)R.down=false})});
@@ -308,7 +316,7 @@ btn('show','play').onclick=function(){audio();if(C.playing){stopPlay();tip('show
  SONGLINE.forEach(function(o){strings(NOTE[o.n],o.at*SB,o.len*SB)});
  score.forEach(function(col,c){col.forEach(function(id){PUT[id](c*SB,NOTE[noteAt(c).n])});
   later(function(){var p=c/per()|0;if(p!==C.page){C.page=p;draw()}[].forEach.call($('score').querySelectorAll('[data-c]'),function(e){e.classList.toggle('now',+e.dataset.c===c)})},c*SB*1000)});
- later(function(){var n=count();stopPlay();if(n){finish(4);btn('show','menu').classList.add('go');tip('show','멋진 악보예요! 고쳐 보거나, 짝에게 들려주고 왜 그 장난감을 골랐는지 말해요.')}else tip('show','아직 빈 악보예요. 칸을 눌러 장난감을 넣어 봐요.')},COLS*SB*1000+900)};
+ later(function(){var n=count();stopPlay();if(n){finish(4);chime();btn('show','menu').classList.add('go');tip('show','멋진 악보예요! 고쳐 보거나, 짝에게 들려주고 왜 그 장난감을 골랐는지 말해요.')}else tip('show','아직 빈 악보예요. 칸을 눌러 장난감을 넣어 봐요.')},COLS*SB*1000+900)};
 [].forEach.call(document.querySelectorAll('[data-a="menu"]'),function(b){b.addEventListener('click',function(){H=null;C.playing=false})});
 
 $('again').onclick=function(){blank();keep();awake=[];done=0;save();try{localStorage.removeItem('toy-symphony-step')}catch(e){}open_(null);shelf();next()};

@@ -220,7 +220,7 @@ const SITE={
     math:{1:['큰 수','각도','곱셈과 나눗셈','삼각형','막대그래프','관계와 규칙'],2:['분수의 덧셈과 뺄셈','사각형','소수의 덧셈과 뺄셈','다각형','꺾은선그래프','평면도형의 이동']},
     soc:{1:['지도로 만나는 우리 지역','우리 지역의 국가유산','경제활동과 지역 간 교류'],2:['민주주의와 자치','지역문제를 해결하고 지역을 알리는 노력','다양한 환경과 삶의 모습']},
     sci:{1:['자석의 이용','물의 상태 변화','땅의 변화','다양한 생물과 우리 생활'],2:['밤하늘 관찰','생물과 환경','여러 가지 기체','기후변화와 우리 생활']},
-    music:{1:['마주 보고 웃어요']},
+    music:{0:['마주 보고 웃어요','생각을 나눠요']},
     art:{1:['나의 특별한 순간','캐릭터로 펼치는 세상','호기심 톡톡 미술','자세히 보면 다른 너','먹으로 전하고 싶은 말']},
     kor:{1:['깊이 있게 읽어요','서로 다른 의견','자세하게 살펴요','뜻을 파악하며 읽어요','말과 글로 전하는 생각','경험을 표현해요'],2:['비교하며 읽어요','우리말 우리글','의견을 모아서','책 속의 길을 따라','오가는 마음','상상의 날개']}
   },
@@ -336,8 +336,10 @@ const SITE={
      tags:['어버이날 계기교육','집안일 액션·스텔스','디지털 감사 카드'],how:'받는 분과 내 이름을 쓰고 시작!<br>발소리 경보가 울리면 소파로 달려가요',color:'#ff5a5f',art:'parentsover'},
     {folder:'timeslip-may15',cat:'changche',label:'스승의날 계기교육',qr:'./timeslip-may15/qr.png',qrTarget:'https://ainoia.github.io/games/timeslip-may15/',title:'타임슬립! 사라진 5월 15일을 찾아라',desc:'1958년 강경여고와 1443년 조선 집현전으로 시간 여행을 떠나 11개의 추리 퍼즐을 풀어요! 스승의날을 되찾고 나만의 감사 카드도 만들어요.',
      tags:['스승의날 계기교육','시공간 추리 어드벤처','감사 카드 만들기'],how:'[모험 시작하기]를 누르고 곳곳을 터치!<br>힌트를 적게 쓸수록 높은 탐정 등급을 받아요',color:'#c9475e',art:'timeslipmay15'},
-    {folder:'water-drop',cat:'music',sem:1,unit:1,qr:'./water-drop/qr.png',qrTarget:'https://ainoia.github.io/games/water-drop/',title:'물방울의 여행',desc:'물방울의 여행 이야기를 직접 짓고, 목소리와 물건 소리를 녹음하거나 골라 붙여요. 네 장면을 이어서 나만의 소리 공연을 해요!',
+    {folder:'water-drop',cat:'music',unit:1,qr:'./water-drop/qr.png',qrTarget:'https://ainoia.github.io/games/water-drop/',title:'물방울의 여행',desc:'물방울의 여행 이야기를 직접 짓고, 목소리와 물건 소리를 녹음하거나 골라 붙여요. 네 장면을 이어서 나만의 소리 공연을 해요!',
      tags:['4학년 음악','이야기와 소리 만들기','녹음·공연'],how:'한 문장을 쓰고 어울리는 소리를 붙여요.<br>까닭을 쓰고 짝에게 들려줘요',color:'#1f7a8c',art:'waterdrop'},
+    {folder:'toy-symphony',cat:'music',unit:2,qr:'./toy-symphony/qr.png',qrTarget:'https://ainoia.github.io/games/toy-symphony/',title:'한밤의 장난감 악단',desc:'장난감 교향곡 1악장의 악기를 소리로 찾아 깨워요. 음악 속 악기를 흔들고, 가락 길을 그리고, 나만의 그림 악보를 만들어요!',
+     tags:['4학년 음악','장난감 교향곡 감상','그림 악보'],how:'[가게 문 열기]를 누르고<br>잠꼬대를 잘 들어 장난감을 깨워요',color:'#5a3fa0',art:'toysymphony'},
     {folder:'pair-cards',cat:'multi',title:'마법사의 짝꿍 카드',desc:'카드를 두 장씩 뒤집어 문제와 답의 짝을 찾아요. 마법 주문 카드가 나오면 판이 뒤집혀요!',
      tags:['수학·영어·국어·사회·과학·한자','혼자·2~4명','반 전체 달리기'],how:'번호와 별명을 적고 시작!<br>달리기는 선생님이 열면 들어가요',color:'#54357a',art:'pair'},
     {folder:'snowball',cat:'multi',title:'눈싸움 대작전',desc:'귀여운 동물 친구가 되어 눈덩이를 던져요. 아웃되면 문제를 맞혀야 다시 나가요!',
@@ -386,6 +388,7 @@ if(SITE.counter&&/^https?:$/.test(location.protocol)&&/github\.io$/.test(locatio
 if(SITE.teacher){$('sign').textContent=`담임 ${SITE.teacher} 선생님`;$('made').textContent=`🎮 ${SITE.name}의 모든 게임은 ${SITE.teacher} 선생님이 우리 반을 위해 만들었어요.`}
 const d=new Date(),W='일월화수목금토';$('date').textContent=(SITE.cls?SITE.cls+' · ':'')+`${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일`;
 const ART={
+toysymphony:`<img src="./toy-symphony/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 waterdrop:`<img src="./water-drop/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 flyer1923:`<img src="./flyer-1923/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
 timeslipmay15:`<img src="./timeslip-may15/thumb.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`,
@@ -475,7 +478,7 @@ function mkCard(g){const i=ci++,el=document.createElement('article');el.classNam
   if(!qb.querySelector('img,canvas,table')){if(g.qr){const im=document.createElement('img');im.src=g.qr;im.alt=g.title+' 바로가기 QR';qb.replaceChildren(im)}else qb.textContent='QR'}
   qb.addEventListener('click',()=>openBig(g.qrTarget||(/^https?:/.test(location.protocol)?full:g.qr?new URL('./'+g.folder+'/','https://ainoia.github.io/games/').href:full),'📱 「'+g.title+'」 찍고 바로 들어가요!',g.qr));return el}
 const U=SITE.units||{};
-const uName=g=>{const l=U[g.cat]&&U[g.cat][g.sem];return g.label?g.label:g.unit&&l&&l[g.unit-1]?`${g.unit}단원 ${l[g.unit-1]}`:''};
+const uName=g=>{const l=U[g.cat]&&U[g.cat][g.sem||0];return g.label?g.label:g.unit&&l&&l[g.unit-1]?`${g.unit}단원 ${l[g.unit-1]}`:''};
 const ribbon=(el,txt,c)=>{const t=document.createElement('span');t.className='subj';t.style.setProperty('--sc',c);t.textContent=txt;el.prepend(t)};
 const ALL=[];/* {el,g,k,feat} */
 const st={sem:'all',sub:'all',q:'',small:true};
@@ -492,7 +495,7 @@ let featNow=(SITE.featured||[]).filter(byFolder);
 try{const c=localStorage.getItem('hubFeat');if(c!==null)featNow=splitF(c)}catch(e){}
 function drawFeat(){for(let i=ALL.length;i--;)if(ALL[i].feat)ALL.splice(i,1);fg.textContent='';
   featNow.forEach(f=>{const g=byFolder(f),el=mkCard(g),v=SECS[g.cat||'play'];
-    ribbon(el,v.i+' '+v.t+(g.unit?` · ${g.sem}학기 ${g.unit}단원`:g.label?' · '+g.label:''),v.c);fg.append(el);ALL.push({el,g,k:g.cat||'play',feat:true})})}
+    ribbon(el,v.i+' '+v.t+(g.unit?` · ${g.sem?g.sem+'학기 ':''}${g.unit}단원`:g.label?' · '+g.label:''),v.c);fg.append(el);ALL.push({el,g,k:g.cat||'play',feat:true})})}
 drawFeat();
 /* 교과별 칸 */
 const SECEL={},BLOCKS=[];let playGrid=null;
@@ -504,7 +507,9 @@ for(const[k,v]of Object.entries(SECS)){const list=SITE.games.filter(g=>(g.cat||'
     games.forEach(g=>{const el=mkCard(g);const un=uName(g);if(un)ribbon(el,un,v.c);gr.append(el);ALL.push({el,g,k,b})});
     if(todo&&todo.length){const t=document.createElement('div');t.className='todo';t.innerHTML='<b>🛠 준비 중</b>'+todo.map(x=>`<span>${esc(x)}</span>`).join('');b.append(t);b._todo=t}
     sec.append(b);BLOCKS.push({b,k,sem,gr});return gr};
-  if(U[k]){for(const sem of [1,2]){const names=U[k][sem]||[];const gs=list.filter(g=>+g.sem===sem).sort((x,y)=>(x.unit||99)-(y.unit||99));
+  if(U[k]&&U[k][0]){/* 학기를 나누지 않는 교과(음악): 단원 차례대로 한 묶음 */
+    const gs=list.slice().sort((x,y)=>(x.unit||99)-(y.unit||99));block('0','',gs,U[k][0].map((n,i)=>gs.some(g=>+g.unit===i+1)?null:`${i+1}단원 ${n}`).filter(Boolean))}
+  else if(U[k]){for(const sem of [1,2]){const names=U[k][sem]||[];const gs=list.filter(g=>+g.sem===sem).sort((x,y)=>(x.unit||99)-(y.unit||99));
       if(!names.length&&!gs.length)continue;const todo=names.map((n,i)=>gs.some(g=>+g.unit===i+1)?null:`${i+1}단원 ${n}`).filter(Boolean);block(String(sem),`${sem}학기`,gs,todo)}
     const rest=list.filter(g=>!(+g.sem===1||+g.sem===2));if(rest.length)block('0','여러 단원',rest)}
   else{const gr=block('0','',list);if(k==='play')playGrid=gr}}
