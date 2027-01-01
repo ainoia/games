@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>물방울의 여행</title>
-<meta name="claude:search" content="물방울의 여행 이야기를 짓고 소리를 붙이는 음악 수업용 웹앱. 바다에서 하늘로 올라가는 장면에 문장을 쓰고, 소리를 녹음하거나 고른 뒤 공연한다. 수채 그림책 분위기.">
+<meta name="claude:search" content="물방울의 여행 이야기를 짓고 소리를 붙이는 음악 수업용 웹앱. 여행길을 골라 네 장면에 문장을 쓰고, 소리를 녹음하거나 고른 뒤 이어서 공연한다. 수채 그림책 분위기.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden}
@@ -23,11 +23,21 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 8p
 #stage{position:relative;flex:1 1 34%;min-height:150px;border-radius:20px;overflow:hidden;background:#cfe8ee url(art/sea.webp) center 60%/cover}
 #drop{position:absolute;left:50%;bottom:6%;height:54%;transform:translateX(-50%);animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(20,70,90,.25))}
 @keyframes bob{50%{margin-bottom:10px}}
+#drop.drift{animation:drift 4.5s ease-in-out}
+@keyframes drift{25%{margin-left:-18%}75%{margin-left:18%}}
+#drop.fall{animation:fall 4.5s ease-in forwards}
+@keyframes fall{0%{bottom:60%;height:30%}100%{bottom:4%;height:38%}}
+#drop.roll{animation:roll 4.5s ease-in-out}
+@keyframes roll{20%{margin-left:-24%;transform:translateX(-50%) rotate(-14deg)}70%{margin-left:24%;transform:translateX(-50%) rotate(14deg)}}
 #drop.fly{animation:fly 4.5s ease-in-out forwards}
 @keyframes fly{0%{bottom:4%;height:54%}30%{bottom:12%;margin-left:-6%}65%{bottom:35%;margin-left:6%}100%{bottom:64%;height:30%;margin-left:0;opacity:.75}}
+#stage.cloud{background-image:var(--art),linear-gradient(#9fd0ee,#eef8ff)}
 #say{position:absolute;left:8px;right:8px;top:8px;background:rgba(255,255,255,.9);border-radius:14px;padding:.4rem .8rem;text-align:center;font-weight:700}
 #panel{flex:1 1 56%;min-height:0;display:flex;flex-direction:column;background:#fff;border-radius:20px;border:2px solid #cfe3e8}
 #dots{display:flex;gap:4px;justify-content:center;padding:6px;font-size:.85rem;flex:none;flex-wrap:wrap}
+.place{min-width:7rem;padding:.7rem 1rem;font-size:1.1rem}
+.path{font-weight:700;margin-bottom:10px}
+.item{border-top:2px solid #e3eef0;padding:.4rem 0}
 #dots span{padding:0 .5rem;border-radius:99px;background:#eef4f5;color:#5b747c}
 #dots span.on{background:#1f7a8c;color:#fff;font-weight:700}
 #body{flex:1;min-height:0;overflow:auto;padding:4px 12px 10px}
@@ -61,9 +71,26 @@ input[type=text]{width:100%;border:2px solid #8dbac5;border-radius:14px;padding:
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const S={step:0,story:'',pick:null,rec:null,feel:[],why:'',shown:false};
-const STEPS=['이야기','소리','까닭','공연'];
-const SOUNDS=[['slide','슈웅 피리'],['xylo','실로폰'],['bell','작은 종'],['bubble','뽀글뽀글'],['wind','바람'],['wave','파도'],['drum','작은북'],['tri','트라이앵글']];
+/* 장면: [이름, 배경 그림, 배경 대신 색, 움직임, 첫마디, 제목] */
+const P={
+ sea:['바다','sea','#bfe3ee,#5fa8bd','fly',['햇볕을 받은 물방울은','따뜻해진 물방울은','바람 부는 날 물방울은'],'물방울은 어떻게 하늘로 갈까요?'],
+ cloud:['구름','cloud','#8cc6ec,#eef8ff','drift',['하늘에 올라간 물방울은','친구들을 만난 물방울은','추운 하늘에서 물방울은'],'구름 속에서 어떤 일이 생길까요?'],
+ rain:['비','rain','#7f99ad,#c9d8e2','fall',['무거워진 물방울은','빗방울이 된 물방울은','먹구름에서 물방울은'],'비가 되어 어떻게 내려올까요?'],
+ snow:['눈','snow','#a9bfd6,#f4f8fc','fall',['꽁꽁 언 물방울은','눈송이가 된 물방울은','차가운 바람을 만난 물방울은'],'눈이 되어 어떻게 내려올까요?'],
+ mountain:['산','mountain','#bfe0ea,#7fae7d','roll',['산에 도착한 물방울은','나무를 만난 물방울은','바위틈에서 물방울은'],'산에서는 무슨 일이 있었을까요?'],
+ river:['강','river','#c8eaf2,#55a6b8','roll',['강에 도착한 물방울은','물고기를 만난 물방울은','흘러 흘러 물방울은'],'강에서는 무슨 일이 있었을까요?'],
+ field:['들판','field','#cdeafa,#a9cf6f','roll',['들판에 도착한 물방울은','꽃을 만난 물방울은','땅속으로 간 물방울은'],'들판에서는 무슨 일이 있었을까요?']
+};
+const KEY='water-drop-v1';
+const blank=()=>({at:0,sub:0,weather:null,land:null,data:{}});
+let S=blank(),recs={},showing=-1,done=false,showTimer=0;
+const keys=()=>['sea','cloud',S.weather,S.land];
+const cur=()=>keys()[S.at];
+const D=k=>S.data[k]||(S.data[k]={story:'',pick:null,feel:[],why:''});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* 녹음은 이 기기 안(IndexedDB)에만 둔다 */
+function db(mode,fn){return new Promise((ok,no)=>{const q=indexedDB.open(KEY,1);q.onupgradeneeded=()=>q.result.createObjectStore('rec');q.onerror=no;q.onsuccess=()=>{const t=q.result.transaction('rec',mode),r=fn(t.objectStore('rec'));t.oncomplete=()=>{q.result.close();ok(r.result)};t.onerror=no}})}
+const SOUNDS=[['slide','슈웅 피리'],['xylo','실로폰'],['bell','작은 종'],['bubble','뽀글뽀글'],['wind','바람'],['wave','파도'],['drum','작은북'],['tri','트라이앵글'],['rain','후두둑'],['sparkle','반짝반짝'],['stream','졸졸'],['bird','새소리']];
 const FEEL=['가벼운','따뜻한','부드러운','신나는','조용한','점점 커지는','점점 높아지는','빠른','느린'];
 const el=(t,p,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;if(p)p.appendChild(e);return e};
 
@@ -80,77 +107,114 @@ const PLAY={
  wind(){noise(2.6,300,1500,.5,.6)},
  wave(){noise(2.8,700,200,.6,.5)},
  drum(){[0,.4,.8,1,1.2].forEach(t=>tone(180,t,.22,'sine',.5,60))},
+ rain(){for(let i=0;i<40;i++)tone(900+(i*397)%1300,i*.07+(i%4)*.02,.05,'triangle',.14,500)},
+ sparkle(){[2093,2637,1760,3136,2349,2794,2093,3520].forEach((f,i)=>tone(f,i*.28,.5,'sine',.1))},
+ stream(){for(let i=0;i<30;i++)tone(500+(i*173)%600,i*.09,.12,'sine',.16,900+(i*131)%700)},
+ bird(){[0,.25,.9,1.15,1.4].forEach((t,i)=>tone(2200+i%2*500,t,.18,'sine',.2,3400))},
  tri(){[0,.6].forEach(t=>{tone(2093,t,1.2,'sine',.14);tone(3322,t,.8,'sine',.08)})}
 };
 function hush(){nodes.forEach(n=>{try{n.stop()}catch(e){}});nodes=[];if(playing){playing.pause();playing=null}}
-function playPick(){hush();if(S.pick==='rec'&&S.rec){playing=new Audio(S.rec);playing.play().catch(()=>{})}else if(PLAY[S.pick])PLAY[S.pick]()}
+function playPick(k){hush();k=typeof k==='string'?k:cur();const d=D(k);if(d.pick==='rec'&&recs[k]){playing=new Audio(recs[k]);playing.play().catch(()=>{})}else if(PLAY[d.pick])PLAY[d.pick]()}
 
 /* 녹음 */
-let mr=null,recTimer=0,recMsg='';
+let mr=null,recTimer=0,recMsg='',asking=false;
 async function record(){
  if(mr){mr.stop();return}
- hush();
- let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){recMsg='지금은 마이크를 쓸 수 없어요. 아래 "녹음 파일 넣기"를 누르거나 준비된 소리를 골라요.';render();return}
+ if(asking)return;asking=true;hush();const k=cur();
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){recMsg='지금은 마이크를 쓸 수 없어요. 아래 "녹음 파일 넣기"를 누르거나 준비된 소리를 골라요.';render();asking=false;return}
+ asking=false;if(cur()!==k||S.sub!==1){st.getTracks().forEach(t=>t.stop());return}
  const parts=[];mr=new MediaRecorder(st);
  mr.ondataavailable=e=>parts.push(e.data);
- mr.onstop=()=>{clearTimeout(recTimer);st.getTracks().forEach(t=>t.stop());keep(new Blob(parts,{type:mr.mimeType}));mr=null;render()};
+ mr.onstop=()=>{clearTimeout(recTimer);st.getTracks().forEach(t=>t.stop());keep(k,new Blob(parts,{type:mr.mimeType}));mr=null;render()};
  mr.start();recTimer=setTimeout(()=>mr&&mr.stop(),5000);recMsg='녹음하고 있어요. 5초가 지나면 저절로 멈춰요.';render();
 }
-function keep(blob){if(S.rec)URL.revokeObjectURL(S.rec);S.rec=URL.createObjectURL(blob);S.pick='rec';recMsg='녹음했어요. 눌러서 들어 보세요.'}
+function keep(k,blob){if(recs[k])URL.revokeObjectURL(recs[k]);recs[k]=URL.createObjectURL(blob);D(k).pick='rec';save();db('readwrite',o=>o.put(blob,k)).catch(()=>{});recMsg='녹음했어요. 눌러서 들어 보세요.'}
 
-/* 화면 */
-const ready=()=>[S.story.trim().length>=5,!!S.pick,S.feel.length>0&&S.why.trim().length>=2,true][S.step];
-function foot(){const n=$('next');n.disabled=!ready();n.classList.toggle('glow',ready()&&S.step<3);n.textContent=S.step===3?'처음부터':S.step===2?'공연하러 가기':'다음';n.classList.toggle('glow',ready()&&(S.step<3||S.shown));$('prev').style.visibility=S.step?'visible':'hidden'}
+/* 화면
+   at 0~3 = 장면, at 4 = 공연. sub: 0 이야기, 1 소리, 2 까닭, 3 갈 곳 고르기 */
+const needPick=()=>S.sub===3&&(S.at===1?!S.weather:!S.land);
+function ready(){if(S.at===4)return true;if(S.sub===3)return !needPick();const d=D(cur());return [d.story.trim().length>=5,!!d.pick,d.feel.length>0&&d.why.trim().length>=2][S.sub]}
+function foot(){const n=$('next'),ok=ready();n.disabled=!ok;n.textContent=S.at===4?'처음부터':S.sub===2?(S.at===3?'공연하러 가기':S.at===0?'다음 장면':'갈 곳 고르기'):'다음';n.classList.toggle('glow',ok&&(S.at<4||done));$('prev').style.visibility=S.at||S.sub?'visible':'hidden'}
+function stage(k){const p=P[k],st=$('stage');st.style.background=`url(art/${p[1]}.webp) center 60%/cover, linear-gradient(${p[2]})`}
 function render(){
- const b=$('body'),top=b.scrollTop;b.textContent='';
- $('dots').textContent='';STEPS.forEach((s,i)=>el('span',$('dots'),(i+1)+' '+s,i===S.step?'on':''));
- $('say').textContent=S.step===0?'첫 장면: 바다에서 하늘로':S.story;
- if(S.step===0){
-  el('h2',b,'물방울은 어떻게 하늘로 갈까요?');
-  el('div',b,'첫마디를 누르고 이어서 써도 돼요.','note');
+ const b=$('body'),top=b.scrollTop;b.textContent='';$('dots').textContent='';
+ ['장면 1','장면 2','장면 3','장면 4','공연'].forEach((t,i)=>el('span',$('dots'),t,i===S.at?'on':''));
+ if(S.at===4)return renderShow(b);
+ if(S.sub===3)return renderPick(b);
+ const k=cur(),p=P[k],d=D(k);stage(k);
+ $('say').textContent=S.sub&&d.story?d.story:`장면 ${S.at+1}: ${p[0]}`;
+ if(S.sub===0){
+  el('h2',b,p[5]);el('div',b,'첫마디를 누르고 이어서 써도 돼요.','note');
   const r=el('div',b,null,'row');
-  ['햇볕을 받은 물방울은','따뜻해진 물방울은','바람 부는 날 물방울은'].forEach(t=>el('button',r,t).onclick=()=>{S.story=t+' ';render();const i=$('story');i.focus();i.setSelectionRange(99,99)});
-  const i=el('input',b);i.type='text';i.id='story';i.maxLength=60;i.value=S.story;i.placeholder='여기에 한 문장을 써요';i.oninput=()=>{S.story=i.value;foot()};
- }else if(S.step===1){
-  el('h2',b,'이 장면에 어울리는 소리는?');
-  el('div',b,'내 목소리나 물건 소리를 녹음해요.','note');
+  p[4].forEach(t=>el('button',r,t).onclick=()=>{d.story=t+' ';save();render();const i=$('story');i.focus();i.setSelectionRange(99,99)});
+  const i=el('input',b);i.type='text';i.id='story';i.maxLength=60;i.value=d.story;i.placeholder='여기에 한 문장을 써요';i.oninput=()=>{d.story=i.value;save();foot()};
+ }else if(S.sub===1){
+  el('h2',b,'이 장면에 어울리는 소리는?');el('div',b,'내 목소리나 물건 소리를 녹음해요.','note');
   const r=el('div',b,null,'row'),rb=el('button',r,mr?'■ 녹음 멈추기':'● 녹음하기');rb.id='rec';if(mr)rb.className='live';rb.onclick=record;
-  if(S.rec&&!mr){const m=el('button',r,'▶ 내 녹음');m.setAttribute('aria-pressed',S.pick==='rec');m.onclick=()=>{S.pick='rec';playPick();render()}}
+  if(recs[k]&&!mr){const m=el('button',r,'▶ 내 녹음');m.setAttribute('aria-pressed',d.pick==='rec');m.onclick=()=>{d.pick='rec';save();playPick();render()}}
   if(recMsg)el('div',b,recMsg,'note');
-  if(recMsg.startsWith('지금은')){const f=el('input',b);f.type='file';f.accept='audio/*';f.setAttribute('aria-label','녹음 파일 넣기');f.onchange=()=>{if(f.files[0]){keep(f.files[0]);render()}};el('div',b,'녹음 파일 넣기','note')}
+  if(recMsg.startsWith('지금은')){el('div',b,'녹음 파일 넣기','note');const f=el('input',b);f.type='file';f.accept='audio/*';f.setAttribute('aria-label','녹음 파일 넣기');f.onchange=()=>{if(f.files[0]){keep(k,f.files[0]);render()}}}
   el('div',b,'준비된 소리는 누르면 들려요.','note');
   const g=el('div',b,null,'sounds');
-  SOUNDS.forEach(([k,n])=>{const x=el('button',g,n);x.setAttribute('aria-pressed',S.pick===k);x.disabled=!!mr;x.onclick=()=>{S.pick=k;playPick();render()}});
- }else if(S.step===2){
+  SOUNDS.forEach(([s,n])=>{const x=el('button',g,n);x.setAttribute('aria-pressed',d.pick===s);x.disabled=!!mr;x.onclick=()=>{d.pick=s;save();playPick();render()}});
+ }else{
   el('h2',b,'왜 이 소리를 골랐나요?');
-  const p=el('button',b,'▶ 고른 소리 다시 듣기');p.onclick=playPick;p.style.marginBottom='8px';
+  const y=el('button',b,'▶ 고른 소리 다시 듣기');y.onclick=playPick;y.style.marginBottom='8px';
   el('div',b,'어떤 느낌인지 눌러요. 여러 개도 돼요.','note');
   const r=el('div',b,null,'row');
-  FEEL.forEach(w=>{const x=el('button',r,w);x.setAttribute('aria-pressed',S.feel.includes(w));x.onclick=()=>{S.feel=S.feel.includes(w)?S.feel.filter(v=>v!==w):[...S.feel,w];render()}});
-  const i=el('input',b);i.type='text';i.maxLength=60;i.value=S.why;i.placeholder='왜냐하면…';i.oninput=()=>{S.why=i.value;foot()};
- }else{
-  el('h2',b,'나의 첫 장면 공연');
-  const p=el('button',b,S.shown?'▶ 다시 공연하기':'▶ 공연 시작','go');p.id='show';if(!S.shown)p.classList.add('glow');p.style.marginBottom='8px';p.onclick=perform;
-  if(S.shown){el('p',b,'짝에게 들려주고, 이 소리를 고른 까닭을 말해 주세요.').style.fontWeight='700';el('p',b,'느낌: '+S.feel.join(', '));el('p',b,'까닭: '+S.why)}
+  FEEL.forEach(w=>{const x=el('button',r,w);x.setAttribute('aria-pressed',d.feel.includes(w));x.onclick=()=>{d.feel=d.feel.includes(w)?d.feel.filter(v=>v!==w):[...d.feel,w];save();render()}});
+  const i=el('input',b);i.type='text';i.maxLength=60;i.value=d.why;i.placeholder='왜냐하면…';i.oninput=()=>{d.why=i.value;save();foot()};
  }
  b.scrollTop=top;foot();
 }
-function perform(){const d=$('drop');d.classList.remove('fly');void d.offsetWidth;d.classList.add('fly');playPick();S.shown=true;render()}
-function go(n){hush();if(mr)mr.stop();S.step=n;S.shown=false;recMsg='';$('drop').classList.remove('fly');$('body').scrollTop=0;render();$('body').scrollTop=0}
-$('next').onclick=()=>{if(S.step===3){Object.assign(S,{story:'',pick:null,rec:null,feel:[],why:''});go(0)}else go(S.step+1)};
-$('prev').onclick=()=>go(S.step-1);
+function renderPick(b){
+ const weather=S.at===1,now=weather?S.weather:S.land;
+ stage(now||(weather?'cloud':S.weather));$('say').textContent='여행길 고르기';
+ el('div',b,'바다 → 구름'+(weather?'':' → '+P[S.weather][0])+' → ?','path');
+ el('h2',b,weather?'구름에서 무엇이 되어 내려갈까요?':'어디에 내려앉을까요?');
+ const r=el('div',b,null,'row');
+ (weather?['rain','snow']:['mountain','river','field']).forEach(k=>{const x=el('button',r,P[k][0],'place');x.setAttribute('aria-pressed',now===k);x.onclick=()=>{if(weather)S.weather=k;else S.land=k;save();render()}});
+ foot();
+}
+function renderShow(b){
+ const ks=keys();stage(ks[showing>=0?showing:0]);
+ $('say').textContent=showing>=0?D(ks[showing]).story:'나의 물방울 여행: '+ks.map(k=>P[k][0]).join(' → ');
+ el('h2',b,'물방울의 여행 공연');
+ const y=el('button',b,showing>=0?'■ 멈추기':done?'▶ 다시 공연하기':'▶ 공연 시작','go');if(showing<0&&!done)y.classList.add('glow');y.id='show';y.style.marginBottom='8px';
+ y.onclick=()=>{if(showing>=0){stop();render()}else{done=false;play(0)}};
+ if(done)el('p',b,'짝에게 들려주고, 소리를 고른 까닭을 말해 주세요.').style.fontWeight='700';
+ ks.forEach((k,i)=>{const d=D(k),box=el('div',b,null,'item');el('b',box,`${i+1}. ${P[k][0]}`+(i===showing?' ♪':''));el('div',box,d.story);el('div',box,`느낌: ${d.feel.join(', ')} · 까닭: ${d.why}`,'note')});
+ foot();
+}
+function move(k){const d=$('drop');d.className='';void d.offsetWidth;d.className=P[k][3]}
+function stop(){clearTimeout(showTimer);showing=-1;hush();$('drop').className=''}
+function play(i){clearTimeout(showTimer);if(i===4){showing=-1;done=true;hush();$('drop').className='';render();return}
+ showing=i;render();$('body').scrollTop=0;const k=keys()[i];move(k);playPick(k);showTimer=setTimeout(()=>play(i+1),5500)}
+function go(at,sub){stop();if(mr)mr.stop();S.at=at;S.sub=sub;done=false;recMsg='';save();render();$('body').scrollTop=0}
+async function wipe(){stop();Object.values(recs).forEach(u=>URL.revokeObjectURL(u));recs={};S=blank();save();await db('readwrite',o=>o.clear()).catch(()=>{})}
+$('next').onclick=()=>{const {at,sub}=S;
+ if(at===4){ask('처음부터 다시 할까요?','지금 만든 이야기와 녹음이 지워져요.','지우고 새로 하기','그대로 두기',async()=>{await wipe();go(0,0)});return}
+ if(sub<2)go(at,sub+1);else if(sub===3)go(at+1,0);else if(at===0)go(1,0);else if(at===3)go(4,0);else go(at,3)};
+$('prev').onclick=()=>{const {at,sub}=S;
+ if(at===4)go(3,2);else if(sub===3)go(at,2);else if(sub>0)go(at,sub-1);else if(at===1)go(0,2);else go(at-1,3)};
 
 /* 안내: 한동안 그대로이면 다음에 할 일을 알려 준다 */
 let idle=0;
-function calm(){clearTimeout(idle);$('hint').style.display='none';idle=setTimeout(()=>{if($('cover').style.display==='flex')return;const h=$('hint');h.textContent=ready()&&S.step<3?'노랗게 빛나는 버튼을 눌러요':['한 문장을 써 보세요','녹음하거나 소리를 하나 골라요','느낌 낱말을 누르고 까닭을 써요','공연 시작을 눌러요'][S.step];h.style.display='block'},15000)}
+function calm(){clearTimeout(idle);$('hint').style.display='none';idle=setTimeout(()=>{if($('cover').style.display==='flex'||showing>=0)return;const h=$('hint');h.textContent=S.at===4?(done?'짝에게 들려주세요':'공연 시작을 눌러요'):ready()?'노랗게 빛나는 버튼을 눌러요':['한 문장을 써 보세요','녹음하거나 소리를 하나 골라요','느낌 낱말을 누르고 까닭을 써요','갈 곳을 하나 골라요'][S.sub];h.style.display='block'},15000)}
 ['pointerdown','keydown'].forEach(t=>addEventListener(t,calm));
 
 /* 위쪽 세 버튼 (올릴 때는 공통 메뉴로 바꾼다) */
 function cover(title,text,ok){const c=$('card');c.textContent='';el('h2',c,title);text.forEach(t=>el('p',c,t));el('button',c,ok,'go').onclick=()=>$('cover').style.display='none';$('cover').style.display='flex'}
-$('bHelp').onclick=()=>cover('게임 설명',['물방울의 여행 이야기를 한 문장으로 짓고, 어울리는 소리를 붙여요.','녹음하거나 준비된 소리를 고른 뒤, 까닭을 쓰고 공연해요.','녹음은 이 기기 밖으로 나가지 않아요.'],'알겠어요');
-$('bPause').onclick=()=>{hush();if(mr)mr.stop();cover('잠깐 멈춤',[],'이어서 하기')};
+function ask(title,text,yes,no,fn){cover(title,[text],no);const y=el('button',$('card'),yes);y.onclick=()=>{$('cover').style.display='none';fn()}}
+$('bHelp').onclick=()=>cover('게임 설명',['네 장면마다 이야기를 한 문장으로 짓고, 어울리는 소리를 붙여요.','녹음하거나 준비된 소리를 고른 뒤, 까닭을 쓰고 공연해요.','녹음은 이 기기 밖으로 나가지 않아요.'],'알겠어요');
+$('bPause').onclick=()=>{if(showing>=0){stop();render()}hush();if(mr)mr.stop();cover('잠깐 멈춤',[],'이어서 하기')};
 $('bFull').onclick=()=>{const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen()).catch(()=>{})};
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.data)S=v}catch(e){}
+const had=!!(S.at||S.sub||(S.data.sea&&S.data.sea.story));
 render();calm();
+if(had)ask('만들던 여행이 있어요','내가 만든 것이면 이어서 해요.','지우고 새로 하기','이어서 하기',async()=>{await wipe();go(0,0)});
+(async()=>{for(const k of Object.keys(P)){const blob=await db('readonly',o=>o.get(k)).catch(()=>null);if(blob&&!recs[k])recs[k]=URL.createObjectURL(blob)}render();
+})();
 </script>
 </body>
 </html>
