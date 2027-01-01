@@ -87,6 +87,47 @@ footer{background:#e9f4f0;border-top:3px solid #a9875a}
 .beat i{color:#fff;text-shadow:0 0 4px #4a3222,0 1px 3px #4a3222}
 .piece:active{transform:translateY(3px)}
 @media (max-height:500px){#mission{border-width:9px;border-image-width:9px;padding:0 6px}}
+
+/* 별표 부분 바꾸기와 연주 */
+#sheet{display:none;gap:6px;justify-content:center}
+body.star #sheet{display:flex}
+.bar{flex:1;max-width:420px;position:relative;height:50px;background:#fffaf0;border:3px solid #c9a77a;border-radius:12px;padding:0}
+.bar.sel{border-color:#e8701f;background:#fff1c9}
+.bar span{position:absolute;top:2px;bottom:2px}.bar span svg{width:100%;height:100%}
+.bar em{position:absolute;left:4px;top:0;font-style:normal;font-size:.7rem;color:#8a603a}
+body.star #pieces{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:640px;width:100%;margin:0 auto}
+body.star .piece{max-width:none;border-width:8px;border-image-width:8px;padding:0}
+body.star .piece svg{height:34px}body.star .piece b{font-size:.8rem}body.star .piece small{font-size:.78rem}
+body.star .plank{cursor:pointer}
+#hear{display:none}body.star #hear{display:block}
+body.star #acts .act{padding:6px 12px;min-height:48px;font-size:1.05rem}
+#skip{background:#fff}
+#play{position:fixed;inset:0;z-index:15;background:#dcefee url(art/bg.webp) center bottom/cover;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));overflow:auto}
+#play[hidden]{display:none}
+#play>*{flex-shrink:0}
+#ptitle{align-self:flex-start;min-height:40px;display:flex;align-items:center;padding-right:170px;font-size:1.1rem}
+.row2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.tab.on{background:linear-gradient(#ffe490,#f7c653);outline:3px solid #e8701f}
+#score{width:100%;max-width:640px;display:flex;flex-direction:column;gap:6px}
+#score .bar{max-width:none;flex:none;height:66px}
+#score span.now{background:#ffe14d;border-radius:8px}
+#score span.ok{background:#b6ec9d;border-radius:8px}
+#score span.no{background:#ffc2b3;border-radius:8px}
+#msg{background:#fffaf0;border:3px solid #8a603a;border-radius:14px;padding:5px 12px;text-align:center;word-break:keep-all}
+#ctrl{display:flex;flex-direction:column;gap:8px}
+#stagebox{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;max-width:640px;min-height:150px}
+#stagebox>img{height:min(24vh,170px);width:22%;object-fit:contain;object-position:bottom}
+#pad{width:min(44vw,32vh,220px);min-width:130px;aspect-ratio:1;border-radius:50%;border:6px solid #8a603a;background:#fff6df;box-shadow:0 7px 0 #8a603a;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none}
+#pad svg,#pad img{width:68%;height:68%;object-fit:contain;pointer-events:none}
+#pad.hit{transform:scale(.93) rotate(-6deg);box-shadow:0 2px 0 #8a603a}
+.jump{animation:jump .25s}
+@keyframes jump{40%{transform:translateY(-14px)}}
+@media (max-height:500px){
+  body.star header{flex-wrap:wrap;gap:2px 8px}#sheet{width:100%}.bar{height:34px}.bar em{display:none}
+  body.star #pieces{grid-template-columns:repeat(4,1fr)}body.star .piece{flex-direction:row;justify-content:center;border-width:6px;border-image-width:6px}body.star .piece svg{height:28px;width:34px}body.star .piece small{font-size:.65rem;margin-left:3px}body.star .piece b{font-size:.7rem}
+  body.star #acts .act{min-height:34px;padding:2px 8px;font-size:.9rem}
+  #ctrl{flex-direction:row;flex-wrap:wrap;justify-content:center}#play{gap:4px;padding:4px 8px}#score{flex-direction:row;max-width:none}#score .bar{flex:1;height:42px}#stagebox{min-height:84px}#pad{width:84px;min-width:84px}#stagebox>img{height:76px}#msg{padding:1px 10px;font-size:.95rem}#ptitle{min-height:30px}.row2 .act{min-height:36px;padding:2px 12px;font-size:1rem}
+}
 </style>
 </head>
 <body>
@@ -94,6 +135,7 @@ footer{background:#e9f4f0;border-top:3px solid #a9875a}
 <header>
   <div id="top"><span id="title">통통통 리듬 다리</span><span id="stars"></span></div>
   <div id="mission"></div>
+  <div id="sheet"></div>
 </header>
 <main id="scene">
   <div id="say" aria-live="polite"></div>
@@ -104,62 +146,112 @@ footer{background:#e9f4f0;border-top:3px solid #a9875a}
 </main>
 <footer>
   <div id="pieces"></div>
-  <div id="acts"><button class="act" id="undo">하나 빼기</button><button class="act" id="go">건너 보기 ▶</button></div>
+  <div id="acts"><button class="act" id="undo">하나 빼기</button><button class="act" id="hear">들어 보기</button><button class="act" id="go">건너 보기 ▶</button></div>
 </footer>
 </div>
 <div class="cover" id="start"><div class="box">
   <h1>통통통 리듬 다리</h1>
   <p>4분의 4박자는<br>한 마디가 <b>4박</b>이에요.<br>리듬 조각으로 딱 4박짜리 다리를 놓아<br>친구를 만나러 가요!</p>
   <button class="act hint" id="begin">시작하기</button>
+  <button class="act" id="skip">★ 바꾸기부터 하기</button>
 </div></div>
 <div class="cover" id="done" hidden><div class="box">
   <h1 id="dt"></h1><p id="dp"></p><button class="act hint" id="next"></button>
 </div></div>
+<div id="play" hidden>
+  <div id="ptitle">★ 악기로 연주하기</div>
+  <div class="row2" id="tabs"></div>
+  <div id="score"></div>
+  <div id="msg" aria-live="polite"></div>
+  <div id="stagebox"><img id="p1" src="art/me.webp" alt=""><button id="pad" aria-label="악기 치기"></button><img id="p2" src="art/friend.webp" alt=""></div>
+  <div id="ctrl"><div class="row2" id="inst"></div>
+  <div class="row2"><button class="act" id="listen">듣기</button><button class="act" id="perform">내가 연주 ▶</button><button class="act" id="back">다시 바꾸기</button></div></div>
+</div>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
 /* 길이 단위: 8분음표 = 1, 한 마디 = 8 */
 var N='#4a3222';
 function head(x,open){return '<ellipse cx="'+x+'" cy="50" rx="8.5" ry="6.5" transform="rotate(-20 '+x+' 50)" fill="'+(open?'#fff':N)+'" stroke="'+N+'" stroke-width="3"/><path d="M'+(x+7.5)+' 49V10" stroke="'+N+'" stroke-width="3"/>'}
+function svg(w,body){return '<svg viewBox="0 0 '+w+' 60">'+body+'</svg>'}
 var ART={
-  q:'<svg viewBox="0 0 40 60">'+head(16)+'</svg>',
-  h:'<svg viewBox="0 0 40 60">'+head(16,1)+'</svg>',
-  ee:'<svg viewBox="0 0 60 60">'+head(13)+head(41)+'<path d="M20.5 11H48.5" stroke="'+N+'" stroke-width="7"/></svg>',
-  r:'<svg viewBox="0 0 40 60"><path d="M15 8L26 22Q17 30 27 41Q14 36 15 45Q16 50 22 53Q8 50 9 41Q11 34 20 36L11 25Q21 17 15 8Z" fill="'+N+'" stroke="'+N+'" stroke-width="2" stroke-linejoin="round"/></svg>'
+  q:svg(40,head(16)),
+  h:svg(40,head(16,1)),
+  ee:svg(60,head(13)+head(41)+'<path d="M20.5 11H48.5" stroke="'+N+'" stroke-width="7"/>'),
+  r:svg(40,'<path d="M15 8L26 22Q17 30 27 41Q14 36 15 45Q16 50 22 53Q8 50 9 41Q11 34 20 36L11 25Q21 17 15 8Z" fill="'+N+'" stroke="'+N+'" stroke-width="2" stroke-linejoin="round"/>'),
+  dq:svg(44,head(16)+'<circle cx="34" cy="48" r="4" fill="'+N+'"/>'),
+  e:svg(40,head(14)+'<path d="M21.5 10q2 10 11 16q6 6 2 16q1-11-13-18Z" fill="'+N+'" stroke="'+N+'" stroke-width="2"/>'),
+  er:svg(40,'<circle cx="13" cy="22" r="5" fill="'+N+'"/><path d="M13 27Q21 30 28 20L17 52" fill="none" stroke="'+N+'" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>')
 };
-var P={q:{len:2,name:'4분음표',beat:'1박'},h:{len:4,name:'2분음표',beat:'2박'},ee:{len:2,name:'8분음표 둘',beat:'1박'},r:{len:2,name:'4분쉼표',beat:'1박 쉼'}};
+var P={q:{len:2,name:'4분음표'},h:{len:4,name:'2분음표'},ee:{len:2,name:'8분음표 둘'},r:{len:2,name:'4분쉼표',rest:1},
+  dq:{len:3,name:'점4분음표'},e:{len:1,name:'8분음표'},er:{len:1,name:'8분쉼표',rest:1}};
+function beats(n){var w=Math.floor(n/2),half=n%2;return (w?w+'박':'')+(half?(w?' ':'')+'반'+(w?'':' 박'):'')}
+var BASIC=['q','h','ee','r'],ALL=['q','h','ee','dq','e','r','er'];
 var STAGES=[
   {m:'리듬 조각을 눌러 <b>딱 4박</b> 다리를 놓아요.',need:null},
   {m:'<b>2분음표</b>를 넣어서 4박 다리를 놓아요.',need:'h',w:'2분음표'},
   {m:'<b>8분음표 둘</b>을 넣어서 4박 다리를 놓아요.',need:'ee',w:'8분음표 둘'},
   {m:'<b>4분쉼표</b>를 넣어서 4박 다리를 놓아요.',need:'r',w:'4분쉼표'}
 ];
-var stage=0,bar=[],busy=false,fresh=false,idle;
+/* 교과서 ★ 부분의 리듬(두 마디). 가락과 가사는 쓰지 않는다. */
+var ORIG=[['q','q','h'],['dq','e','ee','q']];
+var ROUNDS=[
+  {m:'★ 리듬을 <b>음표</b>로 바꿔요. 다리 조각을 누르면 빠져요.'},
+  {m:'★ 리듬을 <b>쉼표</b>로 바꿔요. 다리 조각을 누르면 빠져요.'}
+];
+var stage=0,mode='practice',round=0,bars=[[]],sel=0,busy=false,fresh=-1,idle,timers=[];
+var made=[null,null];
+try{var sv=JSON.parse(localStorage.getItem('tongtong')||'null');if(sv&&sv.made)made=sv.made}catch(e){}
+function save(){try{localStorage.setItem('tongtong',JSON.stringify({made:made}))}catch(e){}}
+function later(s,f){timers.push(setTimeout(f,s*1000))}
+function stop(){timers.forEach(clearTimeout);timers=[]}
+/* 마디 하나 = 조각 목록 [{k,at}] */
+function toBar(list){var at=0;return list.map(function(k){var o={k:k,at:at};at+=P[k].len;return o})}
+function used(b){return b.reduce(function(s,o){return s+P[o.k].len},0)}
+function room(b,len){var at=0,i;for(i=0;i<b.length;i++){if(b[i].at-at>=len)return at;at=b[i].at+P[b[i].k].len}return 8-at>=len?at:-1}
+function full(){return bars.every(function(b){return used(b)===8})}
+/* 소리 나는 모양. 8분음표 둘은 8분음표 두 개와 같다. */
+function notes(bs){var out=[];bs.forEach(function(b,i){b.forEach(function(o){var at=i*8+o.at;if(o.k==='ee'){out.push({at:at,len:1});out.push({at:at+1,len:1})}else out.push({at:at,len:P[o.k].len,rest:P[o.k].rest})})});return out}
+function sig(bs){return notes(bs).map(function(n){return n.at+(n.rest?'r':'n')+n.len}).join()}
 
 /* 소리 */
-var AC;
+var AC,NZ;
 function audio(){if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state==='suspended')AC.resume();return AC}
-function tone(f,at,dur,vol,type){var a=audio();if(!a)return;var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+at;o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.015);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+0.05)}
+function tone(f,at,dur,vol,type){var a=audio();if(!a)return;var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+at;o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.015);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+0.05);return o}
+function noise(at,dur,vol,freq){var a=audio();if(!a)return;if(!NZ){NZ=a.createBuffer(1,a.sampleRate,a.sampleRate);var d=NZ.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime+at;s.buffer=NZ;f.type='highpass';f.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);s.connect(f);f.connect(g);g.connect(a.destination);s.start(t);s.stop(t+dur+.02);live.push(s)}
+var live=[];
+function hush(){live.forEach(function(x){try{x.stop()}catch(e){}});live=[]}
 var UNIT=0.3; /* 8분음표 하나의 시간(초) */
-function play(k,at){if(k==='r')return;if(k==='ee'){tone(523,at,UNIT*.9,.35);tone(523,at+UNIT,UNIT*.9,.35)}else tone(523,at,UNIT*P[k].len*.95,.35)}
-function click(at){tone(1500,at,.05,.08,'square')}
+function wood(at,len){var o=tone(523,at,UNIT*len*.92,.35);if(o)live.push(o)}
+function click(at){var o=tone(1500,at,.05,.08,'square');if(o)live.push(o)}
+var inst='tam';
+function hit(at){if(inst==='tam'){noise(at,.22,.3,5000);var o=tone(190,at,.12,.25,'sine');if(o)live.push(o)}else{noise(at,.07,.5,3500);noise(at+.04,.08,.25,6000)}}
 
 /* 친구 그림: 그림 파일이 있으면 바꿔 쓴다 */
-function face(c){return '<svg viewBox="0 0 60 60"><circle cx="30" cy="32" r="25" fill="'+c+'" stroke="'+N+'" stroke-width="3"/><circle cx="21" cy="29" r="3" fill="'+N+'"/><circle cx="39" cy="29" r="3" fill="'+N+'"/><path d="M22 39q8 8 16 0" fill="none" stroke="'+N+'" stroke-width="3" stroke-linecap="round"/><circle cx="14" cy="38" r="4" fill="#ff8fa0"/><circle cx="46" cy="38" r="4" fill="#ff8fa0"/></svg>'}
+function face(c){return '<svg viewBox="0 0 60 60"><circle cx="30" cy="32" r="25" fill="'+c+'" stroke="'+N+'" stroke-width="3"/><circle cx="21" cy="29" r="3" fill="'+N+'"/><circle cx="39" cy="29" r="3" fill="'+N+'"/><path d="M22 39q8 8 16 0" fill="none" stroke="'+N+'" stroke-width="3" stroke-linecap="round"/></svg>'}
 $('me').innerHTML=face('#ffd75e');$('pal0').innerHTML=face('#9fe0b0');
 function pic(src,f){var i=new Image();i.onload=function(){f(i)};i.src=src}
 pic('art/me.webp',function(i){$('me').innerHTML='';$('me').appendChild(i)});
 pic('art/friend.webp',function(i){$('pal0').innerHTML='';$('pal0').appendChild(i)});
 pic('art/bg.webp',function(i){$('scene').style.backgroundImage='url('+i.src+')'});
 
-function used(){return bar.reduce(function(s,k){return s+P[k].len},0)}
 function say(t){$('say').innerHTML=t}
-function draw(){
-  var b=$('bridge'),h='',at=0,i;
+function barHTML(b,i){return '<em>'+(i+1)+'마디</em>'+b.map(function(o){return '<span data-n="'+i+'-'+o.at+'" style="left:'+o.at*12.5+'%;width:'+P[o.k].len*12.5+'%">'+ART[o.k]+'</span>'}).join('')}
+function bridge(){
+  var h='',i;
   for(i=0;i<4;i++)h+='<div class="beat" style="left:'+i*25+'%"><i>'+(i+1)+'</i></div>';
-  bar.forEach(function(k,n){h+='<div class="plank'+(k==='r'?' rest':'')+(n===bar.length-1&&fresh?' new':'')+'" style="left:'+at*12.5+'%;width:'+P[k].len*12.5+'%">'+ART[k]+'</div>';at+=P[k].len});
-  b.innerHTML=h;fresh=false;
-  $('undo').disabled=!bar.length||busy;$('go').disabled=!bar.length||busy;
+  bars[sel].forEach(function(o){h+='<div class="plank'+(P[o.k].rest?' rest':'')+(o.at===fresh?' new':'')+'" data-at="'+o.at+'" style="left:'+o.at*12.5+'%;width:'+P[o.k].len*12.5+'%">'+ART[o.k]+'</div>'});
+  $('bridge').innerHTML=h;fresh=-1;
+  if(mode==='star'){
+    $('sheet').innerHTML='';
+    bars.forEach(function(b,n){var x=document.createElement('button');x.className='bar'+(n===sel?' sel':'');x.innerHTML=barHTML(b,n);x.setAttribute('aria-label',(n+1)+'마디');x.disabled=busy;x.onclick=function(){sel=n;say('');home();draw()};$('sheet').appendChild(x)});
+  }
+}
+function draw(){
+  bridge();
+  var any=bars.some(function(b){return b.length});
+  $('undo').disabled=(mode==='practice'&&!any)||busy;$('go').disabled=!any||busy;$('hear').disabled=!any||busy;
   [].forEach.call(document.querySelectorAll('.piece'),function(p){p.disabled=busy});
   wait();
 }
@@ -168,75 +260,193 @@ function wait(){
   clearTimeout(idle);
   [].forEach.call(document.querySelectorAll('footer .hint'),function(e){e.classList.remove('hint')});
   if(busy)return;
-  if(used()===8){$('go').classList.add('hint');return}
-  idle=setTimeout(function(){$('pieces').classList.add('hint');say('아래 리듬 조각을 눌러 다리를 이어요.')},8000);
+  var changed=mode!=='star'||sig(bars)!==sig(ORIG.map(toBar));
+  if(full()&&changed){$('go').classList.add('hint');return}
+  idle=setTimeout(function(){
+    if(mode==='star'&&full())say('다리 조각 하나를 눌러 빼 봐요.');
+    else{$('pieces').classList.add('hint');say('아래 리듬 조각을 눌러 다리를 이어요.')}
+  },8000);
 }
 function home(){var m=$('me');m.style.left='0';m.style.bottom=''}
 function add(k){
   if(busy)return;$('pieces').classList.remove('hint');home();
-  if(used()+P[k].len>8){
-    var left=8-used();
-    say(left?'자리가 <b>'+left/2+'박</b>만 남았어요. 이 조각은 '+P[k].len/2+'박이라 넘쳐요.':'다리가 4박으로 꽉 찼어요. 건너 보거나 하나 빼요.');
-    draw();var o=document.createElement('div');o.className='plank over';o.style.left=used()*12.5+'%';o.style.width=P[k].len*12.5+'%';$('bridge').appendChild(o);setTimeout(function(){o.remove()},700);
+  var len=P[k].len,at=room(bars[sel],len);
+  if(at<0&&mode==='star'&&used(bars[sel])===8&&room(bars[1-sel],len)>=0){sel=1-sel;at=room(bars[sel],len)}
+  if(at<0){
+    var left=8-used(bars[sel]);
+    say(left?'이 조각은 '+beats(len)+'이라 빈자리에 안 들어가요. 남은 자리는 '+beats(left)+'이에요.':(mode==='star'?'다리가 꽉 찼어요. 조각을 눌러 먼저 빼요.':'다리가 4박으로 꽉 찼어요. 건너 보거나 하나 빼요.'));
+    draw();var o=document.createElement('div');o.className='plank over';o.style.left=Math.min(used(bars[sel]),8)*12.5+'%';o.style.width=len*12.5+'%';$('bridge').appendChild(o);setTimeout(function(){o.remove()},700);
     tone(160,0,.25,.25,'sawtooth');return;
   }
-  bar.push(k);fresh=true;
-  if(k==='r')say('쉼표는 소리 없이 1박을 쉬어요.');else{say('');play(k,0)}
+  bars[sel].push({k:k,at:at});bars[sel].sort(function(a,b){return a.at-b.at});fresh=at;
+  if(P[k].rest)say('쉼표는 소리 없이 '+beats(len)+'을 쉬어요.');else{say('');if(k==='ee'){wood(0,1);wood(UNIT,1)}else wood(0,len)}
+  if(mode==='star'&&sel===0&&used(bars[0])===8&&used(bars[1])<8)sel=1;
   draw();
 }
+$('bridge').onclick=function(e){
+  var p=e.target.closest('.plank');if(mode!=='star'||busy||!p||!p.dataset.at)return;
+  bars[sel]=bars[sel].filter(function(o){return o.at!==+p.dataset.at});say('빈자리에 넣을 조각을 아래에서 골라요.');home();tone(300,0,.12,.2,'sine');draw();
+};
+function light(n){[].forEach.call(document.querySelectorAll('.beat'),function(b,j){b.classList.toggle('on',j===n)})}
+function fail(msg,t){say(msg);later(t,function(){home();busy=false;draw()})}
 function cross(){
-  if(busy||!bar.length)return;busy=true;home();say('하나, 둘, 셋, 넷!');draw();audio();
-  var total=used(),i,lead=4*2*UNIT,beats=document.querySelectorAll('.beat'),planks=document.querySelectorAll('.plank');
-  function later(s,f){setTimeout(f,s*1000)}
-  function light(n){[].forEach.call(beats,function(b,j){b.classList.toggle('on',j===n)})}
-  for(i=0;i<4;i++){click(i*2*UNIT);(function(i){later(i*2*UNIT,function(){light(i)})})(i)}
-  var at=0;
-  bar.forEach(function(k,j){
-    var s=lead+at*UNIT,len=P[k].len;play(k,s);
-    (function(a){later(s,function(){
-      say(k==='r'?'쉿! 1박 쉬어요.':'');
-      [].forEach.call(planks,function(p,n){p.classList.toggle('lit',n===j)});
-      var m=$('me');m.style.left=(11+(a+len/2)*9.75-6)+'%';m.style.bottom=k==='r'?'46%':'calc(46% + 22px)';
-      setTimeout(function(){m.style.bottom='46%'},180);
-    })})(at);
-    at+=len;
-  });
-  for(i=0;i*2<total;i++){click(lead+i*2*UNIT);(function(i){later(lead+i*2*UNIT,function(){light(i)})})(i)}
-  later(lead+total*UNIT+.15,function(){
-    light(-1);var need=STAGES[stage].need;
+  if(busy)return;stop();busy=true;home();
+  var order=mode==='star'?[0,1]:[0],lead=4*2*UNIT;sel=0;say('하나, 둘, 셋, 넷!');draw();audio();
+  var i;for(i=0;i<4;i++){click(i*2*UNIT);(function(i){later(i*2*UNIT,function(){light(i)})})(i)}
+  var t=lead;
+  order.forEach(function(n){
+    var b=bars[n],total=used(b),gap=0,k;
+    later(t,function(){sel=n;home();bridge()});
+    /* 빈자리 앞까지만 건넌다 */
+    for(k=0;k<b.length&&b[k].at===gap;k++)(function(o){
+      var s=t+o.at*UNIT,len=P[o.k].len;
+      if(!P[o.k].rest){if(o.k==='ee'){wood(s,1);wood(s+UNIT,1)}else wood(s,len)}
+      later(s,function(){
+        say(P[o.k].rest?'쉿! '+beats(len)+' 쉬어요.':'');
+        [].forEach.call(document.querySelectorAll('.plank'),function(p){p.classList.toggle('lit',+p.dataset.at===o.at)});
+        var m=$('me');m.style.left=(11+(o.at+len/2)*9.75-6)+'%';m.style.bottom=P[o.k].rest?'46%':'calc(46% + 22px)';
+        setTimeout(function(){m.style.bottom='46%'},180);
+      });
+      gap+=len;
+    })(b[k]);
+    var end=total<8?gap:8;
+    for(k=0;k*2<end;k++){click(t+k*2*UNIT);(function(k){later(t+k*2*UNIT,function(){light(k)})})(k)}
     if(total<8){
-      var m=$('me');m.style.bottom='18%';say('앗, 풍덩! 다리가 <b>'+(8-total)/2+'박</b> 모자라요.');tone(200,0,.4,.3,'sine');
-      setTimeout(function(){home();busy=false;draw()},1300);return;
+      later(t+end*UNIT+.15,function(){light(-1);$('me').style.bottom='18%';tone(200,0,.4,.3,'sine');
+        fail('앗, 풍덩! '+(mode==='star'?(n+1)+'마디 ':'')+'다리가 <b>'+beats(8-total)+'</b> 모자라요.',1.4)});
+      t=-1;order.length=0;return;
     }
-    if(need&&bar.indexOf(need)<0){
-      say('4박은 맞아요! 그런데 <b>'+STAGES[stage].w+'</b>도 넣어 볼까요?');
-      setTimeout(function(){home();busy=false;draw()},1600);return;
-    }
-    $('me').style.left='76%';say('건넜어요! 통통통!');
-    [523,659,784,1047].forEach(function(f,n){tone(f,n*.12,.3,.25)});
-    setTimeout(win,900);
+    t+=8*UNIT;
   });
+  if(t<0)return;
+  later(t+.15,function(){light(-1);judge()});
 }
-function stars(){$('stars').textContent='★'.repeat(stage)+'☆'.repeat(STAGES.length-stage)}
+function judge(){
+  if(mode==='star'){
+    var hasRest=notes(bars).some(function(n){return n.rest});
+    if(sig(bars)===sig(ORIG.map(toBar)))return fail('처음 리듬과 똑같아요. 조각을 눌러 빼고 바꿔 봐요.',1.8);
+    if(round===0&&hasRest)return fail('이번에는 쉼표 없이 <b>음표</b>로만 바꿔요.',1.8);
+    if(round===1&&!hasRest)return fail('<b>쉼표</b>를 넣어서 바꿔 봐요.',1.8);
+  }else{
+    var need=STAGES[stage].need;
+    if(need&&!bars[0].some(function(o){return o.k===need}))return fail('4박은 맞아요! 그런데 <b>'+STAGES[stage].w+'</b>도 넣어 볼까요?',1.6);
+  }
+  $('me').style.left='76%';say('건넜어요! 통통통!');
+  [523,659,784,1047].forEach(function(f,n){tone(f,n*.12,.3,.25)});
+  later(.9,win);
+}
+function hear(){
+  if(busy)return;stop();busy=true;draw();say('잘 들어 봐요.');
+  var lead=4*2*UNIT,i;for(i=0;i<4;i++)click(i*2*UNIT);
+  var bs=mode==='star'?bars:[bars[0]];
+  notes(bs).forEach(function(n){if(!n.rest)wood(lead+n.at*UNIT,n.len)});
+  for(i=0;i<bs.length*4;i++)click(lead+i*2*UNIT);
+  later(lead+bs.length*8*UNIT,function(){busy=false;say('');draw()});
+}
+function stars(){
+  if(mode==='star')$('stars').textContent='★ '+(round+1)+'/2';
+  else $('stars').textContent='★'.repeat(stage)+'☆'.repeat(STAGES.length-stage);
+}
 function win(){
-  stage++;stars();
-  var end=stage===STAGES.length;
-  var sum=bar.map(function(k){return P[k].len/2+'박'}).join(' + ');
-  $('dt').textContent=end?'연습 끝!':'다리 완성!';
-  $('dp').innerHTML=sum+' = <b>4박</b>'+(end?'<br>이제 리듬꼴을 만들 수 있어요.<br>다음은 ★ 부분 바꾸기예요. (준비 중)':'');
-  $('next').textContent=end?'처음부터 다시':'다음 다리';
+  if(mode==='practice'){
+    stage++;stars();
+    var end=stage===STAGES.length;
+    $('dt').textContent=end?'연습 끝!':'다리 완성!';
+    $('dp').innerHTML=bars[0].map(function(o){return beats(P[o.k].len)}).join(' + ')+' = <b>4박</b>'+(end?'<br>이제 ★ 부분을 바꾸어 볼까요?':'');
+    $('next').textContent=end?'★ 부분 바꾸기':'다음 다리';
+  }else{
+    made[round]=bars.map(function(b){return b.map(function(o){return o.k})});save();
+    $('dt').textContent=(round?'쉼표':'음표')+' 리듬 완성!';
+    $('dp').innerHTML='내가 바꾼 리듬으로 친구를 만났어요.';
+    $('next').textContent=round?'악기로 연주하기':'쉼표로도 바꾸기';
+  }
   $('done').hidden=false;
 }
-function load(){bar=[];busy=false;home();stars();$('mission').innerHTML=STAGES[stage].m;say('');draw()}
+function pieces(){
+  $('pieces').innerHTML='';
+  (mode==='star'?ALL:BASIC).forEach(function(k){
+    var b=document.createElement('button');b.className='piece';b.innerHTML=ART[k]+'<b>'+P[k].name+'</b><small>'+beats(P[k].len)+(P[k].rest?' 쉼':'')+'</small>';
+    b.onclick=function(){add(k)};$('pieces').appendChild(b);
+  });
+}
+function load(){
+  stop();hush();busy=false;sel=0;home();
+  document.body.classList.toggle('star',mode==='star');
+  bars=mode==='star'?ORIG.map(toBar):[[]];
+  pieces();stars();
+  $('mission').innerHTML=mode==='star'?ROUNDS[round].m:STAGES[stage].m;
+  $('undo').textContent=mode==='star'?'처음 리듬':'하나 빼기';
+  $('go').textContent='건너 보기 ▶';
+  say('');draw();
+}
 
-Object.keys(P).forEach(function(k){
-  var b=document.createElement('button');b.className='piece';b.innerHTML=ART[k]+'<b>'+P[k].name+'</b><small>'+P[k].beat+'</small>';
-  b.onclick=function(){add(k)};$('pieces').appendChild(b);
-});
+/* ---------- 악기 연주 ---------- */
+var INST={tam:{name:'탬버린',art:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" fill="#fbe7bd" stroke="'+N+'" stroke-width="7"/><g fill="#e8b93a" stroke="'+N+'" stroke-width="1.5"><circle cx="30" cy="6" r="5"/><circle cx="54" cy="30" r="5"/><circle cx="30" cy="54" r="5"/><circle cx="6" cy="30" r="5"/></g></svg>'},
+  mar:{name:'마라카스',art:'<svg viewBox="0 0 60 60"><g stroke="'+N+'" stroke-width="2.5"><path d="M22 30L30 56M40 30L32 56" stroke-width="6"/><ellipse cx="18" cy="19" rx="12" ry="15" transform="rotate(-25 18 19)" fill="#e4624a"/><ellipse cx="43" cy="19" rx="12" ry="15" transform="rotate(25 43 19)" fill="#6cbf6a"/></g></svg>'}};
+var song=0,run=null;
+function songBars(){return (made[song]||ORIG).map(toBar)}
+function padArt(){$('pad').innerHTML=INST[inst].art;pic('art/'+inst+'.webp',function(i){if(i.src.indexOf(inst+'.webp')>0){$('pad').innerHTML='';$('pad').appendChild(i)}})}
+function score(){
+  var bs=songBars();$('score').innerHTML=bs.map(function(b,i){return '<div class="bar">'+barHTML(b,i)+'</div>'}).join('');
+  [].forEach.call($('tabs').children,function(x,i){x.classList.toggle('on',i===song)});
+  [].forEach.call($('inst').children,function(x){x.classList.toggle('on',x.dataset.k===inst)});
+  padArt();
+}
+function cell(at){var bs=songBars(),i=Math.floor(at/8),o;bs[i].forEach(function(x){if(x.at<=at%8)o=x});return $('score').querySelector('[data-n="'+i+'-'+o.at+'"]')}
+function end(){stop();hush();run=null;$('listen').textContent='듣기';$('perform').textContent='내가 연주 ▶'}
+function bounce(){['p1','p2'].forEach(function(i){var e=$(i);e.classList.remove('jump');void e.offsetWidth;e.classList.add('jump')})}
+function padHit(){var p=$('pad');p.classList.add('hit');setTimeout(function(){p.classList.remove('hit')},120);bounce()}
+function start(mine){
+  if(run){end();score();$('msg').textContent='멈췄어요.';return}
+  end();score();audio();
+  var bs=songBars(),ns=notes(bs),lead=4*2*UNIT,i;
+  run={mine:mine,t0:performance.now()+lead*1000,list:ns.filter(function(n){return !n.rest}),extra:0};
+  $(mine?'perform':'listen').textContent='멈추기';
+  $('msg').textContent=mine?'넷을 센 뒤, 음표에서 악기를 눌러요. 쉼표에서는 쉬어요!':'하나, 둘, 셋, 넷! 잘 들어 봐요.';
+  for(i=0;i<4;i++)click(i*2*UNIT);
+  for(i=0;i<8;i++)click(lead+i*2*UNIT);
+  ns.forEach(function(n){
+    if(!mine&&!n.rest)hit(lead+n.at*UNIT);
+    later(lead+n.at*UNIT,function(){
+      [].forEach.call($('score').querySelectorAll('.now'),function(e){e.classList.remove('now')});
+      cell(n.at).classList.add('now');if(!mine&&!n.rest)padHit();
+    });
+  });
+  later(lead+16*UNIT+.3,function(){
+    var r=run;end();[].forEach.call($('score').querySelectorAll('.now'),function(e){e.classList.remove('now')});
+    if(!mine){$('msg').textContent='이제 "내가 연주"를 눌러 함께해요.';return}
+    var ok=r.list.filter(function(n){return n.done}).length;
+    r.list.forEach(function(n){if(!n.done)cell(n.at).classList.add('no')});
+    if(ok===r.list.length&&!r.extra){$('msg').innerHTML='완벽해요! 친구와 통했어요! 통통통!';[523,659,784,1047].forEach(function(f,k){tone(f,k*.12,.3,.25)});bounce()}
+    else $('msg').innerHTML='음표 '+r.list.length+'개 중 <b>'+ok+'개</b>를 맞게 쳤어요.'+(r.extra?' 쉬어야 할 때 친 것이 '+r.extra+'번 있어요.':'')+' 다시 해 볼까요?';
+  });
+}
+$('pad').onpointerdown=function(e){
+  e.preventDefault();audio();hit(0);padHit();
+  if(!run||!run.mine)return;
+  var t=(performance.now()-run.t0)/1000,best=null,d=.22;
+  run.list.forEach(function(n){var x=Math.abs(t-n.at*UNIT);if(!n.done&&x<d){best=n;d=x}});
+  if(best){best.done=true;var c=cell(best.at);c.classList.add('ok')}else if(t>-.22)run.extra++;
+};
+$('pad').onkeydown=function(e){if((e.key===' '||e.key==='Enter')&&!e.repeat)this.onpointerdown(e)};
+function openPlay(){stop();hush();$('done').hidden=true;$('play').hidden=false;song=made[0]?0:1;end();score();$('msg').textContent='악기를 고르고, 먼저 "듣기"를 눌러요.'}
+['음표 리듬','쉼표 리듬'].forEach(function(n,i){var b=document.createElement('button');b.className='act tab';b.textContent=n;b.onclick=function(){end();song=i;score();$('msg').textContent=made[i]?'내가 만든 '+n+'이에요.':'아직 안 만들어서 처음 리듬이 나와요.'};$('tabs').appendChild(b)});
+Object.keys(INST).forEach(function(k){var b=document.createElement('button');b.className='act tab';b.dataset.k=k;b.textContent=INST[k].name;b.onclick=function(){end();inst=k;score();hit(0)};$('inst').appendChild(b)});
+$('listen').onclick=function(){start(false)};
+$('perform').onclick=function(){start(true)};
+$('back').onclick=function(){end();$('play').hidden=true;mode='star';round=song;load()};
+
 $('go').onclick=cross;
-$('undo').onclick=function(){if(busy)return;bar.pop();say('');home();draw()};
-$('begin').onclick=function(){audio();$('start').hidden=true;load()};
-$('next').onclick=function(){if(stage===STAGES.length)stage=0;$('done').hidden=true;load()};
+$('hear').onclick=hear;
+$('undo').onclick=function(){if(busy)return;if(mode==='star'){bars=ORIG.map(toBar);sel=0}else bars[0].pop();say('');home();draw()};
+$('begin').onclick=function(){audio();$('start').hidden=true;mode='practice';stage=0;load()};
+$('skip').onclick=function(){audio();$('start').hidden=true;mode='star';round=0;load()};
+$('next').onclick=function(){
+  $('done').hidden=true;
+  if(mode==='practice'){if(stage===STAGES.length){mode='star';round=0}}
+  else if(round===0)round=1;else return openPlay();
+  load();
+};
 load();clearTimeout(idle);
 })();
 </script>
