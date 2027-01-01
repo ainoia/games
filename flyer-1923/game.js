@@ -360,7 +360,7 @@ function town(){
  for(const [x,y] of TREES){const img=ART.b_tree;if(img){const h=S*1.5,w=h*img.width/img.height;g.drawImage(img,X(x)-w/2,Y(y)+S*.5-h,w,h)}else{g.fillStyle='#8a5a30';g.fillRect(X(x)-S*.07,Y(y),S*.14,S*.45);el(g,X(x),Y(y)-S*.15,S*.42,S*.42,'#5f9b52')}}}
 /* ? 표시와 이름은 사람보다 위에 그려 가려지지 않게 한다 */
 function townMarks(t){HOUSES.forEach((h,i)=>{const b=PLACES[i],[dx,dy]=h.door,on=Math.hypot(P.x-dx,P.y-dy)<.9,mx=X(dx),my=Y(dy)-(on?S*1.15:0)+Math.sin(t/300)*3;
- label_(b.name,ox+(b.x+b.w/2)*S,oy+b.y*S+S*.1);
+ label_(b.name,ox+(b.x+b.w/2)*S,oy+b.y*S-S*.75);
  el(g,mx,my,S*.34,S*.34,done[i]?'#3f8f4a':'#ffcf4a');g.strokeStyle='#5a3a22';g.lineWidth=2;g.stroke();g.fillStyle=done[i]?'#fff':'#3a2618';g.font=`bold ${S*.44}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(done[i]?'✓':'?',mx,my+1)})}
 function view(i,ok){const c=$('sc').getContext('2d'),n='t'+(i+1)+(ok?'b':'');if(ART[n]){c.canvas.width=720;c.canvas.height=ART[n].height;c.drawImage(ART[n],0,0,720,ART[n].height);return}
  c.fillStyle=ok?'#dff0d8':'#dfe3e8';c.fillRect(0,0,480,240);person(c,150,225,150,ok?'child':'player');if(ok){person(c,260,225,150,'player');person(c,360,225,130,'friend')}c.fillStyle='#3a2618';c.font='24px sans-serif';c.textAlign='center';c.fillText(HOUSES[i].title+(ok?' (바뀐 모습)':''),240,40)}
