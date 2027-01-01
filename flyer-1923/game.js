@@ -78,7 +78,7 @@ function reset(){
  P={x:START[0],y:START[1]};safe={...P};path=[];done=[false,false,false];pal=false;idle=0;followers=[];trail=[];lure=null;aim=false;cool=0;doors=false;
  resetCops();
 }
-let followers=[],trail=[];
+let followers=[],trail=[],RS=null; /* RS: 친구 모으기 놀이 중일 때 */
 function resetCops(){lure=null;cops=(today?[]:BEATS).map(r=>({x:r[0][0],y:r[0][1],i:1,dir:Math.atan2(r[1][1]-r[0][1],r[1][0]-r[0][0]),wait:0,seen:0,route:r}))}
 
 /* 소리 */
@@ -89,6 +89,7 @@ function say(t,ms=2600){$('msg').textContent=t;clearTimeout(say.t);if(ms)say.t=s
 function open(html){$('card').innerHTML=html;$('veil').hidden=false;$('top').hidden=true;state='card';path=[];keys={};$('act').hidden=true;$('stone').hidden=true;say('')}
 function close(){$('veil').hidden=true;$('top').hidden=false;state='play';idle=0;goal()}
 function goal(){
+ if(RS){$('gtxt').textContent='친구도 들키면 안 돼요!';$('count').textContent=`${RS.n}판 · 모은 친구 ${followers.length}/${RS.total}`;return}
  const n=done.filter(Boolean).length;
  if(today){$('gtxt').textContent='? 표시를 찾아 오늘의 동네를 살펴요';$('count').textContent=`살핀 곳 ${done.filter(Boolean).length}/${done.length}`;return}
  $('gtxt').textContent=n===3?'골목 끝 깃발로 가요':'집 창문을 살피고 전단을 전해요';
@@ -105,8 +106,9 @@ function route(a,b){const q=[[a.x,a.y]],from=new Map([[a.x+','+a.y,null]]);
 const RANGE=3.8,HALF=.64,COPSPEED=1.9,SPOT=.35;
 function clear(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d*8);for(let i=1;i<n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;if(!free(Math.round(x),Math.round(y)))return false}return true}
 const hidden=()=>!today&&MAP[Math.round(P.y)][Math.round(P.x)]==='h';
-function sees(cop){if(hidden())return false;const dx=P.x-cop.x,dy=P.y-cop.y,d=Math.hypot(dx,dy);if(d>RANGE)return false;
- let a=Math.atan2(dy,dx)-cop.dir;a=Math.atan2(Math.sin(a),Math.cos(a));return (Math.abs(a)<HALF||d<.7)&&clear(cop.x,cop.y,P.x,P.y)}
+function sees(cop,o=P){return !hidden()&&seesAt(cop,o)}
+function seesAt(cop,o){const dx=o.x-cop.x,dy=o.y-cop.y,d=Math.hypot(dx,dy);if(d>RANGE)return false;
+ let a=Math.atan2(dy,dx)-cop.dir;a=Math.atan2(Math.sin(a),Math.cos(a));return (Math.abs(a)<HALF||d<.7)&&clear(cop.x,cop.y,o.x,o.y)}
 function moveCop(cop,dt){const [tx,ty]=cop.route[cop.i];
  if(cop.lure>0){cop.lure-=dt;let a=Math.atan2(cop.ly-cop.y,cop.lx-cop.x)-cop.dir;a=Math.atan2(Math.sin(a),Math.cos(a));cop.dir+=Math.max(-5*dt,Math.min(5*dt,a));return}
  if(cop.wait>0){cop.wait-=dt;let a=Math.atan2(ty-cop.y,tx-cop.x)-cop.dir;a=Math.atan2(Math.sin(a),Math.cos(a));cop.dir+=Math.max(-4*dt,Math.min(4*dt,a))}
@@ -117,12 +119,15 @@ function update(dt){
  if(state!=='play')return;idle+=dt;
  if(!path.length){const k=keys.ArrowUp||keys.w?[0,-1]:keys.ArrowDown||keys.s?[0,1]:keys.ArrowLeft||keys.a?[-1,0]:keys.ArrowRight||keys.d?[1,0]:null;
   if(k){const x=Math.round(P.x)+k[0],y=Math.round(P.y)+k[1];if(free(x,y)&&!(x===FRIEND.x&&y===FRIEND.y))path=[[x,y]];idle=0}}
- if(path.length){if(step(P,path[0][0],path[0][1],3.4*dt)){path.shift();trail.unshift([P.x,P.y]);trail.length=Math.min(trail.length,8);if(hidden()){safe={x:P.x,y:P.y};say('장독 뒤에 숨었어요. 여기서는 안 보여요.',1600)}}}
+ if(path.length){if(step(P,path[0][0],path[0][1],3.4*dt)){path.shift();trail.unshift([P.x,P.y]);trail.length=Math.min(trail.length,8);if(hidden()){safe={x:P.x,y:P.y};if(RS)RS.saved=followers.slice();say('장독 뒤에 숨었어요. 여기서는 안 보여요.',1600)}}}
  followers.forEach((f,i)=>{const t=trail[i+1];if(t)step(f,t[0],t[1],3.6*dt)});
  /* 순사 */
  let caught=false;
- for(const c of cops){moveCop(c,dt);if(sees(c)){c.seen+=dt;if(c.seen>SPOT)caught=true}else c.seen=Math.max(0,c.seen-dt)}
- if(caught){bad();P={x:safe.x,y:safe.y};path=[];trail=[];followers.forEach(f=>{f.x=P.x;f.y=P.y});resetCops();say('순사에게 들켰어요! 숨었던 곳에서 다시 해요.',2800)}
+ let byFriend=false;
+ for(const c of cops){moveCop(c,dt);const me=sees(c),fr=!me&&followers.some(f=>sees(c,f));if(me||fr){c.seen+=dt;if(c.seen>SPOT){caught=true;byFriend=fr}}else c.seen=Math.max(0,c.seen-dt)}
+ if(caught){bad();P={x:safe.x,y:safe.y};path=[];resetCops();
+  if(RS)rescueCaught(byFriend);else{trail=[];followers.forEach(f=>{f.x=P.x;f.y=P.y});say((byFriend?'따라오는 아이가 들켰어요!':'순사에게 들켰어요!')+' 숨었던 곳에서 다시 해요.',2800)}}
+ if(RS){rescueStep();if(state!=='play')return}
 /* 돌 소리 */
  if(cool>0)cool-=dt;if(lure){lure.t-=dt;if(lure.t<=0)lure=null}
  const sb=$('stone');sb.hidden=!abil.stone||today;if(!sb.hidden){const t=cool>0?`돌 줍는 중 ${Math.ceil(cool)}`:aim?'던질 곳을 눌러요':'돌 던지기';if(sb.textContent!==t)sb.textContent=t;sb.style.opacity=cool>0?.5:1}
@@ -134,8 +139,8 @@ function update(dt){
  HOUSES.forEach((h,i)=>{if(!done[i]&&at(...h.door))near={t:today?'살펴보기':'창문 살펴보기',f:()=>today?spot(i):house(i)}});
  if(!today&&!pal&&Math.hypot(P.x-FRIEND.x,P.y-FRIEND.y)<1.3)near={t:GAMES[L].btn,f:GAMES[L].intro};
  const b=$('act');if(near){if(b.hidden||b.textContent!==near.t){b.textContent=near.t;b.className='go';b.hidden=false}}else b.hidden=true;
- if(!today&&done.every(Boolean)&&at(EXIT.x,EXIT.y))finish();
- if(idle>9){idle=0;say(near?'노란 버튼을 눌러요.':done.every(Boolean)?'깃발이 있는 곳을 눌러 가요.':'가고 싶은 길을 눌러요. 반짝이는 화살표를 따라가 봐요.',3500);nudge=4}
+ if(!today&&!RS&&done.every(Boolean)&&at(EXIT.x,EXIT.y))finish();
+ if(idle>9){idle=0;say(RS?(RS.wait.length?'화살표를 따라 친구를 찾아요.':'깃발이 있는 곳을 눌러 가요.'):near?'노란 버튼을 눌러요.':done.every(Boolean)?'깃발이 있는 곳을 눌러 가요.':'가고 싶은 길을 눌러요. 반짝이는 화살표를 따라가 봐요.',3500);nudge=4}
  if(nudge>0)nudge-=dt;
 }
 let nudge=0;
@@ -207,20 +212,22 @@ function draw(t){
   for(let i=0;i<=24;i++){const a=c.dir-HALF+2*HALF*i/24;let r=0;while(r<RANGE&&free(Math.round(c.x+Math.cos(a)*(r+.1)),Math.round(c.y+Math.sin(a)*(r+.1))))r+=.1;g.lineTo(X(c.x+Math.cos(a)*r),Y(c.y+Math.sin(a)*r))}g.fill()}
  if(path.length){const p=path[path.length-1];el(g,X(p[0]),Y(p[1]),S*.14,S*.14,'rgba(90,58,34,.5)')}
  if(!today)person(g,X(FRIEND.x),Y(FRIEND.y)+S*.45,S*1.2,['friend','friend2','friend3'][L]);
- followers.forEach(f=>walker(g,X(f.x),Y(f.y)+S*.4,S*1.05,'child',f,t));
+ if(RS)RS.wait.forEach(f=>person(g,X(f.x),Y(f.y)+S*.4+Math.sin(t/250+f.x)*2,S*1.05,f.kind));
+ if(hidden())g.globalAlpha=.55;followers.forEach(f=>walker(g,X(f.x),Y(f.y)+S*.4,S*1.05,f.kind||'child',f,t));g.globalAlpha=1;
  if(hidden())g.globalAlpha=.55;walker(g,X(P.x),Y(P.y)+S*.4,S*1.25,today&&ART.today?'today':'player',P,t);g.globalAlpha=1;
  for(const c of cops){walker(g,X(c.x),Y(c.y)+S*.45,S*1.35,'sunsa',c,t);
   if(c.seen>0){g.fillStyle='#c01c10';g.font=`bold ${S*.8}px sans-serif`;g.textAlign='center';g.fillText('!',X(c.x),Y(c.y)-S*1.1)}}
  if(today)townMarks(t);else doorMarks();
  /* 안내 화살표: 목표가 화면 밖이면 가장자리에서 방향을 알려 준다 */
  if(state!=='play')return;
- const q=today?(HOUSES[done.indexOf(false)]||HOUSES[0]).door:done.every(Boolean)?[EXIT.x,EXIT.y]:!pal?[FRIEND.x,FRIEND.y]:HOUSES[done.indexOf(false)].door;
+  const nearest=()=>RS.wait.slice().sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y))[0];
+ const q=RS?(RS.wait.length?[nearest().x,nearest().y]:[EXIT.x,EXIT.y]):today?(HOUSES[done.indexOf(false)]||HOUSES[0]).door:done.every(Boolean)?[EXIT.x,EXIT.y]:!pal?[FRIEND.x,FRIEND.y]:HOUSES[done.indexOf(false)].door;
  if(today&&Math.hypot(P.x-q[0],P.y-q[1])<.9)return;
  const tx=X(q[0]),ty=Y(q[1]),off=tx<0||tx>vw||ty<80||ty>vh;
  g.fillStyle='#ffcf4a';g.strokeStyle='#5a3a22';g.lineWidth=3;
  if(off){const cx=vw/2,cy=vh/2,a=Math.atan2(ty-cy,tx-cx),k=Math.min((vw/2-28)/Math.abs(Math.cos(a)||1e-6),(vh/2-96)/Math.abs(Math.sin(a)||1e-6));
   g.save();g.translate(cx+Math.cos(a)*k,cy+Math.sin(a)*k);g.rotate(a);g.beginPath();g.moveTo(18,0);g.lineTo(-10,-16);g.lineTo(-10,16);g.closePath();g.fill();g.stroke();g.restore()}
- else if(nudge>0||(!pal&&!today)){const ay=ty-S*1.15+Math.sin(t/180)*5;g.beginPath();g.moveTo(tx,ay+S*.3);g.lineTo(tx-S*.28,ay-S*.1);g.lineTo(tx+S*.28,ay-S*.1);g.closePath();g.fill();g.stroke()}
+ else if(nudge>0||(!pal&&!today&&!RS)){const ay=ty-S*1.15+Math.sin(t/180)*5;g.beginPath();g.moveTo(tx,ay+S*.3);g.lineTo(tx-S*.28,ay-S*.1);g.lineTo(tx+S*.28,ay-S*.1);g.closePath();g.fill();g.stroke()}
 }
 
 let byDoor=false,onDoor=false;
@@ -258,8 +265,8 @@ function house(i){const h=HOUSES[i];
  scene($('sc').getContext('2d'),i,false);$('back').onclick=close;
  $('card').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
   if(+b.dataset.k!==h.ans){bad();open(`<p>어른이 전단을 읽고 고개를 갸웃해요.<br>"우리 집 이야기는 아닌 것 같은데?"</p><p>집 안 모습은 그대로예요.</p><div class="col"><button class="go" id="again">다시 살펴보기</button></div>`);$('again').onclick=()=>house(i);return}
-  good();done[i]=true;followers.push({x:P.x,y:P.y});
-  open(`<canvas id="sc" width="960" height="540"></canvas><p>${h.after}</p><p>아이가 나와서 함께 걸어요!</p><div class="col"><button class="go" id="ok">계속하기</button></div>`);
+  good();done[i]=true;const t_=trail[followers.length+1]||[P.x,P.y];followers.push({x:t_[0],y:t_[1]});
+  open(`<canvas id="sc" width="960" height="540"></canvas><p>${h.after}</p><p>아이가 나와서 함께 걸어요!</p>${followers.length===1?'<p><b style="color:#b0261a">이제 따라오는 아이가 들켜도 안 돼요!</b><br>내가 장독 뒤에 숨으면 아이도 함께 숨어요.</p>':''}<div class="col"><button class="go" id="ok">계속하기</button></div>`);
   scene($('sc').getContext('2d'),i,true);$('ok').onclick=close});
 }
 
@@ -377,7 +384,8 @@ function spot(i){const s=HOUSES[i],list=[s.ans,...s.no].sort(()=>Math.random()-.
   if(b.dataset.ok!=='1'){bad();open(`<p>그대로예요. 아이의 표정도 달라지지 않았어요.</p><div class="col"><button class="go" id="again">다시 살펴보기</button></div>`);$('again').onclick=()=>spot(i);return}
   good();done[i]=true;open(`<canvas id="sc" width="480" height="240"></canvas><p>${s.after}</p><div class="col"><button class="go" id="ok">계속하기</button></div>`);view(i,true);
   $('ok').onclick=()=>done.every(Boolean)?ending():close()})}
-function ending(){good();open(`<h1>약속은 이어져요</h1><canvas id="sc" width="480" height="270"></canvas><p>1923년의 약속</p><p><b>${PROMISES.join('<br>')}</b></p><p>오늘 내가 친구와 지키고 싶은 약속을 말해 보세요.</p><div class="col"><button class="go" id="re">처음부터 다시 하기</button></div>`);
+function ending(){good();open(`<h1>약속은 이어져요</h1><canvas id="sc" width="480" height="270"></canvas><p>1923년의 약속</p><p><b>${PROMISES.join('<br>')}</b></p><p>오늘 내가 친구와 지키고 싶은 약속을 말해 보세요.</p><div class="col"><button class="go" id="more">흩어진 친구 모으기 (더 하기)</button><button id="re">처음부터 다시 하기</button></div>`);
+ rsave({open:true});$('more').onclick=rescueIntro;
  picture(['player','child','friend','friend2','friend3','child']);
  $('re').onclick=()=>{try{localStorage.removeItem(SAVE)}catch(e){}location.reload()}}
 
@@ -388,6 +396,7 @@ open(`<h1>1923 비밀 전단 배달부</h1><p>1923년 5월, 첫 어린이날.<br
 if(ART.title)showTitle();else{const i=new Image();i.onload=showTitle;i.src='art/title.webp'}
 function showTitle(){const h=$('card').querySelector('h1');if(h&&$('s')&&!$('card').querySelector('img')){const i=new Image();i.src='art/title.webp';i.className='tt';h.after(i)}}
 $('s').onclick=()=>{beep(660,.1);abil={look:false,stone:false,door:false};startLevel(0)};
+if(rload().open||window.__trial){const b=document.createElement('button');b.textContent='흩어진 친구 모으기';b.onclick=rescueIntro;$('s').parentNode.appendChild(b)}
 if($('cont'))$('cont').onclick=()=>{abil=saved.abil;if(saved.today)goToday();else startLevel(saved.L)};
 function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);jegiStep(dt);gameStep(dt);draw(t);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
