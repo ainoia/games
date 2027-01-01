@@ -10,17 +10,17 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%;overflow:hidden}
-body{height:100dvh;display:flex;flex-direction:column;word-break:keep-all;line-height:1.4;color:#fff6df;font-family:Jua,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:radial-gradient(circle at 82% 14%,#fff3b0 0 3%,rgba(255,243,176,.25) 3.5% 6%,transparent 12%),linear-gradient(#141b4d,#2b2466 60%,#4a2f55)}
+body{height:100dvh;display:flex;flex-direction:column;word-break:keep-all;line-height:1.4;color:#fff6df;font-family:Jua,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:linear-gradient(rgba(16,18,56,.35),rgba(30,20,60,.35)),#1b1d4a url(art/shop.webp) center 35%/cover}
 button{font:inherit;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 header{height:62px;flex:none;display:flex;align-items:center;padding:0 170px 0 12px;font-size:1.05rem;color:#ffe08a;line-height:1.15}
 main{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 8px 10px}
 #say{flex:none;background:#fff6df;color:#3a2a52;border-radius:18px;padding:.5rem .8rem;text-align:center;font-size:1.15rem;border:3px solid #d9a441}
 #shelf{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);gap:8px}
-.toy{position:relative;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.08);border:3px solid rgba(255,255,255,.25);border-bottom:10px solid #8a5a34;border-radius:18px;color:#fff6df;font-size:1.05rem;padding:4px}
+.toy{position:relative;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(38,34,96,.62);border:3px solid rgba(255,255,255,.3);border-bottom:10px solid #8a5a34;border-radius:18px;color:#fff6df;font-size:1.05rem;padding:4px}
 .toy svg,.toy img{flex:1;min-height:0;width:100%;height:0;object-fit:contain}
-.toy:not(.awake) svg,.toy:not(.awake) img{filter:brightness(.6) saturate(.5)}
+.toy:not(.awake) svg,.toy:not(.awake) img{filter:brightness(.78) saturate(.75)}
 .toy:not(.awake)::after{content:'쿨쿨';position:absolute;right:8px;top:4px;font-size:.85rem;color:#bcd0ff}
-.toy.awake{background:rgba(255,224,138,.28);border-color:#ffd45c;border-bottom-color:#8a5a34}
+.toy.awake{background:rgba(150,112,80,.8);border-color:#ffd45c;border-bottom-color:#8a5a34}
 .toy.pick{outline:5px solid #7fe3ff;outline-offset:-2px}
 .stir svg,.stir img{animation:stir .45s ease-in-out 3}
 @keyframes stir{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
@@ -60,7 +60,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 8p
 (function(){
 var $=function(i){return document.getElementById(i)};
 /* 그림: art/<이름>.webp가 준비되면 ART에 이름을 더한다. 그 전에는 간단한 그림 */
-var ART=[];
+var ART=['triangle','nightingale','snare','trumpet','ratchet','cuckoo'];
 function svg(s){return '<svg viewBox="0 0 100 100" aria-hidden="true">'+s+'</svg>'}
 var T=[
 {id:'triangle',n:'트라이앵글',how:'톡! 하고 세 번 쳐 주세요',fact:'맑고 높은 "챙" 소리가 오래 울려요.',kind:'tap',need:3,
