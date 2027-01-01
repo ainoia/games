@@ -25,15 +25,17 @@ header{padding:8px 12px 4px;display:flex;flex-direction:column;gap:6px}
 .beat{position:absolute;top:0;height:34px;width:25%;border:3px dashed #ffffffcc;border-radius:8px}
 .beat i{position:absolute;top:38px;left:0;right:0;text-align:center;font-style:normal;font-size:1.25rem;color:#fff;text-shadow:0 0 4px #1d6a99,0 2px 3px #1d6a99}
 .beat.on i{color:#ffe14d;font-size:1.8rem}
-.plank{position:absolute;top:0;height:34px;border:3px solid #6b4425;border-radius:8px;background:#e7b06a;z-index:2;animation:drop .3s ease-out}
+.plank{position:absolute;top:0;height:34px;border:3px solid #6b4425;border-radius:8px;background:#e7b06a;z-index:2}
+.plank.new{animation:drop .3s ease-out}
 .plank.rest{background:#fffc;border-style:dashed;border-color:#5a6b9c}
 .plank svg{position:absolute;bottom:40px;left:0;width:100%;height:64px;overflow:visible}
 .plank.lit{background:#ffe14d}
 .plank.over{background:#ff8d7a;animation:shake .5s}
 @keyframes drop{from{transform:translateY(-30px);opacity:0}}
 @keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
-.friend{position:absolute;width:13%;max-width:80px;min-width:44px;aspect-ratio:1;bottom:46%;z-index:3}
-.friend svg,.friend img{width:100%;height:100%;object-fit:contain}
+.friend{position:absolute;width:13%;max-width:110px;min-width:44px;height:40%;max-height:170px;display:flex;align-items:flex-end;justify-content:center;bottom:46%;z-index:3}
+.friend svg,.friend img{width:100%;height:100%;object-fit:contain;object-position:bottom}
+.friend svg{height:auto}
 #me{left:0;transition:left .16s linear,bottom .16s}
 #pal0{right:0}
 #say{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:#fff;border:3px solid #33304a;border-radius:14px;padding:6px 12px;font-size:1.05rem;z-index:4;width:max-content;max-width:92%;text-align:center;word-break:keep-all}
@@ -110,7 +112,7 @@ var STAGES=[
   {m:'<b>8분음표 둘</b>을 넣어서 4박 다리를 놓아요.',need:'ee',w:'8분음표 둘'},
   {m:'<b>4분쉼표</b>를 넣어서 4박 다리를 놓아요.',need:'r',w:'4분쉼표'}
 ];
-var stage=0,bar=[],busy=false,idle;
+var stage=0,bar=[],busy=false,fresh=false,idle;
 
 /* 소리 */
 var AC;
@@ -133,8 +135,8 @@ function say(t){$('say').innerHTML=t}
 function draw(){
   var b=$('bridge'),h='',at=0,i;
   for(i=0;i<4;i++)h+='<div class="beat" style="left:'+i*25+'%"><i>'+(i+1)+'</i></div>';
-  bar.forEach(function(k){h+='<div class="plank'+(k==='r'?' rest':'')+'" style="left:'+at*12.5+'%;width:'+P[k].len*12.5+'%">'+ART[k]+'</div>';at+=P[k].len});
-  b.innerHTML=h;
+  bar.forEach(function(k,n){h+='<div class="plank'+(k==='r'?' rest':'')+(n===bar.length-1&&fresh?' new':'')+'" style="left:'+at*12.5+'%;width:'+P[k].len*12.5+'%">'+ART[k]+'</div>';at+=P[k].len});
+  b.innerHTML=h;fresh=false;
   $('undo').disabled=!bar.length||busy;$('go').disabled=!bar.length||busy;
   [].forEach.call(document.querySelectorAll('.piece'),function(p){p.disabled=busy});
   wait();
@@ -156,7 +158,7 @@ function add(k){
     draw();var o=document.createElement('div');o.className='plank over';o.style.left=used()*12.5+'%';o.style.width=P[k].len*12.5+'%';$('bridge').appendChild(o);setTimeout(function(){o.remove()},700);
     tone(160,0,.25,.25,'sawtooth');return;
   }
-  bar.push(k);
+  bar.push(k);fresh=true;
   if(k==='r')say('쉼표는 소리 없이 1박을 쉬어요.');else{say('');play(k,0)}
   draw();
 }
