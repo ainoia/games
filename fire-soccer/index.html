@@ -57,7 +57,7 @@ function say(t,d){msg=t;msgT=d}
 function release(p,tx,ty,speed){
  const d=Math.hypot(tx-p.x,ty-p.y)||1;
  ball.owner=null;ball.from=p;ball.free=.3;ball.x=p.x+(tx-p.x)/d*30;ball.y=p.y+(ty-p.y)/d*30;
- ball.vx=(tx-p.x)/d*speed;ball.vy=(ty-p.y)/d*speed;ball.passBy=null;ball.shot=0;ball.fire=0;p.kick=.3;if(tx!==p.x)p.face=tx>p.x?1:-1;
+ ball.air=0;ball.vx=(tx-p.x)/d*speed;ball.vy=(ty-p.y)/d*speed;ball.passBy=null;ball.shot=0;ball.fire=0;p.kick=.3;if(tx!==p.x)p.face=tx>p.x?1:-1;
 }
 function mateFor(p){
  const opp=P.filter(q=>q.team!==p.team);let best,bs=-1e9;
@@ -70,6 +70,15 @@ function mateFor(p){
 }
 function segDist(o,a,b){const dx=b.x-a.x,dy=b.y-a.y,t=clamp(((o.x-a.x)*dx+(o.y-a.y)*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(o.x-a.x-dx*t,o.y-a.y-dy*t)}
 function pass(p){const m=mateFor(p);if(!m)return;const d=dist(p,m),sp=clamp(d*1.7,520,950),t=d/sp;release(p,m.x+m.vx*t*.6,m.y+m.vy*t*.6,sp);ball.passBy=p;sfx.pass();if(p.team===0){ctl=m;acted.pass=1}}
+/* 골키퍼 멀리 차기: 공이 떠서 날아가는 동안은 아무도 못 뺏는다 */
+function punt(p){
+ const dir=p.team?-1:1,foes=P.filter(q=>q.team!==p.team&&q.role!=='gk');let m,bs=-1;
+ for(const q of P){if(q.team!==p.team||q.role==='gk')continue;const s=Math.min(...foes.map(o=>dist(o,q)));if(s>bs){bs=s;m=q}}
+ const tx=clamp(m.x+dir*120,FW*.35,FW*.65),ty=clamp(m.y,120,FH-120),T=.9;
+ release(p,tx,ty,Math.hypot(tx-p.x,ty-p.y)/T);
+ ball.air=ball.airT=T;ball.passBy=p;p.kick=.45;sfx.kick();
+ if(!p.team)ctl=m;
+}
 function shoot(p){
  const gx=p.team?0:FW,fire=p.team===0&&gauge>=100;
  let ty;
@@ -108,7 +117,7 @@ function ai(p,dt){
  const L=LV[lv],o=ball.owner,dir=p.team?-1:1,sp=260*(p.team?L.sp:.95);
  if(p.role==='gk'){
   const home=p.team?FW-55:55;
-  if(o===p){p.vx=p.vy=0;p.hold+=dt;if(p.hold>(p.team?.9:2.2))pass(p);return}
+  if(o===p){p.vx=p.vy=0;p.hold+=dt;if(p.hold>.2)punt(p);return}
   const coming=!o&&ball.vx*dir<-200;
   let ty=ball.y;
   if(coming){const t=(p.x-ball.x)/ball.vx;if(t>0)ty=ball.y+ball.vy*t}
@@ -160,6 +169,7 @@ function step(dt){
  const o=ball.owner;
  if(o){ball.x=o.x+o.face*26;ball.y=o.y+6;ball.vx=ball.vy=0;return}
  ball.free-=dt;
+ if(ball.air>0){ball.air-=dt;ball.x=clamp(ball.x+ball.vx*dt,12,FW-12);ball.y=clamp(ball.y+ball.vy*dt,12,FH-12);if(ball.air<=0){ball.vx*=.25;ball.vy*=.25}return}
  const n=Math.ceil(Math.hypot(ball.vx,ball.vy)*dt/14)||1,h=dt/n;
  for(let i=0;i<n&&!ball.owner;i++){
   ball.x+=ball.vx*h;ball.y+=ball.vy*h;
@@ -279,7 +289,7 @@ function player(p){
  if(p===ctl){const y=p.y-170+Math.sin(clock*6)*5;g.fillStyle='#ffe000';g.strokeStyle='#17251c';g.lineWidth=4;g.beginPath();g.moveTo(p.x-18,y-16);g.lineTo(p.x+18,y-16);g.lineTo(p.x,y+8);g.closePath();g.stroke();g.fill()}
 }
 function drawBall(){
- const held=ball.owner,y=ball.y-12;
+ const held=ball.owner,high=ball.air>0&&!held?Math.sin(Math.PI*(1-ball.air/ball.airT))*190:0,y=ball.y-12-high;
  ell(ball.x,ball.y+3,16,7,'rgba(0,0,0,.3)');
  if(ball.fire)ell(ball.x,y,34,34,'rgba(255,120,0,.65)');
  ell(ball.x,y,17,17,'#fff');g.strokeStyle='#17251c';g.lineWidth=3;g.stroke();
