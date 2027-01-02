@@ -8,6 +8,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#14532d;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
 canvas{display:block;width:100%;height:100%;touch-action:none}
 #ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(6,30,18,.72);padding:12px;box-sizing:border-box}
+#box img{display:block;width:100%;max-height:34vh;object-fit:cover;object-position:50% 30%;border-radius:16px;margin-bottom:8px}
 #box{background:#fff;border-radius:24px;padding:18px 22px;text-align:center;max-width:520px;width:100%;max-height:100%;overflow:auto;box-sizing:border-box;color:#17251c}
 h1{margin:0 0 8px;font-size:clamp(24px,6vw,36px)}
 p{margin:8px 0;font-size:18px;line-height:1.5;word-break:keep-all}
@@ -16,6 +17,7 @@ button.on{background:#ffd43b}
 button.go{background:#ff6b35;color:#fff;font-size:24px;min-width:200px;animation:pl 1.2s infinite}
 @keyframes pl{50%{transform:scale(1.05)}}
 #pause{position:fixed;right:8px;top:calc(8px + env(safe-area-inset-top));font-size:16px;min-height:44px;margin:0;display:none}
+@media(max-height:500px){#box{padding:8px 16px}#box img{max-height:22vh;margin-bottom:2px}#box h1{font-size:24px;margin:2px}#box p{font-size:15px;margin:2px;line-height:1.3}#box button{min-height:44px;font-size:18px;margin:3px}}
 </style>
 </head>
 <body>
@@ -27,8 +29,9 @@ button.go{background:#ff6b35;color:#fff;font-size:24px;min-width:200px;animation
 const cv=document.getElementById('c'),g=cv.getContext('2d'),ov=document.getElementById('ov'),box=document.getElementById('box'),pbtn=document.getElementById('pause');
 const FW=1500,FH=860,GOAL=250,TOP=(FH-GOAL)/2,MATCH=120;
 const LV={easy:{n:'쉬움',sp:.86,tk:.8,kp:130,sh:330,err:80},mid:{n:'보통',sp:1,tk:1.5,kp:180,sh:400,err:45},hard:{n:'어려움',sp:1.1,tk:2.4,kp:240,sh:470,err:20}};
-/* 그림 바꿔 끼우기: 'blue-stand','blue-run1','blue-run2','blue-shoot','red-…', 'field' 에 파일 경로를 넣으면 임시 그림 대신 쓴다. */
-const ART={};const IMG={};for(const k in ART){IMG[k]=new Image();IMG[k].src=ART[k]}
+/* 그림: art 폴더. blue=우리, red/yellow=상대, a·b=뛰는 선수, k=골키퍼 */
+const ART={field:'art/field.webp',goal:'art/goal.webp'};for(const t of['blue-a','blue-b','blue-k','red-a','red-b','red-k'])for(const q of['stand','run1','run2','shoot'])ART[t+'-'+q]='art/'+t+'-'+q+'.webp';
+const IMG={};for(const k in ART){IMG[k]=new Image();IMG[k].src=ART[k]}
 const ready=k=>IMG[k]&&IMG[k].complete&&IMG[k].naturalWidth;
 let lv='mid',state='start',P=[],ball,score,time,gauge,ctl,W,H,S,camx,camy,portrait,fx=[],msg='',msgT=0,shake=0,resetT=0,idle=0,acted={move:0,pass:0,shoot:0},clock=0,last=0;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),rnd=(a,b)=>a+Math.random()*(b-a);
@@ -168,8 +171,8 @@ function step(dt){
    if(dist(p,ball)<r){
     if(ball.fire&&p.team===1){p.stun=1;p.y+=p.y>ball.y?40:-40;continue}
     if(ball.fire)continue;
-    if(ball.shot&&p.role==='gk'&&Math.random()<.22){ball.vx*=-.35;ball.vy=rnd(-380,380);ball.shot=0;ball.from=p;ball.free=.3;say('막았다!',.8);sfx.tackle();break}
-    if(p.role==='gk'&&ball.shot)say('잡았다!',.8);
+    if(ball.shot&&p.role==='gk'&&Math.random()<.22){ball.vx*=-.35;ball.vy=rnd(-380,380);ball.shot=0;ball.from=p;ball.free=.3;p.kick=.45;say('막았다!',.8);sfx.tackle();break}
+    if(p.role==='gk'&&ball.shot){say('잡았다!',.8);p.kick=.45}
     take(p);break}
   }
  }
@@ -222,12 +225,23 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){release_al
 function camera(){
  const areaH=portrait?H*.6:H,top=portrait?H*.12:0;
  if(portrait){S=Math.min(areaH/(FH+120),W/720)}else S=Math.min(W/(FW+170),(H-52)/(FH+110));
- const vw=W/S,full=FW+170;
- camx=vw>=full?(FW-vw)/2:clamp(ball.x-vw/2,-85,FW+85-vw);
+ const vw=W/S,full=FW+240;
+ camx=vw>=full?(FW-vw)/2:clamp(ball.x-vw/2,-120,FW+120-vw);
  camy=-(portrait?top+(areaH-FH*S)/2:52+(H-52-FH*S)/2+6)/S;
 }
+function goalArt(){
+ if(!ready('goal'))return;
+ for(const d of[1,-1]){g.save();g.translate(d>0?0:FW,0);g.scale(d,1);g.drawImage(IMG.goal,-94,TOP-45,104,GOAL+70);g.restore()}
+}
+function lines(){
+ g.strokeStyle='rgba(255,255,255,.92)';g.lineWidth=6;g.strokeRect(0,0,FW,FH);
+ g.beginPath();g.moveTo(FW/2,0);g.lineTo(FW/2,FH);g.stroke();
+ g.beginPath();g.arc(FW/2,FH/2,120,0,7);g.stroke();
+ g.strokeRect(0,TOP-80,190,GOAL+160);g.strokeRect(FW-190,TOP-80,190,GOAL+160);
+}
 function field(){
- if(ready('field')){g.drawImage(IMG.field,-85,-75,FW+170,FH+150);return}
+ /* 그림 속 잔디(울타리 안쪽)를 경기장보다 조금 넓게 맞춘다 */
+ if(ready('field')){const im=IMG.field,x0=.044,x1=.956,y0=.063,y1=.938,w=(FW+190)/(x1-x0),h=(FH+45)/(y1-y0);g.drawImage(im,-95-w*x0,-25-h*y0,w,h);lines();goalArt();return}
  for(let i=0;i<10;i++){g.fillStyle=i%2?'#3aa655':'#43b45f';g.fillRect(i*FW/10,0,FW/10+1,FH)}
  g.strokeStyle='#fff';g.lineWidth=6;g.strokeRect(0,0,FW,FH);
  g.beginPath();g.moveTo(FW/2,0);g.lineTo(FW/2,FH);g.stroke();
@@ -241,9 +255,10 @@ function player(p){
  ell(p.x,p.y+4,28,11,'rgba(0,0,0,.25)');
  if(p===ctl){g.strokeStyle='#ffe000';g.lineWidth=7;g.beginPath();g.ellipse(p.x,p.y+4,40,17,0,0,7);g.stroke()}
  const moving=Math.hypot(p.vx,p.vy)>20,sw=moving?Math.sin(p.run*1.6):0;
- const key=(p.team?'red-':'blue-')+(p.kick>0?'shoot':moving?(sw>0?'run1':'run2'):'stand');
- g.save();g.translate(p.x,p.y);g.scale(p.face*1.15,1.15);if(p.stun>0)g.rotate(-.35);
- if(ready(key)){const im=IMG[key],h=125,w=h*im.naturalWidth/im.naturalHeight;g.drawImage(im,-w/2,-h+8,w,h)}
+ const key=(p.team?'red-':'blue-')+(p.role==='gk'?'k':p.num===7||p.num===8?'a':'b')+'-'+(p.kick>0?'shoot':moving?(sw>0?'run1':'run2'):'stand');
+ const art=ready(key),hop=moving?Math.abs(Math.cos(p.run*1.6))*7:0;
+ g.save();g.translate(p.x,p.y-hop);g.scale(p.face*(art?1:1.15),art?1:1.15);if(p.stun>0)g.rotate(-.35);
+ if(art){const im=IMG[key],w=im.naturalWidth*.625,h=im.naturalHeight*.625;g.drawImage(im,-w/2,-h+10,w,h)}
  else{
   const shirt=p.role==='gk'?(p.team?'#7b2cbf':'#ffb703'):(p.team?'#e63946':'#1d6fe0'),skin='#ffd3b0',ink='#17251c';
   const kick=p.kick>0;
@@ -259,7 +274,7 @@ function player(p){
   g.scale(p.face,1);g.fillStyle='#fff';g.font='bold 19px sans-serif';g.textAlign='center';g.fillText(p.num,0,-46);
  }
  g.restore();
- if(p===ctl){const y=p.y-154+Math.sin(clock*6)*5;g.fillStyle='#ffe000';g.strokeStyle='#17251c';g.lineWidth=4;g.beginPath();g.moveTo(p.x-18,y-16);g.lineTo(p.x+18,y-16);g.lineTo(p.x,y+8);g.closePath();g.stroke();g.fill()}
+ if(p===ctl){const y=p.y-170+Math.sin(clock*6)*5;g.fillStyle='#ffe000';g.strokeStyle='#17251c';g.lineWidth=4;g.beginPath();g.moveTo(p.x-18,y-16);g.lineTo(p.x+18,y-16);g.lineTo(p.x,y+8);g.closePath();g.stroke();g.fill()}
 }
 function drawBall(){
  const held=ball.owner,y=ball.y-12;
@@ -316,7 +331,7 @@ function show(html){box.innerHTML=html;ov.style.display='flex';pbtn.style.displa
 }
 const lvBtns=()=>'<div>'+Object.keys(LV).map(k=>'<button data-lv="'+k+'">'+LV[k].n+'</button>').join('')+'</div>';
 function home(){state='start';release_all();msgT=0;score=[0,0];time=MATCH;gauge=0;fx=[];kickoff(0);
- show('<h1>⚽ 불꽃슛 삼총사</h1><p>패스를 이으면 기운이 차요.<br>가득 차면 <b>불꽃 슛!</b></p>'+(portrait?'<p>📱 가로로 돌리면 더 넓게 보여요.</p>':'')+lvBtns()+'<div><button class="go" id="go">경기 시작</button></div>')}
+ show('<img src="art/title.webp" alt=""><h1>⚽ 불꽃슛 삼총사</h1><p>패스를 이으면 기운이 차요.<br>가득 차면 <b>불꽃 슛!</b></p>'+(portrait?'<p>📱 가로로 돌리면 더 넓게 보여요.</p>':'')+lvBtns()+'<div><button class="go" id="go">경기 시작</button></div>')}
 function end(){state='end';release_all();sfx.whistle();const[a,b]=score;
  show('<h1>'+(a>b?'🏆 이겼어요!':a<b?'아쉽게 졌어요':'비겼어요')+'</h1><p style="font-size:30px;font-weight:900">우리 '+a+' : '+b+' 상대</p>'+lvBtns()+'<div><button class="go" id="go">한 판 더</button></div>')}
 function pause(){if(state!=='play')return;state='pause';release_all();
