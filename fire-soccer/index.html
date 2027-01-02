@@ -141,7 +141,9 @@ function ai(p,dt){
 function step(dt){
  clock+=dt;msgT-=dt;shake=Math.max(0,shake-dt);idle+=dt;
  fx=fx.filter(f=>(f.t-=dt)>0);fx.forEach(f=>{f.x+=f.vx*dt;f.y+=f.vy*dt});
- if(resetT>0){resetT-=dt;if(resetT<=0){kickoff(resetSide);sfx.whistle()}return}
+ if(resetT>0){resetT-=dt;
+  /* 골망 안쪽까지 굴러 들어가 멈춘다 */
+  const tx=ball.x>FW/2?FW+50:-50,k=Math.min(1,dt*9);ball.x+=(tx-ball.x)*k;ball.y+=(clamp(ball.y,TOP+50,TOP+GOAL-30)-ball.y)*k;if(resetT<=0){kickoff(resetSide);sfx.whistle()}return}
  time-=dt;if(time<=0){time=0;end();return}
  for(const p of P){
   p.cd-=dt;p.kick-=dt;p.safe-=dt;
@@ -231,7 +233,7 @@ function camera(){
 }
 function goalArt(){
  if(!ready('goal'))return;
- for(const d of[1,-1]){g.save();g.translate(d>0?0:FW,0);g.scale(d,1);g.drawImage(IMG.goal,-94,TOP-45,104,GOAL+70);g.restore()}
+ for(const d of[1,-1]){g.save();g.translate(d>0?0:FW,0);g.scale(d,1);g.drawImage(IMG.goal,-94,TOP-2,104,317);g.restore()}
 }
 function lines(){
  g.strokeStyle='rgba(255,255,255,.92)';g.lineWidth=6;g.strokeRect(0,0,FW,FH);
@@ -318,6 +320,7 @@ function draw(){
  g.save();if(shake>0)g.translate(rnd(-8,8)*shake,rnd(-8,8)*shake);
  g.scale(S,S);g.translate(-camx,-camy);field();
  const items=P.map(p=>({y:p.y,f:()=>player(p)}));items.push({y:ball.y+1,f:drawBall});items.sort((a,b)=>a.y-b.y).forEach(i=>i.f());
+ if(resetT>0&&state!=='start')goalArt(); /* 그물을 공 위에 덮는다 */
  for(const f of fx)ell(f.x,f.y,f.r,f.r,f.c);
  g.restore();
  if(state!=='start'){hud();controls()}
